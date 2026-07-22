@@ -403,9 +403,9 @@ function ContentTable({ table }: { table: TableKey }) {
           <tbody>
             {(list.data ?? []).map((row) => (
               <tr key={String(row.id)} className="border-t border-border align-top">
-                {tableCells(table, row).map((c, i) => <td key={i} className="py-2 pr-2">{c}</td>)}
+                {tableCells(table, row as unknown as Record<string, unknown>).map((c, i) => <td key={i} className="py-2 pr-2">{c}</td>)}
                 <td className="py-2 whitespace-nowrap text-right">
-                  <button onClick={() => setEditing(row as Record<string, unknown>)} className="text-xs font-bold text-primary underline">Uredi</button>
+                  <button onClick={() => setEditing(row as unknown as Record<string, unknown>)} className="text-xs font-bold text-primary underline">Uredi</button>
                   <button onClick={() => { if (confirm("Izbrišem?")) del.mutate(String(row.id)); }} className="ml-2 text-xs text-red-600 underline">Izbriši</button>
                 </td>
               </tr>
