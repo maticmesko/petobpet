@@ -73,7 +73,6 @@ export type Database = {
           casovnica_event_id: string | null
           created_at: string
           flux_board_id: string
-          planinka_event_id: string | null
           povezave_event_id: string | null
           povezave_group_ids: string[]
           puzzle_date: string
@@ -87,7 +86,6 @@ export type Database = {
           casovnica_event_id?: string | null
           created_at?: string
           flux_board_id: string
-          planinka_event_id?: string | null
           povezave_event_id?: string | null
           povezave_group_ids: string[]
           puzzle_date: string
@@ -101,7 +99,6 @@ export type Database = {
           casovnica_event_id?: string | null
           created_at?: string
           flux_board_id?: string
-          planinka_event_id?: string | null
           povezave_event_id?: string | null
           povezave_group_ids?: string[]
           puzzle_date?: string
@@ -124,13 +121,6 @@ export type Database = {
             columns: ["flux_board_id"]
             isOneToOne: false
             referencedRelation: "flux_boards"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "daily_puzzles_planinka_event_id_fkey"
-            columns: ["planinka_event_id"]
-            isOneToOne: false
-            referencedRelation: "planinka_events"
             referencedColumns: ["id"]
           },
           {
@@ -188,39 +178,6 @@ export type Database = {
           id?: string
           initial?: boolean[]
           size?: number
-        }
-        Relationships: []
-      }
-      planinka_events: {
-        Row: {
-          created_at: string
-          id: string
-          name: string
-          peak_name: string | null
-          points: Json
-          size: number
-          solution: Json
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          name: string
-          peak_name?: string | null
-          points: Json
-          size?: number
-          solution: Json
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          name?: string
-          peak_name?: string | null
-          points?: Json
-          size?: number
-          solution?: Json
-          updated_at?: string
         }
         Relationships: []
       }
