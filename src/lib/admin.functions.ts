@@ -251,7 +251,7 @@ export const adminListContent = createServerFn({ method: "POST" })
     }
     const { data: rows, error } = await q.order("created_at", { ascending: false });
     if (error) throw error;
-    return rows ?? [];
+    return (rows ?? []) as Array<Record<string, unknown>>;
   });
 
 /** Upsert a content row. `row` includes id when updating. */
