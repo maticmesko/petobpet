@@ -374,30 +374,30 @@ export type Database = {
       vijuga_events: {
         Row: {
           created_at: string
-          grid_size: number
+          grid: string[]
           icon: string
           id: string
           theme: string
           updated_at: string
-          word_pool: string[]
+          words: Json
         }
         Insert: {
           created_at?: string
-          grid_size?: number
+          grid?: string[]
           icon?: string
           id?: string
           theme: string
           updated_at?: string
-          word_pool: string[]
+          words?: Json
         }
         Update: {
           created_at?: string
-          grid_size?: number
+          grid?: string[]
           icon?: string
           id?: string
           theme?: string
           updated_at?: string
-          word_pool?: string[]
+          words?: Json
         }
         Relationships: []
       }
