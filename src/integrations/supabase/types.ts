@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      casovnica_events: {
+        Row: {
+          created_at: string
+          icon: string
+          id: string
+          items: Json
+          theme: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          icon?: string
+          id?: string
+          items: Json
+          theme: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          icon?: string
+          id?: string
+          items?: Json
+          theme?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       connection_groups: {
         Row: {
           color: string
@@ -43,36 +70,55 @@ export type Database = {
       }
       daily_puzzles: {
         Row: {
+          casovnica_event_id: string | null
           created_at: string
           flux_board_id: string
+          planinka_event_id: string | null
+          povezave_event_id: string | null
           povezave_group_ids: string[]
           puzzle_date: string
           quote_id: string | null
           timeline_item_ids: string[]
+          vijuga_event_id: string | null
           wend_puzzle_id: string
           zip_puzzle_id: string
         }
         Insert: {
+          casovnica_event_id?: string | null
           created_at?: string
           flux_board_id: string
+          planinka_event_id?: string | null
+          povezave_event_id?: string | null
           povezave_group_ids: string[]
           puzzle_date: string
           quote_id?: string | null
           timeline_item_ids: string[]
+          vijuga_event_id?: string | null
           wend_puzzle_id: string
           zip_puzzle_id: string
         }
         Update: {
+          casovnica_event_id?: string | null
           created_at?: string
           flux_board_id?: string
+          planinka_event_id?: string | null
+          povezave_event_id?: string | null
           povezave_group_ids?: string[]
           puzzle_date?: string
           quote_id?: string | null
           timeline_item_ids?: string[]
+          vijuga_event_id?: string | null
           wend_puzzle_id?: string
           zip_puzzle_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "daily_puzzles_casovnica_event_id_fkey"
+            columns: ["casovnica_event_id"]
+            isOneToOne: false
+            referencedRelation: "casovnica_events"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "daily_puzzles_flux_board_id_fkey"
             columns: ["flux_board_id"]
@@ -81,10 +127,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "daily_puzzles_planinka_event_id_fkey"
+            columns: ["planinka_event_id"]
+            isOneToOne: false
+            referencedRelation: "planinka_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_puzzles_povezave_event_id_fkey"
+            columns: ["povezave_event_id"]
+            isOneToOne: false
+            referencedRelation: "povezave_events"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "daily_puzzles_quote_id_fkey"
             columns: ["quote_id"]
             isOneToOne: false
             referencedRelation: "praise_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_puzzles_vijuga_event_id_fkey"
+            columns: ["vijuga_event_id"]
+            isOneToOne: false
+            referencedRelation: "vijuga_events"
             referencedColumns: ["id"]
           },
           {
@@ -121,6 +188,39 @@ export type Database = {
           id?: string
           initial?: boolean[]
           size?: number
+        }
+        Relationships: []
+      }
+      planinka_events: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          peak_name: string | null
+          points: Json
+          size: number
+          solution: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          peak_name?: string | null
+          points: Json
+          size?: number
+          solution: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          peak_name?: string | null
+          points?: Json
+          size?: number
+          solution?: Json
+          updated_at?: string
         }
         Relationships: []
       }
@@ -200,6 +300,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      povezave_events: {
+        Row: {
+          created_at: string
+          groups: Json
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          groups: Json
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          groups?: Json
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       praise_lines: {
         Row: {
@@ -287,6 +411,36 @@ export type Database = {
           id?: string
           label?: string
           year?: number
+        }
+        Relationships: []
+      }
+      vijuga_events: {
+        Row: {
+          created_at: string
+          grid_size: number
+          icon: string
+          id: string
+          theme: string
+          updated_at: string
+          word_pool: string[]
+        }
+        Insert: {
+          created_at?: string
+          grid_size?: number
+          icon?: string
+          id?: string
+          theme: string
+          updated_at?: string
+          word_pool: string[]
+        }
+        Update: {
+          created_at?: string
+          grid_size?: number
+          icon?: string
+          id?: string
+          theme?: string
+          updated_at?: string
+          word_pool?: string[]
         }
         Relationships: []
       }
