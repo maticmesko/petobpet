@@ -54,7 +54,7 @@ export function GameShell({
                 onClick={onGiveUp}
                 className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-accent"
               >
-                Odnehaj
+                Razkrij rešitev
               </button>
             )}
           </div>
