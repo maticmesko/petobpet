@@ -80,26 +80,22 @@ export const startPlay = createServerFn({ method: "POST" })
     const sb = await admin();
     // Ensure player exists
     await sb.from("players").upsert({ id: data.playerId }, { onConflict: "id" });
-    // Insert play row if none, otherwise return existing
-    const { data: existing } = await sb
+    // Upsert-ignore avoids a race between parallel calls hitting the unique constraint.
+    const { error: upErr } = await sb
+      .from("plays")
+      .upsert(
+        { player_id: data.playerId, puzzle_date: data.date, game: data.game },
+        { onConflict: "player_id,puzzle_date,game", ignoreDuplicates: true },
+      );
+    if (upErr) throw upErr;
+    const { data: play } = await sb
       .from("plays")
       .select("*")
       .eq("player_id", data.playerId)
       .eq("puzzle_date", data.date)
       .eq("game", data.game)
       .maybeSingle();
-    if (existing) return { play: existing };
-    const { data: inserted, error } = await sb
-      .from("plays")
-      .insert({
-        player_id: data.playerId,
-        puzzle_date: data.date,
-        game: data.game,
-      })
-      .select()
-      .single();
-    if (error) throw error;
-    return { play: inserted };
+    return { play };
   });
 
 export const submitPlay = createServerFn({ method: "POST" })

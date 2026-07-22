@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { formatCountdown, msUntilNextRelease } from "@/lib/time";
 
 export function CountdownTimer() {
-  const [ms, setMs] = useState<number>(() => msUntilNextRelease());
+  // Start with null so SSR and first client render match; hydrate after mount.
+  const [ms, setMs] = useState<number | null>(null);
   useEffect(() => {
     setMs(msUntilNextRelease());
     const t = setInterval(() => setMs(msUntilNextRelease()), 1000);
     return () => clearInterval(t);
   }, []);
-  return <span className="tabular font-bold">{formatCountdown(ms)}</span>;
+  return <span className="tabular font-bold">{ms === null ? "--:--:--" : formatCountdown(ms)}</span>;
 }
