@@ -13,6 +13,7 @@ import { Route as StatistikaRouteImport } from './routes/statistika'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as IgraGameRouteImport } from './routes/igra.$game'
+import { Route as AdminPreviewGameRouteImport } from './routes/admin.preview.$game'
 
 const StatistikaRoute = StatistikaRouteImport.update({
   id: '/statistika',
@@ -34,37 +35,56 @@ const IgraGameRoute = IgraGameRouteImport.update({
   path: '/igra/$game',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminPreviewGameRoute = AdminPreviewGameRouteImport.update({
+  id: '/preview/$game',
+  path: '/preview/$game',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/statistika': typeof StatistikaRoute
   '/igra/$game': typeof IgraGameRoute
+  '/admin/preview/$game': typeof AdminPreviewGameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/statistika': typeof StatistikaRoute
   '/igra/$game': typeof IgraGameRoute
+  '/admin/preview/$game': typeof AdminPreviewGameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/statistika': typeof StatistikaRoute
   '/igra/$game': typeof IgraGameRoute
+  '/admin/preview/$game': typeof AdminPreviewGameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/statistika' | '/igra/$game'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/statistika'
+    | '/igra/$game'
+    | '/admin/preview/$game'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/statistika' | '/igra/$game'
-  id: '__root__' | '/' | '/admin' | '/statistika' | '/igra/$game'
+  to: '/' | '/admin' | '/statistika' | '/igra/$game' | '/admin/preview/$game'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/statistika'
+    | '/igra/$game'
+    | '/admin/preview/$game'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   StatistikaRoute: typeof StatistikaRoute
   IgraGameRoute: typeof IgraGameRoute
 }
@@ -99,12 +119,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IgraGameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/preview/$game': {
+      id: '/admin/preview/$game'
+      path: '/preview/$game'
+      fullPath: '/admin/preview/$game'
+      preLoaderRoute: typeof AdminPreviewGameRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminPreviewGameRoute: typeof AdminPreviewGameRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminPreviewGameRoute: AdminPreviewGameRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   StatistikaRoute: StatistikaRoute,
   IgraGameRoute: IgraGameRoute,
 }
