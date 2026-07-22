@@ -14,16 +14,367 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      connection_groups: {
+        Row: {
+          color: string
+          created_at: string
+          difficulty: number | null
+          id: string
+          theme: string
+          words: string[]
+        }
+        Insert: {
+          color: string
+          created_at?: string
+          difficulty?: number | null
+          id?: string
+          theme: string
+          words: string[]
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          difficulty?: number | null
+          id?: string
+          theme?: string
+          words?: string[]
+        }
+        Relationships: []
+      }
+      daily_puzzles: {
+        Row: {
+          created_at: string
+          flux_board_id: string
+          povezave_group_ids: string[]
+          puzzle_date: string
+          quote_id: string | null
+          timeline_item_ids: string[]
+          wend_puzzle_id: string
+          zip_puzzle_id: string
+        }
+        Insert: {
+          created_at?: string
+          flux_board_id: string
+          povezave_group_ids: string[]
+          puzzle_date: string
+          quote_id?: string | null
+          timeline_item_ids: string[]
+          wend_puzzle_id: string
+          zip_puzzle_id: string
+        }
+        Update: {
+          created_at?: string
+          flux_board_id?: string
+          povezave_group_ids?: string[]
+          puzzle_date?: string
+          quote_id?: string | null
+          timeline_item_ids?: string[]
+          wend_puzzle_id?: string
+          zip_puzzle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_puzzles_flux_board_id_fkey"
+            columns: ["flux_board_id"]
+            isOneToOne: false
+            referencedRelation: "flux_boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_puzzles_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "praise_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_puzzles_wend_puzzle_id_fkey"
+            columns: ["wend_puzzle_id"]
+            isOneToOne: false
+            referencedRelation: "wend_puzzles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_puzzles_zip_puzzle_id_fkey"
+            columns: ["zip_puzzle_id"]
+            isOneToOne: false
+            referencedRelation: "zip_puzzles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flux_boards: {
+        Row: {
+          created_at: string
+          id: string
+          initial: boolean[]
+          size: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          initial: boolean[]
+          size?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          initial?: boolean[]
+          size?: number
+        }
+        Relationships: []
+      }
+      players: {
+        Row: {
+          created_at: string
+          id: string
+          nickname: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nickname?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nickname?: string | null
+        }
+        Relationships: []
+      }
+      plays: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          duration_ms: number | null
+          game: Database["public"]["Enums"]["game_type"]
+          gave_up: boolean
+          hints_used: number
+          id: string
+          mistakes: number
+          penalty_ms: number
+          player_id: string
+          puzzle_date: string
+          raw: Json | null
+          solved: boolean
+          started_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          game: Database["public"]["Enums"]["game_type"]
+          gave_up?: boolean
+          hints_used?: number
+          id?: string
+          mistakes?: number
+          penalty_ms?: number
+          player_id: string
+          puzzle_date: string
+          raw?: Json | null
+          solved?: boolean
+          started_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          duration_ms?: number | null
+          game?: Database["public"]["Enums"]["game_type"]
+          gave_up?: boolean
+          hints_used?: number
+          id?: string
+          mistakes?: number
+          penalty_ms?: number
+          player_id?: string
+          puzzle_date?: string
+          raw?: Json | null
+          solved?: boolean
+          started_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plays_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      praise_lines: {
+        Row: {
+          created_at: string
+          day_of_year: number | null
+          id: string
+          kind: string
+          text: string
+        }
+        Insert: {
+          created_at?: string
+          day_of_year?: number | null
+          id?: string
+          kind?: string
+          text: string
+        }
+        Update: {
+          created_at?: string
+          day_of_year?: number | null
+          id?: string
+          kind?: string
+          text?: string
+        }
+        Relationships: []
+      }
+      streaks: {
+        Row: {
+          current_streak: number
+          freezes_left: number
+          freezes_week: number | null
+          last_perfect_date: string | null
+          longest_streak: number
+          player_id: string
+          updated_at: string
+        }
+        Insert: {
+          current_streak?: number
+          freezes_left?: number
+          freezes_week?: number | null
+          last_perfect_date?: string | null
+          longest_streak?: number
+          player_id: string
+          updated_at?: string
+        }
+        Update: {
+          current_streak?: number
+          freezes_left?: number
+          freezes_week?: number | null
+          last_perfect_date?: string | null
+          longest_streak?: number
+          player_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "streaks_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: true
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      timeline_items: {
+        Row: {
+          category: string | null
+          created_at: string
+          fact: string | null
+          id: string
+          label: string
+          year: number
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          fact?: string | null
+          id?: string
+          label: string
+          year: number
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          fact?: string | null
+          id?: string
+          label?: string
+          year?: number
+        }
+        Relationships: []
+      }
+      wend_puzzles: {
+        Row: {
+          created_at: string
+          grid: string[]
+          id: string
+          theme: string
+          words: Json
+        }
+        Insert: {
+          created_at?: string
+          grid: string[]
+          id?: string
+          theme: string
+          words: Json
+        }
+        Update: {
+          created_at?: string
+          grid?: string[]
+          id?: string
+          theme?: string
+          words?: Json
+        }
+        Relationships: []
+      }
+      word_bank: {
+        Row: {
+          category: string | null
+          created_at: string
+          difficulty: number | null
+          id: string
+          word: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          difficulty?: number | null
+          id?: string
+          word: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          difficulty?: number | null
+          id?: string
+          word?: string
+        }
+        Relationships: []
+      }
+      zip_puzzles: {
+        Row: {
+          created_at: string
+          id: string
+          peak_name: string
+          points: Json
+          size: number
+          solution: Json
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          peak_name: string
+          points: Json
+          size?: number
+          solution: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          peak_name?: string
+          points?: Json
+          size?: number
+          solution?: Json
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      current_puzzle_date: { Args: never; Returns: string }
+      is_published: { Args: { p_date: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      game_type: "povezave" | "casovnica" | "vijuga" | "flux" | "planinka"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +501,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      game_type: ["povezave", "casovnica", "vijuga", "flux", "planinka"],
+    },
   },
 } as const
