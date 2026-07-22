@@ -227,29 +227,25 @@ export const adminDeleteDaily = createServerFn({ method: "POST" })
 const TABLES = ["connection_groups","timeline_items","wend_puzzles","zip_puzzles","flux_boards","praise_lines"] as const;
 type Tbl = typeof TABLES[number];
 
+type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
+
 export interface ContentRow {
   id: string;
   created_at?: string;
-  // connection_groups
   theme?: string;
   color?: string;
-  words?: unknown;
+  words?: Json;
   difficulty?: number | null;
-  // timeline_items
   label?: string;
   year?: number;
   fact?: string | null;
   category?: string | null;
-  // wend_puzzles
   grid?: string[];
-  // zip_puzzles
   peak_name?: string;
   size?: number;
-  points?: unknown;
-  solution?: unknown;
-  // flux_boards
+  points?: Json;
+  solution?: Json;
   initial?: boolean[];
-  // praise_lines
   text?: string;
   kind?: string;
   day_of_year?: number | null;
