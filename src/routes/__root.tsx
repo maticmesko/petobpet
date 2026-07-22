@@ -74,21 +74,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#F9FAFB" },
-      { title: "Top5 ob 5 — dnevne miselne igre" },
+      { title: "Top5 ob 5 — pet dnevnih miselnih ugank" },
       {
         name: "description",
         content:
-          "Pet slovenskih miselnih ugank vsak dan ob 5. uri zjutraj: Povezave, Časovnica, Vijuga, FLUX in Planinka.",
+          "Pet miselnih ugank v slovenščini, novih vsak dan ob 5. uri zjutraj. Enake za vse igralce.",
       },
       { name: "author", content: "Top5 ob 5" },
-      { property: "og:title", content: "Top5 ob 5 — dnevne miselne igre" },
+      { property: "og:title", content: "Top5 ob 5 — pet dnevnih miselnih ugank" },
       {
         property: "og:description",
         content:
-          "Vsak dan ob 5.00 nov komplet petih ugank. Enak za vse. Kdo bo najhitreje?",
+          "Pet miselnih ugank v slovenščini, novih vsak dan ob 5. uri zjutraj. Enake za vse igralce.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Top5 ob 5 — pet dnevnih miselnih ugank" },
+      { name: "twitter:description", content: "Pet miselnih ugank v slovenščini, novih vsak dan ob 5. uri zjutraj. Enake za vse igralce." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/accd0374-5e50-4605-b7d6-a62a60190069/id-preview-b79118f0--649217b8-d931-40f2-80ec-6ff3fa6ec2eb.lovable.app-1784764065885.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/accd0374-5e50-4605-b7d6-a62a60190069/id-preview-b79118f0--649217b8-d931-40f2-80ec-6ff3fa6ec2eb.lovable.app-1784764065885.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
