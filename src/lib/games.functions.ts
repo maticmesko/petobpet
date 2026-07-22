@@ -36,14 +36,14 @@ export const getDailyBundle = createServerFn({ method: "POST" })
         : Promise.resolve({ data: null }),
     ]);
 
-    let plays: Record<string, unknown> = {};
+    let plays: Array<{ game: string; solved: boolean; duration_ms: number | null; penalty_ms: number; hints_used: number; mistakes: number; gave_up: boolean }> = [];
     if (data.playerId) {
       const { data: rows } = await sb
         .from("plays")
-        .select("*")
+        .select("game, solved, duration_ms, penalty_ms, hints_used, mistakes, gave_up")
         .eq("player_id", data.playerId)
         .eq("puzzle_date", data.date);
-      plays = Object.fromEntries((rows ?? []).map((r) => [r.game, r]));
+      plays = (rows ?? []) as typeof plays;
     }
 
     return {
