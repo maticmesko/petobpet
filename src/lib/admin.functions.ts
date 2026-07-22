@@ -227,6 +227,34 @@ export const adminDeleteDaily = createServerFn({ method: "POST" })
 const TABLES = ["connection_groups","timeline_items","wend_puzzles","zip_puzzles","flux_boards","praise_lines"] as const;
 type Tbl = typeof TABLES[number];
 
+export interface ContentRow {
+  id: string;
+  created_at?: string;
+  // connection_groups
+  theme?: string;
+  color?: string;
+  words?: unknown;
+  difficulty?: number | null;
+  // timeline_items
+  label?: string;
+  year?: number;
+  fact?: string | null;
+  category?: string | null;
+  // wend_puzzles
+  grid?: string[];
+  // zip_puzzles
+  peak_name?: string;
+  size?: number;
+  points?: unknown;
+  solution?: unknown;
+  // flux_boards
+  initial?: boolean[];
+  // praise_lines
+  text?: string;
+  kind?: string;
+  day_of_year?: number | null;
+}
+
 /** List content library rows. */
 export const adminListContent = createServerFn({ method: "POST" })
   .inputValidator((data: { table: Tbl; search?: string; limit?: number }) =>
