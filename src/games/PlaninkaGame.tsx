@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 
 interface Checkpoint { r: number; c: number; n: number }
 
-/** Planinka (Zip) — draw a single path that visits every cell and passes checkpoints in order. */
+/** Planinka — drag from checkpoint 1 across every cell, visiting numbers in order. */
 export function PlaninkaGame({
   game,
   size,
@@ -28,6 +28,10 @@ export function PlaninkaGame({
   const [path, setPath] = useState<Array<[number, number]>>([]);
   const [revealedPrefix, setRevealedPrefix] = useState(0);
   const [result, setResult] = useState<ResultInfo | null>(null);
+  const dragging = useRef(false);
+  const pathRef = useRef<Array<[number, number]>>([]);
+  pathRef.current = path;
+  const mistakeCooldown = useRef(0);
 
   const pointMap = useMemo(() => {
     const m = new Map<string, number>();
@@ -36,45 +40,75 @@ export function PlaninkaGame({
   }, [points]);
 
   const key = (r: number, c: number) => `${r},${c}`;
-  const inPath = (r: number, c: number) => path.some(([rr, cc]) => rr === r && cc === c);
   const adjacent = (a: [number, number], b: [number, number]) =>
-    (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1])) === 1;
+    Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
 
-  function tap(r: number, c: number) {
-    if (path.length === 0) {
-      // Must start at checkpoint 1
+  function tryExtend(r: number, c: number) {
+    const cur = pathRef.current;
+    if (cur.length === 0) {
       if (pointMap.get(key(r, c)) !== 1) return;
       setPath([[r, c]]);
       return;
     }
-    // Undo to that cell
-    const idx = path.findIndex(([rr, cc]) => rr === r && cc === c);
+    const idx = cur.findIndex(([rr, cc]) => rr === r && cc === c);
     if (idx >= 0) {
-      setPath(path.slice(0, idx + 1));
+      if (idx !== cur.length - 1) setPath(cur.slice(0, idx + 1));
       return;
     }
-    const last = path[path.length - 1];
+    const last = cur[cur.length - 1];
     if (!adjacent(last, [r, c])) return;
-    // Checkpoint order rule
     const cp = pointMap.get(key(r, c));
     if (cp !== undefined) {
-      const visitedCps = path.map((p) => pointMap.get(key(p[0], p[1]))).filter((n): n is number => n !== undefined);
-      const lastN = visitedCps.length > 0 ? visitedCps[visitedCps.length - 1] : 0;
+      const visited = cur
+        .map((p) => pointMap.get(key(p[0], p[1])))
+        .filter((n): n is number => n !== undefined);
+      const lastN = visited.length > 0 ? visited[visited.length - 1] : 0;
       if (cp !== lastN + 1) {
-        setMistakes((m) => m + 1);
+        const now = Date.now();
+        if (now - mistakeCooldown.current > 500) {
+          mistakeCooldown.current = now;
+          setMistakes((m) => m + 1);
+        }
         return;
       }
     }
-    const next: Array<[number, number]> = [...path, [r, c]];
+    const next: Array<[number, number]> = [...cur, [r, c]];
     setPath(next);
     if (next.length === size * size) {
-      // Check all checkpoints in order
       const cps = next.map((p) => pointMap.get(key(p[0], p[1]))).filter((n): n is number => n !== undefined);
       const inOrder = cps.every((n, i) => n === i + 1) && cps.length === points.length;
       if (inOrder) finish(true);
       else setMistakes((m) => m + 1);
     }
   }
+
+  function cellFromPoint(x: number, y: number): [number, number] | null {
+    const el = document.elementFromPoint(x, y) as HTMLElement | null;
+    const target = el?.closest<HTMLElement>("[data-cell]");
+    if (!target) return null;
+    const [r, c] = target.dataset.cell!.split(",").map(Number);
+    return [r, c];
+  }
+
+  useEffect(() => {
+    function onMove(e: PointerEvent) {
+      if (!dragging.current) return;
+      const cell = cellFromPoint(e.clientX, e.clientY);
+      if (cell) tryExtend(cell[0], cell[1]);
+    }
+    function onUp() {
+      dragging.current = false;
+    }
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function useHint() {
     if (hintsUsed >= 2) return;
@@ -99,25 +133,30 @@ export function PlaninkaGame({
         hintsUsed={hintsUsed}
         onHint={useHint}
         onGiveUp={() => finish(false)}
-        instructions={`Vrh: ${peakName}. Nariši eno pot čez vse celice, obiskujoč številke po vrsti.`}
+        instructions={`Vrh: ${peakName}. Povleci prst od 1 dalje čez vse celice, obiskuj številke po vrsti.`}
       >
         <div
-          className="mx-auto grid gap-1 max-w-[22rem]"
+          className="mx-auto grid gap-1 max-w-[22rem] touch-none select-none"
           style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
         >
           {Array.from({ length: size * size }).map((_, i) => {
             const r = Math.floor(i / size);
             const c = i % size;
             const cp = pointMap.get(key(r, c));
-            const inP = inPath(r, c);
-            const rev = revealedSet.has(key(r, c));
             const stepIdx = path.findIndex(([rr, cc]) => rr === r && cc === c);
+            const inP = stepIdx >= 0;
+            const rev = revealedSet.has(key(r, c));
             return (
-              <button
+              <div
                 key={i}
-                onClick={() => tap(r, c)}
-                className={`aspect-square rounded-md text-xs font-extrabold transition-all ${
-                  inP ? "text-white" : "bg-muted hover:bg-accent"
+                data-cell={`${r},${c}`}
+                onPointerDown={(e) => {
+                  (e.target as HTMLElement).releasePointerCapture?.(e.pointerId);
+                  dragging.current = true;
+                  tryExtend(r, c);
+                }}
+                className={`aspect-square rounded-md text-xs font-extrabold flex items-center justify-center transition-colors ${
+                  inP ? "text-white" : "bg-muted"
                 }`}
                 style={{
                   backgroundColor: inP
@@ -127,17 +166,21 @@ export function PlaninkaGame({
                     : undefined,
                 }}
               >
-                {cp !== undefined ? (
-                  <span className="block text-base">{cp}</span>
-                ) : inP ? (
-                  <span className="block text-[10px] opacity-80">{stepIdx + 1}</span>
-                ) : null}
-              </button>
+                <span className="pointer-events-none">
+                  {cp !== undefined ? (
+                    <span className="block text-base">{cp}</span>
+                  ) : inP ? (
+                    <span className="block text-[10px] opacity-80">{stepIdx + 1}</span>
+                  ) : null}
+                </span>
+              </div>
             );
           })}
         </div>
         <div className="mt-4 flex justify-between text-xs text-muted-foreground">
-          <div>Obiskano: <b className="text-foreground tabular">{path.length}/{size * size}</b></div>
+          <div>
+            Obiskano: <b className="text-foreground tabular">{path.length}/{size * size}</b>
+          </div>
           <button onClick={() => setPath([])} className="text-xs font-bold underline">
             Ponastavi pot
           </button>
