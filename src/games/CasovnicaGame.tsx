@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
@@ -11,6 +11,7 @@ interface Item {
   fact: string | null;
 }
 
+/** Časovnica — drag cards into chronological order. On "Preveri" correctly placed cards lock. */
 export function CasovnicaGame({
   game,
   items,
@@ -25,59 +26,86 @@ export function CasovnicaGame({
   const [hintsUsed, setHints] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [result, setResult] = useState<ResultInfo | null>(null);
-  const [locked, setLocked] = useState<Set<string>>(new Set());
 
-  const shuffled = useMemo(() => {
-    const arr = [...items];
-    const seed = items.map((i) => i.id).join("").length;
-    for (let i = arr.length - 1; i > 0; i--) {
+  // deterministic shuffle so each day is the same
+  const initialOrder = useMemo(() => {
+    const idxs = items.map((_, i) => i);
+    const seed = items.map((i) => i.id).join("").length + 3;
+    for (let i = idxs.length - 1; i > 0; i--) {
       const j = (i * seed + 11) % (i + 1);
-      [arr[i], arr[j]] = [arr[j], arr[i]];
+      [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
     }
-    return arr;
+    if (idxs.every((v, i) => v === i)) idxs.reverse();
+    return idxs;
   }, [items]);
 
-  const [order, setOrder] = useState<Item[]>(shuffled);
-  const [showYears, setShowYears] = useState(false);
-  const [dragId, setDragId] = useState<string | null>(null);
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const [dragY, setDragY] = useState(0);
-  const [ghostOffset, setGhostOffset] = useState(0);
-  const [ghostWidth, setGhostWidth] = useState(0);
-  const listRef = useRef<HTMLOListElement | null>(null);
-  const orderRef = useRef(order);
-  orderRef.current = order;
+  const correctOrder = useMemo(
+    () => items.map((_, i) => i).sort((a, b) => items[a].year - items[b].year),
+    [items],
+  );
 
-  function idxFromPoint(y: number): number | null {
-    const list = listRef.current;
-    if (!list) return null;
-    const kids = Array.from(list.querySelectorAll<HTMLElement>("[data-item]"));
-    for (let i = 0; i < kids.length; i++) {
-      const rect = kids[i].getBoundingClientRect();
-      if (y < rect.top + rect.height / 2) return i;
+  const [order, setOrder] = useState<number[]>(initialOrder);
+  const [locked, setLocked] = useState<boolean[]>(() => items.map(() => false));
+  const [justChecked, setJustChecked] = useState(false);
+  const [shake, setShake] = useState(false);
+  const [solved, setSolved] = useState(false);
+  const [showYears, setShowYears] = useState(false);
+  const [dragId, setDragId] = useState<number | null>(null);
+
+  const orderRef = useRef(order);
+  const lockedRef = useRef(locked);
+  const draggingRef = useRef(false);
+  const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
+  useEffect(() => { orderRef.current = order; }, [order]);
+  useEffect(() => { lockedRef.current = locked; }, [locked]);
+
+  // Reorder respecting locked slots
+  const moveTo = useCallback((fromPos: number, toPos: number) => {
+    const ord = orderRef.current;
+    const lk = lockedRef.current;
+    if (lk[fromPos] || lk[toPos]) return;
+    const freePos = ord.map((_, i) => i).filter((i) => !lk[i]);
+    const freeItems = freePos.map((p) => ord[p]);
+    const a = freePos.indexOf(fromPos);
+    const b = freePos.indexOf(toPos);
+    if (a < 0 || b < 0 || a === b) return;
+    const moved = freeItems.splice(a, 1)[0];
+    freeItems.splice(b, 0, moved);
+    const next = [...ord];
+    freePos.forEach((p, k) => { next[p] = freeItems[k]; });
+    setOrder(next);
+  }, []);
+
+  function posFromPoint(y: number): number | null {
+    for (let i = 0; i < rowRefs.current.length; i++) {
+      const el = rowRefs.current[i];
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (y >= r.top && y <= r.bottom) return i;
     }
-    return kids.length - 1;
+    return null;
+  }
+
+  function onPointerDown(e: React.PointerEvent, pos: number) {
+    if (solved || locked[pos]) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+    draggingRef.current = true;
+    setDragId(order[pos]);
+    setJustChecked(false);
   }
 
   useEffect(() => {
-    if (!dragId) return;
     function onMove(e: PointerEvent) {
-      setDragY(e.clientY - ghostOffset);
-      const idx = idxFromPoint(e.clientY);
-      if (idx !== null) setHoverIdx(idx);
+      if (!draggingRef.current || dragId === null) return;
+      const target = posFromPoint(e.clientY);
+      if (target === null) return;
+      const cur = orderRef.current.indexOf(dragId);
+      if (cur !== target) moveTo(cur, target);
     }
     function onUp() {
-      const cur = orderRef.current;
-      const from = cur.findIndex((it) => it.id === dragId);
-      const to = hoverIdx;
-      if (from >= 0 && to !== null && to !== from) {
-        const next = [...cur];
-        const [it] = next.splice(from, 1);
-        next.splice(to, 0, it);
-        setOrder(next);
-      }
+      draggingRef.current = false;
       setDragId(null);
-      setHoverIdx(null);
     }
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -87,64 +115,66 @@ export function CasovnicaGame({
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [dragId, hoverIdx, ghostOffset]);
+  }, [dragId, moveTo]);
 
-  function onItemDown(e: React.PointerEvent, it: Item) {
-    if (locked.has(it.id) || showYears) return;
-    const el = e.currentTarget as HTMLElement;
-    const rect = el.getBoundingClientRect();
-    setGhostOffset(e.clientY - rect.top);
-    setGhostWidth(rect.width);
-    setDragY(rect.top);
-    setDragId(it.id);
-    setHoverIdx(order.findIndex((x) => x.id === it.id));
+  function nudge(pos: number, dir: -1 | 1) {
+    if (solved || locked[pos]) return;
+    let t = pos + dir;
+    while (t >= 0 && t < order.length && locked[t]) t += dir;
+    if (t < 0 || t >= order.length) return;
+    moveTo(pos, t);
+    setJustChecked(false);
   }
 
-  async function check() {
-    const sorted = [...items].sort((a, b) => a.year - b.year);
-    const correct = order.every((it, i) => it.id === sorted[i].id);
-    if (correct) {
+  async function confirm() {
+    if (solved) return;
+    const nextLocked = order.map((itemIdx, pos) => correctOrder[pos] === itemIdx);
+    const anyWrong = nextLocked.some((v) => !v);
+    setLocked(nextLocked);
+    setJustChecked(true);
+    if (!anyWrong) {
+      setSolved(true);
       setShowYears(true);
       const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false });
       setResult(r);
     } else {
       setMistakes((m) => m + 1);
-      alert("Zaporedje še ni pravilno. Poskusi znova.");
+      setShake(true);
+      setTimeout(() => setShake(false), 500);
     }
   }
 
   function useHint() {
-    if (hintsUsed >= 2) return;
-    const sorted = [...items].sort((a, b) => a.year - b.year);
-    for (let i = 0; i < sorted.length; i++) {
-      if (!locked.has(sorted[i].id)) {
-        const target = sorted[i];
-        const rest = order.filter((o) => o.id !== target.id && !locked.has(o.id));
-        const lockedItems = order.filter((o) => locked.has(o.id));
-        const next: Item[] = [];
-        let idx = 0;
-        for (let k = 0; k < order.length; k++) {
-          if (k === i) next.push(target);
-          else next.push(rest[idx++] ?? lockedItems.shift()!);
-        }
-        setOrder(next);
-        const newLocked = new Set(locked);
-        newLocked.add(target.id);
-        setLocked(newLocked);
-        setHints((h) => h + 1);
-        setPenalty((p) => p + 30_000);
-        return;
-      }
+    if (hintsUsed >= 2 || solved) return;
+    // Lock one currently-wrong card into its correct slot
+    for (let i = 0; i < correctOrder.length; i++) {
+      if (locked[i]) continue;
+      const target = correctOrder[i];
+      if (order[i] === target) continue;
+      const from = order.indexOf(target);
+      moveTo(from, i);
+      const newLocked = [...locked];
+      newLocked[i] = true;
+      setLocked(newLocked);
+      setHints((h) => h + 1);
+      setPenalty((p) => p + 30_000);
+      setJustChecked(false);
+      return;
     }
   }
 
-  async function giveUp() {
+  async function reveal() {
+    if (solved) return;
+    setOrder(correctOrder);
+    setLocked(correctOrder.map(() => true));
+    setSolved(true);
     setShowYears(true);
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true });
     setResult(r);
   }
 
-  const draggedItem = dragId ? order.find((o) => o.id === dragId) : null;
+  const lockedCount = locked.filter(Boolean).length;
+  const color = `var(--${game.color})`;
 
   return (
     <>
@@ -154,78 +184,100 @@ export function CasovnicaGame({
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
         onHint={useHint}
-        onGiveUp={giveUp}
-        instructions="Povleci dogodke: najstarejši zgoraj, najnovejši spodaj."
+        onGiveUp={reveal}
+        instructions="Vleci kartice v pravilno kronološko zaporedje. Najstarejše zgoraj, najnovejše spodaj. Pravilno postavljene se ob potrditvi zaklenejo."
       >
-        <ol ref={listRef} className="space-y-2 touch-none select-none relative">
-          {order.map((it, i) => {
-            const isDragging = it.id === dragId;
-            const isLocked = locked.has(it.id);
-            const showHover = dragId && hoverIdx === i && !isDragging;
+        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">▲ najstarejše</div>
+        <div className="mt-1 space-y-1.5 touch-none select-none">
+          {order.map((itemIdx, pos) => {
+            const item = items[itemIdx];
+            const isLocked = locked[pos];
+            const isWrong = justChecked && !isLocked && !solved;
+            const isDragging = dragId === itemIdx;
             return (
-              <li
-                key={it.id}
-                data-item={it.id}
-                className={`transition-opacity ${isDragging ? "opacity-30" : ""}`}
+              <div
+                key={itemIdx}
+                ref={(el) => { rowRefs.current[pos] = el; }}
+                onPointerDown={(e) => onPointerDown(e, pos)}
+                className={`flex items-center gap-2.5 rounded-xl border p-2.5 shadow-sm transition-all ${
+                  isLocked ? "bg-emerald-50 border-emerald-300" : isWrong ? "bg-red-50 border-red-300" : "bg-card border-border"
+                } ${isDragging ? "opacity-50 shadow-lg" : ""} ${isWrong && shake ? "animate-[shk_0.5s_ease]" : ""}`}
+                style={{
+                  cursor: isLocked || solved ? "default" : "grab",
+                  borderColor: isLocked ? color : undefined,
+                }}
               >
-                {showHover && hoverIdx! < order.findIndex((o) => o.id === dragId) && (
-                  <div className="h-1 rounded-full mb-2" style={{ backgroundColor: `var(--${game.color})` }} />
-                )}
                 <div
-                  onPointerDown={(e) => onItemDown(e, it)}
-                  className={`flex items-center gap-3 rounded-xl bg-card border border-border p-3 shadow-sm ${
-                    isLocked ? "ring-2" : ""
-                  }`}
-                  style={{ borderColor: isLocked ? `var(--${game.color})` : undefined, cursor: "grab" }}
+                  className="grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold"
+                  style={{
+                    backgroundColor: isLocked ? color : "var(--muted)",
+                    color: isLocked ? "white" : "var(--muted-foreground)",
+                  }}
                 >
-                  <div className="text-muted-foreground text-lg leading-none">⋮⋮</div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold leading-tight">{it.label}</div>
-                    {it.category && <div className="text-[10px] text-muted-foreground">{it.category}</div>}
-                  </div>
-                  {showYears ? (
-                    <div className="text-lg font-extrabold tabular shrink-0" style={{ color: `var(--${game.color})` }}>
-                      {it.year}
+                  {isLocked ? "✓" : pos + 1}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[13px] font-semibold leading-tight">{item.label}</div>
+                  {showYears && (
+                    <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+                      <span
+                        className="rounded px-1.5 py-0.5 text-[10px] font-extrabold tabular text-white"
+                        style={{ backgroundColor: color }}
+                      >
+                        {item.year < 0 ? `${Math.abs(item.year)} pr. n. št.` : item.year}
+                      </span>
+                      {item.category && <span className="text-[10px] text-muted-foreground">{item.category}</span>}
                     </div>
-                  ) : (
-                    <div className="text-xs text-muted-foreground font-bold shrink-0">#{i + 1}</div>
+                  )}
+                  {showYears && item.fact && (
+                    <div className="mt-1 text-[11px] leading-snug text-muted-foreground">{item.fact}</div>
                   )}
                 </div>
-                {showHover && hoverIdx! > order.findIndex((o) => o.id === dragId) && (
-                  <div className="h-1 rounded-full mt-2" style={{ backgroundColor: `var(--${game.color})` }} />
+                {!solved && !isLocked && (
+                  <div className="flex shrink-0 flex-col gap-1">
+                    <button
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => nudge(pos, -1)}
+                      className="grid h-5 w-6 place-items-center rounded border border-border bg-background text-[9px] text-muted-foreground"
+                      aria-label="Premakni navzgor"
+                    >
+                      ▲
+                    </button>
+                    <button
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => nudge(pos, 1)}
+                      className="grid h-5 w-6 place-items-center rounded border border-border bg-background text-[9px] text-muted-foreground"
+                      aria-label="Premakni navzdol"
+                    >
+                      ▼
+                    </button>
+                  </div>
                 )}
-              </li>
+                {!solved && isLocked && <div className="shrink-0 text-sm opacity-70">🔒</div>}
+              </div>
             );
           })}
-        </ol>
+        </div>
+        <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">▼ najnovejše</div>
 
-        {draggedItem && (
-          <div
-            className="fixed z-50 pointer-events-none rounded-xl bg-card border-2 shadow-2xl p-3 flex items-center gap-3"
-            style={{
-              top: dragY,
-              left: 16,
-              width: ghostWidth,
-              borderColor: `var(--${game.color})`,
-            }}
-          >
-            <div className="text-muted-foreground text-lg leading-none">⋮⋮</div>
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-semibold leading-tight">{draggedItem.label}</div>
-              {draggedItem.category && (
-                <div className="text-[10px] text-muted-foreground">{draggedItem.category}</div>
-              )}
-            </div>
-          </div>
-        )}
+        <div className="mt-3 text-center text-xs text-muted-foreground">
+          {solved
+            ? "Časovnica sestavljena! 🎉"
+            : justChecked
+            ? `${lockedCount} od ${items.length} na pravem mestu · napake: ${mistakes}`
+            : `Vleci kartice ali uporabi puščice · napake: ${mistakes}`}
+        </div>
 
         <button
-          onClick={check}
-          className="mt-4 w-full rounded-full px-5 py-4 font-extrabold text-white"
-          style={{ backgroundColor: `var(--${game.color})` }}
+          onClick={confirm}
+          disabled={solved}
+          className="mt-3 w-full rounded-full px-5 py-4 font-extrabold text-white disabled:opacity-40"
+          style={{ backgroundColor: color }}
         >
-          Preveri
+          Potrdi razporeditev
         </button>
+
+        <style>{`@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}`}</style>
       </GameShell>
       {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
     </>
