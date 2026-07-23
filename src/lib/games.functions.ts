@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { generateFlux, generatePlaninka } from "./generators";
+import { DEFAULT_POVEZAVE, DEFAULT_CASOVNICA, DEFAULT_VIJUGA } from "./default-events";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const gameSchema = z.enum(["povezave", "casovnica", "vijuga", "flux", "planinka"]);
@@ -50,38 +51,31 @@ export const getDailyBundle = createServerFn({ method: "POST" })
         : Promise.resolve({ data: null }),
     ]);
 
-    // Transform povezave event → Group[] the game expects
-    const povezave = povEv.data
-      ? (povEv.data.groups as unknown as PovezaveEventGroup[]).map((g, i) => ({
-          id: `${povEv.data!.id}:${i}`,
-          theme: g.name,
-          words: g.words,
-          color: LEVEL_TO_COLOR[g.level] ?? "yellow",
-          difficulty: g.level ?? null,
-        }))
-      : [];
+    // Fallback na privzete vgrajene evente, če admin za dan še ni izbral.
+    const povSrc = (povEv.data ?? DEFAULT_POVEZAVE) as { id: string; groups: PovezaveEventGroup[] };
+    const casSrc = (casEv.data ?? DEFAULT_CASOVNICA) as { id: string; theme: string; items: CasovnicaEventItem[] };
+    const vijSrc = (vijEv.data ?? DEFAULT_VIJUGA) as { id: string; theme: string; grid: string[]; words: VijugaEventWord[] };
 
-    // Transform casovnica event → Item[]
-    const casovnica = casEv.data
-      ? (casEv.data.items as unknown as CasovnicaEventItem[]).map((it, i) => ({
-          id: `${casEv.data!.id}:${i}`,
-          label: it.text,
-          year: it.year,
-          category: (casEv.data as { theme: string }).theme,
-          fact: it.fact ?? null,
-        }))
-      : [];
+    const povezave = (povSrc.groups as PovezaveEventGroup[]).map((g, i) => ({
+      id: `${povSrc.id}:${i}`,
+      theme: g.name,
+      words: g.words,
+      color: LEVEL_TO_COLOR[g.level] ?? "yellow",
+      difficulty: g.level ?? null,
+    }));
 
-    // Vijuga event = complete puzzle (grid + words with paths)
-    const wend = vijEv.data
-      ? {
-          theme: (vijEv.data as unknown as { theme: string }).theme,
-          grid: (vijEv.data as unknown as { grid: string[] }).grid,
-          words: (vijEv.data as unknown as { words: VijugaEventWord[] }).words,
-        }
-      : null;
+    const casovnica = (casSrc.items as CasovnicaEventItem[]).map((it, i) => ({
+      id: `${casSrc.id}:${i}`,
+      label: it.text,
+      year: it.year,
+      category: casSrc.theme,
+      fact: it.fact ?? null,
+    }));
 
-    const ready = Boolean(povEv.data && casEv.data && vijEv.data);
+    const wend = { theme: vijSrc.theme, grid: vijSrc.grid, words: vijSrc.words };
+
+    // Zdaj je dan vedno pripravljen (FLUX+Planinka generirano, ostalo default fallback).
+    const ready = true;
 
     let plays: Array<{ game: string; solved: boolean; duration_ms: number | null; penalty_ms: number; hints_used: number; mistakes: number; gave_up: boolean }> = [];
     if (data.playerId) {
