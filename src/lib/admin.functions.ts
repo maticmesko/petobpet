@@ -292,6 +292,51 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Auto-assign an event to the next date (from today onwards) that doesn't have this game assigned yet. */
+export const adminAutoAssignEvent = createServerFn({ method: "POST" })
+  .inputValidator((data: { game: "povezave" | "casovnica" | "vijuga" | "planinka"; eventId: string }) =>
+    z.object({
+      game: z.enum(["povezave","casovnica","vijuga","planinka"]),
+      eventId: z.string().uuid(),
+    }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const col = {
+      povezave: "povezave_event_id",
+      casovnica: "casovnica_event_id",
+      vijuga: "vijuga_event_id",
+      planinka: "planinka_event_id",
+    }[data.game];
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const todayStr = today.toISOString().slice(0, 10);
+    // Fetch 120 days ahead
+    const { data: rows } = await sb
+      .from("daily_puzzles")
+      .select(`puzzle_date, ${col}`)
+      .gte("puzzle_date", todayStr)
+      .order("puzzle_date", { ascending: true })
+      .limit(200);
+    const filled = new Map<string, boolean>();
+    for (const r of rows ?? []) filled.set((r as Record<string, unknown>).puzzle_date as string, Boolean((r as Record<string, unknown>)[col]));
+    // Find first date without this game assigned
+    for (let i = 0; i < 200; i++) {
+      const d = new Date(today.getTime() + i * 24 * 3600 * 1000).toISOString().slice(0, 10);
+      if (!filled.get(d)) {
+        // assign
+        const hasRow = filled.has(d);
+        if (hasRow) {
+          await sb.from("daily_puzzles").update({ [col]: data.eventId } as never).eq("puzzle_date", d);
+        } else {
+          await sb.from("daily_puzzles").insert({ puzzle_date: d, [col]: data.eventId } as never);
+        }
+        return { ok: true, date: d };
+      }
+    }
+    return { ok: false, date: null };
+  });
+
 
 export const adminSetDailyQuote = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string; quoteId: string | null }) =>
