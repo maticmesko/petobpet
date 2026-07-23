@@ -1,7 +1,7 @@
 // Admin gate: shared-password session cookie via TanStack useSession.
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { getRequestHeader, useSession } from "@tanstack/react-start/server";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
 type AdminSession = { admin?: boolean };
@@ -29,6 +29,49 @@ function passwordMatches(input: string, expected: string): boolean {
   return timingSafeEqual(a, b);
 }
 
+function signAdminPayload(payload: string, secret: string) {
+  return createHmac("sha256", secret).update(payload).digest("base64url");
+}
+
+function createAdminToken(secret: string) {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = Buffer.from(
+    JSON.stringify({ role: "admin", iat: now, exp: now + 60 * 60 * 24 * 30 }),
+    "utf8",
+  ).toString("base64url");
+  return `${payload}.${signAdminPayload(payload, secret)}`;
+}
+
+function verifyAdminToken(token: string | undefined, secret: string) {
+  if (!token) return false;
+  const [payload, signature] = token.split(".");
+  if (!payload || !signature) return false;
+
+  const expected = signAdminPayload(payload, secret);
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      role?: string;
+      exp?: number;
+    };
+    return parsed.role === "admin" && typeof parsed.exp === "number" && parsed.exp > Date.now() / 1000;
+  } catch {
+    return false;
+  }
+}
+
+async function hasAdminAccess() {
+  const session = await useSession<AdminSession>(sessionConfig());
+  if (session.data.admin) return true;
+
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) throw new Error("SESSION_SECRET not set");
+  return verifyAdminToken(getRequestHeader("x-top5-admin-token"), secret);
+}
+
 export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((data: { password: string }) =>
     z.object({ password: z.string().min(1).max(200) }).parse(data),
@@ -39,7 +82,7 @@ export const adminLogin = createServerFn({ method: "POST" })
     if (!passwordMatches(data.password, expected)) return { ok: false as const };
     const session = await useSession<AdminSession>(sessionConfig());
     await session.update({ admin: true });
-    return { ok: true as const };
+    return { ok: true as const, token: createAdminToken(process.env.SESSION_SECRET!) };
   });
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
@@ -49,13 +92,11 @@ export const adminLogout = createServerFn({ method: "POST" }).handler(async () =
 });
 
 export const adminStatus = createServerFn({ method: "GET" }).handler(async () => {
-  const session = await useSession<AdminSession>(sessionConfig());
-  return { authed: Boolean(session.data.admin) };
+  return { authed: await hasAdminAccess() };
 });
 
 async function requireAdmin() {
-  const session = await useSession<AdminSession>(sessionConfig());
-  if (!session.data.admin) throw new Error("Unauthorized");
+  if (!(await hasAdminAccess())) throw new Error("Unauthorized");
 }
 
 async function adm() {
