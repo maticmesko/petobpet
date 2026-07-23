@@ -54,6 +54,7 @@ function GamePage() {
   });
 
   const [replaying, setReplaying] = useState(false);
+  const alreadyDoneRef = { current: false };
   async function handleSubmit(input: {
     solved: boolean;
     mistakes: number;
