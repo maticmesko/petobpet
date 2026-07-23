@@ -1,20 +1,66 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { adminBulkImportEvents } from "@/lib/admin.functions";
+import { adminBulkImportEvents, adminSetDailyEvent } from "@/lib/admin.functions";
 
-type EvTable = "povezave_events" | "casovnica_events" | "vijuga_events";
+type EvTable = "povezave_events" | "casovnica_events" | "vijuga_events" | "planinka_events";
+type GameKey = "povezave" | "casovnica" | "vijuga" | "planinka";
+
+const TABLE_BY_GAME: Record<GameKey, EvTable> = {
+  povezave: "povezave_events",
+  casovnica: "casovnica_events",
+  vijuga: "vijuga_events",
+  planinka: "planinka_events",
+};
 
 interface DetectedEvent {
   table: EvTable;
+  game: GameKey;
   row: Record<string, unknown>;
   label: string;
+  assignDate?: string;
+}
+
+function normalizeGameKey(raw: unknown): GameKey | null {
+  if (typeof raw !== "string") return null;
+  const k = raw.toLowerCase().trim();
+  if (k === "povezave") return "povezave";
+  if (k === "casovnica" || k === "časovnica") return "casovnica";
+  if (k === "vijuga") return "vijuga";
+  if (k === "planinka" || k === "laninka") return "planinka";
+  return null;
 }
 
 function detectAndNormalize(raw: unknown): DetectedEvent | { error: string } {
   if (!raw || typeof raw !== "object") return { error: "Ni objekt." };
-  const r = raw as Record<string, unknown>;
+  let r = raw as Record<string, unknown>;
 
-  // POVEZAVE: has `groups` array with `level`/`name`/`words`
+  // Unwrap { date, game, content } wrapper if present
+  let assignDate: string | undefined;
+  const wrapperGame = normalizeGameKey(r.game);
+  if (r.content && typeof r.content === "object" && (wrapperGame || r.date)) {
+    if (typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) assignDate = r.date;
+    r = { ...(r.content as Record<string, unknown>), __game: wrapperGame ?? undefined };
+  }
+  const hintGame = (r.__game as GameKey | undefined) ?? null;
+
+  // PLANINKA: has size + checkpoints + solution
+  if ((hintGame === "planinka" || (Array.isArray(r.checkpoints) && Array.isArray(r.solution))) && (r.size || r.checkpoints)) {
+    const size = Number(r.size ?? 7);
+    const peak = String(r.peak ?? r.peak_name ?? "Vrh");
+    const checkpoints = (r.checkpoints as Array<Record<string, unknown>>).map((p) => ({
+      n: Number(p.n), r: Number(p.r), c: Number(p.c),
+    }));
+    const solution = (r.solution as Array<[number, number]>).map(([a, b]) => [Number(a), Number(b)] as [number, number]);
+    return {
+      table: "planinka_events",
+      game: "planinka",
+      row: { name: String(r.name ?? peak), size, peak, checkpoints, solution },
+      label: `Planinka · ${peak} (${size}×${size}, ${checkpoints.length} kontrolnih točk)`,
+      assignDate,
+    };
+  }
+
+  // POVEZAVE: has `groups` array
   if (Array.isArray(r.groups)) {
     const groups = (r.groups as Array<Record<string, unknown>>).map((g, i) => ({
       level: typeof g.level === "number" ? g.level : i,
@@ -23,25 +69,29 @@ function detectAndNormalize(raw: unknown): DetectedEvent | { error: string } {
     }));
     return {
       table: "povezave_events",
+      game: "povezave",
       row: { name: String(r.name ?? r.theme ?? "Uvožen event"), groups },
       label: `Povezave · ${groups.map((g) => g.name).filter(Boolean).join(", ")}`,
+      assignDate,
     };
   }
 
-  // ČASOVNICA: has `items` array with `year`/`text`
+  // ČASOVNICA: has `items` array with `year`
   if (Array.isArray(r.items) && (r.items as unknown[]).every((it) => it && typeof it === "object" && "year" in (it as object))) {
     return {
       table: "casovnica_events",
+      game: "casovnica",
       row: {
         theme: String(r.theme ?? "Časovnica"),
         icon: String(r.icon ?? "📅"),
         items: r.items,
       },
       label: `Časovnica · ${String(r.theme ?? "")} (${(r.items as unknown[]).length} dogodkov)`,
+      assignDate,
     };
   }
 
-  // VIJUGA: has `rows` (or `grid`) + `words`
+  // VIJUGA: has `rows`/`grid` + `words`
   const gridSource = Array.isArray(r.grid) ? r.grid : Array.isArray(r.rows) ? r.rows : null;
   if (gridSource && Array.isArray(r.words)) {
     const grid = (gridSource as string[]).map((s) => String(s).toUpperCase());
@@ -52,6 +102,7 @@ function detectAndNormalize(raw: unknown): DetectedEvent | { error: string } {
     });
     return {
       table: "vijuga_events",
+      game: "vijuga",
       row: {
         theme: String(r.theme ?? "Vijuga"),
         icon: String(r.icon ?? "〰️"),
@@ -59,10 +110,11 @@ function detectAndNormalize(raw: unknown): DetectedEvent | { error: string } {
         words,
       },
       label: `Vijuga · ${String(r.theme ?? "")} (${grid.length}×${grid[0]?.length ?? 0}, ${words.length} besed)`,
+      assignDate,
     };
   }
 
-  return { error: "Ne prepoznam formata (potrebujem `groups`, `items` ali `grid`/`rows`+`words`)." };
+  return { error: "Ne prepoznam formata (potrebujem `groups`, `items`, `grid`/`rows`+`words` ali `checkpoints`+`solution`)." };
 }
 
 export function UniversalImporter({ onImported }: { onImported: () => void }) {
@@ -73,21 +125,33 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
 
   const importMut = useMutation({
     mutationFn: async (items: DetectedEvent[]) => {
-      const byTable: Record<EvTable, Array<Record<string, unknown>>> = {
-        povezave_events: [], casovnica_events: [], vijuga_events: [],
+      const byTable: Record<EvTable, DetectedEvent[]> = {
+        povezave_events: [], casovnica_events: [], vijuga_events: [], planinka_events: [],
       };
-      for (const d of items) byTable[d.table].push(d.row);
+      for (const d of items) byTable[d.table].push(d);
       const results: Array<{ table: EvTable; count: number }> = [];
-      for (const [table, rows] of Object.entries(byTable) as Array<[EvTable, Array<Record<string, unknown>>]>) {
-        if (rows.length === 0) continue;
+      const assignments: string[] = [];
+      for (const [table, group] of Object.entries(byTable) as Array<[EvTable, DetectedEvent[]]>) {
+        if (group.length === 0) continue;
+        const rows = group.map((g) => g.row);
         const r = await adminBulkImportEvents({ data: { table, rows } });
         results.push({ table, count: r.count });
+        // Auto-assign each imported row that has a date — needs the returned ids.
+        for (let i = 0; i < group.length; i++) {
+          const g = group[i];
+          const insertedId = r.ids?.[i];
+          if (g.assignDate && insertedId) {
+            await adminSetDailyEvent({ data: { date: g.assignDate, game: g.game, eventId: insertedId } });
+            assignments.push(`${g.game}→${g.assignDate}`);
+          }
+        }
       }
-      return results;
+      return { results, assignments };
     },
-    onSuccess: (results) => {
+    onSuccess: ({ results, assignments }) => {
       const summary = results.map((r) => `${r.table.replace("_events", "")}: ${r.count}`).join(", ");
-      setMsg(`Uvoženo — ${summary}`);
+      const assignMsg = assignments.length ? ` · dodeljeno: ${assignments.join(", ")}` : "";
+      setMsg(`Uvoženo — ${summary}${assignMsg}`);
       setDetected([]); setText("");
       onImported();
     },
@@ -130,7 +194,6 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
       }
     }
     if (all.length === 0) { setErr(errors.join("\n") || "Ni podatkov."); return; }
-    // Reuse parse via serialized form to run detection uniformly.
     const results: DetectedEvent[] = [];
     all.forEach((item, i) => {
       const r = detectAndNormalize(item);
@@ -147,7 +210,7 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
       <div>
         <h2 className="font-bold">Hitri uvoz uganke</h2>
         <p className="text-xs text-muted-foreground mt-1">
-          Naloži enega ali več <code>.json</code> fajlov (Povezave, Časovnica ali Vijuga). Tip igre se zazna avtomatsko.
+          Naloži enega ali več <code>.json</code> fajlov (Povezave, Časovnica, Vijuga ali Planinka). Če JSON vsebuje <code>date</code>, se event samodejno dodeli temu datumu.
         </p>
       </div>
 
@@ -175,8 +238,8 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
           <ul className="text-sm space-y-1 max-h-48 overflow-y-auto">
             {detected.map((d, i) => (
               <li key={i} className="flex items-center gap-2">
-                <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-bold uppercase">{d.table.replace("_events", "")}</span>
-                <span className="text-xs">{d.label}</span>
+                <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-bold uppercase">{d.game}</span>
+                <span className="text-xs">{d.label}{d.assignDate ? ` → ${d.assignDate}` : ""}</span>
               </li>
             ))}
           </ul>
