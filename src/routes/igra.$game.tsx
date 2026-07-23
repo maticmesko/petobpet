@@ -69,7 +69,7 @@ function GamePage() {
         totalMs: durationMs + penaltyMs,
         hintsUsed: input.hintsUsed,
         mistakes: input.mistakes,
-        percentileFaster: null,
+        percentileFaster: undefined,
         solvedCount: 0,
         earlyBird: false,
         praise: input.solved ? "Vaja dela mojstra! (rezultat ni shranjen)" : undefined,
