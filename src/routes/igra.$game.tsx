@@ -117,41 +117,31 @@ function GamePage() {
   }
 
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
-  if ((existingPlay?.solved || existingPlay?.gave_up) && !replaying) {
-    const totalMs = (existingPlay.duration_ms ?? 0) + (existingPlay.penalty_ms ?? 0);
-    const mins = Math.floor(totalMs / 60000);
-    const secs = Math.floor((totalMs % 60000) / 1000);
-    return (
-      <main className="min-h-screen bg-background flex items-center justify-center px-6">
-        <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-center">
-          <div className="text-4xl">{existingPlay.solved ? "✅" : "🔓"}</div>
-          <h1 className="mt-3 text-xl font-extrabold">
-            {existingPlay.solved ? `${game.name} je že rešena` : `${game.name} — rešitev razkrita`}
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {existingPlay.solved
-              ? `Danes si to uganko že rešil${existingPlay.duration_ms ? ` v ${mins}:${String(secs).padStart(2, "0")}` : ""}. Rezultat je shranjen — lahko pa jo poskusiš rešiti še enkrat za vajo.`
-              : "Rezultat za danes je že zabeležen. Lahko poskusiš rešiti uganko še enkrat za vajo."}
-          </p>
-          <div className="mt-5 flex flex-col gap-2">
-            <button
-              onClick={() => setReplaying(true)}
-              className="rounded-full px-4 py-2 text-sm font-bold text-white"
-              style={{ backgroundColor: `var(--${game.color})` }}
-            >
-              🔄 Poskusi znova
-            </button>
-            <Link
-              to="/"
-              className="rounded-full border border-border bg-card px-4 py-2 text-sm font-bold"
-            >
-              ← Nazaj domov
-            </Link>
-          </div>
+  const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
+  const solvedBannerMs = alreadyDone
+    ? (existingPlay!.duration_ms ?? 0) + (existingPlay!.penalty_ms ?? 0)
+    : 0;
+  const solvedBanner = alreadyDone && !replaying ? (
+    <div className="mx-auto mt-3 flex w-full max-w-md items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 text-xs">
+      <span className="text-lg">{existingPlay!.solved ? "✅" : "🔓"}</span>
+      <div className="flex-1 leading-tight">
+        <div className="font-bold text-foreground">
+          {existingPlay!.solved
+            ? `Že rešeno${existingPlay!.duration_ms ? ` · ${Math.floor(solvedBannerMs / 60000)}:${String(Math.floor((solvedBannerMs % 60000) / 1000)).padStart(2, "0")}` : ""}`
+            : "Rešitev razkrita"}
         </div>
-      </main>
-    );
-  }
+        <div className="text-muted-foreground">Rezultat je shranjen. Igraš za vajo.</div>
+      </div>
+      <button
+        onClick={() => setReplaying(true)}
+        className="rounded-full px-3 py-1.5 text-xs font-bold text-white"
+        style={{ backgroundColor: `var(--${game.color})` }}
+      >
+        Igraj znova
+      </button>
+    </div>
+  ) : null;
+
 
 
   const b = bundle.data;
