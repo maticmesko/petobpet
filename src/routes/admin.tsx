@@ -15,6 +15,7 @@ import { CalendarGrid } from "@/components/admin/CalendarGrid";
 import { PovezaveEditor } from "@/components/admin/PovezaveEditor";
 import { CasovnicaEditor } from "@/components/admin/CasovnicaEditor";
 import { VijugaEditor } from "@/components/admin/VijugaEditor";
+import { UniversalImporter } from "@/components/admin/UniversalImporter";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -353,9 +354,11 @@ const EV_LABEL: Record<EvTable, string> = {
 };
 
 function TabEventi() {
+  const qc = useQueryClient();
   const [table, setTable] = useState<EvTable>("povezave_events");
   return (
     <div className="space-y-4">
+      <UniversalImporter onImported={() => qc.invalidateQueries({ queryKey: ["ev"] })} />
       <div className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1 text-xs font-bold">
         {(Object.keys(EV_LABEL) as EvTable[]).map((k) => (
           <button key={k} onClick={() => setTable(k)}
