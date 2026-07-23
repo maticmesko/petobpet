@@ -260,6 +260,8 @@ export const adminDeleteDaily = createServerFn({ method: "POST" })
 const EVENT_TABLES = ["povezave_events","casovnica_events","vijuga_events"] as const;
 type EventTable = typeof EVENT_TABLES[number];
 
+type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
+
 export interface EventRow {
   id: string;
   created_at?: string;
@@ -267,10 +269,10 @@ export interface EventRow {
   name?: string;
   theme?: string;
   icon?: string;
-  groups?: unknown;
-  items?: unknown;
+  groups?: Json;
+  items?: Json;
   grid?: string[];
-  words?: unknown;
+  words?: Json;
 }
 
 export const adminListEvents = createServerFn({ method: "POST" })
