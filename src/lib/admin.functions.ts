@@ -250,7 +250,7 @@ export const adminGetDaily = createServerFn({ method: "POST" })
 
     const planData = planEv.data as unknown as { size: number; peak: string; checkpoints: PlanCk[]; solution: [number, number][] } | null;
     const zip = planData
-      ? { size: planData.size, peakName: planData.peak, points: planData.checkpoints, solution: planData.solution }
+      ? { size: planData.size, peak_name: planData.peak, points: planData.checkpoints, solution: planData.solution }
       : generatePlaninka(data.date);
 
     return {
