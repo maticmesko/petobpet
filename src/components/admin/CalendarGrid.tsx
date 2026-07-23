@@ -5,8 +5,10 @@ type Row = {
   povezave_event_id: string | null;
   casovnica_event_id: string | null;
   vijuga_event_id: string | null;
+  planinka_event_id: string | null;
   quote_id: string | null;
 };
+
 
 const MONTHS = ["Januar","Februar","Marec","April","Maj","Junij","Julij","Avgust","September","Oktober","November","December"];
 const WEEKDAYS = ["Pon","Tor","Sre","Čet","Pet","Sob","Ned"];
