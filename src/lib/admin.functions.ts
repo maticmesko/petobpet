@@ -403,10 +403,10 @@ export const adminAssignQuotes = createServerFn({ method: "POST" })
       const quoteId = pool[(doy - 1 + pool.length) % pool.length];
       const { data: row } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", dateStr).maybeSingle();
       if (row) {
-        const { error } = await sb.from("daily_puzzles").update({ quote_id: quoteId }).eq("puzzle_date", dateStr);
+        const { error } = await sb.from("daily_puzzles").update({ quote_id: quoteId } as never).eq("puzzle_date", dateStr);
         if (!error) updated++;
       } else {
-        const { error } = await sb.from("daily_puzzles").insert({ puzzle_date: dateStr, quote_id: quoteId });
+        const { error } = await sb.from("daily_puzzles").insert({ puzzle_date: dateStr, quote_id: quoteId } as never);
         if (!error) updated++;
       }
     }
