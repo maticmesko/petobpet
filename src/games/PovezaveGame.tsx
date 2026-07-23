@@ -179,11 +179,14 @@ export function PovezaveGame({
       >
         {sortedSolved.length > 0 && (
           <div className="space-y-1.5">
-            {sortedSolved.map((g) => (
+            {sortedSolved.map((g, i) => (
               <div
                 key={g.id}
-                className="rounded-xl px-3 py-2 text-center text-white"
-                style={{ backgroundColor: COLOR_MAP[g.color] ?? color }}
+                className="rounded-xl px-3 py-2 text-center text-white animate-[groupPop_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both] shadow-lg"
+                style={{
+                  backgroundColor: COLOR_MAP[g.color] ?? color,
+                  animationDelay: `${i * 0.08}s`,
+                }}
               >
                 <div className="text-[11px] font-extrabold uppercase tracking-wider">{g.theme}</div>
                 <div className="mt-0.5 text-xs font-semibold opacity-90">{g.words.join(" · ")}</div>
