@@ -175,7 +175,7 @@ export function PovezaveGame({
         hintsUsed={hintsUsed}
         onHint={useHint}
         onGiveUp={reveal}
-        instructions="Poišči štiri skupine po štiri besede s skupno temo. Nekatere besede so pasti — sodijo na videz v dve skupini."
+        instructions=""
       >
         {sortedSolved.length > 0 && (
           <div className="space-y-1.5">
