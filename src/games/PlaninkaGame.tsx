@@ -127,11 +127,19 @@ export function PlaninkaGame({
     if (cell !== null) tryExtend(cell);
   }
 
-  function useHint() {
+  async function useHint() {
     if (solved) return;
-    setRevealedSteps((s) => Math.min(s + Math.ceil(SIZE / 4), SIZE));
+    const next = Math.min(revealedSteps + 1, SIZE);
+    setRevealedSteps(next);
+    // Lock the path in to the revealed prefix
+    setPath(solutionFlat.slice(0, next));
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
+    if (next === SIZE) {
+      setSolved(true);
+      const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false });
+      setTimeout(() => setResult(r), 1800);
+    }
   }
 
   async function reveal() {
