@@ -279,7 +279,12 @@ export function VijugaGame({
               const isLocked = wi !== undefined;
               const col = isLocked ? WORD_COLORS[wi % WORD_COLORS.length] : null;
               const inDrag = drag.includes(i);
-              const isRev = revealedFirst.has(i) && !isLocked;
+              const revWi = Object.entries(revealCounts).find(([w, n]) => {
+                const idx = Number(w);
+                if (found.includes(idx)) return false;
+                return wordsFlat[idx]?.cells.slice(0, n).includes(i);
+              });
+              const isRev = !!revWi && !isLocked;
               return (
                 <div
                   key={i}
