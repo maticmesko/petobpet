@@ -136,7 +136,7 @@ export function CasovnicaGame({
       setSolved(true);
       setShowYears(true);
       const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false });
-      setResult(r);
+      setTimeout(() => setResult(r), 1800);
     } else {
       setMistakes((m) => m + 1);
       setShake(true);

@@ -8,7 +8,7 @@ import { GAMES } from "@/lib/game-config";
 import { GameCard } from "@/components/GameCard";
 import { StreakBadge } from "@/components/StreakBadge";
 import { CountdownTimer } from "@/components/CountdownTimer";
-import logoFull from "@/assets/logo-full.png";
+import logoIcon from "@/assets/logo-icon.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -62,7 +62,12 @@ function HomePage() {
     <main className="min-h-screen bg-background pb-24">
       <div className="mx-auto max-w-md px-4 pt-6">
         <header className="flex items-center justify-between">
-          <img src={logoFull} alt="Top5 ob 5" className="h-11 w-auto select-none" />
+          <div className="flex items-center gap-3">
+            <img src={logoIcon} alt="" className="h-16 w-16 select-none animate-scale-in" />
+            <h1 className="text-2xl font-black tracking-tight leading-none">
+              Top5<span className="text-muted-foreground/70">ob</span>5
+            </h1>
+          </div>
           <Link
             to="/statistika"
             className="rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
