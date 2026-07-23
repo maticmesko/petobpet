@@ -122,6 +122,7 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [detected, setDetected] = useState<DetectedEvent[]>([]);
+  const [autoAssign, setAutoAssign] = useState(true);
 
   const importMut = useMutation({
     mutationFn: async (items: DetectedEvent[]) => {
@@ -136,13 +137,16 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
         const rows = group.map((g) => g.row);
         const r = await adminBulkImportEvents({ data: { table, rows } });
         results.push({ table, count: r.count });
-        // Auto-assign each imported row that has a date — needs the returned ids.
         for (let i = 0; i < group.length; i++) {
           const g = group[i];
           const insertedId = r.ids?.[i];
-          if (g.assignDate && insertedId) {
+          if (!insertedId) continue;
+          if (g.assignDate) {
             await adminSetDailyEvent({ data: { date: g.assignDate, game: g.game, eventId: insertedId } });
             assignments.push(`${g.game}→${g.assignDate}`);
+          } else if (autoAssign) {
+            const res = await adminAutoAssignEvent({ data: { game: g.game, eventId: insertedId } });
+            if (res.ok && res.date) assignments.push(`${g.game}→${res.date}`);
           }
         }
       }
@@ -210,9 +214,14 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
       <div>
         <h2 className="font-bold">Hitri uvoz uganke</h2>
         <p className="text-xs text-muted-foreground mt-1">
-          Naloži enega ali več <code>.json</code> fajlov (Povezave, Časovnica, Vijuga ali Planinka). Če JSON vsebuje <code>date</code>, se event samodejno dodeli temu datumu.
+          Naloži <code>.json</code> fajle. Če je vklopljeno samodejno dodeljevanje, se vsak event dodeli prvemu prostemu prihajajočemu dnevu za svojo igro. Če JSON vsebuje <code>date</code>, se dodeli točno temu datumu.
         </p>
       </div>
+
+      <label className="flex items-center gap-2 text-xs">
+        <input type="checkbox" checked={autoAssign} onChange={(e) => setAutoAssign(e.target.checked)} />
+        <span>Samodejno dodeli naslednjim prostim dnem</span>
+      </label>
 
       <div className="flex flex-wrap items-center gap-2">
         <label className="rounded-full bg-primary text-primary-foreground px-4 py-2 text-xs font-bold cursor-pointer">
@@ -239,7 +248,7 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
             {detected.map((d, i) => (
               <li key={i} className="flex items-center gap-2">
                 <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-bold uppercase">{d.game}</span>
-                <span className="text-xs">{d.label}{d.assignDate ? ` → ${d.assignDate}` : ""}</span>
+                <span className="text-xs">{d.label}{d.assignDate ? ` → ${d.assignDate}` : autoAssign ? " → samodejno" : ""}</span>
               </li>
             ))}
           </ul>
