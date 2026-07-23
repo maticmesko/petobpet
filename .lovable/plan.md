@@ -1,59 +1,62 @@
-Uredimo admin panel tako, da bo dnevno urejanje edicij hitrejše in bolj vizualno. Trenutno je dodeljevanje eventov datumu skrito v spustnih menijih, ustvarjanje eventov gre samo prek JSON, in ni načina da event vidiš rešljivega pred dodelitvijo. Vse tri stvari popravimo — brez sprememb same igre in brez sprememb baze.
+# Dnevne uredniške misli
 
-## 1. Koledarski pregled (nov zavihek "Koledar")
+## Cilj
+Pred vsako uganko (samo prvič v dnevu) prikaži današnjo misel: `occasion` (majhno) + `note` (veliko), fade-in, dokler uporabnik ne tapne. V adminu podpri uvoz `.json` za 365 dni in urejanje posameznih dni.
 
-Zamenja levi seznam "60 dni" z bogatim koledarjem:
+## Podatkovni model
+Nova tabela `editorial_notes` (letno ponovljivo, ključ MM-DD):
+- `md` text primary key (format `MM-DD`)
+- `tag` text
+- `occasion` text
+- `note` text
+- `theme` text
+- `updated_at` timestamptz
 
-- 30-dnevna mreža (5×6), z možnostjo naprej/nazaj
-- Vsaka celica pokaže datum + 4 pikice statusa: 🟢 Povezave / 🟢 Časovnica / 🟢 Vijuga / 💬 Misel (siva pika = manjka, barvna = dodeljeno)
-- Klik na dan odpre desni panel z dodelitvijo eventov za ta dan (obstoječi `SinglePicker`-ji)
-- Iz desnega panela je za vsako igro klik "▶ Preizkusi" ki odpre `/admin/preview/$game?date=...`
-- Gumb "Kopiraj razpored → naslednji teden" (bulk: če je danes poln, ponovi izbor +7 dni)
+RLS: `SELECT` za `anon` + `authenticated` (javna vsebina). Pisanje samo prek admin server fn (service role). GRANT-i po pravilih.
 
-```text
-┌─ Julij 2026 ──────────────────── < today > ─┐
-│  Pon   Tor   Sre   Čet   Pet   Sob   Ned    │
-│  20    21    22    23◄   24    25    26     │
-│  🟢🟢🟢💬  🟢🟢⚪⚪  🟢⚪⚪⚪ ...           │
+Obstoječih `praise_lines` in `daily_puzzles.quote_id` se ne dotikamo (ostane za praise po zmagi).
+
+## Server funkcije (`src/lib/games.functions.ts`)
+- `getEditorialNote({ date })` → prebere row po `MM-DD` (public server client, anon SELECT). Vrne `{ occasion, note, tag, theme } | null`.
+
+## Admin (`src/lib/admin.functions.ts` + UI)
+- `adminImportEditorialNotes({ items })` — sprejme cel array iz uploadanega JSON-a, upsert po `md` (`date` polje "MM-DD").
+- `adminListEditorialNotes()` / `adminUpdateEditorialNote({ md, ... })` za urejanje.
+- Nov zavihek v `/admin`: "Misli" — uvoz `.json` (drag&drop), seznam vseh 365 vnosov, inline uredi `occasion` / `note` / `tag` / `theme`.
+
+## Prikaz pred uganko
+Nova komponenta `src/components/DailyNoteGate.tsx`:
+- Fetch današnje misli prek `useQuery(['editorial-note', date])`.
+- Fade-in overlay: majhen `tag`/`occasion` zgoraj (eyebrow), spodaj velik serif `note`. Diskretno "Tapni za začetek" na dnu.
+- Klik kjerkoli → zapre gate.
+- Prikaz samo prvič na dan za to uganko: localStorage ključ `top5:note-seen:${date}:${gameKey}` (nastavi ob zaprtju).
+- Če ni misli za ta dan → gate skip.
+
+Integracija v `src/routes/igra.$game.tsx`: pred `inner` render `<DailyNoteGate date={date} gameKey={gameKey}>{inner}</DailyNoteGate>`. `GameExplainer` (obstoječi first-visit) se prikaže po zaprtju misli.
+
+Če je uganka že rešena (`alreadyDone` in ne `replaying`), gate preskočimo — banner in uganka se prikažeta normalno.
+
+## Migracija
+```sql
+CREATE TABLE public.editorial_notes (
+  md text PRIMARY KEY CHECK (md ~ '^\d{2}-\d{2}$'),
+  tag text,
+  occasion text,
+  note text NOT NULL,
+  theme text,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT SELECT ON public.editorial_notes TO anon, authenticated;
+GRANT ALL ON public.editorial_notes TO service_role;
+ALTER TABLE public.editorial_notes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "public read notes" ON public.editorial_notes FOR SELECT TO anon, authenticated USING (true);
+CREATE TRIGGER touch_updated_at BEFORE UPDATE ON public.editorial_notes
+  FOR EACH ROW EXECUTE FUNCTION public.tg_touch_updated_at();
 ```
 
-## 2. Vizualni obrazci za evente (nadomesti surov JSON)
-
-V zavihku "Eventi" trenuten textarea z JSON zamenjamo z obrazci prilagojenimi igri (JSON textarea ostane skrit pod "napredno"):
-
-- **Povezave**: 4 skupine × 4 vhodna polja + izbirnik nivoja (rumena/zelena/modra/vijolična) + polje "ime skupine"
-- **Časovnica**: dinamičen seznam vrstic (dogodek, letnica, oznaka, dejstvo) + gumb "+ dogodek" in "🗑" ob vsaki vrstici; polje "tema" + emoji
-- **Vijuga**: gridovna komponenta N×M za mrežo črk (single-char inputi), pod njim seznam besed z gumbom "🖱 nariši pot" ki v `<svg>` overlay-u sledi kliku po celicah in shrani `path`
-
-Vsak obrazec ima:
-- Sprotno validacijo (rdeč obris + kratek opis manjka: "Skupina 'Reke' — vpiši še 2 besedi", "Letnica manjka pri 3. dogodku")
-- Gumb "Shrani" onemogočen dokler ni validno
-- Gumb "▶ Preizkusi kot današnji" (začasno dodeli današnjemu dnevu ali navigira na standalone predogled)
-
-## 3. Predogled brez dodelitve (rešitev "ni predogleda pred objavo")
-
-Trenutni `/admin/preview/$game?date=...` prebere iz baze. Razširimo tako, da lahko sprejme tudi event `id` v query stringu (`?eventId=...`) in ga v predogledu uporabi neposredno — ne glede na to, ali je dodeljen kateremu dnevu. Iz obrazca event editorja gre gumb "▶ Preizkusi" naravnost sem, brez shranjevanja/dodeljevanja.
-
-## Tehnične podrobnosti
-
-- **Nove komponente**:
-  - `src/components/admin/CalendarGrid.tsx` — mesečna mreža s statusnimi pikicami
-  - `src/components/admin/PovezaveEditor.tsx` — 4×4 obrazec
-  - `src/components/admin/CasovnicaEditor.tsx` — dinamičen seznam dogodkov
-  - `src/components/admin/VijugaEditor.tsx` — grid + pot risanje na svg overlay
-- **Server functions** (`src/lib/admin.functions.ts`):
-  - Razširimo `adminListCalendar` da vrne tudi seznam datumov v poljubnem obdobju (from/to namesto from/days), da lahko koledar naprej/nazaj lista brez novih endpointov
-  - Dodamo `adminGetEvent({ table, id })` za predogled po id-ju
-- **Route razširitev**:
-  - `src/routes/admin.preview.$game.tsx`: podpre `search.eventId` — če je podan, prebere event neposredno prek `adminGetEvent`
-- **`src/routes/admin.tsx`**:
-  - "Urnik" zavihek preimenujemo v "Koledar" in mu vgrajenimo novo `CalendarGrid` levo namesto seznama
-  - "Eventi" zavihek: `EventTable` še naprej lista evente, urejanje pa gre v modal z novimi vizualnimi obrazci (JSON textarea skrit pod "napredno")
-- **Ničesar ne spreminjamo v**: shemi baze, RLS, igralnih komponentah, generatorjih, `getDailyBundle`, auth.
-
-## Vrstni red implementacije
-
-1. `CalendarGrid` + razširitev `adminListCalendar` na from/to → prikaz v "Koledar" zavihku
-2. `adminGetEvent` + `admin.preview.$game.tsx` sprejme `eventId` search param
-3. Vizualni editorji za vse tri igre (Povezave → Časovnica → Vijuga), z gumbom "▶ Preizkusi" ki uporabi eventId route
-4. "Kopiraj razpored +7 dni" bulk akcija (mala QoL izboljšava)
+## Dela po korakih
+1. Migracija + tabela.
+2. Server fn `getEditorialNote` + admin fn (`import`, `list`, `update`).
+3. Admin UI zavihek "Misli" (uvoz + tabela + inline urejanje).
+4. Komponenta `DailyNoteGate` + integracija v `igra.$game.tsx`.
+5. Uvozim vaš `top5ob5_uredniske_note_365.json` v isti migraciji kot seed (365 vrstic).

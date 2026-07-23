@@ -8,6 +8,7 @@ import {
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
   adminListQuotes, adminUpsertQuote, adminDeleteQuote, adminBulkImportQuotes, adminAssignQuotes,
   adminAutoPlanAll,
+  adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
   type EventRow,
 } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "eventi" | "misli";
+type Tab = "pregled" | "urnik" | "eventi" | "misli" | "note";
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
@@ -56,10 +57,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
         </div>
         <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","urnik","eventi","misli"] as Tab[]).map((t) => (
+          {(["pregled","urnik","eventi","misli","note"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 rounded-full px-3 py-2 capitalize ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : "Pozitivne misli"}
+              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : t === "misli" ? "Pozitivne misli" : "Uredniške note"}
             </button>
           ))}
         </nav>
@@ -68,6 +69,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {tab === "urnik" && <TabUrnik />}
           {tab === "eventi" && <TabEventi />}
           {tab === "misli" && <TabMisli />}
+          {tab === "note" && <TabEditorialNotes />}
         </div>
       </div>
     </main>
@@ -732,6 +734,184 @@ Zaupaj procesu.
           className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-40">
           {pending ? "Uvažam…" : "Uvozi"}
         </button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================ UREDNIŠKE NOTE ============================ */
+type EditorialRow = { md: string; tag: string | null; occasion: string; note: string; theme: string | null };
+
+function TabEditorialNotes() {
+  const qc = useQueryClient();
+  const list = useQuery({ queryKey: ["editorial-notes"], queryFn: () => adminListEditorialNotes() });
+  const [editing, setEditing] = useState<EditorialRow | null>(null);
+  const [search, setSearch] = useState("");
+
+  const upsert = useMutation({
+    mutationFn: (row: EditorialRow) => adminUpsertEditorialNote({ data: { row } }),
+    onSuccess: () => { setEditing(null); qc.invalidateQueries({ queryKey: ["editorial-notes"] }); },
+  });
+  const del = useMutation({
+    mutationFn: (md: string) => adminDeleteEditorialNote({ data: { md } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["editorial-notes"] }),
+  });
+
+  const rows = (list.data ?? []) as EditorialRow[];
+  const filtered = rows.filter((r) =>
+    !search ||
+    r.occasion.toLowerCase().includes(search.toLowerCase()) ||
+    r.note.toLowerCase().includes(search.toLowerCase()) ||
+    r.md.includes(search),
+  );
+
+  return (
+    <div className="space-y-4">
+      <section className="rounded-2xl bg-card border border-border p-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 className="font-bold">Uredniške note dneva</h2>
+            <p className="text-xs text-muted-foreground">Ena misel na dan (MM-DD). Prikaže se pred vsako uganko. Letno se ponavlja.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className={`rounded-full px-3 py-1 text-xs font-bold ${rows.length >= 365 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+              {rows.length} / 366
+            </div>
+            <BulkEditorialImport onDone={() => qc.invalidateQueries({ queryKey: ["editorial-notes"] })} />
+            <button
+              onClick={() => setEditing({ md: "01-01", tag: null, occasion: "", note: "", theme: null })}
+              className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">
+              + Dodaj
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl bg-card border border-border p-4">
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Iskanje po datumu, priložnosti ali besedilu…"
+          className="w-full rounded border border-border bg-background px-2 py-1.5 text-sm" />
+        <div className="mt-3 max-h-[60vh] overflow-y-auto">
+          <ul className="divide-y divide-border text-sm">
+            {filtered.map((r) => (
+              <li key={r.md} className="py-2 flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                    <span className="font-mono font-bold text-foreground">{r.md}</span>
+                    {r.tag && <span className="rounded-full bg-muted px-2 py-0.5">{r.tag}</span>}
+                  </div>
+                  <div className="mt-0.5 font-bold">{r.occasion}</div>
+                  <div className="text-muted-foreground">{r.note}</div>
+                </div>
+                <div className="whitespace-nowrap">
+                  <button onClick={() => setEditing(r)} className="text-xs font-bold text-primary underline">Uredi</button>
+                  <button onClick={() => { if (confirm(`Izbrišem ${r.md}?`)) del.mutate(r.md); }} className="ml-2 text-xs text-red-600 underline">Izbriši</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {list.isLoading && <div className="p-3 text-xs text-muted-foreground">Nalagam…</div>}
+          {!list.isLoading && rows.length === 0 && <div className="p-3 text-xs text-muted-foreground">Še ni uredniških not. Uvozi JSON.</div>}
+        </div>
+      </section>
+
+      {editing && (
+        <EditorialEditor
+          row={editing}
+          onCancel={() => setEditing(null)}
+          onSave={(row) => upsert.mutate(row)}
+        />
+      )}
+    </div>
+  );
+}
+
+function EditorialEditor({ row, onCancel, onSave }: {
+  row: EditorialRow; onCancel: () => void; onSave: (row: EditorialRow) => void;
+}) {
+  const [r, setR] = useState(row);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-lg rounded-2xl bg-card p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="font-bold">Uredniška nota — {r.md}</h3>
+          <button onClick={onCancel} className="text-xs text-muted-foreground">Zapri</button>
+        </div>
+        <label className="block text-xs font-bold uppercase text-muted-foreground">Datum (MM-DD)
+          <input value={r.md} onChange={(e) => setR({ ...r, md: e.target.value })}
+            className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5 text-sm font-mono" />
+        </label>
+        <label className="block text-xs font-bold uppercase text-muted-foreground">Tag
+          <input value={r.tag ?? ""} onChange={(e) => setR({ ...r, tag: e.target.value || null })} placeholder="PRAZNIK / SEZONA / SVETOVNI DAN / OBLETNICA"
+            className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5 text-sm" />
+        </label>
+        <label className="block text-xs font-bold uppercase text-muted-foreground">Priložnost
+          <input value={r.occasion} onChange={(e) => setR({ ...r, occasion: e.target.value })}
+            className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5 text-sm" />
+        </label>
+        <label className="block text-xs font-bold uppercase text-muted-foreground">Besedilo
+          <textarea value={r.note} onChange={(e) => setR({ ...r, note: e.target.value })} rows={4}
+            className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5 text-sm" />
+        </label>
+        <label className="block text-xs font-bold uppercase text-muted-foreground">Tema
+          <input value={r.theme ?? ""} onChange={(e) => setR({ ...r, theme: e.target.value || null })}
+            className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5 text-sm" />
+        </label>
+        <div className="flex justify-end gap-2 pt-2">
+          <button onClick={onCancel} className="rounded-full border border-border px-4 py-2 text-sm">Prekliči</button>
+          <button
+            onClick={() => onSave(r)}
+            disabled={!r.md || !r.occasion.trim() || !r.note.trim()}
+            className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-40">
+            Shrani
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BulkEditorialImport({ onDone }: { onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const imp = useMutation({
+    mutationFn: (rows: Array<Record<string, unknown>>) => adminBulkImportEditorialNotes({ data: { rows } }),
+    onSuccess: (r) => { setMsg(`Uvoženih: ${r.count}`); onDone(); },
+    onError: (e: Error) => setErr(e.message),
+  });
+  if (!open) return (
+    <button onClick={() => setOpen(true)} className="rounded-full border border-border px-3 py-1.5 text-xs font-bold">
+      ⬆ Uvozi JSON
+    </button>
+  );
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="w-full max-w-2xl rounded-2xl bg-card p-5">
+        <div className="flex items-center justify-between">
+          <h3 className="font-bold">Uvoz uredniških not (365+)</h3>
+          <button onClick={() => setOpen(false)} className="text-xs text-muted-foreground">Zapri</button>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
+          JSON polje. Vsak vnos: <code className="text-[10px]">{`{"date":"MM-DD","tag":"…","occasion":"…","note":"…","theme":"…"}`}</code>
+        </p>
+        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder='[ {"date":"01-01", "occasion":"…", "note":"…"}, … ]'
+          className="mt-3 w-full h-72 rounded border border-border bg-background p-2 font-mono text-xs" />
+        {err && <div className="mt-2 text-xs text-red-600">{err}</div>}
+        {msg && <div className="mt-2 text-xs text-emerald-700">{msg}</div>}
+        <div className="mt-3 flex gap-2 justify-end">
+          <button onClick={() => setOpen(false)} className="rounded-full border border-border px-4 py-2 text-sm">Prekliči</button>
+          <button onClick={() => {
+            setErr(null); setMsg(null);
+            try {
+              const p = JSON.parse(text);
+              if (!Array.isArray(p)) throw new Error("Vnos mora biti JSON polje.");
+              imp.mutate(p);
+            } catch (e) { setErr(String(e)); }
+          }} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
+            {imp.isPending ? "Uvažam…" : "Uvozi"}
+          </button>
+        </div>
       </div>
     </div>
   );

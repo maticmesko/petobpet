@@ -771,3 +771,84 @@ export const adminAssignQuotes = createServerFn({ method: "POST" })
     }
     return { ok: true as const, updated, poolSize: pool.length };
   });
+
+/* ============================ UREDNIŠKE MISLI (365) ============================ */
+const mdSchema = z.string().regex(/^\d{2}-\d{2}$/);
+
+export const adminListEditorialNotes = createServerFn({ method: "GET" }).handler(async () => {
+  await requireAdmin();
+  const sb = await adm();
+  const { data } = await sb
+    .from("editorial_notes" as "praise_lines")
+    .select("*")
+    .order("md" as never, { ascending: true });
+  return (data ?? []) as unknown as Array<{ md: string; tag: string | null; occasion: string; note: string; theme: string | null }>;
+});
+
+export const adminUpsertEditorialNote = createServerFn({ method: "POST" })
+  .inputValidator((data: { row: { md: string; tag?: string | null; occasion: string; note: string; theme?: string | null } }) =>
+    z.object({
+      row: z.object({
+        md: mdSchema,
+        tag: z.string().nullable().optional(),
+        occasion: z.string().min(1),
+        note: z.string().min(1),
+        theme: z.string().nullable().optional(),
+      }),
+    }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const { error } = await sb.from("editorial_notes" as "praise_lines").upsert(data.row as never, { onConflict: "md" } as never);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const adminDeleteEditorialNote = createServerFn({ method: "POST" })
+  .inputValidator((data: { md: string }) => z.object({ md: mdSchema }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const { error } = await sb.from("editorial_notes" as "praise_lines").delete().eq("md" as never, data.md);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const adminBulkImportEditorialNotes = createServerFn({ method: "POST" })
+  .inputValidator((data: { rows: Array<Record<string, unknown>> }) =>
+    z.object({ rows: z.array(z.record(z.string(), z.unknown())).min(1).max(500) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const normalized: Array<{ md: string; tag: string | null; occasion: string; note: string; theme: string | null }> = [];
+    for (const raw of data.rows) {
+      const dateVal = String((raw.date ?? raw.md ?? "") as string).trim();
+      // accepts "MM-DD" or "YYYY-MM-DD"
+      let md = "";
+      if (/^\d{2}-\d{2}$/.test(dateVal)) md = dateVal;
+      else if (/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) md = dateVal.slice(5);
+      else continue;
+      const occasion = String((raw.occasion ?? raw.title ?? "") as string).trim();
+      const note = String((raw.note ?? raw.text ?? raw.quote ?? "") as string).trim();
+      if (!occasion || !note) continue;
+      normalized.push({
+        md,
+        occasion,
+        note,
+        tag: (raw.tag as string | null | undefined) ?? null,
+        theme: (raw.theme as string | null | undefined) ?? null,
+      });
+    }
+    if (normalized.length === 0) return { ok: false as const, count: 0 };
+    // chunked upsert to keep payload small
+    let count = 0;
+    for (let i = 0; i < normalized.length; i += 100) {
+      const chunk = normalized.slice(i, i + 100);
+      const { error } = await sb.from("editorial_notes" as "praise_lines").upsert(chunk as never, { onConflict: "md" } as never);
+      if (error) throw error;
+      count += chunk.length;
+    }
+    return { ok: true as const, count };
+  });

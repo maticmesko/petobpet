@@ -170,6 +170,33 @@ export type Database = {
           },
         ]
       }
+      editorial_notes: {
+        Row: {
+          md: string
+          note: string
+          occasion: string | null
+          tag: string | null
+          theme: string | null
+          updated_at: string
+        }
+        Insert: {
+          md: string
+          note: string
+          occasion?: string | null
+          tag?: string | null
+          theme?: string | null
+          updated_at?: string
+        }
+        Update: {
+          md?: string
+          note?: string
+          occasion?: string | null
+          tag?: string | null
+          theme?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       flux_boards: {
         Row: {
           created_at: string

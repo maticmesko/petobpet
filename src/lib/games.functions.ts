@@ -315,3 +315,19 @@ export const getDayStats = createServerFn({ method: "POST" })
     }
     return out;
   });
+
+/** Uredniška misel dneva — vrne { occasion, note } za dani datum (letno ponavljajoče po MM-DD). */
+export const getEditorialNote = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
+  .handler(async ({ data }) => {
+    const sb = await admin();
+    const md = data.date.slice(5); // MM-DD
+    const { data: row } = await sb
+      .from("editorial_notes" as "praise_lines")
+      .select("*")
+      .eq("md" as never, md)
+      .maybeSingle();
+    if (!row) return null;
+    const r = row as unknown as { md: string; tag: string | null; occasion: string; note: string; theme: string | null };
+    return { md: r.md, tag: r.tag, occasion: r.occasion, note: r.note, theme: r.theme };
+  });
