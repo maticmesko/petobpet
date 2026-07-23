@@ -53,6 +53,7 @@ function GamePage() {
     queryFn: () => getDailyBundle({ data: { playerId, date } }),
   });
 
+  const [replaying, setReplaying] = useState(false);
   async function handleSubmit(input: {
     solved: boolean;
     mistakes: number;
