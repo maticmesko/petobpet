@@ -42,7 +42,7 @@ export function VijugaGame({
   const [found, setFound] = useState<number[]>([]); // indices into words
   const [drag, setDrag] = useState<number[]>([]);   // path of flat cell indices
   const [flash, setFlash] = useState<"ok" | "bad" | null>(null);
-  const [revealedFirst, setRevealedFirst] = useState<Set<number>>(new Set());
+  const [revealCounts, setRevealCounts] = useState<Record<number, number>>({});
   const [gameOver, setGameOver] = useState(false);
   const [result, setResult] = useState<ResultInfo | null>(null);
 
