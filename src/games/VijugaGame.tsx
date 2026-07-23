@@ -69,8 +69,8 @@ export function VijugaGame({
   useEffect(() => { foundRef.current = found; }, [found]);
 
   const adjacent = (a: number, b: number) => {
-    const [r1, c1] = [Math.floor(a / N), a % N];
-    const [r2, c2] = [Math.floor(b / N), b % N];
+    const [r1, c1] = [Math.floor(a / COLS), a % COLS];
+    const [r2, c2] = [Math.floor(b / COLS), b % COLS];
     return Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) === 1;
   };
 
