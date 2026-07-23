@@ -156,16 +156,29 @@ export function VijugaGame({
     if (cell !== null) extend(cell);
   }
 
-  function useHint() {
+  async function useHint() {
     if (gameOver) return;
+    // Find first unfound word; reveal next letter (start at 2)
     const wi = wordsFlat.findIndex((_, i) => !found.includes(i));
     if (wi < 0) return;
-    const first = wordsFlat[wi].cells[0];
-    const next = new Set(revealedFirst);
-    next.add(first);
-    setRevealedFirst(next);
+    const w = wordsFlat[wi];
+    const cur = revealCounts[wi] ?? 0;
+    const next = Math.max(cur + 1, 2);
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
+    if (next >= w.cells.length) {
+      // Reveal complete → auto-find the word
+      setRevealCounts({ ...revealCounts, [wi]: 0 });
+      const nextFound = [...found, wi];
+      setFound(nextFound);
+      if (nextFound.length === wordsFlat.length) {
+        setGameOver(true);
+        const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false });
+        setTimeout(() => setResult(r), 1800);
+      }
+    } else {
+      setRevealCounts({ ...revealCounts, [wi]: next });
+    }
   }
 
   async function reveal() {
