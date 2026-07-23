@@ -100,7 +100,7 @@ export function PovezaveGame({
       if (nextSolved.length === groups.length) {
         setGameOver(true);
         const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false });
-        setResult(r);
+        setTimeout(() => setResult(r), 1600);
       }
       return;
     }
