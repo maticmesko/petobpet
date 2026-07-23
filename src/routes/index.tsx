@@ -46,11 +46,6 @@ function HomePage() {
     queryFn: () => getDayStats({ data: { date } }),
     refetchInterval: 60_000,
   });
-  const streak = useQuery({
-    queryKey: ["streak", playerId],
-    queryFn: () => getStreak({ data: { playerId } }),
-    enabled: Boolean(playerId),
-  });
 
   const plays = new Map<string, { solved: boolean; duration_ms: number | null; penalty_ms: number }>();
   if (bundle.data && bundle.data.ready) {
