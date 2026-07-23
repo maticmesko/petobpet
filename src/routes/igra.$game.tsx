@@ -102,8 +102,9 @@ function GamePage() {
     );
   }
 
+  const [replaying, setReplaying] = useState(false);
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
-  if (existingPlay?.solved || existingPlay?.gave_up) {
+  if ((existingPlay?.solved || existingPlay?.gave_up) && !replaying) {
     const totalMs = (existingPlay.duration_ms ?? 0) + (existingPlay.penalty_ms ?? 0);
     const mins = Math.floor(totalMs / 60000);
     const secs = Math.floor((totalMs % 60000) / 1000);
@@ -116,15 +117,24 @@ function GamePage() {
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {existingPlay.solved
-              ? `Danes si to uganko že rešil${existingPlay.duration_ms ? ` v ${mins}:${String(secs).padStart(2, "0")}` : ""}. Nova uganka pride jutri ob 5.00.`
-              : "Rezultat za danes je že zabeležen. Nova uganka pride jutri ob 5.00."}
+              ? `Danes si to uganko že rešil${existingPlay.duration_ms ? ` v ${mins}:${String(secs).padStart(2, "0")}` : ""}. Rezultat je shranjen — lahko pa jo poskusiš rešiti še enkrat za vajo.`
+              : "Rezultat za danes je že zabeležen. Lahko poskusiš rešiti uganko še enkrat za vajo."}
           </p>
-          <Link
-            to="/"
-            className="mt-5 inline-block rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
-          >
-            ← Nazaj domov
-          </Link>
+          <div className="mt-5 flex flex-col gap-2">
+            <button
+              onClick={() => setReplaying(true)}
+              className="rounded-full px-4 py-2 text-sm font-bold text-white"
+              style={{ backgroundColor: `var(--${game.color})` }}
+            >
+              🔄 Poskusi znova
+            </button>
+            <Link
+              to="/"
+              className="rounded-full border border-border bg-card px-4 py-2 text-sm font-bold"
+            >
+              ← Nazaj domov
+            </Link>
+          </div>
         </div>
       </main>
     );
