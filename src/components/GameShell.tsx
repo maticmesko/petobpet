@@ -80,10 +80,12 @@ export function GameShell({
 
         <header className="mt-3">
           <div className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color }}>
-            {game.name}
+            <span className="mr-1">{game.emoji}</span>{game.name}
           </div>
           {puzzleTitle && (
-            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight leading-tight">{puzzleTitle}</h1>
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight leading-tight animate-fade-in">
+              {puzzleTitle}
+            </h1>
           )}
         </header>
 
