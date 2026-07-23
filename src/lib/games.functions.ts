@@ -14,7 +14,7 @@ async function admin() {
 
 const LEVEL_TO_COLOR = ["yellow", "green", "blue", "purple"] as const;
 
-interface PovezaveEventGroup { level: number; name?: string; theme?: string; words: string[] }
+interface PovezaveEventGroup { level: number; name?: string; theme?: string; category?: string; title?: string; label?: string; topic?: string; kategorija?: string; words: string[] }
 interface CasovnicaEventItem { text: string; year: number; yearLabel?: string; fact?: string }
 interface VijugaEventWord { word: string; path: [number, number][] }
 
