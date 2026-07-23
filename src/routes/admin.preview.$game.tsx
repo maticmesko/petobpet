@@ -14,7 +14,24 @@ import type { ResultInfo } from "@/components/ResultModal";
 
 export const Route = createFileRoute("/admin/preview/$game")({
   validateSearch: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }),
-  head: () => ({ meta: [{ title: "Preview — Admin" }, { name: "robots", content: "noindex" }] }),
+  head: ({ params }) => {
+    const game = getGame(params.game);
+    const title = game ? `Predogled: ${game.name} — Top5 ob 5` : "Predogled uganke — Top5 ob 5";
+    const description = game
+      ? `Admin predogled igre ${game.name} pred objavo.`
+      : "Admin predogled dnevne uganke pred objavo.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
+        { name: "robots", content: "noindex" },
+      ],
+    };
+  },
   component: PreviewPage,
 });
 

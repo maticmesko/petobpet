@@ -12,6 +12,8 @@ export const Route = createFileRoute("/statistika")({
       { name: "description", content: "Tvoj napredek in dnevne statistike." },
       { property: "og:title", content: "Statistika — Top5 ob 5" },
       { property: "og:description", content: "Tvoj napredek pri dnevnih ugankah." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: StatsPage,

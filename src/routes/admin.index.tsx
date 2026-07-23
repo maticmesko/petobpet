@@ -21,8 +21,12 @@ import { UniversalImporter } from "@/components/admin/UniversalImporter";
 export const Route = createFileRoute("/admin/")({
   head: () => ({
     meta: [
-      { title: "Admin — Top5 ob 5" },
-      { name: "description", content: "Administracija dnevnih ugank." },
+      { title: "Admin nadzorna plošča — Top5 ob 5" },
+      { name: "description", content: "Urejanje dnevnih ugank, eventov, urnika in pozitivnih misli za Top5 ob 5." },
+      { property: "og:title", content: "Admin nadzorna plošča — Top5 ob 5" },
+      { property: "og:description", content: "Urejanje dnevnih ugank, eventov, urnika in pozitivnih misli za Top5 ob 5." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

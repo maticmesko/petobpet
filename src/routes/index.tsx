@@ -21,6 +21,8 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:title", content: "Top5 ob 5 — pet dnevnih miselnih ugank" },
       { property: "og:description", content: "Pet miselnih ugank v slovenščini, novih vsak dan ob 5. uri zjutraj. Enake za vse igralce." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: HomePage,
