@@ -427,9 +427,38 @@ const EV_LABEL: Record<EvTable, string> = {
 function TabEventi() {
   const qc = useQueryClient();
   const [table, setTable] = useState<EvTable>("povezave_events");
+  const autoPlan = useMutation({
+    mutationFn: () => adminAutoPlanAll(),
+    onSuccess: (r) => {
+      qc.invalidateQueries({ queryKey: ["admin-coverage"] });
+      qc.invalidateQueries({ queryKey: ["admin-calendar"] });
+      const parts = (Object.entries(r.result) as Array<[string, { assigned: number; lastDate: string | null }]>)
+        .filter(([, v]) => v.assigned > 0)
+        .map(([g, v]) => `${g}: +${v.assigned} (do ${v.lastDate ?? "—"})`);
+      alert(
+        parts.length
+          ? `Avtomatsko planirano:\n${parts.join("\n")}\n\nVse kompletno do: ${r.completeUntil ?? "—"}`
+          : "Ni novih ugank za planirati.",
+      );
+    },
+    onError: (e: Error) => alert(e.message),
+  });
   return (
     <div className="space-y-4">
       <UniversalImporter onImported={() => qc.invalidateQueries({ queryKey: ["ev"] })} />
+      <div className="rounded-2xl bg-card border border-border p-4 flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <div className="font-bold text-sm">🪄 Avtomatsko planiraj vse uganke</div>
+          <div className="text-xs text-muted-foreground">Vsak neuporabljen event se dodeli prvemu prostemu prihajajočemu dnevu za svojo igro — dokler ne zmanjka ugank.</div>
+        </div>
+        <button
+          onClick={() => { if (confirm("Razporedim vse neuporabljene uganke v prihodnost?")) autoPlan.mutate(); }}
+          disabled={autoPlan.isPending}
+          className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:opacity-40"
+        >
+          {autoPlan.isPending ? "Planiram…" : "Planiraj vse"}
+        </button>
+      </div>
       <div className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1 text-xs font-bold">
         {(Object.keys(EV_LABEL) as EvTable[]).map((k) => (
           <button key={k} onClick={() => setTable(k)}
@@ -442,6 +471,7 @@ function TabEventi() {
     </div>
   );
 }
+
 
 function emptyEvent(table: EvTable): Record<string, unknown> {
   switch (table) {
