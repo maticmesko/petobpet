@@ -498,8 +498,11 @@ function emptyEvent(table: EvTable): Record<string, unknown> {
         grid: ["ABCD","EFGH","IJKL","MNOP"],
         words: [{ word: "PRIMER", path: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]] }],
       };
+    case "planinka_events":
+      return { name: "Nova planinka", size: 7, peak: "Vrh", checkpoints: [], solution: [] };
   }
 }
+
 
 function eventSummary(table: EvTable, row: EventRow): string {
   switch (table) {
