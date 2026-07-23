@@ -1,6 +1,64 @@
+import { useEffect, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import type { GameMeta } from "@/lib/game-config";
 import { formatDuration } from "@/lib/time";
+
+function playSuccessSound() {
+  try {
+    const AC = (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext);
+    if (!AC) return;
+    const ctx = new AC();
+    const now = ctx.currentTime;
+    // Uplifting major triad arpeggio (C5, E5, G5, C6) + soft sparkle
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.value = f;
+      const t = now + i * 0.09;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.22, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.55);
+    });
+    // final shimmer
+    const o2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    o2.type = "sine";
+    o2.frequency.setValueAtTime(1568, now + 0.4);
+    o2.frequency.exponentialRampToValueAtTime(2637, now + 0.9);
+    g2.gain.setValueAtTime(0, now + 0.4);
+    g2.gain.linearRampToValueAtTime(0.14, now + 0.45);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+    o2.connect(g2).connect(ctx.destination);
+    o2.start(now + 0.4);
+    o2.stop(now + 1.1);
+    setTimeout(() => ctx.close().catch(() => {}), 1400);
+  } catch { /* ignore */ }
+}
+
+function playFailSound() {
+  try {
+    const AC = (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext);
+    if (!AC) return;
+    const ctx = new AC();
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(392, now);
+    o.frequency.exponentialRampToValueAtTime(196, now + 0.4);
+    g.gain.setValueAtTime(0.18, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+    o.connect(g).connect(ctx.destination);
+    o.start(now);
+    o.stop(now + 0.55);
+    setTimeout(() => ctx.close().catch(() => {}), 800);
+  } catch { /* ignore */ }
+}
 
 export interface ResultInfo {
   solved: boolean;
