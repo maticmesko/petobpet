@@ -26,47 +26,77 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
   const color = `var(--${game.color})`;
   const facts = buildFacts(result);
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-3xl bg-card p-6 shadow-2xl">
-        <div className="text-center">
-          <div className="text-4xl">{result.solved ? "✨" : "🌱"}</div>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight">
-            {result.solved ? "Rešeno" : result.gaveUp ? "Naslednjič lažje" : "Zaključeno"}
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 animate-fade-in backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-3xl bg-card p-6 shadow-2xl animate-scale-in relative overflow-hidden">
+        {result.solved && (
+          <div className="pointer-events-none absolute inset-0 opacity-30" aria-hidden>
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `radial-gradient(circle at 50% 0%, ${color} 0%, transparent 60%)`,
+              }}
+            />
+          </div>
+        )}
+
+        <div className="relative text-center">
+          <div className="text-6xl animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
+            {result.solved ? "🎉" : "🌱"}
+          </div>
+          <h2 className="mt-3 text-3xl font-black tracking-tight animate-fade-in" style={{ animationDelay: "0.15s", animationFillMode: "both" }}>
+            {result.solved ? "Bravo!" : result.gaveUp ? "Naslednjič lažje" : "Zaključeno"}
           </h2>
-          <div className="mt-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            {game.name} · {formatDuration(result.totalMs)}
+          <div className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground animate-fade-in" style={{ animationDelay: "0.25s", animationFillMode: "both" }}>
+            {game.emoji} {game.name}
           </div>
         </div>
 
         {result.solved && facts.length > 0 && (
-          <ul className="mt-5 space-y-2">
+          <ul className="relative mt-6 space-y-2.5">
             {facts.map((f, i) => (
-              <li key={i} className="flex items-start gap-3 rounded-xl bg-muted/60 px-3 py-2.5">
-                <span className="text-lg leading-none">{f.icon}</span>
+              <li
+                key={i}
+                className="flex items-start gap-3 rounded-2xl border border-border bg-gradient-to-br from-card to-muted/40 px-4 py-3 shadow-sm animate-[factSlide_0.55s_cubic-bezier(0.34,1.56,0.64,1)_both]"
+                style={{ animationDelay: `${0.4 + i * 0.18}s` }}
+              >
+                <span className="text-2xl leading-none">{f.icon}</span>
                 <div className="flex-1 text-sm leading-snug">
-                  <div className="font-bold">{f.title}</div>
-                  {f.body && <div className="text-xs text-muted-foreground">{f.body}</div>}
+                  <div className="font-black text-base">{f.title}</div>
+                  {f.body && <div className="mt-0.5 text-xs text-muted-foreground">{f.body}</div>}
                 </div>
               </li>
             ))}
           </ul>
         )}
 
-        <div className="mt-6 flex gap-2">
+        <div className="relative mt-6 flex gap-2 animate-fade-in" style={{ animationDelay: `${0.4 + facts.length * 0.18 + 0.1}s`, animationFillMode: "both" }}>
           <button
             onClick={onClose}
-            className="flex-1 rounded-full border border-border bg-card px-5 py-3 font-bold hover:bg-accent"
+            className="flex-1 rounded-full border border-border bg-card px-5 py-3 font-bold hover:bg-accent transition-colors"
           >
             Zapri
           </button>
           <Link
             to="/"
-            className="flex-1 rounded-full px-5 py-3 text-center font-bold text-white"
+            className="flex-1 rounded-full px-5 py-3 text-center font-bold text-white shadow-lg hover:scale-105 active:scale-95 transition-transform"
             style={{ backgroundColor: color }}
           >
             Naprej
           </Link>
         </div>
+
+        <style>{`
+          @keyframes popIn {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            60% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+          }
+          @keyframes factSlide {
+            0% { transform: translateX(-40px) scale(0.8); opacity: 0; }
+            60% { transform: translateX(4px) scale(1.03); opacity: 1; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+          }
+        `}</style>
       </div>
     </div>
   );
