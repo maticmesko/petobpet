@@ -4,13 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 import {
   adminLogin, adminLogout, adminStatus,
   adminOverview, adminCoverage, adminListCalendar,
-  adminGetDaily, adminSetDailyEvent, adminSetDailyQuote, adminDeleteDaily,
+  adminGetDaily, adminSetDailyEvent, adminSetDailyQuote, adminDeleteDaily, adminCopySchedule,
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
   adminListQuotes, adminUpsertQuote, adminDeleteQuote, adminBulkImportQuotes, adminAssignQuotes,
   type EventRow,
 } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 import { getPuzzleDate, formatDuration, formatDateSlovenian } from "@/lib/time";
+import { CalendarGrid } from "@/components/admin/CalendarGrid";
+import { PovezaveEditor } from "@/components/admin/PovezaveEditor";
+import { CasovnicaEditor } from "@/components/admin/CasovnicaEditor";
+import { VijugaEditor } from "@/components/admin/VijugaEditor";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -85,7 +89,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {(["pregled","urnik","eventi","misli"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 rounded-full px-3 py-2 capitalize ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {t === "pregled" ? "Pregled" : t === "urnik" ? "Urnik" : t === "eventi" ? "Eventi" : "Pozitivne misli"}
+              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : "Pozitivne misli"}
             </button>
           ))}
         </nav>
@@ -170,12 +174,23 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "ok
   );
 }
 
-/* ============================ URNIK ============================ */
+/* ============================ KOLEDAR ============================ */
 function TabUrnik() {
   const today = getPuzzleDate();
-  const [date, setDate] = useState(today);
   const qc = useQueryClient();
-  const calendar = useQuery({ queryKey: ["admin-calendar", today], queryFn: () => adminListCalendar({ data: { from: today, days: 60 } }) });
+  const [cursor, setCursor] = useState(today); // any date in the shown month
+  const [date, setDate] = useState(today);
+
+  // Fetch a broad calendar range covering the visible month + neighbors.
+  const calendar = useQuery({
+    queryKey: ["admin-calendar", cursor.slice(0, 7)],
+    queryFn: () => {
+      const c = new Date(cursor + "T00:00:00");
+      const from = new Date(c.getFullYear(), c.getMonth() - 1, 1);
+      const iso = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, "0")}-01`;
+      return adminListCalendar({ data: { from: iso, days: 100 } });
+    },
+  });
   const daily = useQuery({ queryKey: ["admin-daily", date], queryFn: () => adminGetDaily({ data: { date } }) });
 
   const povEvents = useQuery({ queryKey: ["ev","povezave_events"], queryFn: () => adminListEvents({ data: { table: "povezave_events" } }) });
@@ -183,18 +198,36 @@ function TabUrnik() {
   const vijEvents = useQuery({ queryKey: ["ev","vijuga_events"], queryFn: () => adminListEvents({ data: { table: "vijuga_events" } }) });
   const quotes = useQuery({ queryKey: ["quotes-list"], queryFn: () => adminListQuotes({ data: {} }) });
 
+  const invalidateAll = () => {
+    qc.invalidateQueries({ queryKey: ["admin-daily", date] });
+    qc.invalidateQueries({ queryKey: ["admin-calendar"] });
+    qc.invalidateQueries({ queryKey: ["admin-coverage"] });
+  };
+
   const setEvent = useMutation({
     mutationFn: (v: { game: "povezave"|"casovnica"|"vijuga"; eventId: string | null }) =>
       adminSetDailyEvent({ data: { date, game: v.game, eventId: v.eventId } }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-daily", date] }); qc.invalidateQueries({ queryKey: ["admin-calendar", today] }); qc.invalidateQueries({ queryKey: ["admin-coverage"] }); },
+    onSuccess: invalidateAll,
   });
   const setQuote = useMutation({
     mutationFn: (quoteId: string | null) => adminSetDailyQuote({ data: { date, quoteId } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-daily", date] }),
+    onSuccess: invalidateAll,
   });
   const del = useMutation({
     mutationFn: () => adminDeleteDaily({ data: { date } }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-daily", date] }); qc.invalidateQueries({ queryKey: ["admin-calendar", today] }); qc.invalidateQueries({ queryKey: ["admin-coverage"] }); },
+    onSuccess: invalidateAll,
+  });
+  const copyWeek = useMutation({
+    mutationFn: () => {
+      const base = new Date(date + "T00:00:00");
+      const targets = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(base); d.setDate(base.getDate() + i + 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      });
+      return adminCopySchedule({ data: { from: date, toDates: targets } });
+    },
+    onSuccess: (r) => { invalidateAll(); alert(`Kopirano: ${r.copied} dni, preskočeno: ${r.skipped}.`); },
+    onError: (e: Error) => alert(e.message),
   });
 
   const d = daily.data;
@@ -204,28 +237,34 @@ function TabUrnik() {
   const currentVij = daily_?.vijuga_event_id ?? null;
   const currentQuote = daily_?.quote_id ?? null;
 
+  const shiftMonth = (delta: number) => {
+    const c = new Date(cursor + "T00:00:00");
+    c.setMonth(c.getMonth() + delta);
+    setCursor(`${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, "0")}-01`);
+  };
+
   return (
-    <div className="grid md:grid-cols-[260px_1fr] gap-5">
-      <aside className="rounded-2xl bg-card border border-border p-3 max-h-[70vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-1">
-          <h3 className="font-bold text-sm">Naslednjih 60 dni</h3>
+    <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-5">
+      <div>
+        <CalendarGrid
+          cursor={cursor}
+          today={today}
+          selected={date}
+          rows={(calendar.data ?? []) as never}
+          onSelect={setDate}
+          onPrevMonth={() => shiftMonth(-1)}
+          onNextMonth={() => shiftMonth(1)}
+        />
+        <div className="mt-2 flex justify-between text-xs">
+          <button onClick={() => { setCursor(today); setDate(today); }} className="text-muted-foreground underline">Danes</button>
+          <button
+            onClick={() => { if (confirm(`Kopiram razpored ${date} v naslednjih 7 dni?`)) copyWeek.mutate(); }}
+            disabled={!d?.exists || copyWeek.isPending}
+            className="text-primary font-bold underline disabled:opacity-40">
+            📋 Kopiraj v naslednjih 7 dni
+          </button>
         </div>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
-          className="mt-2 w-full rounded border border-border bg-background px-2 py-1 text-xs" />
-        <div className="mt-2 space-y-0.5">
-          {(calendar.data ?? []).map((r) => {
-            const complete = r.povezave_event_id && r.casovnica_event_id && r.vijuga_event_id;
-            return (
-              <button key={r.puzzle_date} onClick={() => setDate(r.puzzle_date)}
-                className={`w-full text-left rounded px-2 py-1.5 text-xs flex items-center justify-between ${date===r.puzzle_date ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
-                <span>{r.puzzle_date}</span>
-                <span>{complete ? "✓" : "!"}{r.quote_id ? "💬" : ""}</span>
-              </button>
-            );
-          })}
-          {(calendar.data ?? []).length === 0 && <div className="text-xs text-muted-foreground p-2">Ni prihajajočih.</div>}
-        </div>
-      </aside>
+      </div>
 
       <section className="rounded-2xl bg-card border border-border p-4 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
@@ -433,29 +472,9 @@ function EventEditor({ table, row, onCancel, onSave }: {
   table: EvTable; row: Record<string, unknown>;
   onCancel: () => void; onSave: (row: Record<string, unknown>) => void;
 }) {
-  const [text, setText] = useState(() => JSON.stringify(row, null, 2));
-  const [err, setErr] = useState<string | null>(null);
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-2xl rounded-2xl bg-card p-5">
-        <div className="flex items-center justify-between">
-          <h3 className="font-bold">{row.id ? "Uredi event" : "Nov event"} — {EV_LABEL[table]}</h3>
-          <button onClick={onCancel} className="text-xs text-muted-foreground">Zapri</button>
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">Uredi kot JSON.</p>
-        <textarea value={text} onChange={(e) => setText(e.target.value)}
-          className="mt-3 w-full h-96 rounded border border-border bg-background p-2 font-mono text-xs" />
-        {err && <div className="mt-2 text-xs text-red-600">{err}</div>}
-        <div className="mt-3 flex gap-2 justify-end">
-          <button onClick={onCancel} className="rounded-full border border-border px-4 py-2 text-sm">Prekliči</button>
-          <button onClick={() => {
-            try { const p = JSON.parse(text); setErr(null); onSave(p); }
-            catch (e) { setErr(String(e)); }
-          }} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Shrani</button>
-        </div>
-      </div>
-    </div>
-  );
+  if (table === "povezave_events") return <PovezaveEditor initial={row} onSave={onSave} onCancel={onCancel} />;
+  if (table === "casovnica_events") return <CasovnicaEditor initial={row} onSave={onSave} onCancel={onCancel} />;
+  return <VijugaEditor initial={row} onSave={onSave} onCancel={onCancel} />;
 }
 
 function BulkImportBtn({ table, onImported }: { table: EvTable; onImported: () => void }) {

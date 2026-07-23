@@ -303,6 +303,38 @@ export const adminDeleteDaily = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Copy a day's event/quote assignments to a range of future dates (skips days that already have any assignment). */
+export const adminCopySchedule = createServerFn({ method: "POST" })
+  .inputValidator((data: { from: string; toDates: string[]; overwrite?: boolean }) =>
+    z.object({
+      from: dateSchema,
+      toDates: z.array(dateSchema).min(1).max(60),
+      overwrite: z.boolean().optional(),
+    }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const { data: src } = await sb.from("daily_puzzles").select("*").eq("puzzle_date", data.from).maybeSingle();
+    if (!src) throw new Error("Izvorni dan nima zapisa.");
+    let copied = 0, skipped = 0;
+    for (const d of data.toDates) {
+      if (d === data.from) continue;
+      const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", d).maybeSingle();
+      if (existing && !data.overwrite) { skipped++; continue; }
+      const payload = {
+        puzzle_date: d,
+        povezave_event_id: src.povezave_event_id,
+        casovnica_event_id: src.casovnica_event_id,
+        vijuga_event_id: src.vijuga_event_id,
+        quote_id: src.quote_id,
+      };
+      if (existing) await sb.from("daily_puzzles").update(payload as never).eq("puzzle_date", d);
+      else await sb.from("daily_puzzles").insert(payload as never);
+      copied++;
+    }
+    return { copied, skipped };
+  });
+
 /* ============================ EVENTS CRUD ============================ */
 const EVENT_TABLES = ["povezave_events","casovnica_events","vijuga_events"] as const;
 type EventTable = typeof EVENT_TABLES[number];
