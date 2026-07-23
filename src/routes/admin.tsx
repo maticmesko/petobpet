@@ -417,12 +417,14 @@ function SinglePicker({ value, options, onChange, allowNull }: {
 }
 
 /* ============================ EVENTI ============================ */
-type EvTable = "povezave_events" | "casovnica_events" | "vijuga_events";
+type EvTable = "povezave_events" | "casovnica_events" | "vijuga_events" | "planinka_events";
 const EV_LABEL: Record<EvTable, string> = {
-  povezave_events: "Povezave — eventi",
-  casovnica_events: "Časovnica — eventi",
-  vijuga_events: "Vijuga — eventi",
+  povezave_events: "Povezave",
+  casovnica_events: "Časovnica",
+  vijuga_events: "Vijuga",
+  planinka_events: "Planinka",
 };
+
 
 function TabEventi() {
   const qc = useQueryClient();
