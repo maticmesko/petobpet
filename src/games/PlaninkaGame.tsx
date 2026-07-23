@@ -88,7 +88,7 @@ export function PlaninkaGame({
       if (checkArr[np[np.length - 1]] === maxChk) {
         setSolved(true);
         const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false });
-        setResult(r);
+        setTimeout(() => setResult(r), 1800);
       } else {
         setMistakes((m) => m + 1);
       }
