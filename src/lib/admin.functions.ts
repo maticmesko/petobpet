@@ -314,7 +314,7 @@ export const adminAutoAssignEvent = createServerFn({ method: "POST" })
     // Fetch 120 days ahead
     const { data: rows } = await sb
       .from("daily_puzzles")
-      .select(`puzzle_date, ${col}`)
+      .select("*")
       .gte("puzzle_date", todayStr)
       .order("puzzle_date", { ascending: true })
       .limit(200);
