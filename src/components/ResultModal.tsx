@@ -200,6 +200,10 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
             60% { transform: translateX(4px) scale(1.03); opacity: 1; }
             100% { transform: translateX(0) scale(1); opacity: 1; }
           }
+          @keyframes confettiFall {
+            0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate3d(var(--drift, 0), 110vh, 0) rotate(720deg); opacity: 0.9; }
+          }
         `}</style>
       </div>
     </div>
