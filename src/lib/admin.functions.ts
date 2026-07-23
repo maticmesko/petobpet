@@ -204,11 +204,13 @@ export const adminGetDaily = createServerFn({ method: "POST" })
     const povId = (daily?.povezave_event_id as string | null) ?? null;
     const casId = (daily?.casovnica_event_id as string | null) ?? null;
     const vijId = (daily?.vijuga_event_id as string | null) ?? null;
+    const planId = ((daily as unknown as { planinka_event_id?: string | null })?.planinka_event_id) ?? null;
 
-    const [povEv, casEv, vijEv, quote] = await Promise.all([
+    const [povEv, casEv, vijEv, planEv, quote] = await Promise.all([
       povId ? sb.from("povezave_events").select("*").eq("id", povId).maybeSingle() : Promise.resolve({ data: null }),
       casId ? sb.from("casovnica_events").select("*").eq("id", casId).maybeSingle() : Promise.resolve({ data: null }),
       vijId ? sb.from("vijuga_events").select("*").eq("id", vijId).maybeSingle() : Promise.resolve({ data: null }),
+      planId ? sb.from("planinka_events" as "povezave_events").select("*").eq("id", planId).maybeSingle() : Promise.resolve({ data: null }),
       daily?.quote_id
         ? sb.from("praise_lines").select("*").eq("id", daily.quote_id as string).maybeSingle()
         : Promise.resolve({ data: null }),
@@ -218,6 +220,7 @@ export const adminGetDaily = createServerFn({ method: "POST" })
     interface PovG { level: number; name: string; words: string[] }
     interface CasIt { text: string; year: number; yearLabel?: string; fact?: string }
     interface VijW { word: string; path: [number, number][] }
+    interface PlanCk { n: number; r: number; c: number }
 
     const povezave = povEv.data
       ? (povEv.data.groups as unknown as PovG[]).map((g, i) => ({
@@ -245,13 +248,18 @@ export const adminGetDaily = createServerFn({ method: "POST" })
         }
       : null;
 
+    const planData = planEv.data as unknown as { size: number; peak: string; checkpoints: PlanCk[]; solution: [number, number][] } | null;
+    const zip = planData
+      ? { size: planData.size, peakName: planData.peak, points: planData.checkpoints, solution: planData.solution }
+      : generatePlaninka(data.date);
+
     return {
       date: data.date,
       exists: Boolean(daily),
       daily: daily ?? null,
       povezave, casovnica, wend,
       flux: generateFlux(data.date),
-      zip: generatePlaninka(data.date),
+      zip,
       quote: quote.data,
     };
   });
