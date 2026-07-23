@@ -62,7 +62,7 @@ function GamePage() {
   }): Promise<ResultInfo> {
     const durationMs = Date.now() - startedAt;
     const penaltyMs = input.hintsUsed * 30_000;
-    if (replaying) {
+    if (replaying || alreadyDoneRef.current) {
       return {
         solved: input.solved,
         gaveUp: input.gaveUp,
