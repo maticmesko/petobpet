@@ -103,7 +103,6 @@ function GamePage() {
     );
   }
 
-  const [replaying, setReplaying] = useState(false);
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
   if ((existingPlay?.solved || existingPlay?.gave_up) && !replaying) {
     const totalMs = (existingPlay.duration_ms ?? 0) + (existingPlay.penalty_ms ?? 0);
