@@ -8,42 +8,38 @@ type State =
   | { kind: "done"; totalMs: number };
 
 export function GameCard({ game, state, playersToday }: { game: GameMeta; state: State; playersToday?: number }) {
-  const color = game.color;
   const done = state.kind === "done";
+  const inProg = state.kind === "inProgress";
   return (
     <Link
       to="/igra/$game"
       params={{ game: game.key }}
-      className={`flex items-center gap-3 rounded-2xl bg-card border border-border px-3 py-3 active:scale-[0.99] transition-transform ${done ? "opacity-70" : ""}`}
+      className="group flex items-center gap-4 py-4 active:opacity-70 transition-opacity"
     >
       <div
-        className="size-11 shrink-0 rounded-xl grid place-items-center text-lg"
-        style={{ backgroundColor: `var(--${color}-soft)`, color: `var(--${color})` }}
-      >
-        <span aria-hidden>{game.emoji}</span>
-      </div>
+        className="w-1 self-stretch shrink-0"
+        style={{ backgroundColor: `var(--${game.color})` }}
+        aria-hidden
+      />
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <h3 className="font-bold truncate">{game.name}</h3>
-          {done && (
-            <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">✓ rešeno</span>
-          )}
+        <div className="eyebrow text-muted-foreground">
+          Igra №{["povezave", "casovnica", "vijuga", "flux", "planinka"].indexOf(game.key) + 1}
+          {done && <span className="ml-2 text-foreground">· Rešeno</span>}
+          {inProg && <span className="ml-2 text-foreground">· V teku</span>}
         </div>
-        <p className="text-[11px] text-muted-foreground truncate">
+        <h3 className="font-serif text-2xl font-bold tracking-tight leading-tight mt-0.5">
+          {game.name}
+        </h3>
+        <p className="mt-1 text-[13px] text-muted-foreground leading-snug">
           {done && state.kind === "done"
             ? `Tvoj čas: ${formatDuration(state.totalMs)}`
-            : `${playersToday ?? 0} rešilo${state.kind === "inProgress" ? " · v teku" : ""}`}
+            : `${playersToday ?? 0} rešitev danes`}
         </p>
       </div>
-      <div
-        className="rounded-full px-4 py-2 text-xs font-bold"
-        style={
-          done
-            ? { color: `var(--${color})`, border: `1px solid var(--${color})` }
-            : { backgroundColor: `var(--${color})`, color: "white" }
-        }
-      >
-        {done ? "Poglej" : state.kind === "inProgress" ? "Nadaljuj" : "Reši"}
+      <div className="shrink-0 self-center">
+        <span className="eyebrow border-b border-foreground pb-0.5 group-hover:opacity-60">
+          {done ? "Poglej →" : inProg ? "Nadaljuj →" : "Reši →"}
+        </span>
       </div>
     </Link>
   );
