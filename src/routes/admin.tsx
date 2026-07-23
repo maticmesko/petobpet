@@ -512,6 +512,10 @@ function eventSummary(table: EvTable, row: EventRow): string {
       return `${row.icon ?? "📅"} ${row.theme ?? "(brez teme)"} · ${(row.items as unknown as unknown[] | undefined)?.length ?? 0} dogodkov`;
     case "vijuga_events":
       return `${row.icon ?? "〰️"} ${row.theme ?? "(brez teme)"} · ${(row.grid ?? []).length} vrstic × ${(row.words as unknown as unknown[] | undefined)?.length ?? 0} besed`;
+    case "planinka_events": {
+      const r = row as unknown as { peak?: string; size?: number; checkpoints?: unknown[] };
+      return `⛰️ ${r.peak ?? "(brez vrha)"} · ${r.size ?? "?"}×${r.size ?? "?"} · ${r.checkpoints?.length ?? 0} točk`;
+    }
   }
 }
 
@@ -521,6 +525,7 @@ function sampleImport(table: EvTable): string {
       return `[{"name":"Test","groups":[{"level":0,"name":"Vetrovi","words":["BURJA","JUGO","MAESTRAL","TRAMONTANA"]},{"level":1,"name":"Reke","words":["SAVA","DRAVA","SOČA","KRKA"]},{"level":2,"name":"Vrhovi","words":["TRIGLAV","STOL","KRN","PECA"]},{"level":3,"name":"Jezera","words":["BLED","BOHINJ","CERKNICA","VELENJE"]}]}]`;
     case "casovnica_events":
       return `[{"theme":"Slovenska zgodovina","icon":"🇸🇮","items":[{"text":"Zdravljica","year":1844,"yearLabel":"1844","fact":"..."}, ...]}]`;
+
     case "vijuga_events":
       return `[{"theme":"Živali","icon":"🦌","grid":["MEDVED","OLKALI","..."],"words":[{"word":"MEDVED","path":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]]}, ...]}]`;
   }
