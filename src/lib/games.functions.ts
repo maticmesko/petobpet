@@ -32,20 +32,19 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error) throw error;
 
-    // FLUX + Planinka are always generated deterministically from the date.
+    // FLUX is always generated. Planinka can be event-based or generated fallback.
     const flux = generateFlux(data.date);
-    const zip = generatePlaninka(data.date);
 
-    // If day has no scheduled events, the day still runs with just flux + planinka.
-    // But we require all three "content" events to be present for a fully ready day.
     const povId = (daily?.povezave_event_id as string | null) ?? null;
     const casId = (daily?.casovnica_event_id as string | null) ?? null;
     const vijId = (daily?.vijuga_event_id as string | null) ?? null;
+    const planId = ((daily as unknown as { planinka_event_id?: string | null })?.planinka_event_id) ?? null;
 
-    const [povEv, casEv, vijEv, quote] = await Promise.all([
+    const [povEv, casEv, vijEv, planEv, quote] = await Promise.all([
       povId ? sb.from("povezave_events").select("*").eq("id", povId).maybeSingle() : Promise.resolve({ data: null }),
       casId ? sb.from("casovnica_events").select("*").eq("id", casId).maybeSingle() : Promise.resolve({ data: null }),
       vijId ? sb.from("vijuga_events").select("*").eq("id", vijId).maybeSingle() : Promise.resolve({ data: null }),
+      planId ? sb.from("planinka_events" as "povezave_events").select("*").eq("id", planId).maybeSingle() : Promise.resolve({ data: null }),
       daily?.quote_id
         ? sb.from("praise_lines").select("*").eq("id", daily.quote_id as string).maybeSingle()
         : Promise.resolve({ data: null }),
@@ -73,6 +72,12 @@ export const getDailyBundle = createServerFn({ method: "POST" })
     }));
 
     const wend = { theme: vijSrc.theme, grid: vijSrc.grid, words: vijSrc.words };
+
+    const planData = planEv.data as unknown as { size: number; peak: string; checkpoints: Array<{ n: number; r: number; c: number }>; solution: [number, number][] } | null;
+    const zip = planData
+      ? { size: planData.size, peak_name: planData.peak, points: planData.checkpoints, solution: planData.solution }
+      : generatePlaninka(data.date);
+
 
     // Zdaj je dan vedno pripravljen (FLUX+Planinka generirano, ostalo default fallback).
     const ready = true;
