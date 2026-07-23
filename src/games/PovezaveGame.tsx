@@ -117,16 +117,6 @@ export function PovezaveGame({
     if (best === 3) setMessage({ text: "Ena beseda ni prava!", tone: "warn" });
     else setMessage({ text: "Ni pravilno.", tone: "bad" });
 
-    if (nm >= MAX_MISTAKES) {
-      // reveal all remaining
-      const rest = groups.filter((g) => !solvedIds.includes(g.id));
-      setSolvedIds([...solvedIds, ...rest.map((g) => g.id)]);
-      setTiles([]);
-      setGameOver(true);
-      setMessage({ text: "Uganka ostaja nerešena.", tone: "bad" });
-      const r = await onSubmit({ solved: false, mistakes: nm, hintsUsed, gaveUp: false });
-      setResult(r);
-    }
     setSelected([]);
     setLocked(false);
   }, [selected, locked, gameOver, groups, solvedIds, mistakes, hintsUsed, onSubmit]);
