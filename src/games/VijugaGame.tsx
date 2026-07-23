@@ -42,7 +42,7 @@ export function VijugaGame({
   const [found, setFound] = useState<number[]>([]); // indices into words
   const [drag, setDrag] = useState<number[]>([]);   // path of flat cell indices
   const [flash, setFlash] = useState<"ok" | "bad" | null>(null);
-  const [revealedFirst, setRevealedFirst] = useState<Set<number>>(new Set());
+  const [revealCounts, setRevealCounts] = useState<Record<number, number>>({});
   const [gameOver, setGameOver] = useState(false);
   const [result, setResult] = useState<ResultInfo | null>(null);
 
@@ -156,16 +156,29 @@ export function VijugaGame({
     if (cell !== null) extend(cell);
   }
 
-  function useHint() {
+  async function useHint() {
     if (gameOver) return;
+    // Find first unfound word; reveal next letter (start at 2)
     const wi = wordsFlat.findIndex((_, i) => !found.includes(i));
     if (wi < 0) return;
-    const first = wordsFlat[wi].cells[0];
-    const next = new Set(revealedFirst);
-    next.add(first);
-    setRevealedFirst(next);
+    const w = wordsFlat[wi];
+    const cur = revealCounts[wi] ?? 0;
+    const next = Math.max(cur + 1, 2);
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
+    if (next >= w.cells.length) {
+      // Reveal complete → auto-find the word
+      setRevealCounts({ ...revealCounts, [wi]: 0 });
+      const nextFound = [...found, wi];
+      setFound(nextFound);
+      if (nextFound.length === wordsFlat.length) {
+        setGameOver(true);
+        const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false });
+        setTimeout(() => setResult(r), 1800);
+      }
+    } else {
+      setRevealCounts({ ...revealCounts, [wi]: next });
+    }
   }
 
   async function reveal() {
@@ -266,7 +279,12 @@ export function VijugaGame({
               const isLocked = wi !== undefined;
               const col = isLocked ? WORD_COLORS[wi % WORD_COLORS.length] : null;
               const inDrag = drag.includes(i);
-              const isRev = revealedFirst.has(i) && !isLocked;
+              const revWi = Object.entries(revealCounts).find(([w, n]) => {
+                const idx = Number(w);
+                if (found.includes(idx)) return false;
+                return wordsFlat[idx]?.cells.slice(0, n).includes(i);
+              });
+              const isRev = !!revWi && !isLocked;
               return (
                 <div
                   key={i}

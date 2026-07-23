@@ -121,14 +121,40 @@ export function PovezaveGame({
     setLocked(false);
   }, [selected, locked, gameOver, groups, solvedIds, mistakes, hintsUsed, onSubmit]);
 
-  function useHint() {
-    if (gameOver) return;
-    const g = groups.find((gg) => !solvedIds.includes(gg.id));
+  async function useHint() {
+    if (gameOver || locked) return;
+    // Pick current group: easiest color first among unsolved
+    const unsolved = groups
+      .filter((g) => !solvedIds.includes(g.id))
+      .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
+    const g = unsolved[0];
     if (!g) return;
-    const w = g.words.find((ww) => !revealed.includes(ww)) ?? g.words[0];
-    setRevealed((r) => [...r, w]);
+    const w = g.words.find((ww) => !revealed.includes(ww));
+    if (!w) return;
+    const nextRevealed = [...revealed, w];
+    setRevealed(nextRevealed);
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
+
+    // If all 4 words of this group are revealed → auto-solve the group
+    const allRevealed = g.words.every((ww) => nextRevealed.includes(ww));
+    if (allRevealed) {
+      setLocked(true);
+      setPopId(g.id);
+      await new Promise((r) => setTimeout(r, 400));
+      const nextSolved = [...solvedIds, g.id];
+      setSolvedIds(nextSolved);
+      setTiles((t) => t.filter((ww) => !g.words.includes(ww)));
+      setRevealed((r) => r.filter((ww) => !g.words.includes(ww)));
+      setSelected((s) => s.filter((ww) => !g.words.includes(ww)));
+      setPopId(null);
+      setLocked(false);
+      if (nextSolved.length === groups.length) {
+        setGameOver(true);
+        const res = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false });
+        setTimeout(() => setResult(res), 1600);
+      }
+    }
   }
 
   async function reveal() {
