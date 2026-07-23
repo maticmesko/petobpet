@@ -62,6 +62,19 @@ function GamePage() {
   }): Promise<ResultInfo> {
     const durationMs = Date.now() - startedAt;
     const penaltyMs = input.hintsUsed * 30_000;
+    if (replaying) {
+      return {
+        solved: input.solved,
+        gaveUp: input.gaveUp,
+        totalMs: durationMs + penaltyMs,
+        hintsUsed: input.hintsUsed,
+        mistakes: input.mistakes,
+        percentileFaster: null,
+        solvedCount: 0,
+        earlyBird: false,
+        praise: input.solved ? "Vaja dela mojstra! (rezultat ni shranjen)" : undefined,
+      };
+    }
     const res = await submitPlay({
       data: {
         playerId,
