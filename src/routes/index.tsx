@@ -8,7 +8,7 @@ import { GAMES } from "@/lib/game-config";
 import { GameCard } from "@/components/GameCard";
 import { StreakBadge } from "@/components/StreakBadge";
 import { CountdownTimer } from "@/components/CountdownTimer";
-import logoIcon from "@/assets/logo-icon.png";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -62,42 +62,50 @@ function HomePage() {
 
   return (
     <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-md px-4 pt-6">
-        <header className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src={logoIcon} alt="" className="h-16 w-16 select-none animate-scale-in" />
-            <h1 className="text-2xl font-black tracking-tight leading-none">
-              Top5<span className="text-muted-foreground/70">ob</span>5
-            </h1>
-          </div>
-          <Link
-            to="/statistika"
-            className="rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
-          >
+      <div className="mx-auto max-w-md px-5 pt-6">
+        {/* Top utility bar */}
+        <div className="flex items-center justify-between eyebrow text-muted-foreground">
+          <span>{formatDateSlovenian(date)}</span>
+          <Link to="/statistika" className="hover:text-foreground">
             Statistika
           </Link>
+        </div>
+
+        {/* Masthead */}
+        <header className="mt-3 border-t border-b border-foreground py-4 text-center">
+          <h1 className="font-serif text-5xl font-black tracking-tight leading-[0.95]">
+            Top5<span className="italic font-normal">ob</span>5
+          </h1>
+          <p className="mt-2 eyebrow text-muted-foreground">
+            Pet miselnih ugank · Uganka №{puzzleNumber(date)}
+          </p>
         </header>
 
-        <div className="mt-5 flex items-baseline justify-between">
+        {/* Meta strip */}
+        <div className="mt-4 flex items-baseline justify-between text-xs">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-              {formatDateSlovenian(date)}
-            </div>
-            <div className="mt-0.5 text-xs text-muted-foreground">Uganka #{puzzleNumber(date)}</div>
-          </div>
-          <div className="text-right">
-            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-              Nova ob 5.00
-            </div>
-            <div className="mt-0.5 text-sm font-extrabold tabular">
+            <div className="eyebrow text-muted-foreground">Naslednja izdaja</div>
+            <div className="mt-0.5 font-sans font-semibold tabular">
               <CountdownTimer />
             </div>
           </div>
+          {streak.data && streak.data.current > 0 && (
+            <div className="text-right">
+              <div className="eyebrow text-muted-foreground">Serija</div>
+              <div className="mt-0.5 font-sans font-semibold tabular">{streak.data.current} dni</div>
+            </div>
+          )}
         </div>
 
         {streak.data && <StreakBadge current={streak.data.current} freezesLeft={streak.data.freezesLeft} />}
 
-        <section className="mt-6 space-y-2.5">
+        {/* Section header */}
+        <div className="mt-8 flex items-baseline justify-between border-b border-foreground pb-2">
+          <h2 className="eyebrow">Današnje uganke</h2>
+          <span className="eyebrow text-muted-foreground">5 iger</span>
+        </div>
+
+        <section className="divide-y divide-border">
           {GAMES.map((game) => {
             const play = plays.get(game.key);
             const gameStats = stats.data?.[game.key];
@@ -117,8 +125,8 @@ function HomePage() {
           })}
         </section>
 
-        <p className="mt-8 text-center text-[11px] text-muted-foreground">
-          Igre so brezplačne. Napredek se shrani lokalno.
+        <p className="mt-10 text-center eyebrow text-muted-foreground">
+          Nova izdaja vsak dan ob 5.00
         </p>
       </div>
     </main>
