@@ -8,6 +8,7 @@ import {
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
   adminListQuotes, adminUpsertQuote, adminDeleteQuote, adminBulkImportQuotes, adminAssignQuotes,
   adminAutoPlanAll,
+  adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
   type EventRow,
 } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
