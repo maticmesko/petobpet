@@ -9,49 +9,47 @@ export interface ResultInfo {
   hintsUsed: number;
   mistakes: number;
   percentileFaster?: number;
+  slowerCount?: number;
+  rank?: number;
+  fastestMs?: number;
+  medianMs?: number;
+  avgMs?: number;
+  noHintsPct?: number;
+  totalAttempts?: number;
   solvedCount?: number;
   earlyBird?: boolean;
+  usedNoHints?: boolean;
   praise?: string;
 }
 
 export function ResultModal({ game, result, onClose }: { game: GameMeta; result: ResultInfo; onClose: () => void }) {
   const color = `var(--${game.color})`;
-  const soft = `var(--${game.color}-soft)`;
+  const facts = buildFacts(result);
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-md rounded-3xl bg-card p-6 shadow-2xl">
         <div className="text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-2xl text-3xl" style={{ backgroundColor: soft, color }}>
-            {result.solved ? game.emoji : "🌱"}
-          </div>
-          <h2 className="mt-3 text-2xl font-extrabold">
-            {result.solved ? "Odlično!" : result.gaveUp ? "Naslednjič lažje." : "Zaključeno"}
+          <div className="text-4xl">{result.solved ? "✨" : "🌱"}</div>
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight">
+            {result.solved ? "Rešeno" : result.gaveUp ? "Naslednjič lažje" : "Zaključeno"}
           </h2>
-          {result.praise && <p className="mt-1 text-sm text-muted-foreground">{result.praise}</p>}
-        </div>
-
-        <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-          <Stat label="Čas" value={formatDuration(result.totalMs)} />
-          <Stat label="Namigi" value={String(result.hintsUsed)} />
-          <Stat label="Napake" value={String(result.mistakes)} />
-        </div>
-
-        {result.solved && result.solvedCount !== undefined && (
-          <div className="mt-4 space-y-2 text-sm">
-            {typeof result.percentileFaster === "number" && result.percentileFaster > 0 && (
-              <div className="rounded-xl p-3" style={{ backgroundColor: soft, color }}>
-                <div className="font-bold">Hitrejši si bil od {result.percentileFaster}% igralcev.</div>
-              </div>
-            )}
-            {result.earlyBird && (
-              <div className="rounded-xl bg-amber-50 p-3 text-amber-800">
-                <div className="font-bold">🐦 Zgodnja ptica — med prvimi 50!</div>
-              </div>
-            )}
-            <div className="rounded-xl bg-muted p-3 text-muted-foreground text-xs">
-              Danes rešilo: <b>{result.solvedCount}</b>.
-            </div>
+          <div className="mt-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            {game.name} · {formatDuration(result.totalMs)}
           </div>
+        </div>
+
+        {result.solved && facts.length > 0 && (
+          <ul className="mt-5 space-y-2">
+            {facts.map((f, i) => (
+              <li key={i} className="flex items-start gap-3 rounded-xl bg-muted/60 px-3 py-2.5">
+                <span className="text-lg leading-none">{f.icon}</span>
+                <div className="flex-1 text-sm leading-snug">
+                  <div className="font-bold">{f.title}</div>
+                  {f.body && <div className="text-xs text-muted-foreground">{f.body}</div>}
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
 
         <div className="mt-6 flex gap-2">
@@ -63,8 +61,8 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
           </button>
           <Link
             to="/"
-            className="flex-1 rounded-full px-5 py-3 text-center font-bold text-primary-foreground"
-            style={{ backgroundColor: color, color: "white" }}
+            className="flex-1 rounded-full px-5 py-3 text-center font-bold text-white"
+            style={{ backgroundColor: color }}
           >
             Naprej
           </Link>
@@ -74,11 +72,35 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl bg-muted px-2 py-3">
-      <div className="text-lg font-extrabold tabular">{value}</div>
-      <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
-    </div>
-  );
+interface Fact { icon: string; title: string; body?: string }
+
+function buildFacts(r: ResultInfo): Fact[] {
+  if (!r.solved) return [];
+  const f: Fact[] = [];
+  f.push({ icon: "⏱️", title: `Čas: ${formatDuration(r.totalMs)}`, body: r.hintsUsed ? `Vključno s kaznimi za ${r.hintsUsed} namigov` : "Brez kazni." });
+  if (typeof r.rank === "number" && r.rank > 0 && (r.solvedCount ?? 0) > 0) {
+    f.push({ icon: "🏅", title: `${r.rank}. mesto danes`, body: `Med ${r.solvedCount} igralci, ki so rešili to uganko.` });
+  }
+  if (typeof r.percentileFaster === "number" && r.percentileFaster > 0) {
+    f.push({ icon: "⚡", title: `Hitrejši od ${r.percentileFaster}% igralcev`, body: r.slowerCount ? `Prehitel/a si ${r.slowerCount} ljudi.` : undefined });
+  }
+  if (typeof r.medianMs === "number" && r.medianMs > 0) {
+    const diff = r.medianMs - r.totalMs;
+    if (diff > 0) f.push({ icon: "📊", title: `${formatDuration(diff)} pod povprečjem`, body: `Mediana danes: ${formatDuration(r.medianMs)}.` });
+    else f.push({ icon: "📊", title: `Mediana danes: ${formatDuration(r.medianMs)}`, body: `Tvoj čas: ${formatDuration(r.totalMs)}.` });
+  }
+  if (typeof r.fastestMs === "number" && r.fastestMs > 0 && r.fastestMs !== r.totalMs) {
+    f.push({ icon: "🚀", title: `Najhitrejši danes: ${formatDuration(r.fastestMs)}`, body: r.totalMs === r.fastestMs ? "To si ti!" : undefined });
+  }
+  if (r.usedNoHints) {
+    if (typeof r.noHintsPct === "number" && r.noHintsPct > 0 && r.noHintsPct < 100) {
+      f.push({ icon: "🧠", title: "Brez namigov", body: `Samo ${r.noHintsPct}% igralcev je rešilo brez pomoči.` });
+    } else {
+      f.push({ icon: "🧠", title: "Brez namigov", body: "Čisto po svoje." });
+    }
+  }
+  if (r.earlyBird) {
+    f.push({ icon: "🐦", title: "Zgodnja ptica", body: "Med prvimi 50 igralci danes." });
+  }
+  return f;
 }

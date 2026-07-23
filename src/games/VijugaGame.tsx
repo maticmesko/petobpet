@@ -200,7 +200,7 @@ export function VijugaGame({
         hintsUsed={hintsUsed}
         onHint={useHint}
         onGiveUp={reveal}
-        instructions={`Tema: ${theme}. Povleci prst čez sosednje črke (vodoravno, navpično ali diagonalno). Med vlekom se lahko vračaš po sledi. Spusti prst za potrditev.`}
+        puzzleTitle={theme}
       >
         {/* progress */}
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -296,7 +296,7 @@ export function VijugaGame({
             ? "Vse besede razkrite."
             : drag.length > 0
             ? <span className="text-lg font-extrabold tabular tracking-wider text-foreground">{currentWord}</span>
-            : `Vleci čez sosednje črke · napake: ${mistakes}`}
+            : "Vleci čez sosednje črke."}
         </div>
 
         <div className="mt-2 flex flex-wrap justify-center gap-1.5">

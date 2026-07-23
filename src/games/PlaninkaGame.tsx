@@ -166,7 +166,7 @@ export function PlaninkaGame({
         hintsUsed={hintsUsed}
         onHint={useHint}
         onGiveUp={reveal}
-        instructions={`Vrh: ${peakName}. Začni pri koči 1 in povleci markacijo tako, da obiskuješ številke po vrsti in prečkaš vsako celico natanko enkrat.`}
+        puzzleTitle={peakName}
       >
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
@@ -262,10 +262,10 @@ export function PlaninkaGame({
 
         <div className="mt-3 min-h-6 text-center text-xs text-muted-foreground">
           {solved
-            ? showSolution ? "Prikazana je rešitev." : `Vrh ${peakName} osvojen! 🎉`
+            ? showSolution ? "Prikazana je rešitev." : `Vrh ${peakName} osvojen.`
             : path.length === 0
             ? "Začni pri koči 1 in vleci markacijo."
-            : `Naslednja postojanka: ${Math.min(nextChk, maxChk)} · napake: ${mistakes}`}
+            : `Naslednja postojanka: ${Math.min(nextChk, maxChk)}`}
         </div>
 
         <div className="mt-3 flex gap-2">

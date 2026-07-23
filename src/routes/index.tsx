@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { getDailyBundle, getDayStats, getStreak, ensurePlayer } from "@/lib/games.functions";
 import { getOrCreatePlayer } from "@/lib/player";
 import { getPuzzleDate, formatDateSlovenian, puzzleNumber } from "@/lib/time";
-import { GAMES, type GameKey } from "@/lib/game-config";
+import { GAMES } from "@/lib/game-config";
 import { GameCard } from "@/components/GameCard";
 import { StreakBadge } from "@/components/StreakBadge";
 import { CountdownTimer } from "@/components/CountdownTimer";
+import logoFull from "@/assets/logo-full.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -61,42 +62,35 @@ function HomePage() {
     <main className="min-h-screen bg-background pb-24">
       <div className="mx-auto max-w-md px-4 pt-6">
         <header className="flex items-center justify-between">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              {formatDateSlovenian(date)}
-            </div>
-            <h1 className="mt-1 text-3xl font-extrabold tracking-tight">
-              Top<span className="text-primary">5</span> ob 5
-            </h1>
-            <div className="text-xs text-muted-foreground mt-0.5">Uganka #{puzzleNumber(date)}</div>
-          </div>
+          <img src={logoFull} alt="Top5 ob 5" className="h-11 w-auto select-none" />
           <Link
             to="/statistika"
-            className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-accent"
+            className="rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
           >
-            📊 Statistika
+            Statistika
           </Link>
         </header>
 
-        <div className="mt-4 rounded-2xl bg-gradient-to-br from-primary to-indigo-500 p-5 text-primary-foreground">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-widest opacity-80">
-                Naslednja uganka
-              </div>
-              <div className="mt-1 text-3xl font-extrabold tabular">
-                <CountdownTimer />
-              </div>
+        <div className="mt-5 flex items-baseline justify-between">
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+              {formatDateSlovenian(date)}
             </div>
-            <div className="text-4xl">🌅</div>
+            <div className="mt-0.5 text-xs text-muted-foreground">Uganka #{puzzleNumber(date)}</div>
           </div>
-          <p className="mt-2 text-xs opacity-90">Vsak dan ob 5.00 nov komplet — enak za vse.</p>
+          <div className="text-right">
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+              Nova ob 5.00
+            </div>
+            <div className="mt-0.5 text-sm font-extrabold tabular">
+              <CountdownTimer />
+            </div>
+          </div>
         </div>
 
         {streak.data && <StreakBadge current={streak.data.current} freezesLeft={streak.data.freezesLeft} />}
 
-        <section className="mt-6 space-y-3">
-          <h2 className="text-lg font-extrabold">Današnjih pet</h2>
+        <section className="mt-6 space-y-2.5">
           {GAMES.map((game) => {
             const play = plays.get(game.key);
             const gameStats = stats.data?.[game.key];
@@ -116,8 +110,8 @@ function HomePage() {
           })}
         </section>
 
-        <p className="mt-8 text-center text-xs text-muted-foreground">
-          Igre so brezplačne. Napredek se shrani lokalno v brskalniku.
+        <p className="mt-8 text-center text-[11px] text-muted-foreground">
+          Igre so brezplačne. Napredek se shrani lokalno.
         </p>
       </div>
     </main>

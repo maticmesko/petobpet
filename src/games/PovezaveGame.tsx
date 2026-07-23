@@ -175,7 +175,7 @@ export function PovezaveGame({
         hintsUsed={hintsUsed}
         onHint={useHint}
         onGiveUp={reveal}
-        instructions="Poišči štiri skupine po štiri besede s skupno temo. Nekatere besede so pasti — sodijo na videz v dve skupini."
+        
       >
         {sortedSolved.length > 0 && (
           <div className="space-y-1.5">
@@ -241,21 +241,6 @@ export function PovezaveGame({
           )}
         </div>
 
-        {!gameOver && (
-          <div className="mt-1 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-            <span>Napake:</span>
-            <span className="flex gap-1">
-              {Array.from({ length: MAX_MISTAKES }, (_, i) => (
-                <span
-                  key={i}
-                  className="block size-2.5 rounded-full"
-                  style={{ backgroundColor: i < mistakes ? "hsl(0 70% 55%)" : "var(--muted)" }}
-                />
-              ))}
-            </span>
-          </div>
-        )}
-
         {gameOver && (
           <div
             className="mt-3 rounded-2xl p-4 text-center text-white"
@@ -270,9 +255,6 @@ export function PovezaveGame({
             </div>
             <div className="mt-1 text-2xl tracking-widest">
               {sortedSolved.map((g) => ({ yellow: "🟨", green: "🟩", blue: "🟦", purple: "🟪" }[g.color] ?? "⬜")).join("")}
-            </div>
-            <div className="mt-1 text-xs opacity-90">
-              {won ? `Napake: ${mistakes}/${MAX_MISTAKES}` : "Vse skupine so razkrite."}
             </div>
           </div>
         )}

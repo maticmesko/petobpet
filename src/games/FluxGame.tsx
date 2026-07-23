@@ -77,7 +77,6 @@ export function FluxGame({
         hintsUsed={hintsUsed}
         onHint={useHint}
         onGiveUp={reveal}
-        instructions="Prižgi vse celice. Dotik obrne izbrano celico in vse štiri ortogonalno sosednje."
       >
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">

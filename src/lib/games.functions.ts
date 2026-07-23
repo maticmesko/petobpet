@@ -197,16 +197,41 @@ export const submitPlay = createServerFn({ method: "POST" })
     const times = rows.map((r) => (r.duration_ms ?? 0) + (r.penalty_ms ?? 0)).sort((a, b) => a - b);
     const solvedCount = times.length;
     let percentileFaster = 0;
+    let rank = 0;
+    let slowerCount = 0;
+    let fastestMs = 0;
+    let medianMs = 0;
+    let avgMs = 0;
+    let noHintsPct = 0;
     if (solvedCount > 0) {
-      const slowerCount = times.filter((t) => t > totalMs).length;
+      slowerCount = times.filter((t) => t > totalMs).length;
       percentileFaster = Math.round((slowerCount / solvedCount) * 100);
+      rank = times.filter((t) => t < totalMs).length + 1;
+      fastestMs = times[0];
+      medianMs = times[Math.floor(times.length / 2)];
+      avgMs = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+      noHintsPct = Math.round((rows.filter((r) => (r.hints_used ?? 0) === 0).length / rows.length) * 100);
     }
+    // Total attempts today (any player) for this game
+    const { count: attempts } = await sb
+      .from("plays")
+      .select("*", { count: "exact", head: true })
+      .eq("puzzle_date", data.date)
+      .eq("game", data.game);
     return {
       ok: true,
       totalMs,
       solvedCount,
       percentileFaster,
+      slowerCount,
+      rank,
+      fastestMs,
+      medianMs,
+      avgMs,
+      noHintsPct,
+      totalAttempts: attempts ?? 0,
       earlyBird: solvedCount < 50,
+      usedNoHints: data.hintsUsed === 0,
     };
   });
 
