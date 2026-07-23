@@ -23,8 +23,12 @@ function mulberry32(seed: number) {
 }
 
 /* ─── FLUX ───────────────────────────────────────────────────────────────── */
-// Start with all-lit board, apply k random toggles → guaranteed solvable.
-export function generateFlux(dateStr: string, size = 4): { size: number; initial: boolean[] } {
+// FLUX je vedno zaklenjen na 4×4 mrežo (previsoke velikosti niso rešljive
+// v razumnem času brez papirja). Start with all-lit board, apply k random
+// toggles → guaranteed solvable.
+export const FLUX_SIZE = 4;
+export function generateFlux(dateStr: string): { size: number; initial: boolean[] } {
+  const size = FLUX_SIZE;
   const rand = mulberry32(hashSeed("flux:" + dateStr));
   const board = Array.from({ length: size * size }, () => true);
   const toggle = (r: number, c: number) => {
