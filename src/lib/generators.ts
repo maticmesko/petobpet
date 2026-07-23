@@ -24,7 +24,7 @@ function mulberry32(seed: number) {
 
 /* ─── FLUX ───────────────────────────────────────────────────────────────── */
 // Start with all-lit board, apply k random toggles → guaranteed solvable.
-export function generateFlux(dateStr: string, size = 5): { size: number; initial: boolean[] } {
+export function generateFlux(dateStr: string, size = 4): { size: number; initial: boolean[] } {
   const rand = mulberry32(hashSeed("flux:" + dateStr));
   const board = Array.from({ length: size * size }, () => true);
   const toggle = (r: number, c: number) => {
