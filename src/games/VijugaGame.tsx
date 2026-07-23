@@ -217,8 +217,8 @@ export function VijugaGame({
           <div
             className="relative touch-none select-none rounded-xl bg-muted p-0"
             style={{
-              width: BOARD,
-              height: BOARD,
+              width: BOARD_W,
+              height: BOARD_H,
               outline: flash === "bad" ? "3px solid hsl(0 70% 55%)" : "none",
               outlineOffset: 2,
               transition: "outline 0.15s",
@@ -226,9 +226,9 @@ export function VijugaGame({
             onPointerDown={onBoardDown}
           >
             <svg
-              width={BOARD}
-              height={BOARD}
-              viewBox={`0 0 ${BOARD} ${BOARD}`}
+              width={BOARD_W}
+              height={BOARD_H}
+              viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
               className="pointer-events-none absolute inset-0"
             >
               {found.map((wi) => {
