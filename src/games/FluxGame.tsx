@@ -37,7 +37,7 @@ export function FluxGame({
     if (isSolved(next)) {
       setDone(true);
       const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false });
-      setResult(res);
+      setTimeout(() => setResult(res), 1600);
     }
   }
 
