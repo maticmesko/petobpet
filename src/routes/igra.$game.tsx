@@ -11,6 +11,7 @@ import { VijugaGame } from "@/games/VijugaGame";
 import { FluxGame } from "@/games/FluxGame";
 import { PlaninkaGame } from "@/games/PlaninkaGame";
 import type { ResultInfo } from "@/components/ResultModal";
+import { GameExplainer } from "@/components/GameExplainer";
 
 export const Route = createFileRoute("/igra/$game")({
   head: ({ params }) => {
@@ -102,14 +103,16 @@ function GamePage() {
   }
 
   const b = bundle.data;
+  let inner: React.ReactNode = null;
   switch (gameKey as GameKey) {
     case "povezave":
-      return <PovezaveGame game={game} groups={b.povezave} onSubmit={handleSubmit} />;
+      inner = <PovezaveGame game={game} groups={b.povezave} onSubmit={handleSubmit} />;
+      break;
     case "casovnica":
-      return <CasovnicaGame game={game} items={b.casovnica} onSubmit={handleSubmit} />;
+      inner = <CasovnicaGame game={game} items={b.casovnica} onSubmit={handleSubmit} />;
+      break;
     case "vijuga":
-      if (!b.wend) return <div className="p-8 text-center">Ni podatkov.</div>;
-      return (
+      inner = b.wend ? (
         <VijugaGame
           game={game}
           grid={b.wend.grid}
@@ -117,13 +120,13 @@ function GamePage() {
           theme={b.wend.theme}
           onSubmit={handleSubmit}
         />
-      );
+      ) : <div className="p-8 text-center">Ni podatkov.</div>;
+      break;
     case "flux":
-      if (!b.flux) return <div className="p-8 text-center">Ni podatkov.</div>;
-      return <FluxGame game={game} size={b.flux.size} initial={b.flux.initial} onSubmit={handleSubmit} />;
+      inner = b.flux ? <FluxGame game={game} size={b.flux.size} initial={b.flux.initial} onSubmit={handleSubmit} /> : null;
+      break;
     case "planinka":
-      if (!b.zip) return <div className="p-8 text-center">Ni podatkov.</div>;
-      return (
+      inner = b.zip ? (
         <PlaninkaGame
           game={game}
           size={b.zip.size}
@@ -132,7 +135,13 @@ function GamePage() {
           peakName={b.zip.peak_name}
           onSubmit={handleSubmit}
         />
-      );
+      ) : null;
+      break;
   }
-  return null;
+  return (
+    <>
+      {inner}
+      <GameExplainer game={game} onStart={() => {}} />
+    </>
+  );
 }
