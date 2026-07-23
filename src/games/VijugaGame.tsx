@@ -25,8 +25,15 @@ export function VijugaGame({
   theme: string;
   onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean }) => Promise<ResultInfo>;
 }) {
-  const N = Math.round(Math.sqrt(grid.length));
-  const SIZE = N * N;
+  // Support both flat char arrays (["M","O",...]) and row-string arrays (["MORJE","POLJE",...]).
+  const isRowStrings = grid.length > 0 && grid.some((s) => (s ?? "").length > 1);
+  const ROWS = isRowStrings ? grid.length : Math.round(Math.sqrt(grid.length));
+  const COLS = isRowStrings ? (grid[0]?.length ?? ROWS) : ROWS;
+  const flat = useMemo(
+    () => (isRowStrings ? grid.flatMap((r) => r.toUpperCase().split("")) : grid.map((c) => (c ?? "").toUpperCase())),
+    [grid, isRowStrings],
+  );
+  const SIZE = ROWS * COLS;
 
   const [startedAt] = useState(() => Date.now());
   const [penaltyMs, setPenalty] = useState(0);
@@ -43,10 +50,10 @@ export function VijugaGame({
   const wordsFlat = useMemo(
     () =>
       words.map((w) => ({
-        word: w.word,
-        cells: w.path.map(([r, c]) => r * N + c),
+        word: w.word.toUpperCase(),
+        cells: w.path.map(([r, c]) => r * COLS + c),
       })),
-    [words, N],
+    [words, COLS],
   );
 
   const foundCells = useMemo(() => {
@@ -62,8 +69,8 @@ export function VijugaGame({
   useEffect(() => { foundRef.current = found; }, [found]);
 
   const adjacent = (a: number, b: number) => {
-    const [r1, c1] = [Math.floor(a / N), a % N];
-    const [r2, c2] = [Math.floor(b / N), b % N];
+    const [r1, c1] = [Math.floor(a / COLS), a % COLS];
+    const [r2, c2] = [Math.floor(b / COLS), b % COLS];
     return Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) === 1;
   };
 
@@ -84,7 +91,7 @@ export function VijugaGame({
     const p = dragRef.current;
     if (p.length === 0) return;
     if (p.length < 2) { setDrag([]); return; }
-    const str = p.map((c) => grid[c]).join("");
+    const str = p.map((c) => flat[c]).join("");
     const sortedDrag = [...p].sort((a, b) => a - b).join(",");
     let matchIdx = -1;
     wordsFlat.forEach((w, i) => {
@@ -170,17 +177,19 @@ export function VijugaGame({
   }
 
   // layout — responsive
-  const CELL = N === 5 ? 58 : N === 6 ? 50 : 44;
+  const MAX_DIM = Math.max(ROWS, COLS);
+  const CELL = MAX_DIM <= 5 ? 58 : MAX_DIM === 6 ? 50 : MAX_DIM === 7 ? 44 : 38;
   const GAP = 4;
   const STEP = CELL + GAP;
-  const BOARD = N * CELL + (N - 1) * GAP;
+  const BOARD_W = COLS * CELL + (COLS - 1) * GAP;
+  const BOARD_H = ROWS * CELL + (ROWS - 1) * GAP;
   const center = (cell: number): [number, number] => {
-    const r = Math.floor(cell / N), c = cell % N;
+    const r = Math.floor(cell / COLS), c = cell % COLS;
     return [c * STEP + CELL / 2, r * STEP + CELL / 2];
   };
   const dragPoints = drag.map((c) => center(c).join(",")).join(" ");
   const cellsDone = found.reduce((a, wi) => a + wordsFlat[wi].cells.length, 0);
-  const currentWord = drag.map((c) => grid[c]).join("");
+  const currentWord = drag.map((c) => flat[c]).join("");
 
   return (
     <>
@@ -208,8 +217,8 @@ export function VijugaGame({
           <div
             className="relative touch-none select-none rounded-xl bg-muted p-0"
             style={{
-              width: BOARD,
-              height: BOARD,
+              width: BOARD_W,
+              height: BOARD_H,
               outline: flash === "bad" ? "3px solid hsl(0 70% 55%)" : "none",
               outlineOffset: 2,
               transition: "outline 0.15s",
@@ -217,9 +226,9 @@ export function VijugaGame({
             onPointerDown={onBoardDown}
           >
             <svg
-              width={BOARD}
-              height={BOARD}
-              viewBox={`0 0 ${BOARD} ${BOARD}`}
+              width={BOARD_W}
+              height={BOARD_H}
+              viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
               className="pointer-events-none absolute inset-0"
             >
               {found.map((wi) => {
@@ -251,8 +260,8 @@ export function VijugaGame({
                 />
               )}
             </svg>
-            {grid.map((ch, i) => {
-              const r = Math.floor(i / N), c = i % N;
+            {flat.map((ch, i) => {
+              const r = Math.floor(i / COLS), c = i % COLS;
               const wi = foundCells.get(i);
               const isLocked = wi !== undefined;
               const col = isLocked ? WORD_COLORS[wi % WORD_COLORS.length] : null;
