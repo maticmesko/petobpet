@@ -25,8 +25,15 @@ export function VijugaGame({
   theme: string;
   onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean }) => Promise<ResultInfo>;
 }) {
-  const N = Math.round(Math.sqrt(grid.length));
-  const SIZE = N * N;
+  // Support both flat char arrays (["M","O",...]) and row-string arrays (["MORJE","POLJE",...]).
+  const isRowStrings = grid.length > 0 && grid.some((s) => (s ?? "").length > 1);
+  const ROWS = isRowStrings ? grid.length : Math.round(Math.sqrt(grid.length));
+  const COLS = isRowStrings ? (grid[0]?.length ?? ROWS) : ROWS;
+  const flat = useMemo(
+    () => (isRowStrings ? grid.flatMap((r) => r.toUpperCase().split("")) : grid.map((c) => (c ?? "").toUpperCase())),
+    [grid, isRowStrings],
+  );
+  const SIZE = ROWS * COLS;
 
   const [startedAt] = useState(() => Date.now());
   const [penaltyMs, setPenalty] = useState(0);
@@ -43,10 +50,10 @@ export function VijugaGame({
   const wordsFlat = useMemo(
     () =>
       words.map((w) => ({
-        word: w.word,
-        cells: w.path.map(([r, c]) => r * N + c),
+        word: w.word.toUpperCase(),
+        cells: w.path.map(([r, c]) => r * COLS + c),
       })),
-    [words, N],
+    [words, COLS],
   );
 
   const foundCells = useMemo(() => {
