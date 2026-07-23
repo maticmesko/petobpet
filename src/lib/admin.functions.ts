@@ -240,9 +240,9 @@ export const adminSetDailyQuote = createServerFn({ method: "POST" })
     const sb = await adm();
     const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", data.date).maybeSingle();
     if (existing) {
-      await sb.from("daily_puzzles").update({ quote_id: data.quoteId }).eq("puzzle_date", data.date);
+      await sb.from("daily_puzzles").update({ quote_id: data.quoteId } as never).eq("puzzle_date", data.date);
     } else {
-      await sb.from("daily_puzzles").insert({ puzzle_date: data.date, quote_id: data.quoteId });
+      await sb.from("daily_puzzles").insert({ puzzle_date: data.date, quote_id: data.quoteId } as never);
     }
     return { ok: true };
   });
