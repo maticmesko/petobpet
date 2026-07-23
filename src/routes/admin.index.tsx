@@ -34,7 +34,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "eventi" | "misli";
+type Tab = "pregled" | "urnik" | "eventi" | "misli" | "note";
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
