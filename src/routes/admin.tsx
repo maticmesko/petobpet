@@ -9,6 +9,7 @@ import {
   adminListQuotes, adminUpsertQuote, adminDeleteQuote, adminBulkImportQuotes, adminAssignQuotes,
   type EventRow,
 } from "@/lib/admin.functions";
+import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 import { getPuzzleDate, formatDuration, formatDateSlovenian } from "@/lib/time";
 
 export const Route = createFileRoute("/admin")({
@@ -28,7 +29,10 @@ function AdminPage() {
   const status = useQuery({ queryKey: ["admin-status"], queryFn: () => adminStatus() });
   if (status.isLoading) return <div className="p-6 text-sm text-muted-foreground">Preverjam…</div>;
   if (!status.data?.authed) return <LoginForm onLogin={() => status.refetch()} />;
-  return <Dashboard onLogout={() => adminLogout().then(() => status.refetch())} />;
+  return <Dashboard onLogout={() => adminLogout().finally(() => {
+    window.localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+    status.refetch();
+  })} />;
 }
 
 function LoginForm({ onLogin }: { onLogin: () => void }) {
@@ -36,7 +40,14 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
   const [err, setErr] = useState<string | null>(null);
   const login = useMutation({
     mutationFn: (password: string) => adminLogin({ data: { password } }),
-    onSuccess: (res) => { if (res.ok) onLogin(); else setErr("Napačno geslo."); },
+    onSuccess: (res) => {
+      if (res.ok) {
+        window.localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, res.token);
+        onLogin();
+      } else {
+        setErr("Napačno geslo.");
+      }
+    },
     onError: (e: Error) => setErr(e.message),
   });
   return (
