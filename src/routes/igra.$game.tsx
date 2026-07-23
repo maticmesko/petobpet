@@ -184,6 +184,7 @@ function GamePage() {
   }
   return (
     <>
+      {solvedBanner}
       {inner}
       <GameExplainer game={game} onStart={() => {}} />
     </>
