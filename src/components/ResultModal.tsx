@@ -1,6 +1,64 @@
+import { useEffect, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import type { GameMeta } from "@/lib/game-config";
 import { formatDuration } from "@/lib/time";
+
+function playSuccessSound() {
+  try {
+    const AC = (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext);
+    if (!AC) return;
+    const ctx = new AC();
+    const now = ctx.currentTime;
+    // Uplifting major triad arpeggio (C5, E5, G5, C6) + soft sparkle
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.value = f;
+      const t = now + i * 0.09;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.22, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.55);
+    });
+    // final shimmer
+    const o2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    o2.type = "sine";
+    o2.frequency.setValueAtTime(1568, now + 0.4);
+    o2.frequency.exponentialRampToValueAtTime(2637, now + 0.9);
+    g2.gain.setValueAtTime(0, now + 0.4);
+    g2.gain.linearRampToValueAtTime(0.14, now + 0.45);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+    o2.connect(g2).connect(ctx.destination);
+    o2.start(now + 0.4);
+    o2.stop(now + 1.1);
+    setTimeout(() => ctx.close().catch(() => {}), 1400);
+  } catch { /* ignore */ }
+}
+
+function playFailSound() {
+  try {
+    const AC = (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext);
+    if (!AC) return;
+    const ctx = new AC();
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(392, now);
+    o.frequency.exponentialRampToValueAtTime(196, now + 0.4);
+    g.gain.setValueAtTime(0.18, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+    o.connect(g).connect(ctx.destination);
+    o.start(now);
+    o.stop(now + 0.55);
+    setTimeout(() => ctx.close().catch(() => {}), 800);
+  } catch { /* ignore */ }
+}
 
 export interface ResultInfo {
   solved: boolean;
@@ -25,8 +83,54 @@ export interface ResultInfo {
 export function ResultModal({ game, result, onClose }: { game: GameMeta; result: ResultInfo; onClose: () => void }) {
   const color = `var(--${game.color})`;
   const facts = buildFacts(result);
+
+  useEffect(() => {
+    if (result.solved) {
+      playSuccessSound();
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+        try { navigator.vibrate([30, 40, 30, 40, 80]); } catch { /* ignore */ }
+      }
+    } else {
+      playFailSound();
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+        try { navigator.vibrate(120); } catch { /* ignore */ }
+      }
+    }
+  }, [result.solved]);
+
+  // Precompute confetti particle positions (only for solved)
+  const confetti = useMemo(() => {
+    if (!result.solved) return [] as Array<{ left: number; delay: number; dur: number; hue: number; size: number; drift: number }>;
+    return Array.from({ length: 36 }, (_, i) => ({
+      left: Math.random() * 100,
+      delay: Math.random() * 0.4,
+      dur: 1.6 + Math.random() * 1.2,
+      hue: Math.floor(Math.random() * 360),
+      size: 6 + Math.random() * 8,
+      drift: (Math.random() - 0.5) * 120,
+    }));
+  }, [result.solved]);
+
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 animate-fade-in backdrop-blur-sm">
+      {result.solved && (
+        <div className="pointer-events-none fixed inset-0 overflow-hidden z-40" aria-hidden>
+          {confetti.map((p, i) => (
+            <span
+              key={i}
+              className="absolute top-[-20px] block rounded-sm"
+              style={{
+                left: `${p.left}%`,
+                width: `${p.size}px`,
+                height: `${p.size * 1.6}px`,
+                background: `hsl(${p.hue} 90% 60%)`,
+                animation: `confettiFall ${p.dur}s ${p.delay}s cubic-bezier(0.25,1,0.4,1) forwards`,
+                ["--drift" as string]: `${p.drift}px`,
+              } as React.CSSProperties}
+            />
+          ))}
+        </div>
+      )}
       <div className="w-full max-w-md rounded-3xl bg-card p-6 shadow-2xl animate-scale-in relative overflow-hidden">
         {result.solved && (
           <div className="pointer-events-none absolute inset-0 opacity-30" aria-hidden>
@@ -95,6 +199,10 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
             0% { transform: translateX(-40px) scale(0.8); opacity: 0; }
             60% { transform: translateX(4px) scale(1.03); opacity: 1; }
             100% { transform: translateX(0) scale(1); opacity: 1; }
+          }
+          @keyframes confettiFall {
+            0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate3d(var(--drift, 0), 110vh, 0) rotate(720deg); opacity: 0.9; }
           }
         `}</style>
       </div>

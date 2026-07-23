@@ -7,6 +7,7 @@ import {
   adminGetDaily, adminSetDailyEvent, adminSetDailyQuote, adminDeleteDaily, adminCopySchedule,
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
   adminListQuotes, adminUpsertQuote, adminDeleteQuote, adminBulkImportQuotes, adminAssignQuotes,
+  adminAutoPlanAll,
   type EventRow,
 } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
@@ -108,24 +109,95 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 /* ============================ PREGLED ============================ */
 function TabPregled() {
   const today = getPuzzleDate();
+  const qc = useQueryClient();
   const [date, setDate] = useState(today);
   const overview = useQuery({ queryKey: ["admin-overview", date], queryFn: () => adminOverview({ data: { date } }) });
   const coverage = useQuery({ queryKey: ["admin-coverage"], queryFn: () => adminCoverage() });
 
+  const autoPlan = useMutation({
+    mutationFn: () => adminAutoPlanAll(),
+    onSuccess: (r) => {
+      qc.invalidateQueries({ queryKey: ["admin-coverage"] });
+      qc.invalidateQueries({ queryKey: ["admin-calendar"] });
+      const parts = (Object.entries(r.result) as Array<[string, { assigned: number; lastDate: string | null }]>)
+        .filter(([, v]) => v.assigned > 0)
+        .map(([g, v]) => `${g}: +${v.assigned} (do ${v.lastDate ?? "—"})`);
+      alert(
+        parts.length
+          ? `Avtomatsko planirano:\n${parts.join("\n")}\n\nVse kompletno do: ${r.completeUntil ?? "—"}`
+          : "Ni novih ugank za planirati.",
+      );
+    },
+    onError: (e: Error) => alert(e.message),
+  });
+
+  const GAME_LABEL: Record<string, string> = {
+    povezave: "Povezave", casovnica: "Časovnica", vijuga: "Vijuga", planinka: "Planinka",
+  };
+
+  const lowThreshold = 5;
+  const anyLow = coverage.data?.games.some((g) => !g.generative && g.unused < lowThreshold) ?? false;
+
   return (
     <div className="space-y-5">
       <section className="rounded-2xl bg-card border border-border p-4">
-        <h2 className="font-bold">Pokritost vnaprej (eventi P/Č/V)</h2>
-        <p className="text-xs text-muted-foreground mt-1">FLUX in Planinka se generirata avtomatsko — vedno na voljo.</p>
-        {coverage.data && (
-          <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Stat label="Zaporedni polni dnevi od danes" value={String(coverage.data.consecutiveFromToday)} />
-            <Stat label="Vseh polnih dni vnaprej" value={String(coverage.data.totalScheduled)} />
-            <Stat label="Zadnji polni dan" value={coverage.data.lastScheduled ?? "—"} />
-            <Stat label={`Misli v bazi (min. 365)`} value={`${coverage.data.quotesTotal}`} tone={coverage.data.quotesTotal >= 365 ? "ok" : "warn"} />
+        <div className="flex items-start justify-between flex-wrap gap-3">
+          <div>
+            <h2 className="font-bold">Baza ugank &amp; pokritost</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              FLUX in Planinka se generirata avtomatsko. Za ostale igre je pokritost odvisna od tvojih eventov.
+            </p>
           </div>
+          <button
+            onClick={() => { if (confirm("Vse neuporabljene uganke bom razporedil na naslednje proste dni. Nadaljujem?")) autoPlan.mutate(); }}
+            disabled={autoPlan.isPending}
+            className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:opacity-40"
+          >
+            {autoPlan.isPending ? "Planiram…" : "🪄 Avtomatsko planiraj vse"}
+          </button>
+        </div>
+
+        {coverage.data && (
+          <>
+            <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Stat label="Kompletno pokrito do" value={coverage.data.completeUntil ?? "—"} tone={coverage.data.completeUntil ? "ok" : "warn"} />
+              <Stat label="Zaporedni polni dnevi" value={String(coverage.data.consecutiveFromToday)} />
+              <Stat label="Zadnji polni dan" value={coverage.data.lastScheduled ?? "—"} />
+              <Stat label="Misli v bazi (min. 365)" value={`${coverage.data.quotesTotal}`} tone={coverage.data.quotesTotal >= 365 ? "ok" : "warn"} />
+            </div>
+
+            <div className="mt-4 grid gap-2 md:grid-cols-2">
+              {coverage.data.games.map((g) => {
+                const low = !g.generative && g.unused < lowThreshold;
+                const empty = !g.generative && g.total === 0;
+                return (
+                  <div key={g.game} className={`rounded-xl border p-3 ${empty ? "border-red-300 bg-red-50" : low ? "border-amber-300 bg-amber-50" : "border-border bg-muted/40"}`}>
+                    <div className="flex items-center justify-between">
+                      <div className="font-bold capitalize">{GAME_LABEL[g.game]}</div>
+                      {g.generative && <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">auto-gen</span>}
+                    </div>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      {g.total} v bazi · {g.used} uporabljenih · <b className={empty ? "text-red-700" : low ? "text-amber-700" : "text-foreground"}>{g.unused} prostih</b>
+                    </div>
+                    <div className="mt-1 text-xs">
+                      Planirano do: <b>{g.scheduledUntil ?? "—"}</b> ({g.scheduledDays} dni)
+                    </div>
+                    {empty && <div className="mt-1 text-xs font-bold text-red-700">⚠ Baza je prazna — dodaj eventove.</div>}
+                    {!empty && low && !g.generative && <div className="mt-1 text-xs font-bold text-amber-800">⚠ Malo neuporabljenih — dopolni bazo.</div>}
+                  </div>
+                );
+              })}
+            </div>
+
+            {anyLow && (
+              <div className="mt-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs p-2">
+                Nekatere baze se bližajo koncu. Naloži nove uganke pod zavihkom <b>Eventi</b>.
+              </div>
+            )}
+          </>
         )}
       </section>
+
       <section className="rounded-2xl bg-card border border-border p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-bold">Dnevna statistika</h2>
@@ -141,7 +213,7 @@ function TabPregled() {
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground text-left">
-                  <tr><th className="py-2">Igra</th><th>Poskusi</th><th>Rešeno</th><th>Odnehalo</th><th>Median</th><th>~namigi</th><th>~napake</th></tr>
+                  <tr><th className="py-2">Igra</th><th>Poskusi</th><th>Rešeno</th><th>Odnehalo</th><th>Median</th><th>~namigi</th></tr>
                 </thead>
                 <tbody>
                   {Object.entries(overview.data.perGame).map(([g, s]) => (
@@ -152,7 +224,6 @@ function TabPregled() {
                       <td className="text-red-600">{s.gaveUp}</td>
                       <td>{formatDuration(s.medianMs)}</td>
                       <td>{s.avgHints.toFixed(2)}</td>
-                      <td>{s.avgMistakes.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -356,9 +427,38 @@ const EV_LABEL: Record<EvTable, string> = {
 function TabEventi() {
   const qc = useQueryClient();
   const [table, setTable] = useState<EvTable>("povezave_events");
+  const autoPlan = useMutation({
+    mutationFn: () => adminAutoPlanAll(),
+    onSuccess: (r) => {
+      qc.invalidateQueries({ queryKey: ["admin-coverage"] });
+      qc.invalidateQueries({ queryKey: ["admin-calendar"] });
+      const parts = (Object.entries(r.result) as Array<[string, { assigned: number; lastDate: string | null }]>)
+        .filter(([, v]) => v.assigned > 0)
+        .map(([g, v]) => `${g}: +${v.assigned} (do ${v.lastDate ?? "—"})`);
+      alert(
+        parts.length
+          ? `Avtomatsko planirano:\n${parts.join("\n")}\n\nVse kompletno do: ${r.completeUntil ?? "—"}`
+          : "Ni novih ugank za planirati.",
+      );
+    },
+    onError: (e: Error) => alert(e.message),
+  });
   return (
     <div className="space-y-4">
       <UniversalImporter onImported={() => qc.invalidateQueries({ queryKey: ["ev"] })} />
+      <div className="rounded-2xl bg-card border border-border p-4 flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <div className="font-bold text-sm">🪄 Avtomatsko planiraj vse uganke</div>
+          <div className="text-xs text-muted-foreground">Vsak neuporabljen event se dodeli prvemu prostemu prihajajočemu dnevu za svojo igro — dokler ne zmanjka ugank.</div>
+        </div>
+        <button
+          onClick={() => { if (confirm("Razporedim vse neuporabljene uganke v prihodnost?")) autoPlan.mutate(); }}
+          disabled={autoPlan.isPending}
+          className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:opacity-40"
+        >
+          {autoPlan.isPending ? "Planiram…" : "Planiraj vse"}
+        </button>
+      </div>
       <div className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1 text-xs font-bold">
         {(Object.keys(EV_LABEL) as EvTable[]).map((k) => (
           <button key={k} onClick={() => setTable(k)}
@@ -371,6 +471,7 @@ function TabEventi() {
     </div>
   );
 }
+
 
 function emptyEvent(table: EvTable): Record<string, unknown> {
   switch (table) {
