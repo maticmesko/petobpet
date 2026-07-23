@@ -437,22 +437,18 @@ export const adminBulkImportEvents = createServerFn({ method: "POST" })
     await requireAdmin();
     const sb = await adm();
     const cleaned = data.rows.map(cleanEventRow);
-    const withId = cleaned.filter((r) => typeof r.id === "string" && (r.id as string).length > 0);
-    const withoutId = cleaned.filter((r) => !(typeof r.id === "string" && (r.id as string).length > 0));
-    let count = 0;
-    if (withoutId.length > 0) {
-      const { error, data: ins } = await sb.from(data.table as "povezave_events")
-        .insert(withoutId as never).select("id");
+    const ids: string[] = [];
+    // Insert in original order to preserve index alignment for caller.
+    for (const row of cleaned) {
+      const hasId = typeof row.id === "string" && (row.id as string).length > 0;
+      const query = sb.from(data.table as "povezave_events");
+      const { data: out, error } = hasId
+        ? await query.upsert(row as never, { onConflict: "id" }).select("id").maybeSingle()
+        : await query.insert(row as never).select("id").maybeSingle();
       if (error) throw error;
-      count += ins?.length ?? withoutId.length;
+      ids.push((out as { id: string } | null)?.id ?? "");
     }
-    if (withId.length > 0) {
-      const { error, data: ups } = await sb.from(data.table as "povezave_events")
-        .upsert(withId as never, { onConflict: "id" }).select("id");
-      if (error) throw error;
-      count += ups?.length ?? withId.length;
-    }
-    return { ok: true, count };
+    return { ok: true, count: ids.length, ids };
   });
 
 
