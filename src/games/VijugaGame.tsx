@@ -91,7 +91,7 @@ export function VijugaGame({
     const p = dragRef.current;
     if (p.length === 0) return;
     if (p.length < 2) { setDrag([]); return; }
-    const str = p.map((c) => grid[c]).join("");
+    const str = p.map((c) => flat[c]).join("");
     const sortedDrag = [...p].sort((a, b) => a - b).join(",");
     let matchIdx = -1;
     wordsFlat.forEach((w, i) => {
