@@ -89,7 +89,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {(["pregled","urnik","eventi","misli"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 rounded-full px-3 py-2 capitalize ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {t === "pregled" ? "Pregled" : t === "urnik" ? "Urnik" : t === "eventi" ? "Eventi" : "Pozitivne misli"}
+              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : "Pozitivne misli"}
             </button>
           ))}
         </nav>
