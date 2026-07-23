@@ -1,6 +1,7 @@
 // Server functions for the player-facing app. Anonymous — playerId comes from client localStorage.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { generateFlux, generatePlaninka } from "./generators";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const gameSchema = z.enum(["povezave", "casovnica", "vijuga", "flux", "planinka"]);
@@ -10,7 +11,13 @@ async function admin() {
   return supabaseAdmin;
 }
 
-/** Load the daily puzzle bundle plus this player's current play state per game. */
+const LEVEL_TO_COLOR = ["yellow", "green", "blue", "purple"] as const;
+
+interface PovezaveEventGroup { level: number; name: string; words: string[] }
+interface CasovnicaEventItem { text: string; year: number; yearLabel?: string; fact?: string }
+interface VijugaEventWord { word: string; path: [number, number][] }
+
+/** Build the daily bundle: events (povezave/casovnica/vijuga) + generated (flux/planinka). */
 export const getDailyBundle = createServerFn({ method: "POST" })
   .inputValidator((data: { playerId: string; date: string }) =>
     z.object({ playerId: z.string().optional().default(""), date: dateSchema }).parse(data),
@@ -23,18 +30,58 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       .eq("puzzle_date", data.date)
       .maybeSingle();
     if (error) throw error;
-    if (!daily) return { date: data.date, ready: false as const };
 
-    const [povezave, casovnica, wend, flux, zip, quote] = await Promise.all([
-      sb.from("connection_groups").select("*").in("id", daily.povezave_group_ids),
-      sb.from("timeline_items").select("*").in("id", daily.timeline_item_ids),
-      sb.from("wend_puzzles").select("*").eq("id", daily.wend_puzzle_id).maybeSingle(),
-      sb.from("flux_boards").select("*").eq("id", daily.flux_board_id).maybeSingle(),
-      sb.from("zip_puzzles").select("*").eq("id", daily.zip_puzzle_id).maybeSingle(),
-      daily.quote_id
-        ? sb.from("praise_lines").select("*").eq("id", daily.quote_id).maybeSingle()
+    // FLUX + Planinka are always generated deterministically from the date.
+    const flux = generateFlux(data.date);
+    const zip = generatePlaninka(data.date);
+
+    // If day has no scheduled events, the day still runs with just flux + planinka.
+    // But we require all three "content" events to be present for a fully ready day.
+    const povId = (daily?.povezave_event_id as string | null) ?? null;
+    const casId = (daily?.casovnica_event_id as string | null) ?? null;
+    const vijId = (daily?.vijuga_event_id as string | null) ?? null;
+
+    const [povEv, casEv, vijEv, quote] = await Promise.all([
+      povId ? sb.from("povezave_events").select("*").eq("id", povId).maybeSingle() : Promise.resolve({ data: null }),
+      casId ? sb.from("casovnica_events").select("*").eq("id", casId).maybeSingle() : Promise.resolve({ data: null }),
+      vijId ? sb.from("vijuga_events").select("*").eq("id", vijId).maybeSingle() : Promise.resolve({ data: null }),
+      daily?.quote_id
+        ? sb.from("praise_lines").select("*").eq("id", daily.quote_id as string).maybeSingle()
         : Promise.resolve({ data: null }),
     ]);
+
+    // Transform povezave event → Group[] the game expects
+    const povezave = povEv.data
+      ? (povEv.data.groups as unknown as PovezaveEventGroup[]).map((g, i) => ({
+          id: `${povEv.data!.id}:${i}`,
+          theme: g.name,
+          words: g.words,
+          color: LEVEL_TO_COLOR[g.level] ?? "yellow",
+          difficulty: g.level ?? null,
+        }))
+      : [];
+
+    // Transform casovnica event → Item[]
+    const casovnica = casEv.data
+      ? (casEv.data.items as unknown as CasovnicaEventItem[]).map((it, i) => ({
+          id: `${casEv.data!.id}:${i}`,
+          label: it.text,
+          year: it.year,
+          category: (casEv.data as { theme: string }).theme,
+          fact: it.fact ?? null,
+        }))
+      : [];
+
+    // Vijuga event = complete puzzle (grid + words with paths)
+    const wend = vijEv.data
+      ? {
+          theme: (vijEv.data as unknown as { theme: string }).theme,
+          grid: (vijEv.data as unknown as { grid: string[] }).grid,
+          words: (vijEv.data as unknown as { words: VijugaEventWord[] }).words,
+        }
+      : null;
+
+    const ready = Boolean(povEv.data && casEv.data && vijEv.data);
 
     let plays: Array<{ game: string; solved: boolean; duration_ms: number | null; penalty_ms: number; hints_used: number; mistakes: number; gave_up: boolean }> = [];
     if (data.playerId) {
@@ -48,12 +95,12 @@ export const getDailyBundle = createServerFn({ method: "POST" })
 
     return {
       date: data.date,
-      ready: true as const,
-      povezave: povezave.data ?? [],
-      casovnica: casovnica.data ?? [],
-      wend: wend.data,
-      flux: flux.data,
-      zip: zip.data,
+      ready,
+      povezave,
+      casovnica,
+      wend,
+      flux,
+      zip,
       quote: quote.data,
       plays,
     };
@@ -78,9 +125,7 @@ export const startPlay = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const sb = await admin();
-    // Ensure player exists
     await sb.from("players").upsert({ id: data.playerId }, { onConflict: "id" });
-    // Upsert-ignore avoids a race between parallel calls hitting the unique constraint.
     const { error: upErr } = await sb
       .from("plays")
       .upsert(
@@ -142,7 +187,6 @@ export const submitPlay = createServerFn({ method: "POST" })
     }, { onConflict: "player_id,puzzle_date,game" });
     if (error) throw error;
 
-    // Get stats and comparison
     const totalMs = data.durationMs + data.penaltyMs;
     const { data: peers } = await sb
       .from("plays")
@@ -182,14 +226,12 @@ export const getStreak = createServerFn({ method: "POST" })
     };
   });
 
-/** Called after all 5 games are solved on a given day — updates the streak. */
 export const finalizeDay = createServerFn({ method: "POST" })
   .inputValidator((data: { playerId: string; date: string }) =>
     z.object({ playerId: z.string().uuid(), date: dateSchema }).parse(data),
   )
   .handler(async ({ data }) => {
     const sb = await admin();
-    // Check all 5 solved
     const { data: plays } = await sb
       .from("plays")
       .select("game, solved")
@@ -220,12 +262,9 @@ export const finalizeDay = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     }, { onConflict: "player_id" });
 
-    // Total time
-    const totals = (plays ?? []).reduce((acc, p) => acc, 0);
-    return { perfect: true, current, longest, totals };
+    return { perfect: true, current, longest };
   });
 
-/** Simple day stats — solve counts per game. */
 export const getDayStats = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string }) =>
     z.object({ date: dateSchema }).parse(data),
