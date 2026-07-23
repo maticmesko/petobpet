@@ -22,6 +22,8 @@ export const Route = createFileRoute("/igra/$game")({
         { name: "description", content: g?.tagline ?? "Dnevna miselna uganka." },
         { property: "og:title", content: g?.name ?? "Uganka" },
         { property: "og:description", content: g?.tagline ?? "" },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
       ],
     };
   },
