@@ -150,7 +150,7 @@ export function VijugaGame({
   }
 
   function useHint() {
-    if (hintsUsed >= 2 || gameOver) return;
+    if (gameOver) return;
     const wi = wordsFlat.findIndex((_, i) => !found.includes(i));
     if (wi < 0) return;
     const first = wordsFlat[wi].cells[0];

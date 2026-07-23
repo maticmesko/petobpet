@@ -132,7 +132,7 @@ export function PovezaveGame({
   }, [selected, locked, gameOver, groups, solvedIds, mistakes, hintsUsed, onSubmit]);
 
   function useHint() {
-    if (hintsUsed >= 2 || gameOver) return;
+    if (gameOver) return;
     const g = groups.find((gg) => !solvedIds.includes(gg.id));
     if (!g) return;
     const w = g.words.find((ww) => !revealed.includes(ww)) ?? g.words[0];

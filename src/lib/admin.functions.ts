@@ -341,6 +341,16 @@ export const adminListEvents = createServerFn({ method: "POST" })
     return (rows ?? []) as unknown as EventRow[];
   });
 
+function cleanEventRow(row: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(row)) {
+    if (v === null || v === undefined || v === "") continue;
+    if (k === "created_at" || k === "updated_at") continue;
+    out[k] = v;
+  }
+  return out;
+}
+
 export const adminUpsertEvent = createServerFn({ method: "POST" })
   .inputValidator((data: { table: EventTable; row: Record<string, unknown> }) =>
     z.object({
@@ -350,9 +360,12 @@ export const adminUpsertEvent = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { data: out, error } = await sb.from(data.table as "povezave_events")
-      .upsert(data.row as never, { onConflict: "id" })
-      .select("*").maybeSingle();
+    const row = cleanEventRow(data.row);
+    const hasId = typeof row.id === "string" && (row.id as string).length > 0;
+    const query = sb.from(data.table as "povezave_events");
+    const { data: out, error } = hasId
+      ? await query.upsert(row as never, { onConflict: "id" }).select("*").maybeSingle()
+      : await query.insert(row as never).select("*").maybeSingle();
     if (error) throw error;
     return out;
   });
@@ -377,11 +390,25 @@ export const adminBulkImportEvents = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { error, count } = await sb.from(data.table as "povezave_events")
-      .upsert(data.rows as never, { onConflict: "id", count: "exact" });
-    if (error) throw error;
-    return { ok: true, count: count ?? data.rows.length };
+    const cleaned = data.rows.map(cleanEventRow);
+    const withId = cleaned.filter((r) => typeof r.id === "string" && (r.id as string).length > 0);
+    const withoutId = cleaned.filter((r) => !(typeof r.id === "string" && (r.id as string).length > 0));
+    let count = 0;
+    if (withoutId.length > 0) {
+      const { error, data: ins } = await sb.from(data.table as "povezave_events")
+        .insert(withoutId as never).select("id");
+      if (error) throw error;
+      count += ins?.length ?? withoutId.length;
+    }
+    if (withId.length > 0) {
+      const { error, data: ups } = await sb.from(data.table as "povezave_events")
+        .upsert(withId as never, { onConflict: "id" }).select("id");
+      if (error) throw error;
+      count += ups?.length ?? withId.length;
+    }
+    return { ok: true, count };
   });
+
 
 /* ============================ QUOTES ============================ */
 export const adminListQuotes = createServerFn({ method: "POST" })

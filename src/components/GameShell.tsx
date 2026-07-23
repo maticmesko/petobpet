@@ -1,14 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { ElapsedTimer } from "@/components/ElapsedTimer";
+
+const HINT_COOLDOWN_MS = 10_000;
 
 export function GameShell({
   game,
   startedAt,
   penaltyMs,
   hintsUsed,
-  maxHints = 2,
   onHint,
   onGiveUp,
   hideTimer,
@@ -19,7 +20,6 @@ export function GameShell({
   startedAt: number;
   penaltyMs: number;
   hintsUsed: number;
-  maxHints?: number;
   onHint?: () => void;
   onGiveUp?: () => void;
   hideTimer?: boolean;
@@ -28,6 +28,22 @@ export function GameShell({
 }) {
   const color = `var(--${game.color})`;
   const soft = `var(--${game.color}-soft)`;
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const tick = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(() => {
+    if (cooldownUntil <= now) return;
+    tick.current = setInterval(() => setNow(Date.now()), 250);
+    return () => { if (tick.current) clearInterval(tick.current); };
+  }, [cooldownUntil, now]);
+  const remaining = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
+  const cooling = remaining > 0;
+  function triggerHint() {
+    if (cooling) return;
+    onHint?.();
+    setCooldownUntil(Date.now() + HINT_COOLDOWN_MS);
+    setNow(Date.now());
+  }
   return (
     <main className="min-h-screen bg-background pb-24">
       <div className="mx-auto max-w-md px-4 pt-4">
@@ -41,12 +57,13 @@ export function GameShell({
           <div className="flex items-center gap-2">
             {onHint && (
               <button
-                onClick={onHint}
-                disabled={hintsUsed >= maxHints}
+                onClick={triggerHint}
+                disabled={cooling}
                 className="rounded-full px-3 py-1.5 text-xs font-bold disabled:opacity-40"
                 style={{ backgroundColor: soft, color }}
+                title={cooling ? `Počakaj ${remaining}s` : "Namig"}
               >
-                💡 Namig {hintsUsed}/{maxHints}
+                💡 {cooling ? `${remaining}s` : `Namig${hintsUsed ? ` · ${hintsUsed}` : ""}`}
               </button>
             )}
             {onGiveUp && (

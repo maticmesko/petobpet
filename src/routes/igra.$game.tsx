@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { getDailyBundle, startPlay, submitPlay, ensurePlayer, finalizeDay } from "@/lib/games.functions";
@@ -101,6 +101,35 @@ function GamePage() {
       </div>
     );
   }
+
+  const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
+  if (existingPlay?.solved || existingPlay?.gave_up) {
+    const totalMs = (existingPlay.duration_ms ?? 0) + (existingPlay.penalty_ms ?? 0);
+    const mins = Math.floor(totalMs / 60000);
+    const secs = Math.floor((totalMs % 60000) / 1000);
+    return (
+      <main className="min-h-screen bg-background flex items-center justify-center px-6">
+        <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 text-center">
+          <div className="text-4xl">{existingPlay.solved ? "✅" : "🔓"}</div>
+          <h1 className="mt-3 text-xl font-extrabold">
+            {existingPlay.solved ? `${game.name} je že rešena` : `${game.name} — rešitev razkrita`}
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {existingPlay.solved
+              ? `Danes si to uganko že rešil${existingPlay.duration_ms ? ` v ${mins}:${String(secs).padStart(2, "0")}` : ""}. Nova uganka pride jutri ob 5.00.`
+              : "Rezultat za danes je že zabeležen. Nova uganka pride jutri ob 5.00."}
+          </p>
+          <Link
+            to="/"
+            className="mt-5 inline-block rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+          >
+            ← Nazaj domov
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
 
   const b = bundle.data;
   let inner: React.ReactNode = null;
