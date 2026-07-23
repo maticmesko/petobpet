@@ -42,7 +42,7 @@ export function FluxGame({
   }
 
   function useHint() {
-    if (hintsUsed >= 2 || done) return;
+    if (done) return;
     const h = nextHint(board);
     setHint(h);
     setHints((n) => n + 1);

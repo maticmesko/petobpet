@@ -128,7 +128,7 @@ export function PlaninkaGame({
   }
 
   function useHint() {
-    if (hintsUsed >= 2 || solved) return;
+    if (solved) return;
     setRevealedSteps((s) => Math.min(s + Math.ceil(SIZE / 4), SIZE));
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);

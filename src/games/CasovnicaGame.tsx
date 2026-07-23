@@ -145,7 +145,7 @@ export function CasovnicaGame({
   }
 
   function useHint() {
-    if (hintsUsed >= 2 || solved) return;
+    if (solved) return;
     // Lock one currently-wrong card into its correct slot
     for (let i = 0; i < correctOrder.length; i++) {
       if (locked[i]) continue;
