@@ -57,7 +57,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
 
     const povezave = (povSrc.groups as PovezaveEventGroup[]).map((g, i) => ({
       id: `${povSrc.id}:${i}`,
-      theme: g.name || g.theme || "",
+      theme: (g.name || g.theme || g.category || g.title || g.label || g.topic || g.kategorija || `Skupina ${i + 1}`).trim(),
       words: g.words,
       color: LEVEL_TO_COLOR[g.level] ?? "yellow",
       difficulty: g.level ?? null,
