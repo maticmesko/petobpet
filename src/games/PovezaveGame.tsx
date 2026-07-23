@@ -175,7 +175,7 @@ export function PovezaveGame({
         hintsUsed={hintsUsed}
         onHint={useHint}
         onGiveUp={reveal}
-        instructions=""
+        
       >
         {sortedSolved.length > 0 && (
           <div className="space-y-1.5">
