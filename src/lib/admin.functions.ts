@@ -149,29 +149,195 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
   const todayStr = today.toISOString().slice(0,10);
   const { data: rows } = await sb
     .from("daily_puzzles")
-    .select("puzzle_date, quote_id, povezave_event_id, casovnica_event_id, vijuga_event_id")
+    .select("puzzle_date, quote_id, povezave_event_id, casovnica_event_id, vijuga_event_id, planinka_event_id")
     .gte("puzzle_date", todayStr)
     .order("puzzle_date", { ascending: true });
-  const scheduled = (rows ?? []).filter((r) => r.povezave_event_id && r.casovnica_event_id && r.vijuga_event_id);
-  const scheduledDates = scheduled.map((r) => r.puzzle_date as string);
-  const withQuote = (rows ?? []).filter((r) => r.quote_id).length;
-  const last = scheduledDates.length ? scheduledDates[scheduledDates.length - 1] : null;
-  let consecutive = 0;
-  const cursor = new Date(today.getTime());
-  const set = new Set(scheduledDates);
-  while (set.has(cursor.toISOString().slice(0,10))) {
-    consecutive++;
-    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  const list = rows ?? [];
+  type Game = "povezave" | "casovnica" | "vijuga" | "planinka";
+  const COL: Record<Game, keyof (typeof list)[number]> = {
+    povezave: "povezave_event_id",
+    casovnica: "casovnica_event_id",
+    vijuga: "vijuga_event_id",
+    planinka: "planinka_event_id",
+  };
+  const perGame: Record<Game, { scheduledUntil: string | null; scheduledDays: number; usedIds: Set<string> }> = {
+    povezave: { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
+    casovnica: { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
+    vijuga:   { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
+    planinka: { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
+  };
+  for (const r of list) {
+    for (const g of Object.keys(perGame) as Game[]) {
+      const v = (r as Record<string, unknown>)[COL[g] as string] as string | null | undefined;
+      if (v) {
+        perGame[g].scheduledDays++;
+        perGame[g].scheduledUntil = r.puzzle_date as string;
+        perGame[g].usedIds.add(v);
+      }
+    }
   }
+
+  // Fetch event totals per game
+  const [pov, cas, vij, plan] = await Promise.all([
+    sb.from("povezave_events").select("id"),
+    sb.from("casovnica_events").select("id"),
+    sb.from("vijuga_events").select("id"),
+    sb.from("planinka_events" as "povezave_events").select("id"),
+  ]);
+  const totals: Record<Game, string[]> = {
+    povezave: (pov.data ?? []).map((r) => r.id as string),
+    casovnica: (cas.data ?? []).map((r) => r.id as string),
+    vijuga: (vij.data ?? []).map((r) => r.id as string),
+    planinka: (plan.data ?? []).map((r) => (r as { id: string }).id),
+  };
+
+  const games = (["povezave","casovnica","vijuga","planinka"] as Game[]).map((g) => {
+    const total = totals[g].length;
+    const used = totals[g].filter((id) => perGame[g].usedIds.has(id)).length;
+    const unused = Math.max(0, total - used);
+    return {
+      game: g,
+      total,
+      used,
+      unused,
+      scheduledUntil: perGame[g].scheduledUntil,
+      scheduledDays: perGame[g].scheduledDays,
+      // planinka & flux are generative; treat as always-covered
+      generative: g === "planinka",
+    };
+  });
+
+  // Complete-until: latest date where ALL manual-event games (pov/cas/vij) are scheduled AND planinka (auto) — flux is always auto.
+  const manualGames: Game[] = ["povezave", "casovnica", "vijuga"];
+  let completeUntil: string | null = null;
+  const cursor = new Date(today.getTime());
+  const bySet: Record<Game, Set<string>> = { povezave: new Set(), casovnica: new Set(), vijuga: new Set(), planinka: new Set() };
+  for (const r of list) {
+    for (const g of manualGames) if ((r as Record<string, unknown>)[COL[g] as string]) bySet[g].add(r.puzzle_date as string);
+  }
+  for (let i = 0; i < 1000; i++) {
+    const ds = new Date(cursor.getTime() + i * 86400000).toISOString().slice(0, 10);
+    if (manualGames.every((g) => bySet[g].has(ds))) completeUntil = ds;
+    else break;
+  }
+
+  const scheduledAllDates = list.filter((r) => r.povezave_event_id && r.casovnica_event_id && r.vijuga_event_id).map((r) => r.puzzle_date as string);
+  const withQuote = list.filter((r) => r.quote_id).length;
   const { count: quotesCount } = await sb.from("praise_lines").select("*", { count: "exact", head: true });
+
+  // Consecutive complete days (all 3 manual games) from today
+  let consecutive = 0;
+  const set = new Set(scheduledAllDates);
+  const cur = new Date(today.getTime());
+  while (set.has(cur.toISOString().slice(0,10))) {
+    consecutive++;
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+
   return {
     todayStr,
-    totalScheduled: scheduledDates.length,
+    totalScheduled: scheduledAllDates.length,
     consecutiveFromToday: consecutive,
-    lastScheduled: last,
+    lastScheduled: scheduledAllDates.length ? scheduledAllDates[scheduledAllDates.length - 1] : null,
+    completeUntil,
     withQuote,
     quotesTotal: quotesCount ?? 0,
+    games,
   };
+});
+
+/** Auto-plan: for each manual-event game, assign every UNUSED event to the next
+ *  free future day (from today forward) that doesn't yet have that game slotted.
+ *  Returns per-game count assigned and the last date reached. */
+export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const sb = await adm();
+  type Game = "povezave" | "casovnica" | "vijuga" | "planinka";
+  const COL: Record<Game, string> = {
+    povezave: "povezave_event_id",
+    casovnica: "casovnica_event_id",
+    vijuga: "vijuga_event_id",
+    planinka: "planinka_event_id",
+  };
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const todayStr = today.toISOString().slice(0, 10);
+
+  const [pov, cas, vij, plan, daily] = await Promise.all([
+    sb.from("povezave_events").select("id, created_at").order("created_at", { ascending: true }),
+    sb.from("casovnica_events").select("id, created_at").order("created_at", { ascending: true }),
+    sb.from("vijuga_events").select("id, created_at").order("created_at", { ascending: true }),
+    sb.from("planinka_events" as "povezave_events").select("id, created_at").order("created_at", { ascending: true }),
+    sb.from("daily_puzzles").select("*").gte("puzzle_date", todayStr).order("puzzle_date", { ascending: true }).limit(2000),
+  ]);
+  const allEvents: Record<Game, string[]> = {
+    povezave: (pov.data ?? []).map((r) => r.id as string),
+    casovnica: (cas.data ?? []).map((r) => r.id as string),
+    vijuga: (vij.data ?? []).map((r) => r.id as string),
+    planinka: (plan.data ?? []).map((r) => (r as { id: string }).id),
+  };
+  const dailyRows = (daily.data ?? []) as Array<Record<string, unknown>>;
+  const byDate = new Map<string, Record<string, unknown>>();
+  for (const r of dailyRows) byDate.set(r.puzzle_date as string, r);
+
+  const usedIds: Record<Game, Set<string>> = { povezave: new Set(), casovnica: new Set(), vijuga: new Set(), planinka: new Set() };
+  for (const r of dailyRows) {
+    for (const g of Object.keys(COL) as Game[]) {
+      const v = r[COL[g]] as string | null | undefined;
+      if (v) usedIds[g].add(v);
+    }
+  }
+
+  const result: Record<Game, { assigned: number; lastDate: string | null }> = {
+    povezave: { assigned: 0, lastDate: null },
+    casovnica: { assigned: 0, lastDate: null },
+    vijuga: { assigned: 0, lastDate: null },
+    planinka: { assigned: 0, lastDate: null },
+  };
+
+  for (const g of ["povezave", "casovnica", "vijuga", "planinka"] as Game[]) {
+    const col = COL[g];
+    const queue = allEvents[g].filter((id) => !usedIds[g].has(id));
+    let cursorIdx = 0; // day offset from today
+    for (const eventId of queue) {
+      // find first date without this game
+      let assignedDate: string | null = null;
+      for (let i = cursorIdx; i < 3650; i++) {
+        const d = new Date(today.getTime() + i * 86400000).toISOString().slice(0, 10);
+        const row = byDate.get(d);
+        if (!row || !row[col]) {
+          assignedDate = d;
+          if (row) {
+            await sb.from("daily_puzzles").update({ [col]: eventId } as never).eq("puzzle_date", d);
+            row[col] = eventId;
+          } else {
+            const insertRow: Record<string, unknown> = { puzzle_date: d, [col]: eventId };
+            await sb.from("daily_puzzles").insert(insertRow as never);
+            byDate.set(d, insertRow);
+          }
+          cursorIdx = i + 1;
+          break;
+        }
+      }
+      if (assignedDate) {
+        result[g].assigned++;
+        result[g].lastDate = assignedDate;
+      }
+    }
+  }
+
+  // Compute complete-until across pov/cas/vij (planinka is generative fallback)
+  const manualGames: Game[] = ["povezave", "casovnica", "vijuga"];
+  const bySet: Record<Game, Set<string>> = { povezave: new Set(), casovnica: new Set(), vijuga: new Set(), planinka: new Set() };
+  for (const [d, r] of byDate) for (const g of manualGames) if (r[COL[g]]) bySet[g].add(d);
+  let completeUntil: string | null = null;
+  for (let i = 0; i < 3650; i++) {
+    const ds = new Date(today.getTime() + i * 86400000).toISOString().slice(0, 10);
+    if (manualGames.every((g) => bySet[g].has(ds))) completeUntil = ds;
+    else break;
+  }
+
+  return { ok: true, result, completeUntil };
 });
 
 /* ============================ CALENDAR ============================ */
