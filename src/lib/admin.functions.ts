@@ -260,13 +260,26 @@ export const adminDeleteDaily = createServerFn({ method: "POST" })
 const EVENT_TABLES = ["povezave_events","casovnica_events","vijuga_events"] as const;
 type EventTable = typeof EVENT_TABLES[number];
 
+export interface EventRow {
+  id: string;
+  created_at?: string;
+  updated_at?: string;
+  name?: string;
+  theme?: string;
+  icon?: string;
+  groups?: unknown;
+  items?: unknown;
+  grid?: string[];
+  words?: unknown;
+}
+
 export const adminListEvents = createServerFn({ method: "POST" })
   .inputValidator((data: { table: EventTable; search?: string }) =>
     z.object({
       table: z.enum(EVENT_TABLES),
       search: z.string().optional(),
     }).parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ data }): Promise<EventRow[]> => {
     await requireAdmin();
     const sb = await adm();
     let q = sb.from(data.table as "povezave_events").select("*").limit(500);
@@ -276,7 +289,7 @@ export const adminListEvents = createServerFn({ method: "POST" })
     }
     const { data: rows, error } = await q.order("created_at", { ascending: false });
     if (error) throw error;
-    return (rows ?? []) as unknown as Array<Record<string, unknown>>;
+    return (rows ?? []) as unknown as EventRow[];
   });
 
 export const adminUpsertEvent = createServerFn({ method: "POST" })
