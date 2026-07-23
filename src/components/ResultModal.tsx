@@ -83,8 +83,54 @@ export interface ResultInfo {
 export function ResultModal({ game, result, onClose }: { game: GameMeta; result: ResultInfo; onClose: () => void }) {
   const color = `var(--${game.color})`;
   const facts = buildFacts(result);
+
+  useEffect(() => {
+    if (result.solved) {
+      playSuccessSound();
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+        try { navigator.vibrate([30, 40, 30, 40, 80]); } catch { /* ignore */ }
+      }
+    } else {
+      playFailSound();
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+        try { navigator.vibrate(120); } catch { /* ignore */ }
+      }
+    }
+  }, [result.solved]);
+
+  // Precompute confetti particle positions (only for solved)
+  const confetti = useMemo(() => {
+    if (!result.solved) return [] as Array<{ left: number; delay: number; dur: number; hue: number; size: number; drift: number }>;
+    return Array.from({ length: 36 }, (_, i) => ({
+      left: Math.random() * 100,
+      delay: Math.random() * 0.4,
+      dur: 1.6 + Math.random() * 1.2,
+      hue: Math.floor(Math.random() * 360),
+      size: 6 + Math.random() * 8,
+      drift: (Math.random() - 0.5) * 120,
+    }));
+  }, [result.solved]);
+
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 animate-fade-in backdrop-blur-sm">
+      {result.solved && (
+        <div className="pointer-events-none fixed inset-0 overflow-hidden z-40" aria-hidden>
+          {confetti.map((p, i) => (
+            <span
+              key={i}
+              className="absolute top-[-20px] block rounded-sm"
+              style={{
+                left: `${p.left}%`,
+                width: `${p.size}px`,
+                height: `${p.size * 1.6}px`,
+                background: `hsl(${p.hue} 90% 60%)`,
+                animation: `confettiFall ${p.dur}s ${p.delay}s cubic-bezier(0.25,1,0.4,1) forwards`,
+                ["--drift" as string]: `${p.drift}px`,
+              } as React.CSSProperties}
+            />
+          ))}
+        </div>
+      )}
       <div className="w-full max-w-md rounded-3xl bg-card p-6 shadow-2xl animate-scale-in relative overflow-hidden">
         {result.solved && (
           <div className="pointer-events-none absolute inset-0 opacity-30" aria-hidden>
