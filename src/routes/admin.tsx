@@ -4,13 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 import {
   adminLogin, adminLogout, adminStatus,
   adminOverview, adminCoverage, adminListCalendar,
-  adminGetDaily, adminSetDailyEvent, adminSetDailyQuote, adminDeleteDaily,
+  adminGetDaily, adminSetDailyEvent, adminSetDailyQuote, adminDeleteDaily, adminCopySchedule,
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
   adminListQuotes, adminUpsertQuote, adminDeleteQuote, adminBulkImportQuotes, adminAssignQuotes,
   type EventRow,
 } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 import { getPuzzleDate, formatDuration, formatDateSlovenian } from "@/lib/time";
+import { CalendarGrid } from "@/components/admin/CalendarGrid";
+import { PovezaveEditor } from "@/components/admin/PovezaveEditor";
+import { CasovnicaEditor } from "@/components/admin/CasovnicaEditor";
+import { VijugaEditor } from "@/components/admin/VijugaEditor";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
