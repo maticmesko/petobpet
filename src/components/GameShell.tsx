@@ -13,8 +13,8 @@ export function GameShell({
   onHint,
   onGiveUp,
   hideTimer,
+  puzzleTitle,
   children,
-  instructions,
 }: {
   game: GameMeta;
   startedAt: number;
@@ -23,11 +23,10 @@ export function GameShell({
   onHint?: () => void;
   onGiveUp?: () => void;
   hideTimer?: boolean;
+  puzzleTitle?: string;
   children: ReactNode;
-  instructions?: ReactNode;
 }) {
   const color = `var(--${game.color})`;
-  const soft = `var(--${game.color}-soft)`;
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -50,50 +49,50 @@ export function GameShell({
         <div className="flex items-center justify-between">
           <Link
             to="/"
-            className="flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-accent"
+            className="rounded-full px-2 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
           >
             ← Domov
           </Link>
           <div className="flex items-center gap-2">
+            {!hideTimer && <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />}
             {onHint && (
               <button
                 onClick={triggerHint}
                 disabled={cooling}
-                className="rounded-full px-3 py-1.5 text-xs font-bold disabled:opacity-40"
-                style={{ backgroundColor: soft, color }}
+                className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold disabled:opacity-40"
+                style={{ color }}
                 title={cooling ? `Počakaj ${remaining}s` : "Namig"}
               >
-                💡 {cooling ? `${remaining}s` : `Namig${hintsUsed ? ` · ${hintsUsed}` : ""}`}
+                💡 {cooling ? `${remaining}s` : "Namig"}
               </button>
             )}
             {onGiveUp && (
               <button
                 onClick={onGiveUp}
-                className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-accent"
+                className="rounded-full px-2 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+                title="Razkrij rešitev"
               >
-                Razkrij rešitev
+                Razkrij
               </button>
             )}
           </div>
         </div>
 
-        <header className="mt-4 flex items-start justify-between">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-widest" style={{ color }}>
-              {game.emoji} {game.name}
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">{game.tagline}</p>
+        <header className="mt-3">
+          <div className="text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color }}>
+            {game.name}
           </div>
-          {!hideTimer && <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />}
+          {puzzleTitle && (
+            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight leading-tight">{puzzleTitle}</h1>
+          )}
         </header>
 
-        {instructions && (
-          <div className="mt-3 rounded-xl p-3 text-xs text-muted-foreground" style={{ backgroundColor: soft }}>
-            {instructions}
+        <div className="mt-5">{children}</div>
+        {hintsUsed > 0 && (
+          <div className="mt-2 text-center text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            {hintsUsed} {hintsUsed === 1 ? "namig" : "namigov"} porabljenih
           </div>
         )}
-
-        <div className="mt-6">{children}</div>
       </div>
     </main>
   );

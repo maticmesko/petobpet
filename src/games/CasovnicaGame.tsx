@@ -176,6 +176,8 @@ export function CasovnicaGame({
   const lockedCount = locked.filter(Boolean).length;
   const color = `var(--${game.color})`;
 
+  const puzzleTitle = items[0]?.category ?? undefined;
+
   return (
     <>
       <GameShell
@@ -185,7 +187,7 @@ export function CasovnicaGame({
         hintsUsed={hintsUsed}
         onHint={useHint}
         onGiveUp={reveal}
-        instructions="Vleci kartice v pravilno kronološko zaporedje. Najstarejše zgoraj, najnovejše spodaj. Pravilno postavljene se ob potrditvi zaklenejo."
+        puzzleTitle={puzzleTitle ?? undefined}
       >
         <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">▲ najstarejše</div>
         <div className="mt-1 space-y-1.5 touch-none select-none">
@@ -199,7 +201,7 @@ export function CasovnicaGame({
                 key={itemIdx}
                 ref={(el) => { rowRefs.current[pos] = el; }}
                 onPointerDown={(e) => onPointerDown(e, pos)}
-                className={`flex items-center gap-2.5 rounded-xl border p-2.5 shadow-sm transition-all ${
+                className={`flex items-center gap-2.5 rounded-xl border p-2.5 transition-all ${
                   isLocked ? "bg-emerald-50 border-emerald-300" : isWrong ? "bg-red-50 border-red-300" : "bg-card border-border"
                 } ${isDragging ? "opacity-50 shadow-lg" : ""} ${isWrong && shake ? "animate-[shk_0.5s_ease]" : ""}`}
                 style={{
@@ -226,7 +228,6 @@ export function CasovnicaGame({
                       >
                         {item.year < 0 ? `${Math.abs(item.year)} pr. n. št.` : item.year}
                       </span>
-                      {item.category && <span className="text-[10px] text-muted-foreground">{item.category}</span>}
                     </div>
                   )}
                   {showYears && item.fact && (
@@ -262,10 +263,10 @@ export function CasovnicaGame({
 
         <div className="mt-3 text-center text-xs text-muted-foreground">
           {solved
-            ? "Časovnica sestavljena! 🎉"
+            ? "Časovnica sestavljena."
             : justChecked
-            ? `${lockedCount} od ${items.length} na pravem mestu · napake: ${mistakes}`
-            : `Vleci kartice ali uporabi puščice · napake: ${mistakes}`}
+            ? `${lockedCount} od ${items.length} na pravem mestu.`
+            : "Vleci kartice ali uporabi puščice."}
         </div>
 
         <button
