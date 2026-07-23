@@ -9,5 +9,5 @@ export function CountdownTimer() {
     const t = setInterval(() => setMs(msUntilNextRelease()), 1000);
     return () => clearInterval(t);
   }, []);
-  return <span className="tabular font-bold">{ms === null ? "--:--:--" : formatCountdown(ms)}</span>;
+  return <span className="tabular font-bold text-2xl font-serif tracking-tight">{ms === null ? "--:--:--" : formatCountdown(ms)}</span>;
 }

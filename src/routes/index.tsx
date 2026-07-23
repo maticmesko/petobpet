@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { getDailyBundle, getDayStats, getStreak, ensurePlayer } from "@/lib/games.functions";
+import { getDailyBundle, getDayStats, ensurePlayer } from "@/lib/games.functions";
 import { getOrCreatePlayer } from "@/lib/player";
 import { getPuzzleDate, formatDateSlovenian, puzzleNumber } from "@/lib/time";
 import { GAMES } from "@/lib/game-config";
 import { GameCard } from "@/components/GameCard";
-import { StreakBadge } from "@/components/StreakBadge";
 import { CountdownTimer } from "@/components/CountdownTimer";
 
 
@@ -47,11 +46,6 @@ function HomePage() {
     queryFn: () => getDayStats({ data: { date } }),
     refetchInterval: 60_000,
   });
-  const streak = useQuery({
-    queryKey: ["streak", playerId],
-    queryFn: () => getStreak({ data: { playerId } }),
-    enabled: Boolean(playerId),
-  });
 
   const plays = new Map<string, { solved: boolean; duration_ms: number | null; penalty_ms: number }>();
   if (bundle.data && bundle.data.ready) {
@@ -82,22 +76,12 @@ function HomePage() {
         </header>
 
         {/* Meta strip */}
-        <div className="mt-4 flex items-baseline justify-between text-xs">
-          <div>
-            <div className="eyebrow text-muted-foreground">Naslednja izdaja</div>
-            <div className="mt-0.5 font-sans font-semibold tabular">
-              <CountdownTimer />
-            </div>
+        <div className="mt-8 text-center">
+          <div className="eyebrow text-muted-foreground">Naslednja izdaja</div>
+          <div className="mt-2">
+            <CountdownTimer />
           </div>
-          {streak.data && streak.data.current > 0 && (
-            <div className="text-right">
-              <div className="eyebrow text-muted-foreground">Serija</div>
-              <div className="mt-0.5 font-sans font-semibold tabular">{streak.data.current} dni</div>
-            </div>
-          )}
         </div>
-
-        {streak.data && <StreakBadge current={streak.data.current} freezesLeft={streak.data.freezesLeft} />}
 
         {/* Section header */}
         <div className="mt-8 flex items-baseline justify-between border-b border-foreground pb-2">
