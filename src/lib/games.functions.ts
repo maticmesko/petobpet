@@ -75,9 +75,9 @@ export const getDailyBundle = createServerFn({ method: "POST" })
     // Vijuga event = complete puzzle (grid + words with paths)
     const wend = vijEv.data
       ? {
-          theme: (vijEv.data as { theme: string }).theme,
-          grid: (vijEv.data as { grid: string[] }).grid,
-          words: (vijEv.data as { words: VijugaEventWord[] }).words,
+          theme: (vijEv.data as unknown as { theme: string }).theme,
+          grid: (vijEv.data as unknown as { grid: string[] }).grid,
+          words: (vijEv.data as unknown as { words: VijugaEventWord[] }).words,
         }
       : null;
 
