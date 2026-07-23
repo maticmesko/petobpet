@@ -177,17 +177,19 @@ export function VijugaGame({
   }
 
   // layout — responsive
-  const CELL = N === 5 ? 58 : N === 6 ? 50 : 44;
+  const MAX_DIM = Math.max(ROWS, COLS);
+  const CELL = MAX_DIM <= 5 ? 58 : MAX_DIM === 6 ? 50 : MAX_DIM === 7 ? 44 : 38;
   const GAP = 4;
   const STEP = CELL + GAP;
-  const BOARD = N * CELL + (N - 1) * GAP;
+  const BOARD_W = COLS * CELL + (COLS - 1) * GAP;
+  const BOARD_H = ROWS * CELL + (ROWS - 1) * GAP;
   const center = (cell: number): [number, number] => {
-    const r = Math.floor(cell / N), c = cell % N;
+    const r = Math.floor(cell / COLS), c = cell % COLS;
     return [c * STEP + CELL / 2, r * STEP + CELL / 2];
   };
   const dragPoints = drag.map((c) => center(c).join(",")).join(" ");
   const cellsDone = found.reduce((a, wi) => a + wordsFlat[wi].cells.length, 0);
-  const currentWord = drag.map((c) => grid[c]).join("");
+  const currentWord = drag.map((c) => flat[c]).join("");
 
   return (
     <>
