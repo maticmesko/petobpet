@@ -12,6 +12,7 @@ import { FluxGame } from "@/games/FluxGame";
 import { PlaninkaGame } from "@/games/PlaninkaGame";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
+import { DailyNoteGate } from "@/components/DailyNoteGate";
 
 export const Route = createFileRoute("/igra/$game")({
   head: ({ params }) => {
