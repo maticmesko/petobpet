@@ -30,6 +30,13 @@ function normalizeGameKey(raw: unknown): GameKey | null {
   return null;
 }
 
+function firstNonEmptyText(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+}
+
 function detectAndNormalize(raw: unknown): DetectedEvent | { error: string } {
   if (!raw || typeof raw !== "object") return { error: "Ni objekt." };
   let r = raw as Record<string, unknown>;
@@ -64,7 +71,8 @@ function detectAndNormalize(raw: unknown): DetectedEvent | { error: string } {
   if (Array.isArray(r.groups)) {
     const groups = (r.groups as Array<Record<string, unknown>>).map((g, i) => ({
       level: typeof g.level === "number" ? g.level : i,
-      name: String(g.name ?? g.theme ?? g.category ?? g.title ?? g.label ?? g.topic ?? g.kategorija ?? ""),
+      name: firstNonEmptyText(g.category, g.kategorija, g.name, g.theme, g.title, g.label, g.topic, g.tema),
+      category: firstNonEmptyText(g.category, g.kategorija, g.name, g.theme, g.title, g.label, g.topic, g.tema),
       words: Array.isArray(g.words) ? (g.words as string[]).map((w) => String(w).toUpperCase()) : [],
     }));
     return {

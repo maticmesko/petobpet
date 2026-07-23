@@ -383,7 +383,7 @@ export const adminGetDaily = createServerFn({ method: "POST" })
     ]);
 
     const LEVEL_TO_COLOR = ["yellow","green","blue","purple"] as const;
-    interface PovG { level: number; name: string; words: string[] }
+    interface PovG { level: number; name?: string; category?: string; theme?: string; title?: string; label?: string; topic?: string; kategorija?: string; words: string[] }
     interface CasIt { text: string; year: number; yearLabel?: string; fact?: string }
     interface VijW { word: string; path: [number, number][] }
     interface PlanCk { n: number; r: number; c: number }
@@ -391,7 +391,7 @@ export const adminGetDaily = createServerFn({ method: "POST" })
     const povezave = povEv.data
       ? (povEv.data.groups as unknown as PovG[]).map((g, i) => ({
           id: `${povEv.data!.id}:${i}`,
-          theme: g.name,
+          theme: firstNonEmptyText(g.category, g.kategorija, g.name, g.theme, g.title, g.label, g.topic) || `Skupina ${i + 1}`,
           words: g.words,
           color: LEVEL_TO_COLOR[g.level] ?? "yellow",
           difficulty: g.level ?? null,
@@ -565,6 +565,13 @@ const EVENT_TABLES = ["povezave_events","casovnica_events","vijuga_events","plan
 type EventTable = typeof EVENT_TABLES[number];
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
+
+function firstNonEmptyText(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+}
 
 export interface EventRow {
   id: string;

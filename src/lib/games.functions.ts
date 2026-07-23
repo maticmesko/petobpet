@@ -18,6 +18,13 @@ interface PovezaveEventGroup { level: number; name?: string; theme?: string; cat
 interface CasovnicaEventItem { text: string; year: number; yearLabel?: string; fact?: string }
 interface VijugaEventWord { word: string; path: [number, number][] }
 
+function firstNonEmptyText(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+}
+
 /** Build the daily bundle: events (povezave/casovnica/vijuga) + generated (flux/planinka). */
 export const getDailyBundle = createServerFn({ method: "POST" })
   .inputValidator((data: { playerId: string; date: string }) =>
@@ -57,7 +64,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
 
     const povezave = (povSrc.groups as PovezaveEventGroup[]).map((g, i) => ({
       id: `${povSrc.id}:${i}`,
-      theme: (g.name || g.theme || g.category || g.title || g.label || g.topic || g.kategorija || `Skupina ${i + 1}`).trim(),
+      theme: firstNonEmptyText(g.category, g.kategorija, g.name, g.theme, g.title, g.label, g.topic) || `Skupina ${i + 1}`,
       words: g.words,
       color: LEVEL_TO_COLOR[g.level] ?? "yellow",
       difficulty: g.level ?? null,
