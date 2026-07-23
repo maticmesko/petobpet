@@ -258,16 +258,21 @@ export const adminGetDaily = createServerFn({ method: "POST" })
 
 /** Assign an event to a day, per game. Pass id or null to clear. */
 export const adminSetDailyEvent = createServerFn({ method: "POST" })
-  .inputValidator((data: { date: string; game: "povezave" | "casovnica" | "vijuga"; eventId: string | null }) =>
+  .inputValidator((data: { date: string; game: "povezave" | "casovnica" | "vijuga" | "planinka"; eventId: string | null }) =>
     z.object({
       date: dateSchema,
-      game: z.enum(["povezave","casovnica","vijuga"]),
+      game: z.enum(["povezave","casovnica","vijuga","planinka"]),
       eventId: z.string().uuid().nullable(),
     }).parse(data))
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const col = { povezave: "povezave_event_id", casovnica: "casovnica_event_id", vijuga: "vijuga_event_id" }[data.game];
+    const col = {
+      povezave: "povezave_event_id",
+      casovnica: "casovnica_event_id",
+      vijuga: "vijuga_event_id",
+      planinka: "planinka_event_id",
+    }[data.game];
     const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", data.date).maybeSingle();
     if (existing) {
       const { error } = await sb.from("daily_puzzles").update({ [col]: data.eventId } as never).eq("puzzle_date", data.date);
@@ -278,6 +283,7 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
 
 export const adminSetDailyQuote = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string; quoteId: string | null }) =>
@@ -336,7 +342,7 @@ export const adminCopySchedule = createServerFn({ method: "POST" })
   });
 
 /* ============================ EVENTS CRUD ============================ */
-const EVENT_TABLES = ["povezave_events","casovnica_events","vijuga_events"] as const;
+const EVENT_TABLES = ["povezave_events","casovnica_events","vijuga_events","planinka_events"] as const;
 type EventTable = typeof EVENT_TABLES[number];
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
@@ -365,7 +371,7 @@ export const adminListEvents = createServerFn({ method: "POST" })
     const sb = await adm();
     let q = sb.from(data.table as "povezave_events").select("*").limit(500);
     if (data.search) {
-      const col = data.table === "povezave_events" ? "name" : "theme";
+      const col = data.table === "povezave_events" ? "name" : data.table === "planinka_events" ? "peak" : "theme";
       q = q.ilike(col, `%${data.search}%`);
     }
     const { data: rows, error } = await q.order("created_at", { ascending: false });
