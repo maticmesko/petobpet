@@ -605,13 +605,14 @@ export const adminListEvents = createServerFn({ method: "POST" })
     if (error) throw error;
     const eventRows = (rows ?? []) as unknown as EventRow[];
     const col = TABLE_TO_COL[data.table];
-    const { data: schedRows } = await sb
+    const { data: schedRows } = await (sb
       .from("daily_puzzles")
-      .select(`puzzle_date, ${col}`)
+      .select(`puzzle_date, ${col}`) as unknown as { not: (c: string, o: string, v: null) => { order: (c: string, o: { ascending: boolean }) => Promise<{ data: Array<Record<string, unknown>> | null }> } })
       .not(col, "is", null)
       .order("puzzle_date", { ascending: true });
     const byId = new Map<string, string[]>();
     for (const r of (schedRows ?? []) as Array<Record<string, unknown>>) {
+
       const id = r[col] as string | null;
       if (!id) continue;
       const arr = byId.get(id) ?? [];
