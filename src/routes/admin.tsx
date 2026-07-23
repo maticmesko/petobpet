@@ -528,8 +528,11 @@ function sampleImport(table: EvTable): string {
 
     case "vijuga_events":
       return `[{"theme":"Živali","icon":"🦌","grid":["MEDVED","OLKALI","..."],"words":[{"word":"MEDVED","path":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]]}, ...]}]`;
+    case "planinka_events":
+      return `[{"name":"Triglav","size":7,"peak":"Triglav","checkpoints":[{"n":1,"r":0,"c":0}],"solution":[[0,0]]}]`;
   }
 }
+
 
 function EventTable({ table }: { table: EvTable }) {
   const qc = useQueryClient();
