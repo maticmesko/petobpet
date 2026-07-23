@@ -260,8 +260,8 @@ export function VijugaGame({
                 />
               )}
             </svg>
-            {grid.map((ch, i) => {
-              const r = Math.floor(i / N), c = i % N;
+            {flat.map((ch, i) => {
+              const r = Math.floor(i / COLS), c = i % COLS;
               const wi = foundCells.get(i);
               const isLocked = wi !== undefined;
               const col = isLocked ? WORD_COLORS[wi % WORD_COLORS.length] : null;
