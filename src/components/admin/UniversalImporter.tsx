@@ -64,7 +64,7 @@ function detectAndNormalize(raw: unknown): DetectedEvent | { error: string } {
   if (Array.isArray(r.groups)) {
     const groups = (r.groups as Array<Record<string, unknown>>).map((g, i) => ({
       level: typeof g.level === "number" ? g.level : i,
-      name: String(g.name ?? g.theme ?? g.category ?? ""),
+      name: String(g.name ?? g.theme ?? g.category ?? g.title ?? g.label ?? g.topic ?? g.kategorija ?? ""),
       words: Array.isArray(g.words) ? (g.words as string[]).map((w) => String(w).toUpperCase()) : [],
     }));
     return {

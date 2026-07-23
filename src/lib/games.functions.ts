@@ -14,7 +14,7 @@ async function admin() {
 
 const LEVEL_TO_COLOR = ["yellow", "green", "blue", "purple"] as const;
 
-interface PovezaveEventGroup { level: number; name?: string; theme?: string; words: string[] }
+interface PovezaveEventGroup { level: number; name?: string; theme?: string; category?: string; title?: string; label?: string; topic?: string; kategorija?: string; words: string[] }
 interface CasovnicaEventItem { text: string; year: number; yearLabel?: string; fact?: string }
 interface VijugaEventWord { word: string; path: [number, number][] }
 
@@ -57,7 +57,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
 
     const povezave = (povSrc.groups as PovezaveEventGroup[]).map((g, i) => ({
       id: `${povSrc.id}:${i}`,
-      theme: g.name || g.theme || "",
+      theme: (g.name || g.theme || g.category || g.title || g.label || g.topic || g.kategorija || `Skupina ${i + 1}`).trim(),
       words: g.words,
       color: LEVEL_TO_COLOR[g.level] ?? "yellow",
       difficulty: g.level ?? null,
