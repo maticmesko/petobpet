@@ -57,12 +57,13 @@ export function GameShell({
           <div className="flex items-center gap-2">
             {onHint && (
               <button
-                onClick={onHint}
-                disabled={hintsUsed >= maxHints}
+                onClick={triggerHint}
+                disabled={cooling}
                 className="rounded-full px-3 py-1.5 text-xs font-bold disabled:opacity-40"
                 style={{ backgroundColor: soft, color }}
+                title={cooling ? `Počakaj ${remaining}s` : "Namig"}
               >
-                💡 Namig {hintsUsed}/{maxHints}
+                💡 {cooling ? `${remaining}s` : `Namig${hintsUsed ? ` · ${hintsUsed}` : ""}`}
               </button>
             )}
             {onGiveUp && (
