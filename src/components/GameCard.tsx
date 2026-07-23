@@ -9,52 +9,42 @@ type State =
 
 export function GameCard({ game, state, playersToday }: { game: GameMeta; state: State; playersToday?: number }) {
   const color = game.color;
+  const done = state.kind === "done";
   return (
     <Link
       to="/igra/$game"
       params={{ game: game.key }}
-      className={`block bg-card rounded-2xl p-3 flex items-center gap-4 border border-border shadow-sm active:scale-[0.99] transition-transform ${state.kind === "done" ? "opacity-75" : ""}`}
+      className={`flex items-center gap-3 rounded-2xl bg-card border border-border px-3 py-3 active:scale-[0.99] transition-transform ${done ? "opacity-70" : ""}`}
     >
       <div
-        className={`size-16 shrink-0 rounded-xl flex items-center justify-center text-2xl`}
+        className="size-11 shrink-0 rounded-xl grid place-items-center text-lg"
         style={{ backgroundColor: `var(--${color}-soft)`, color: `var(--${color})` }}
       >
         <span aria-hidden>{game.emoji}</span>
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <h3 className="font-extrabold truncate">{game.name}</h3>
-          {state.kind === "done" && (
-            <span className="text-[10px] font-bold uppercase tracking-wide bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">Rešeno</span>
+          <h3 className="font-bold truncate">{game.name}</h3>
+          {done && (
+            <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">✓ rešeno</span>
           )}
         </div>
-        <p className="text-xs text-muted-foreground truncate">{game.tagline}</p>
-        <div className="flex items-center gap-2 mt-1 text-[10px] font-semibold text-muted-foreground">
-          {state.kind === "done" ? (
-            <span className="tabular" style={{ color: `var(--${color})` }}>Tvoj čas: {formatDuration(state.totalMs)}</span>
-          ) : (
-            <>
-              <span>{playersToday ?? 0} rešilo danes</span>
-              {state.kind === "inProgress" && <span>· v teku</span>}
-            </>
-          )}
-        </div>
+        <p className="text-[11px] text-muted-foreground truncate">
+          {done && state.kind === "done"
+            ? `Tvoj čas: ${formatDuration(state.totalMs)}`
+            : `${playersToday ?? 0} rešilo${state.kind === "inProgress" ? " · v teku" : ""}`}
+        </p>
       </div>
-      {state.kind === "done" ? (
-        <div
-          className="rounded-full border-2 px-4 py-2 text-xs font-extrabold"
-          style={{ borderColor: `var(--${color})`, color: `var(--${color})` }}
-        >
-          Poglej
-        </div>
-      ) : (
-        <div
-          className="rounded-full text-primary-foreground px-5 py-2.5 text-xs font-extrabold shadow-lg"
-          style={{ backgroundColor: `var(--${color})`, color: "white", boxShadow: `0 8px 24px -8px var(--${color})` }}
-        >
-          {state.kind === "inProgress" ? "Nadaljuj" : "Reši"}
-        </div>
-      )}
+      <div
+        className="rounded-full px-4 py-2 text-xs font-bold"
+        style={
+          done
+            ? { color: `var(--${color})`, border: `1px solid var(--${color})` }
+            : { backgroundColor: `var(--${color})`, color: "white" }
+        }
+      >
+        {done ? "Poglej" : state.kind === "inProgress" ? "Nadaljuj" : "Reši"}
+      </div>
     </Link>
   );
 }
