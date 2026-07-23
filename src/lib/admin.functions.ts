@@ -223,10 +223,10 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
     const col = { povezave: "povezave_event_id", casovnica: "casovnica_event_id", vijuga: "vijuga_event_id" }[data.game];
     const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", data.date).maybeSingle();
     if (existing) {
-      const { error } = await sb.from("daily_puzzles").update({ [col]: data.eventId }).eq("puzzle_date", data.date);
+      const { error } = await sb.from("daily_puzzles").update({ [col]: data.eventId } as never).eq("puzzle_date", data.date);
       if (error) throw error;
     } else {
-      const { error } = await sb.from("daily_puzzles").insert({ puzzle_date: data.date, [col]: data.eventId });
+      const { error } = await sb.from("daily_puzzles").insert({ puzzle_date: data.date, [col]: data.eventId } as never);
       if (error) throw error;
     }
     return { ok: true };
