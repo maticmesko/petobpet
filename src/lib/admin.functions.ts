@@ -204,11 +204,13 @@ export const adminGetDaily = createServerFn({ method: "POST" })
     const povId = (daily?.povezave_event_id as string | null) ?? null;
     const casId = (daily?.casovnica_event_id as string | null) ?? null;
     const vijId = (daily?.vijuga_event_id as string | null) ?? null;
+    const planId = ((daily as unknown as { planinka_event_id?: string | null })?.planinka_event_id) ?? null;
 
-    const [povEv, casEv, vijEv, quote] = await Promise.all([
+    const [povEv, casEv, vijEv, planEv, quote] = await Promise.all([
       povId ? sb.from("povezave_events").select("*").eq("id", povId).maybeSingle() : Promise.resolve({ data: null }),
       casId ? sb.from("casovnica_events").select("*").eq("id", casId).maybeSingle() : Promise.resolve({ data: null }),
       vijId ? sb.from("vijuga_events").select("*").eq("id", vijId).maybeSingle() : Promise.resolve({ data: null }),
+      planId ? sb.from("planinka_events" as "povezave_events").select("*").eq("id", planId).maybeSingle() : Promise.resolve({ data: null }),
       daily?.quote_id
         ? sb.from("praise_lines").select("*").eq("id", daily.quote_id as string).maybeSingle()
         : Promise.resolve({ data: null }),
@@ -218,6 +220,7 @@ export const adminGetDaily = createServerFn({ method: "POST" })
     interface PovG { level: number; name: string; words: string[] }
     interface CasIt { text: string; year: number; yearLabel?: string; fact?: string }
     interface VijW { word: string; path: [number, number][] }
+    interface PlanCk { n: number; r: number; c: number }
 
     const povezave = povEv.data
       ? (povEv.data.groups as unknown as PovG[]).map((g, i) => ({
@@ -245,29 +248,39 @@ export const adminGetDaily = createServerFn({ method: "POST" })
         }
       : null;
 
+    const planData = planEv.data as unknown as { size: number; peak: string; checkpoints: PlanCk[]; solution: [number, number][] } | null;
+    const zip = planData
+      ? { size: planData.size, peak_name: planData.peak, points: planData.checkpoints, solution: planData.solution }
+      : generatePlaninka(data.date);
+
     return {
       date: data.date,
       exists: Boolean(daily),
       daily: daily ?? null,
       povezave, casovnica, wend,
       flux: generateFlux(data.date),
-      zip: generatePlaninka(data.date),
+      zip,
       quote: quote.data,
     };
   });
 
 /** Assign an event to a day, per game. Pass id or null to clear. */
 export const adminSetDailyEvent = createServerFn({ method: "POST" })
-  .inputValidator((data: { date: string; game: "povezave" | "casovnica" | "vijuga"; eventId: string | null }) =>
+  .inputValidator((data: { date: string; game: "povezave" | "casovnica" | "vijuga" | "planinka"; eventId: string | null }) =>
     z.object({
       date: dateSchema,
-      game: z.enum(["povezave","casovnica","vijuga"]),
+      game: z.enum(["povezave","casovnica","vijuga","planinka"]),
       eventId: z.string().uuid().nullable(),
     }).parse(data))
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const col = { povezave: "povezave_event_id", casovnica: "casovnica_event_id", vijuga: "vijuga_event_id" }[data.game];
+    const col = {
+      povezave: "povezave_event_id",
+      casovnica: "casovnica_event_id",
+      vijuga: "vijuga_event_id",
+      planinka: "planinka_event_id",
+    }[data.game];
     const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", data.date).maybeSingle();
     if (existing) {
       const { error } = await sb.from("daily_puzzles").update({ [col]: data.eventId } as never).eq("puzzle_date", data.date);
@@ -278,6 +291,7 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
 
 export const adminSetDailyQuote = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string; quoteId: string | null }) =>
@@ -336,7 +350,7 @@ export const adminCopySchedule = createServerFn({ method: "POST" })
   });
 
 /* ============================ EVENTS CRUD ============================ */
-const EVENT_TABLES = ["povezave_events","casovnica_events","vijuga_events"] as const;
+const EVENT_TABLES = ["povezave_events","casovnica_events","vijuga_events","planinka_events"] as const;
 type EventTable = typeof EVENT_TABLES[number];
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
@@ -365,7 +379,7 @@ export const adminListEvents = createServerFn({ method: "POST" })
     const sb = await adm();
     let q = sb.from(data.table as "povezave_events").select("*").limit(500);
     if (data.search) {
-      const col = data.table === "povezave_events" ? "name" : "theme";
+      const col = data.table === "povezave_events" ? "name" : data.table === "planinka_events" ? "peak" : "theme";
       q = q.ilike(col, `%${data.search}%`);
     }
     const { data: rows, error } = await q.order("created_at", { ascending: false });
@@ -423,22 +437,18 @@ export const adminBulkImportEvents = createServerFn({ method: "POST" })
     await requireAdmin();
     const sb = await adm();
     const cleaned = data.rows.map(cleanEventRow);
-    const withId = cleaned.filter((r) => typeof r.id === "string" && (r.id as string).length > 0);
-    const withoutId = cleaned.filter((r) => !(typeof r.id === "string" && (r.id as string).length > 0));
-    let count = 0;
-    if (withoutId.length > 0) {
-      const { error, data: ins } = await sb.from(data.table as "povezave_events")
-        .insert(withoutId as never).select("id");
+    const ids: string[] = [];
+    // Insert in original order to preserve index alignment for caller.
+    for (const row of cleaned) {
+      const hasId = typeof row.id === "string" && (row.id as string).length > 0;
+      const query = sb.from(data.table as "povezave_events");
+      const { data: out, error } = hasId
+        ? await query.upsert(row as never, { onConflict: "id" }).select("id").maybeSingle()
+        : await query.insert(row as never).select("id").maybeSingle();
       if (error) throw error;
-      count += ins?.length ?? withoutId.length;
+      ids.push((out as { id: string } | null)?.id ?? "");
     }
-    if (withId.length > 0) {
-      const { error, data: ups } = await sb.from(data.table as "povezave_events")
-        .upsert(withId as never, { onConflict: "id" }).select("id");
-      if (error) throw error;
-      count += ups?.length ?? withId.length;
-    }
-    return { ok: true, count };
+    return { ok: true, count: ids.length, ids };
   });
 
 
