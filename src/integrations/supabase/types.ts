@@ -72,44 +72,44 @@ export type Database = {
         Row: {
           casovnica_event_id: string | null
           created_at: string
-          flux_board_id: string
+          flux_board_id: string | null
           planinka_event_id: string | null
           povezave_event_id: string | null
-          povezave_group_ids: string[]
+          povezave_group_ids: string[] | null
           puzzle_date: string
           quote_id: string | null
-          timeline_item_ids: string[]
+          timeline_item_ids: string[] | null
           vijuga_event_id: string | null
-          wend_puzzle_id: string
-          zip_puzzle_id: string
+          wend_puzzle_id: string | null
+          zip_puzzle_id: string | null
         }
         Insert: {
           casovnica_event_id?: string | null
           created_at?: string
-          flux_board_id: string
+          flux_board_id?: string | null
           planinka_event_id?: string | null
           povezave_event_id?: string | null
-          povezave_group_ids: string[]
+          povezave_group_ids?: string[] | null
           puzzle_date: string
           quote_id?: string | null
-          timeline_item_ids: string[]
+          timeline_item_ids?: string[] | null
           vijuga_event_id?: string | null
-          wend_puzzle_id: string
-          zip_puzzle_id: string
+          wend_puzzle_id?: string | null
+          zip_puzzle_id?: string | null
         }
         Update: {
           casovnica_event_id?: string | null
           created_at?: string
-          flux_board_id?: string
+          flux_board_id?: string | null
           planinka_event_id?: string | null
           povezave_event_id?: string | null
-          povezave_group_ids?: string[]
+          povezave_group_ids?: string[] | null
           puzzle_date?: string
           quote_id?: string | null
-          timeline_item_ids?: string[]
+          timeline_item_ids?: string[] | null
           vijuga_event_id?: string | null
-          wend_puzzle_id?: string
-          zip_puzzle_id?: string
+          wend_puzzle_id?: string | null
+          zip_puzzle_id?: string | null
         }
         Relationships: [
           {
