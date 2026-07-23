@@ -8,7 +8,7 @@ import { GAMES } from "@/lib/game-config";
 import { GameCard } from "@/components/GameCard";
 import { StreakBadge } from "@/components/StreakBadge";
 import { CountdownTimer } from "@/components/CountdownTimer";
-import logoFull from "@/assets/logo-full.png";
+import logoIcon from "@/assets/logo-icon.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
