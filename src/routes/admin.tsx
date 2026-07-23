@@ -472,29 +472,9 @@ function EventEditor({ table, row, onCancel, onSave }: {
   table: EvTable; row: Record<string, unknown>;
   onCancel: () => void; onSave: (row: Record<string, unknown>) => void;
 }) {
-  const [text, setText] = useState(() => JSON.stringify(row, null, 2));
-  const [err, setErr] = useState<string | null>(null);
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-2xl rounded-2xl bg-card p-5">
-        <div className="flex items-center justify-between">
-          <h3 className="font-bold">{row.id ? "Uredi event" : "Nov event"} — {EV_LABEL[table]}</h3>
-          <button onClick={onCancel} className="text-xs text-muted-foreground">Zapri</button>
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">Uredi kot JSON.</p>
-        <textarea value={text} onChange={(e) => setText(e.target.value)}
-          className="mt-3 w-full h-96 rounded border border-border bg-background p-2 font-mono text-xs" />
-        {err && <div className="mt-2 text-xs text-red-600">{err}</div>}
-        <div className="mt-3 flex gap-2 justify-end">
-          <button onClick={onCancel} className="rounded-full border border-border px-4 py-2 text-sm">Prekliči</button>
-          <button onClick={() => {
-            try { const p = JSON.parse(text); setErr(null); onSave(p); }
-            catch (e) { setErr(String(e)); }
-          }} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Shrani</button>
-        </div>
-      </div>
-    </div>
-  );
+  if (table === "povezave_events") return <PovezaveEditor initial={row} onSave={onSave} onCancel={onCancel} />;
+  if (table === "casovnica_events") return <CasovnicaEditor initial={row} onSave={onSave} onCancel={onCancel} />;
+  return <VijugaEditor initial={row} onSave={onSave} onCancel={onCancel} />;
 }
 
 function BulkImportBtn({ table, onImported }: { table: EvTable; onImported: () => void }) {
