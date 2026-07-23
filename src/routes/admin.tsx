@@ -550,15 +550,35 @@ function EventTable({ table }: { table: EvTable }) {
 
       <div className="max-h-[55vh] overflow-y-auto text-sm">
         <ul className="divide-y divide-border">
-          {(list.data ?? []).map((row) => (
-            <li key={row.id} className="py-2 flex items-start justify-between gap-3">
-              <div className="text-sm">{eventSummary(table, row)}</div>
-              <div className="whitespace-nowrap">
-                <button onClick={() => setEditing(row as unknown as Record<string, unknown>)} className="text-xs font-bold text-primary underline">Uredi</button>
-                <button onClick={() => { if (confirm("Izbrišem?")) del.mutate(row.id); }} className="ml-2 text-xs text-red-600 underline">Izbriši</button>
-              </div>
-            </li>
-          ))}
+          {(list.data ?? []).map((row) => {
+            const used = (row as unknown as { usedOn?: string[] }).usedOn ?? [];
+            const today = new Date(); today.setHours(0,0,0,0);
+            const future = used.filter((d) => new Date(d + "T00:00:00") >= today);
+            const past = used.filter((d) => new Date(d + "T00:00:00") < today);
+            return (
+              <li key={row.id} className="py-2 flex items-start justify-between gap-3">
+                <div className="text-sm flex-1 min-w-0">
+                  <div>{eventSummary(table, row)}</div>
+                  <div className="mt-1 flex flex-wrap gap-1 text-[10px]">
+                    {used.length === 0 && (
+                      <span className="rounded-full bg-muted px-2 py-0.5 font-bold text-muted-foreground">Neuporabljen</span>
+                    )}
+                    {future.map((d) => (
+                      <span key={d} className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 font-bold">📅 {d}</span>
+                    ))}
+                    {past.map((d) => (
+                      <span key={d} className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">✓ {d}</span>
+                    ))}
+                  </div>
+                </div>
+                <div className="whitespace-nowrap">
+                  <button onClick={() => setEditing(row as unknown as Record<string, unknown>)} className="text-xs font-bold text-primary underline">Uredi</button>
+                  <button onClick={() => { if (confirm("Izbrišem?")) del.mutate(row.id); }} className="ml-2 text-xs text-red-600 underline">Izbriši</button>
+                </div>
+              </li>
+            );
+          })}
+
         </ul>
         {list.isLoading && <div className="p-3 text-xs text-muted-foreground">Nalagam…</div>}
         {!list.isLoading && (list.data ?? []).length === 0 && <div className="p-3 text-xs text-muted-foreground">Ni eventov. Dodaj prvega.</div>}
