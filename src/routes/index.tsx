@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { getDailyBundle, getDayStats, getStreak, ensurePlayer } from "@/lib/games.functions";
+import { getDailyBundle, getDayStats, ensurePlayer } from "@/lib/games.functions";
 import { getOrCreatePlayer } from "@/lib/player";
 import { getPuzzleDate, formatDateSlovenian, puzzleNumber } from "@/lib/time";
 import { GAMES } from "@/lib/game-config";
 import { GameCard } from "@/components/GameCard";
-import { StreakBadge } from "@/components/StreakBadge";
 import { CountdownTimer } from "@/components/CountdownTimer";
 
 
