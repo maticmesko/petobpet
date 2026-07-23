@@ -417,12 +417,14 @@ function SinglePicker({ value, options, onChange, allowNull }: {
 }
 
 /* ============================ EVENTI ============================ */
-type EvTable = "povezave_events" | "casovnica_events" | "vijuga_events";
+type EvTable = "povezave_events" | "casovnica_events" | "vijuga_events" | "planinka_events";
 const EV_LABEL: Record<EvTable, string> = {
-  povezave_events: "Povezave — eventi",
-  casovnica_events: "Časovnica — eventi",
-  vijuga_events: "Vijuga — eventi",
+  povezave_events: "Povezave",
+  casovnica_events: "Časovnica",
+  vijuga_events: "Vijuga",
+  planinka_events: "Planinka",
 };
+
 
 function TabEventi() {
   const qc = useQueryClient();
@@ -496,8 +498,11 @@ function emptyEvent(table: EvTable): Record<string, unknown> {
         grid: ["ABCD","EFGH","IJKL","MNOP"],
         words: [{ word: "PRIMER", path: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]] }],
       };
+    case "planinka_events":
+      return { name: "Nova planinka", size: 7, peak: "Vrh", checkpoints: [], solution: [] };
   }
 }
+
 
 function eventSummary(table: EvTable, row: EventRow): string {
   switch (table) {
@@ -507,6 +512,10 @@ function eventSummary(table: EvTable, row: EventRow): string {
       return `${row.icon ?? "📅"} ${row.theme ?? "(brez teme)"} · ${(row.items as unknown as unknown[] | undefined)?.length ?? 0} dogodkov`;
     case "vijuga_events":
       return `${row.icon ?? "〰️"} ${row.theme ?? "(brez teme)"} · ${(row.grid ?? []).length} vrstic × ${(row.words as unknown as unknown[] | undefined)?.length ?? 0} besed`;
+    case "planinka_events": {
+      const r = row as unknown as { peak?: string; size?: number; checkpoints?: unknown[] };
+      return `⛰️ ${r.peak ?? "(brez vrha)"} · ${r.size ?? "?"}×${r.size ?? "?"} · ${r.checkpoints?.length ?? 0} točk`;
+    }
   }
 }
 
@@ -516,10 +525,14 @@ function sampleImport(table: EvTable): string {
       return `[{"name":"Test","groups":[{"level":0,"name":"Vetrovi","words":["BURJA","JUGO","MAESTRAL","TRAMONTANA"]},{"level":1,"name":"Reke","words":["SAVA","DRAVA","SOČA","KRKA"]},{"level":2,"name":"Vrhovi","words":["TRIGLAV","STOL","KRN","PECA"]},{"level":3,"name":"Jezera","words":["BLED","BOHINJ","CERKNICA","VELENJE"]}]}]`;
     case "casovnica_events":
       return `[{"theme":"Slovenska zgodovina","icon":"🇸🇮","items":[{"text":"Zdravljica","year":1844,"yearLabel":"1844","fact":"..."}, ...]}]`;
+
     case "vijuga_events":
       return `[{"theme":"Živali","icon":"🦌","grid":["MEDVED","OLKALI","..."],"words":[{"word":"MEDVED","path":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]]}, ...]}]`;
+    case "planinka_events":
+      return `[{"name":"Triglav","size":7,"peak":"Triglav","checkpoints":[{"n":1,"r":0,"c":0}],"solution":[[0,0]]}]`;
   }
 }
+
 
 function EventTable({ table }: { table: EvTable }) {
   const qc = useQueryClient();
@@ -550,15 +563,35 @@ function EventTable({ table }: { table: EvTable }) {
 
       <div className="max-h-[55vh] overflow-y-auto text-sm">
         <ul className="divide-y divide-border">
-          {(list.data ?? []).map((row) => (
-            <li key={row.id} className="py-2 flex items-start justify-between gap-3">
-              <div className="text-sm">{eventSummary(table, row)}</div>
-              <div className="whitespace-nowrap">
-                <button onClick={() => setEditing(row as unknown as Record<string, unknown>)} className="text-xs font-bold text-primary underline">Uredi</button>
-                <button onClick={() => { if (confirm("Izbrišem?")) del.mutate(row.id); }} className="ml-2 text-xs text-red-600 underline">Izbriši</button>
-              </div>
-            </li>
-          ))}
+          {(list.data ?? []).map((row) => {
+            const used = (row as unknown as { usedOn?: string[] }).usedOn ?? [];
+            const today = new Date(); today.setHours(0,0,0,0);
+            const future = used.filter((d) => new Date(d + "T00:00:00") >= today);
+            const past = used.filter((d) => new Date(d + "T00:00:00") < today);
+            return (
+              <li key={row.id} className="py-2 flex items-start justify-between gap-3">
+                <div className="text-sm flex-1 min-w-0">
+                  <div>{eventSummary(table, row)}</div>
+                  <div className="mt-1 flex flex-wrap gap-1 text-[10px]">
+                    {used.length === 0 && (
+                      <span className="rounded-full bg-muted px-2 py-0.5 font-bold text-muted-foreground">Neuporabljen</span>
+                    )}
+                    {future.map((d) => (
+                      <span key={d} className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 font-bold">📅 {d}</span>
+                    ))}
+                    {past.map((d) => (
+                      <span key={d} className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">✓ {d}</span>
+                    ))}
+                  </div>
+                </div>
+                <div className="whitespace-nowrap">
+                  <button onClick={() => setEditing(row as unknown as Record<string, unknown>)} className="text-xs font-bold text-primary underline">Uredi</button>
+                  <button onClick={() => { if (confirm("Izbrišem?")) del.mutate(row.id); }} className="ml-2 text-xs text-red-600 underline">Izbriši</button>
+                </div>
+              </li>
+            );
+          })}
+
         </ul>
         {list.isLoading && <div className="p-3 text-xs text-muted-foreground">Nalagam…</div>}
         {!list.isLoading && (list.data ?? []).length === 0 && <div className="p-3 text-xs text-muted-foreground">Ni eventov. Dodaj prvega.</div>}

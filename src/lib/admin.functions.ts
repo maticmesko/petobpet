@@ -577,7 +577,15 @@ export interface EventRow {
   items?: Json;
   grid?: string[];
   words?: Json;
+  usedOn?: string[];
 }
+
+const TABLE_TO_COL: Record<EventTable, string> = {
+  povezave_events: "povezave_event_id",
+  casovnica_events: "casovnica_event_id",
+  vijuga_events: "vijuga_event_id",
+  planinka_events: "planinka_event_id",
+};
 
 export const adminListEvents = createServerFn({ method: "POST" })
   .inputValidator((data: { table: EventTable; search?: string }) =>
@@ -595,8 +603,25 @@ export const adminListEvents = createServerFn({ method: "POST" })
     }
     const { data: rows, error } = await q.order("created_at", { ascending: false });
     if (error) throw error;
-    return (rows ?? []) as unknown as EventRow[];
+    const eventRows = (rows ?? []) as unknown as EventRow[];
+    const col = TABLE_TO_COL[data.table];
+    const { data: schedRows } = await (sb
+      .from("daily_puzzles")
+      .select(`puzzle_date, ${col}`) as unknown as { not: (c: string, o: string, v: null) => { order: (c: string, o: { ascending: boolean }) => Promise<{ data: Array<Record<string, unknown>> | null }> } })
+      .not(col, "is", null)
+      .order("puzzle_date", { ascending: true });
+    const byId = new Map<string, string[]>();
+    for (const r of (schedRows ?? []) as Array<Record<string, unknown>>) {
+
+      const id = r[col] as string | null;
+      if (!id) continue;
+      const arr = byId.get(id) ?? [];
+      arr.push(r.puzzle_date as string);
+      byId.set(id, arr);
+    }
+    return eventRows.map((e) => ({ ...e, usedOn: byId.get(e.id) ?? [] }));
   });
+
 
 function cleanEventRow(row: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
