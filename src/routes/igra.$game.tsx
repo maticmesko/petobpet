@@ -119,6 +119,7 @@ function GamePage() {
 
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
   const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
+  alreadyDoneRef.current = alreadyDone;
   const solvedBannerMs = alreadyDone
     ? (existingPlay!.duration_ms ?? 0) + (existingPlay!.penalty_ms ?? 0)
     : 0;
