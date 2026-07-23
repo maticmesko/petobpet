@@ -57,10 +57,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
         </div>
         <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","urnik","eventi","misli"] as Tab[]).map((t) => (
+          {(["pregled","urnik","eventi","misli","note"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 rounded-full px-3 py-2 capitalize ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : "Pozitivne misli"}
+              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : t === "misli" ? "Pozitivne misli" : "Uredniške note"}
             </button>
           ))}
         </nav>
@@ -69,6 +69,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {tab === "urnik" && <TabUrnik />}
           {tab === "eventi" && <TabEventi />}
           {tab === "misli" && <TabMisli />}
+          {tab === "note" && <TabEditorialNotes />}
         </div>
       </div>
     </main>
