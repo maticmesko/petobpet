@@ -349,10 +349,14 @@ function TabUrnik() {
           <b>FLUX</b> in <b>Planinka</b> se generirata avtomatsko iz datuma — vedno rešljivi, brez ročnega vnosa.
         </div>
 
-        <EditorRow label="Pozitivna misel">
-          <SinglePicker value={currentQuote}
-            options={(quotes.data ?? []).map((q) => ({ id: (q as { id: string }).id, label: String((q as { text: string }).text).slice(0, 80) }))}
-            onChange={(id) => setQuote.mutate(id)} allowNull />
+        <EditorRow label="Sestavil (urednik dneva)">
+          <input
+            key={date + (daily_?.editor_name ?? "")}
+            defaultValue={currentEditor}
+            onBlur={(e) => { const v = e.target.value.trim(); if (v !== currentEditor) setEditor.mutate(v); }}
+            placeholder="npr. Ana Novak"
+            className="w-full rounded border border-border bg-background px-2 py-2 text-sm"
+          />
         </EditorRow>
       </section>
     </div>
