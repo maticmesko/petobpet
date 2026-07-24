@@ -4,9 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import {
   adminLogout,
   adminOverview, adminCoverage, adminListCalendar,
-  adminGetDaily, adminSetDailyEvent, adminSetDailyQuote, adminDeleteDaily, adminCopySchedule,
+  adminGetDaily, adminSetDailyEvent, adminSetDailyEditor, adminDeleteDaily, adminCopySchedule,
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
-  adminListQuotes, adminUpsertQuote, adminDeleteQuote, adminBulkImportQuotes, adminAssignQuotes,
   adminAutoPlanAll,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
   type EventRow,
@@ -34,7 +33,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "eventi" | "misli" | "note";
+type Tab = "pregled" | "urnik" | "eventi" | "note";
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
@@ -57,10 +56,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
         </div>
         <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","urnik","eventi","misli","note"] as Tab[]).map((t) => (
+          {(["pregled","urnik","eventi","note"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 rounded-full px-3 py-2 capitalize ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : t === "misli" ? "Pozitivne misli" : "Uredniške note"}
+              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : "Uredniške note"}
             </button>
           ))}
         </nav>
@@ -68,7 +67,6 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {tab === "pregled" && <TabPregled />}
           {tab === "urnik" && <TabUrnik />}
           {tab === "eventi" && <TabEventi />}
-          {tab === "misli" && <TabMisli />}
           {tab === "note" && <TabEditorialNotes />}
         </div>
       </div>
@@ -238,7 +236,6 @@ function TabUrnik() {
   const povEvents = useQuery({ queryKey: ["ev","povezave_events"], queryFn: () => adminListEvents({ data: { table: "povezave_events" } }) });
   const casEvents = useQuery({ queryKey: ["ev","casovnica_events"], queryFn: () => adminListEvents({ data: { table: "casovnica_events" } }) });
   const vijEvents = useQuery({ queryKey: ["ev","vijuga_events"], queryFn: () => adminListEvents({ data: { table: "vijuga_events" } }) });
-  const quotes = useQuery({ queryKey: ["quotes-list"], queryFn: () => adminListQuotes({ data: {} }) });
 
   const invalidateAll = () => {
     qc.invalidateQueries({ queryKey: ["admin-daily", date] });
@@ -251,8 +248,8 @@ function TabUrnik() {
       adminSetDailyEvent({ data: { date, game: v.game, eventId: v.eventId } }),
     onSuccess: invalidateAll,
   });
-  const setQuote = useMutation({
-    mutationFn: (quoteId: string | null) => adminSetDailyQuote({ data: { date, quoteId } }),
+  const setEditor = useMutation({
+    mutationFn: (name: string) => adminSetDailyEditor({ data: { date, editorName: name || null } }),
     onSuccess: invalidateAll,
   });
   const del = useMutation({
@@ -273,11 +270,11 @@ function TabUrnik() {
   });
 
   const d = daily.data;
-  const daily_ = (d?.daily ?? null) as null | { povezave_event_id: string | null; casovnica_event_id: string | null; vijuga_event_id: string | null; quote_id: string | null };
+  const daily_ = (d?.daily ?? null) as null | { povezave_event_id: string | null; casovnica_event_id: string | null; vijuga_event_id: string | null; editor_name?: string | null };
   const currentPov = daily_?.povezave_event_id ?? null;
   const currentCas = daily_?.casovnica_event_id ?? null;
   const currentVij = daily_?.vijuga_event_id ?? null;
-  const currentQuote = daily_?.quote_id ?? null;
+  const currentEditor = daily_?.editor_name ?? "";
 
   const shiftMonth = (delta: number) => {
     const c = new Date(cursor + "T00:00:00");
