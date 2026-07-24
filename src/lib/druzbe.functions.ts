@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const gameSchema = z.enum(["povezave", "casovnica", "vijuga", "flux", "planinka"]);
+const gameSchema = z.enum(["povezave", "casovnica", "vijuga", "flux", "planinka", "odmev"]);
 
 function randomCode(len = 6): string {
   const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no easily-confused chars
@@ -38,17 +38,19 @@ export const previewInvite = createServerFn({ method: "POST" })
     return { name: g.name, emoji: g.emoji, memberCount: count ?? 0, code: g.invite_code };
   });
 
-/** Auth: create a group. Owner is added automatically by a DB trigger. */
+/** Auth: create a group. Uses admin client (bypasses RLS) — owner_id is derived
+ *  from the validated JWT (context.userId), so this is safe. A DB trigger adds
+ *  the owner to group_members automatically. */
 export const createGroup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { name: string; emoji?: string | null }) =>
     z.object({ name: z.string().trim().min(1).max(60), emoji: z.string().max(4).nullable().optional() }).parse(data),
   )
   .handler(async ({ data, context }) => {
-    // Try up to 5 times to avoid rare code collisions.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     for (let i = 0; i < 5; i++) {
       const code = randomCode(6);
-      const { data: row, error } = await context.supabase
+      const { data: row, error } = await supabaseAdmin
         .from("groups")
         .insert({ name: data.name, emoji: data.emoji ?? null, owner_id: context.userId, invite_code: code })
         .select("*")
@@ -216,7 +218,7 @@ export const submitGroupScore = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("group_game_results").insert({
       user_id: context.userId,
       puzzle_date: data.date,
-      game_key: data.game as "povezave" | "casovnica" | "vijuga" | "flux" | "planinka",
+      game_key: data.game as "povezave" | "casovnica" | "vijuga" | "flux" | "planinka" | "odmev",
       score,
       solved: data.solved,
       mistakes: data.mistakes,
