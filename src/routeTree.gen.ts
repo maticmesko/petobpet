@@ -18,6 +18,7 @@ import { Route as IgraGameRouteImport } from './routes/igra.$game'
 import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
 import { Route as AuthenticatedDruzbeIndexRouteImport } from './routes/_authenticated/druzbe.index'
 import { Route as AdminPreviewGameRouteImport } from './routes/admin.preview.$game'
+import { Route as AuthenticatedDruzbeIdRouteImport } from './routes/_authenticated/druzbe.$id'
 
 const PrijavaRoute = PrijavaRouteImport.update({
   id: '/prijava',
@@ -64,6 +65,11 @@ const AdminPreviewGameRoute = AdminPreviewGameRouteImport.update({
   path: '/preview/$game',
   getParentRoute: () => AdminRoute,
 } as any)
+const AuthenticatedDruzbeIdRoute = AuthenticatedDruzbeIdRouteImport.update({
+  id: '/druzbe/$id',
+  path: '/druzbe/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin/': typeof AdminIndexRoute
+  '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
   '/druzbe/': typeof AuthenticatedDruzbeIndexRoute
 }
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin': typeof AdminIndexRoute
+  '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
   '/druzbe': typeof AuthenticatedDruzbeIndexRoute
 }
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin/': typeof AdminIndexRoute
+  '/_authenticated/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
   '/_authenticated/druzbe/': typeof AuthenticatedDruzbeIndexRoute
 }
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/druzba/$code'
     | '/igra/$game'
     | '/admin/'
+    | '/druzbe/$id'
     | '/admin/preview/$game'
     | '/druzbe/'
   fileRoutesByTo: FileRoutesByTo
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
     | '/druzba/$code'
     | '/igra/$game'
     | '/admin'
+    | '/druzbe/$id'
     | '/admin/preview/$game'
     | '/druzbe'
   id:
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
     | '/druzba/$code'
     | '/igra/$game'
     | '/admin/'
+    | '/_authenticated/druzbe/$id'
     | '/admin/preview/$game'
     | '/_authenticated/druzbe/'
   fileRoutesById: FileRoutesById
@@ -203,14 +215,23 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPreviewGameRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_authenticated/druzbe/$id': {
+      id: '/_authenticated/druzbe/$id'
+      path: '/druzbe/$id'
+      fullPath: '/druzbe/$id'
+      preLoaderRoute: typeof AuthenticatedDruzbeIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDruzbeIdRoute: typeof AuthenticatedDruzbeIdRoute
   AuthenticatedDruzbeIndexRoute: typeof AuthenticatedDruzbeIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDruzbeIdRoute: AuthenticatedDruzbeIdRoute,
   AuthenticatedDruzbeIndexRoute: AuthenticatedDruzbeIndexRoute,
 }
 

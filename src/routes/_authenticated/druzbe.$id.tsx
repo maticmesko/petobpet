@@ -52,10 +52,12 @@ function GroupDashboard() {
   const inviteUrl = typeof window !== "undefined" ? `${window.location.origin}/druzba/${g.group.invite_code}` : "";
 
   function share() {
-    if (typeof navigator !== "undefined" && "share" in navigator) {
-      navigator.share({ title: `Pridruži se družbi ${g.group.name}`, url: inviteUrl }).catch(() => {});
-    } else if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(inviteUrl).catch(() => {});
+    if (typeof navigator === "undefined") return;
+    const nav = navigator as Navigator & { share?: (data: { title?: string; url?: string }) => Promise<void> };
+    if (typeof nav.share === "function") {
+      nav.share({ title: `Pridruži se družbi ${g.group.name}`, url: inviteUrl }).catch(() => {});
+    } else if (nav.clipboard) {
+      nav.clipboard.writeText(inviteUrl).catch(() => {});
       alert("Povezava kopirana.");
     }
   }
