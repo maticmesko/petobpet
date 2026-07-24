@@ -128,6 +128,21 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  useEffect(() => {
+    let cancelled = false;
+    let sub: { data: { subscription: { unsubscribe: () => void } } } | null = null;
+    // Dynamic import so the browser-only supabase client stays out of SSR-time module graph work.
+    import("@/integrations/supabase/client").then(({ supabase }) => {
+      if (cancelled) return;
+      sub = supabase.auth.onAuthStateChange((event) => {
+        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+        router.invalidate();
+        if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      });
+    }).catch(() => {});
+    return () => { cancelled = true; sub?.data.subscription.unsubscribe(); };
+  }, [queryClient, router]);
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
