@@ -815,3 +815,145 @@ function BulkEditorialImport({ onDone }: { onDone: () => void }) {
     </div>
   );
 }
+
+/* ============================ ODMEV SONG PICKER ============================ */
+interface ITunesTrack {
+  trackId: number;
+  trackName: string;
+  artistName: string;
+  artworkUrl100: string;
+  previewUrl?: string;
+}
+
+function OdmevSongPicker({ date }: { date: string }) {
+  const qc = useQueryClient();
+  const current = useQuery({
+    queryKey: ["admin-daily-song", date],
+    queryFn: () => adminGetDailySong({ data: { date } }),
+  });
+  const setSong = useMutation({
+    mutationFn: (payload: {
+      title: string; artist: string; previewUrl: string;
+      artworkUrl: string | null; itunesId: number | null; category: string;
+    }) => adminSetDailySong({ data: { date, ...payload } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-daily-song", date] }),
+  });
+  const delSong = useMutation({
+    mutationFn: () => adminDeleteDailySong({ data: { date } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-daily-song", date] }),
+  });
+
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<ITunesTrack[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [selected, setSelected] = useState<ITunesTrack | null>(null);
+  const [category, setCategory] = useState("");
+
+  useEffect(() => {
+    if (!query.trim()) { setResults([]); return; }
+    setSearching(true);
+    const t = window.setTimeout(async () => {
+      try {
+        const resp = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=8`);
+        const j = await resp.json() as { results: ITunesTrack[] };
+        setResults((j.results ?? []).filter((r) => r.previewUrl));
+      } catch {
+        setResults([]);
+      } finally {
+        setSearching(false);
+      }
+    }, 350);
+    return () => window.clearTimeout(t);
+  }, [query]);
+
+  const cur = current.data;
+
+  return (
+    <div className="space-y-2">
+      {cur && (
+        <div className="rounded-lg border border-border bg-muted/40 p-2 flex items-center gap-3">
+          {cur.artwork_url && <img src={cur.artwork_url} alt="" className="h-12 w-12 rounded object-cover" />}
+          <div className="flex-1 min-w-0 text-xs">
+            <div className="font-bold truncate">{cur.title}</div>
+            <div className="text-muted-foreground truncate">{cur.artist}</div>
+            <div className="text-muted-foreground">Kategorija: <b className="text-foreground">{cur.category}</b></div>
+          </div>
+          <button
+            onClick={() => delSong.mutate()}
+            className="rounded border border-border px-2 py-1 text-[11px] hover:bg-muted"
+          >Odstrani</button>
+        </div>
+      )}
+      <input
+        type="text"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Poišči pesem (naslov ali izvajalec)…"
+        className="w-full rounded border border-border bg-background px-2 py-2 text-sm"
+      />
+      {searching && <div className="text-[11px] text-muted-foreground">Iščem…</div>}
+      {results.length > 0 && (
+        <ul className="max-h-56 overflow-y-auto rounded border border-border divide-y divide-border">
+          {results.map((r) => (
+            <li key={r.trackId}>
+              <button
+                onClick={() => setSelected(r)}
+                className={`w-full flex items-center gap-2 px-2 py-2 text-left hover:bg-muted ${selected?.trackId === r.trackId ? "bg-muted" : ""}`}
+              >
+                {r.artworkUrl100 && <img src={r.artworkUrl100} alt="" className="h-8 w-8 rounded object-cover" />}
+                <div className="flex-1 min-w-0 text-xs">
+                  <div className="truncate font-bold">{r.trackName}</div>
+                  <div className="truncate text-muted-foreground">{r.artistName}</div>
+                </div>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {selected && (
+        <div className="rounded-lg border border-dashed border-primary p-2 space-y-2">
+          <div className="text-[11px] text-muted-foreground">Izbrana pesem</div>
+          <div className="flex items-center gap-2">
+            {selected.artworkUrl100 && <img src={selected.artworkUrl100} alt="" className="h-10 w-10 rounded object-cover" />}
+            <div className="flex-1 min-w-0 text-xs">
+              <div className="truncate font-bold">{selected.trackName}</div>
+              <div className="truncate text-muted-foreground">{selected.artistName}</div>
+            </div>
+          </div>
+          <input
+            type="text"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            placeholder="Ime kategorije dneva (npr. „Poletni evergreeni")"
+            className="w-full rounded border border-border bg-background px-2 py-2 text-sm"
+          />
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                if (!selected.previewUrl || !category.trim()) return;
+                setSong.mutate({
+                  title: selected.trackName,
+                  artist: selected.artistName,
+                  previewUrl: selected.previewUrl,
+                  artworkUrl: selected.artworkUrl100 ? selected.artworkUrl100.replace("100x100", "300x300") : null,
+                  itunesId: selected.trackId,
+                  category: category.trim(),
+                });
+                setSelected(null);
+                setQuery("");
+                setResults([]);
+                setCategory("");
+              }}
+              disabled={!category.trim()}
+              className="flex-1 rounded bg-primary px-3 py-2 text-xs font-bold text-primary-foreground disabled:opacity-40"
+            >Potrdi pesem dneva</button>
+            <button
+              onClick={() => setSelected(null)}
+              className="rounded border border-border px-3 py-2 text-xs"
+            >Prekliči</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
