@@ -9,14 +9,13 @@ import { getEditorialNote } from "@/lib/games.functions";
  */
 export function DailyNoteGate({
   date,
-  gameKey,
   children,
 }: {
   date: string;
-  gameKey: string;
   children: React.ReactNode;
 }) {
-  const storageKey = `top5-note-seen:${date}:${gameKey}`;
+  // Enkrat na dan (ne per-game).
+  const storageKey = `top5-note-seen:${date}`;
   const [dismissed, setDismissed] = useState<boolean | null>(null);
   const [visible, setVisible] = useState(false);
 

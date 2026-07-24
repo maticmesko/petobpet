@@ -186,7 +186,7 @@ function GamePage() {
       break;
   }
   return (
-    <DailyNoteGate date={date} gameKey={gameKey}>
+    <DailyNoteGate date={date}>
       {solvedBanner}
       {inner}
       <GameExplainer game={game} onStart={() => {}} />
