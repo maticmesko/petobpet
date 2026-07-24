@@ -924,7 +924,7 @@ function OdmevSongPicker({ date }: { date: string }) {
             type="text"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            placeholder="Ime kategorije dneva (npr. „Poletni evergreeni")"
+            placeholder='Ime kategorije dneva (npr. Poletni evergreeni)'
             className="w-full rounded border border-border bg-background px-2 py-2 text-sm"
           />
           <div className="flex gap-2">
