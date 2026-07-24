@@ -867,3 +867,62 @@ export const adminBulkImportEditorialNotes = createServerFn({ method: "POST" })
     }
     return { ok: true as const, count };
   });
+
+/* ============================ ODMEV — DAILY SONG ============================ */
+export const adminSetDailySong = createServerFn({ method: "POST" })
+  .inputValidator((data: {
+    date: string;
+    title: string;
+    artist: string;
+    previewUrl: string;
+    artworkUrl?: string | null;
+    itunesId?: number | null;
+    category: string;
+  }) =>
+    z.object({
+      date: dateSchema,
+      title: z.string().min(1).max(300),
+      artist: z.string().min(1).max(300),
+      previewUrl: z.string().url(),
+      artworkUrl: z.string().url().nullable().optional(),
+      itunesId: z.number().int().nullable().optional(),
+      category: z.string().min(1).max(200),
+    }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const row = {
+      puzzle_date: data.date,
+      title: data.title,
+      artist: data.artist,
+      preview_url: data.previewUrl,
+      artwork_url: data.artworkUrl ?? null,
+      itunes_track_id: data.itunesId ?? null,
+      category: data.category,
+    };
+    const { error } = await sb.from("daily_song" as "praise_lines").upsert(row as never, { onConflict: "puzzle_date" } as never);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const adminGetDailySong = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const { data: row } = await sb.from("daily_song" as "praise_lines")
+      .select("*").eq("puzzle_date" as never, data.date).maybeSingle();
+    return row as unknown as null | {
+      puzzle_date: string; title: string; artist: string; preview_url: string;
+      artwork_url: string | null; itunes_track_id: number | null; category: string;
+    };
+  });
+
+export const adminDeleteDailySong = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    await sb.from("daily_song" as "praise_lines").delete().eq("puzzle_date" as never, data.date);
+    return { ok: true };
+  });
