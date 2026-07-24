@@ -59,14 +59,24 @@ export const createGroup = createServerFn({ method: "POST" })
     throw new Error("Ne morem generirati unikatne kode.");
   });
 
-/** Auth: join a group by invite code (SECURITY DEFINER RPC). */
+/** Auth: join a group by invite code. */
 export const joinGroupByCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { code: string }) => z.object({ code: z.string().min(3).max(16) }).parse(data))
   .handler(async ({ data, context }) => {
-    const { data: gid, error } = await context.supabase.rpc("join_group_by_code" as never, { _code: data.code } as never);
-    if (error) throw error;
-    return { groupId: gid as unknown as string };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: g, error: gErr } = await supabaseAdmin
+      .from("groups")
+      .select("id")
+      .ilike("invite_code", data.code)
+      .maybeSingle();
+    if (gErr) throw gErr;
+    if (!g) throw new Error("Neveljavna koda.");
+    const { error: insErr } = await context.supabase
+      .from("group_members")
+      .insert({ group_id: g.id, user_id: context.userId, role: "member" });
+    if (insErr && !/duplicate|unique/i.test(insErr.message)) throw insErr;
+    return { groupId: g.id as string };
   });
 
 /** Auth: list groups the current user belongs to. */
