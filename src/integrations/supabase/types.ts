@@ -682,23 +682,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      current_puzzle_date: { Args: never; Returns: string }
-      invite_preview: {
-        Args: { _code: string }
-        Returns: {
-          emoji: string
-          member_count: number
-          name: string
-        }[]
-      }
-      is_group_member: {
-        Args: { _gid: string; _uid: string }
-        Returns: boolean
-      }
-      is_group_owner: { Args: { _gid: string; _uid: string }; Returns: boolean }
-      is_published: { Args: { p_date: string }; Returns: boolean }
-      join_group_by_code: { Args: { _code: string }; Returns: string }
-      shares_group_with: { Args: { _a: string; _b: string }; Returns: boolean }
+      [_ in never]: never
     }
     Enums: {
       game_type: "povezave" | "casovnica" | "vijuga" | "flux" | "planinka"
