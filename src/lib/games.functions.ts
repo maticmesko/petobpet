@@ -5,7 +5,8 @@ import { generateFlux, generatePlaninka } from "./generators";
 import { DEFAULT_POVEZAVE, DEFAULT_CASOVNICA, DEFAULT_VIJUGA } from "./default-events";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const gameSchema = z.enum(["povezave", "casovnica", "vijuga", "flux", "planinka"]);
+const gameSchema = z.enum(["povezave", "casovnica", "vijuga", "flux", "planinka", "odmev"]);
+const DAILY_GAMES = ["povezave", "casovnica", "vijuga", "planinka", "odmev"] as const;
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -47,7 +48,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
     const vijId = (daily?.vijuga_event_id as string | null) ?? null;
     const planId = ((daily as unknown as { planinka_event_id?: string | null })?.planinka_event_id) ?? null;
 
-    const [povEv, casEv, vijEv, planEv, quote] = await Promise.all([
+    const [povEv, casEv, vijEv, planEv, quote, songRow] = await Promise.all([
       povId ? sb.from("povezave_events").select("*").eq("id", povId).maybeSingle() : Promise.resolve({ data: null }),
       casId ? sb.from("casovnica_events").select("*").eq("id", casId).maybeSingle() : Promise.resolve({ data: null }),
       vijId ? sb.from("vijuga_events").select("*").eq("id", vijId).maybeSingle() : Promise.resolve({ data: null }),
@@ -55,6 +56,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       daily?.quote_id
         ? sb.from("praise_lines").select("*").eq("id", daily.quote_id as string).maybeSingle()
         : Promise.resolve({ data: null }),
+      sb.from("daily_song" as "praise_lines").select("*").eq("puzzle_date" as never, data.date).maybeSingle(),
     ]);
 
     // Fallback na privzete vgrajene evente, če admin za dan še ni izbral.
@@ -99,6 +101,11 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       plays = (rows ?? []) as typeof plays;
     }
 
+    const song = songRow.data as unknown as { title: string; artist: string; preview_url: string; artwork_url: string | null; itunes_track_id: number | null; category: string } | null;
+    const odmev = song
+      ? { title: song.title, artist: song.artist, previewUrl: song.preview_url, artworkUrl: song.artwork_url, itunesId: song.itunes_track_id, category: song.category }
+      : null;
+
     return {
       date: data.date,
       ready,
@@ -108,6 +115,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       wend,
       flux,
       zip,
+      odmev,
       quote: quote.data,
       editorName: (daily as unknown as { editor_name?: string | null } | null)?.editor_name ?? null,
       plays,
@@ -183,7 +191,7 @@ export const submitPlay = createServerFn({ method: "POST" })
     const { error } = await sb.from("plays").upsert({
       player_id: data.playerId,
       puzzle_date: data.date,
-      game: data.game as "povezave" | "casovnica" | "vijuga" | "flux" | "planinka",
+      game: data.game as "povezave" | "casovnica" | "vijuga" | "flux" | "planinka" | "odmev",
       solved: data.solved,
       mistakes: data.mistakes,
       hints_used: data.hintsUsed,
@@ -270,8 +278,8 @@ export const finalizeDay = createServerFn({ method: "POST" })
       .select("game, solved")
       .eq("player_id", data.playerId)
       .eq("puzzle_date", data.date);
-    const solvedGames = new Set((plays ?? []).filter((p) => p.solved).map((p) => p.game));
-    const perfect = solvedGames.size === 5;
+    const solvedGames = new Set((plays ?? []).filter((p) => p.solved).map((p) => p.game as string));
+    const perfect = DAILY_GAMES.every((g) => solvedGames.has(g));
     if (!perfect) return { perfect: false };
 
     const { data: s } = await sb.from("streaks").select("*").eq("player_id", data.playerId).maybeSingle();
