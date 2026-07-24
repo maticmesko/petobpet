@@ -262,42 +262,27 @@ export function PlaninkaGame({
             </svg>
             {Array.from({ length: SIZE }, (_, i) => {
               const r = Math.floor(i / N), c = i % N;
-              const chk = checkArr[i];
               const onPath = path.includes(i);
-              const isNext = chk !== 0 && chk === nextChk && !solved;
-              const isSummit = chk === maxChk && chk !== 0;
               const isRev = revealedSet.has(i) && !onPath;
               return (
                 <div
                   key={i}
                   data-pcell={i}
-                  className="absolute grid place-items-center rounded-md border"
+                  className="absolute rounded-md border"
                   style={{
                     left: c * STEP,
                     top: r * STEP,
                     width: CELL,
                     height: CELL,
-                    background: onPath ? "var(--card)" : isRev ? `color-mix(in oklab, ${color} 20%, var(--card))` : "var(--card)",
+                    background: onPath
+                      ? `color-mix(in oklab, ${color} 12%, var(--card))`
+                      : isRev
+                      ? `color-mix(in oklab, ${color} 20%, var(--card))`
+                      : "var(--card)",
                     borderColor: onPath ? color : "var(--border)",
                     zIndex: 2,
                   }}
-                >
-                  {chk !== 0 && (
-                    <div
-                      className="grid size-3/4 place-items-center rounded-full text-xs font-extrabold text-white"
-                      style={{
-                        background: isSummit
-                          ? "linear-gradient(145deg, hsl(150 60% 40%), hsl(150 60% 25%))"
-                          : isNext
-                          ? `linear-gradient(145deg, ${color}, color-mix(in oklab, ${color} 65%, black))`
-                          : "linear-gradient(145deg, hsl(220 5% 55%), hsl(220 5% 35%))",
-                        boxShadow: isNext ? `0 0 0 3px color-mix(in oklab, ${color} 30%, transparent)` : "none",
-                      }}
-                    >
-                      {isSummit ? "▲" : chk}
-                    </div>
-                  )}
-                </div>
+                />
               );
             })}
           </div>
