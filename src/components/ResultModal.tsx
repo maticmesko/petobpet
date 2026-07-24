@@ -216,7 +216,7 @@ function timeOfDayFact(): Fact | null {
   const now = new Date();
   const h = now.getHours();
   const day = now.getDay(); // 0 Sun .. 6 Sat
-  if (h < 6) return { icon: "🌙", title: "Nočna sova", body: "Rešeno pred jutranjo kavo." };
+  if (h < 6) return { icon: "🌙", title: "Nočna sova", body: "Miselni trening v tišini noči." };
   if (h < 9) return { icon: "🐦", title: "Zgodnja ptica", body: "Sveži možgani, sveža uganka." };
   if (h >= 12 && h < 14) return { icon: "☕", title: "Odmor za kosilo", body: "Vitamin za popoldne." };
   if (h >= 22) return { icon: "🌜", title: "Pozno v noč", body: "Zadnji miselni sprint dneva." };
