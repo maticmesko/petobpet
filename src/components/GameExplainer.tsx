@@ -124,4 +124,12 @@ const EXPLAINERS: Record<GameKey, { steps: { title: string; body: string }[]; ti
     ],
     tip: "Začni v kotu — robna polja imajo manj sosedov in ti zožijo možnosti.",
   },
+  odmev: {
+    steps: [
+      { title: "Poslušaj kratek odlomek", body: "Prvi odlomek traja le 0,1 sekunde. Vsak naslednji poskus razkrije daljši del." },
+      { title: "Poišči pesem prek iskalnika", body: "V polje vpiši ime pesmi ali izvajalca. Izberi pravilen zadetek iz seznama." },
+      { title: "Ugani ali izpusti", body: "Ugani pravo pesem, ali klikni 'Naslednji odlomek' — vsak poskus podaljša odlomek." },
+    ],
+    tip: "Če ne prepoznaš, izpusti — daljši odlomek pogosto zveni čisto drugače.",
+  },
 };

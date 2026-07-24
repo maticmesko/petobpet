@@ -1,13 +1,13 @@
 // Static per-game metadata used across the app.
 
-export type GameKey = "povezave" | "casovnica" | "vijuga" | "flux" | "planinka";
+export type GameKey = "povezave" | "casovnica" | "vijuga" | "flux" | "planinka" | "odmev";
 
 export interface GameMeta {
   key: GameKey;
   name: string;
   tagline: string;
   emoji: string;
-  color: string;        // css var name suffix, e.g. "povezave"
+  color: string;
   route: string;
 }
 
@@ -37,12 +37,12 @@ export const GAMES: GameMeta[] = [
     route: "/igra/vijuga",
   },
   {
-    key: "flux",
-    name: "FLUX",
-    tagline: "Prižgi vse celice s premišljenimi dotiki.",
-    emoji: "⬡",
-    color: "flux",
-    route: "/igra/flux",
+    key: "odmev",
+    name: "Odmev",
+    tagline: "Prepoznaj pesem po vse daljšem odlomku.",
+    emoji: "🔊",
+    color: "odmev",
+    route: "/igra/odmev",
   },
   {
     key: "planinka",
@@ -52,8 +52,30 @@ export const GAMES: GameMeta[] = [
     color: "planinka",
     route: "/igra/planinka",
   },
+  {
+    key: "flux",
+    name: "Preklop",
+    tagline: "Prižgi vse celice s premišljenimi dotiki.",
+    emoji: "⬡",
+    color: "flux",
+    route: "/igra/flux",
+  },
 ];
+
+/** Igre, ki so vsak dan del "Top5" seznama. */
+export const DAILY_GAME_KEYS: GameKey[] = ["povezave", "casovnica", "vijuga", "odmev", "planinka"];
+
+/** Igre, ki so občasne (npr. Preklop — brez dnevne rotacije). */
+export const BONUS_GAME_KEYS: GameKey[] = ["flux"];
 
 export function getGame(key: string): GameMeta | undefined {
   return GAMES.find((g) => g.key === key);
+}
+
+export function dailyGames(): GameMeta[] {
+  return DAILY_GAME_KEYS.map((k) => GAMES.find((g) => g.key === k)!);
+}
+
+export function bonusGames(): GameMeta[] {
+  return BONUS_GAME_KEYS.map((k) => GAMES.find((g) => g.key === k)!);
 }

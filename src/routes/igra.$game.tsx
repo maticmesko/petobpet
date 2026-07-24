@@ -11,6 +11,7 @@ import { CasovnicaGame } from "@/games/CasovnicaGame";
 import { VijugaGame } from "@/games/VijugaGame";
 import { FluxGame } from "@/games/FluxGame";
 import { PlaninkaGame } from "@/games/PlaninkaGame";
+import { OdmevGame } from "@/games/OdmevGame";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
 import { DailyNoteGate } from "@/components/DailyNoteGate";
@@ -198,6 +199,11 @@ function GamePage() {
           onSubmit={handleSubmit}
         />
       ) : null;
+      break;
+    case "odmev":
+      inner = b.odmev ? (
+        <OdmevGame game={game} song={b.odmev} onSubmit={handleSubmit} />
+      ) : <div className="p-8 text-center text-sm text-muted-foreground">Pesem dneva še ni izbrana. Vrni se ob 5.00.</div>;
       break;
   }
   return (
