@@ -44,6 +44,8 @@
   --color-flux-soft: var(--flux-soft);
   --color-planinka: var(--planinka);
   --color-planinka-soft: var(--planinka-soft);
+  --color-odmev: var(--odmev);
+  --color-odmev-soft: var(--odmev-soft);
 
   /* Connections group tile colors */
   --color-conn-yellow: var(--conn-yellow);
@@ -85,6 +87,8 @@
   --flux-soft: #E2F7FB;
   --planinka: #10B981;      /* emerald */
   --planinka-soft: #E4F8F1;
+  --odmev: #7C3AED;         /* violet */
+  --odmev-soft: #F1EBFF;
 
   /* Connections tile colors */
   --conn-yellow: #F4CE5C;
