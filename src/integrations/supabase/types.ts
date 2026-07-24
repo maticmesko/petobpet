@@ -72,6 +72,7 @@ export type Database = {
         Row: {
           casovnica_event_id: string | null
           created_at: string
+          editor_name: string | null
           flux_board_id: string | null
           planinka_event_id: string | null
           povezave_event_id: string | null
@@ -86,6 +87,7 @@ export type Database = {
         Insert: {
           casovnica_event_id?: string | null
           created_at?: string
+          editor_name?: string | null
           flux_board_id?: string | null
           planinka_event_id?: string | null
           povezave_event_id?: string | null
@@ -100,6 +102,7 @@ export type Database = {
         Update: {
           casovnica_event_id?: string | null
           created_at?: string
+          editor_name?: string | null
           flux_board_id?: string | null
           planinka_event_id?: string | null
           povezave_event_id?: string | null
@@ -215,6 +218,110 @@ export type Database = {
           id?: string
           initial?: boolean[]
           size?: number
+        }
+        Relationships: []
+      }
+      group_game_results: {
+        Row: {
+          completed_at: string
+          duration_ms: number
+          game_key: string
+          gave_up: boolean
+          hints_used: number
+          id: string
+          mistakes: number
+          penalty_ms: number
+          puzzle_date: string
+          score: number
+          solved: boolean
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          duration_ms?: number
+          game_key: string
+          gave_up?: boolean
+          hints_used?: number
+          id?: string
+          mistakes?: number
+          penalty_ms?: number
+          puzzle_date: string
+          score?: number
+          solved?: boolean
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          duration_ms?: number
+          game_key?: string
+          gave_up?: boolean
+          hints_used?: number
+          id?: string
+          mistakes?: number
+          penalty_ms?: number
+          puzzle_date?: string
+          score?: number
+          solved?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
+      group_members: {
+        Row: {
+          group_id: string
+          joined_at: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          group_id: string
+          joined_at?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          group_id?: string
+          joined_at?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          created_at: string
+          emoji: string | null
+          id: string
+          invite_code: string
+          name: string
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          emoji?: string | null
+          id?: string
+          invite_code: string
+          name: string
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string | null
+          id?: string
+          invite_code?: string
+          name?: string
+          owner_id?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -373,6 +480,30 @@ export type Database = {
           id?: string
           kind?: string
           text?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -552,7 +683,22 @@ export type Database = {
     }
     Functions: {
       current_puzzle_date: { Args: never; Returns: string }
+      invite_preview: {
+        Args: { _code: string }
+        Returns: {
+          emoji: string
+          member_count: number
+          name: string
+        }[]
+      }
+      is_group_member: {
+        Args: { _gid: string; _uid: string }
+        Returns: boolean
+      }
+      is_group_owner: { Args: { _gid: string; _uid: string }; Returns: boolean }
       is_published: { Args: { p_date: string }; Returns: boolean }
+      join_group_by_code: { Args: { _code: string }; Returns: string }
+      shares_group_with: { Args: { _a: string; _b: string }; Returns: boolean }
     }
     Enums: {
       game_type: "povezave" | "casovnica" | "vijuga" | "flux" | "planinka"
