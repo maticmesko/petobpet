@@ -192,23 +192,30 @@ export function PlaninkaGame({
             style={{ width: BOARD, height: BOARD }}
             onPointerDown={onBoardDown}
           >
-            <svg width={BOARD} height={BOARD} viewBox={`0 0 ${BOARD} ${BOARD}`} className="pointer-events-none absolute inset-0">
+            <svg
+              width={BOARD}
+              height={BOARD}
+              viewBox={`0 0 ${BOARD} ${BOARD}`}
+              className="pointer-events-none absolute inset-0"
+              style={{ zIndex: 5, filter: "drop-shadow(0 0 3px rgba(0,0,0,0.15))" }}
+            >
               {path.length > 1 && (
                 <>
+                  {/* soft white halo so the line pops over squares */}
                   <polyline
                     points={polyPts}
                     fill="none"
-                    stroke="var(--background)"
-                    strokeWidth={CELL * 0.38}
+                    stroke="white"
+                    strokeWidth={CELL * 0.5}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    opacity="0.9"
+                    opacity="0.55"
                   />
                   <polyline
                     points={polyPts}
                     fill="none"
-                    stroke={solved ? "hsl(150 60% 45%)" : color}
-                    strokeWidth={CELL * 0.2}
+                    stroke={solved ? "hsl(150 65% 42%)" : "hsl(150 70% 40%)"}
+                    strokeWidth={CELL * 0.28}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -218,12 +225,40 @@ export function PlaninkaGame({
                 <circle
                   cx={center(path[path.length - 1])[0]}
                   cy={center(path[path.length - 1])[1]}
-                  r={CELL * 0.14}
-                  fill={solved ? "hsl(150 60% 45%)" : color}
-                  stroke="var(--background)"
+                  r={CELL * 0.16}
+                  fill={solved ? "hsl(150 65% 42%)" : "hsl(150 70% 40%)"}
+                  stroke="white"
                   strokeWidth="3"
                 />
               )}
+              {/* Re-render checkpoint markers ON TOP of the line so the numbers stay visible. */}
+              {points.map((p) => {
+                const [cx, cy] = center(p.r * N + p.c);
+                const isSummit = p.n === maxChk;
+                const isNext = p.n === nextChk && !solved;
+                const fill = isSummit
+                  ? "hsl(150 60% 30%)"
+                  : isNext
+                  ? "hsl(150 70% 40%)"
+                  : "hsl(220 5% 40%)";
+                return (
+                  <g key={`chk-${p.n}`}>
+                    <circle cx={cx} cy={cy} r={CELL * 0.32} fill={fill} stroke="white" strokeWidth={2.5} />
+                    <text
+                      x={cx}
+                      y={cy}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fontSize={CELL * 0.34}
+                      fontWeight={900}
+                      fill="white"
+                      style={{ fontFamily: "'Libre Franklin', system-ui, sans-serif" }}
+                    >
+                      {isSummit ? "▲" : p.n}
+                    </text>
+                  </g>
+                );
+              })}
             </svg>
             {Array.from({ length: SIZE }, (_, i) => {
               const r = Math.floor(i / N), c = i % N;
