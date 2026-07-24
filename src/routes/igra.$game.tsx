@@ -153,7 +153,7 @@ function GamePage() {
   let inner: React.ReactNode = null;
   switch (gameKey as GameKey) {
     case "povezave":
-      inner = <PovezaveGame game={game} groups={b.povezave} onSubmit={handleSubmit} />;
+      inner = <PovezaveGame game={game} groups={b.povezave} puzzleTitle={b.povezaveTitle} onSubmit={handleSubmit} />;
       break;
     case "casovnica":
       inner = <CasovnicaGame game={game} items={b.casovnica} onSubmit={handleSubmit} />;
