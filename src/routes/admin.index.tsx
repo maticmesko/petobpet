@@ -8,6 +8,7 @@ import {
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
   adminAutoPlanAll,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
+  adminGetDailySong, adminSetDailySong, adminDeleteDailySong,
   type EventRow,
 } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
@@ -345,8 +346,12 @@ function TabUrnik() {
             onChange={(id) => setEvent.mutate({ game: "vijuga", eventId: id })} allowNull />
         </EditorRow>
 
+        <EditorRow label="Odmev — poišči pesem dneva">
+          <OdmevSongPicker date={date} />
+        </EditorRow>
+
         <div className="rounded-lg bg-muted/50 border border-dashed border-border p-3 text-xs text-muted-foreground">
-          <b>FLUX</b> in <b>Planinka</b> se generirata avtomatsko iz datuma — vedno rešljivi, brez ročnega vnosa.
+          <b>Planinka</b> se generira avtomatsko iz datuma — vedno rešljiva. <b>Preklop</b> je občasna uganka, dostopna pod "Poskusi tudi".
         </div>
 
         <EditorRow label="Danes pripravil (urednik dneva)">
