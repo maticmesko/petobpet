@@ -171,7 +171,7 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
 
     // Winners per game today
     const gameWinners: Record<string, { userId: string; score: number } | null> = {};
-    for (const g of ["povezave", "casovnica", "vijuga", "flux", "planinka"]) {
+    for (const g of ["povezave", "casovnica", "vijuga", "flux", "planinka", "odmev"]) {
       let best: { userId: string; score: number } | null = null;
       for (const r of todayRows ?? []) {
         if (r.game_key !== g) continue;
