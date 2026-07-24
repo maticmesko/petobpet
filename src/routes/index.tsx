@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { getDailyBundle, getDayStats, ensurePlayer } from "@/lib/games.functions";
 import { getOrCreatePlayer } from "@/lib/player";
 import { getPuzzleDate, formatDateSlovenian, puzzleNumber } from "@/lib/time";
-import { GAMES } from "@/lib/game-config";
+import { dailyGames, bonusGames } from "@/lib/game-config";
 import { GameCard } from "@/components/GameCard";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { supabase } from "@/integrations/supabase/client";
@@ -76,8 +76,8 @@ function HomePage() {
             Uganka №{puzzleNumber(date)}
           </p>
           {editorName && (
-            <p className="mt-1 eyebrow text-muted-foreground">
-              Danes pripravil: <span className="text-foreground">{editorName}</span>
+            <p className="mt-2 font-serif italic text-sm text-muted-foreground">
+              Danes pripravil: <span className="text-foreground not-italic">{editorName}</span>
             </p>
           )}
         </header>
@@ -97,7 +97,7 @@ function HomePage() {
         </div>
 
         <section className="divide-y divide-border">
-          {GAMES.map((game) => {
+          {dailyGames().map((game, i) => {
             const play = plays.get(game.key);
             const gameStats = stats.data?.[game.key];
             const state: React.ComponentProps<typeof GameCard>["state"] = play?.solved
@@ -110,9 +110,27 @@ function HomePage() {
                 key={game.key}
                 game={game}
                 state={state}
+                index={i + 1}
                 playersToday={gameStats?.solved ?? 0}
               />
             );
+          })}
+        </section>
+
+        {/* Poskusi tudi — občasne uganke */}
+        <div className="mt-10 flex items-baseline justify-between border-b border-foreground pb-2">
+          <h2 className="eyebrow">Poskusi tudi</h2>
+          <span className="eyebrow text-muted-foreground">Občasno</span>
+        </div>
+        <section className="divide-y divide-border">
+          {bonusGames().map((game) => {
+            const play = plays.get(game.key);
+            const state: React.ComponentProps<typeof GameCard>["state"] = play?.solved
+              ? { kind: "done", totalMs: (play.duration_ms ?? 0) + (play.penalty_ms ?? 0) }
+              : play
+              ? { kind: "inProgress" }
+              : { kind: "todo" };
+            return <GameCard key={game.key} game={game} state={state} hideMeta />;
           })}
         </section>
 

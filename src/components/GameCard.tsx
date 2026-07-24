@@ -7,7 +7,7 @@ type State =
   | { kind: "inProgress" }
   | { kind: "done"; totalMs: number };
 
-export function GameCard({ game, state, playersToday }: { game: GameMeta; state: State; playersToday?: number }) {
+export function GameCard({ game, state, playersToday, index, hideMeta }: { game: GameMeta; state: State; playersToday?: number; index?: number; hideMeta?: boolean }) {
   const done = state.kind === "done";
   const inProg = state.kind === "inProgress";
   return (
@@ -22,17 +22,26 @@ export function GameCard({ game, state, playersToday }: { game: GameMeta; state:
         aria-hidden
       />
       <div className="flex-1 min-w-0">
-        <div className="eyebrow text-muted-foreground">
-          Igra №{["povezave", "casovnica", "vijuga", "flux", "planinka"].indexOf(game.key) + 1}
-          {done && <span className="ml-2 text-foreground">· Rešeno</span>}
-          {inProg && <span className="ml-2 text-foreground">· V teku</span>}
-        </div>
+        {!hideMeta && (
+          <div className="eyebrow text-muted-foreground">
+            Igra №{index ?? 1}
+            {done && <span className="ml-2 text-foreground">· Rešeno</span>}
+            {inProg && <span className="ml-2 text-foreground">· V teku</span>}
+          </div>
+        )}
+        {hideMeta && (done || inProg) && (
+          <div className="eyebrow text-muted-foreground">
+            {done ? "Rešeno" : "V teku"}
+          </div>
+        )}
         <h3 className="font-serif text-2xl font-bold tracking-tight leading-tight mt-0.5">
           {game.name}
         </h3>
         <p className="mt-1 text-[13px] text-muted-foreground leading-snug">
           {done && state.kind === "done"
             ? `Tvoj čas: ${formatDuration(state.totalMs)}`
+            : hideMeta
+            ? game.tagline
             : `${playersToday ?? 0} rešitev danes`}
         </p>
       </div>
