@@ -349,7 +349,7 @@ function TabUrnik() {
           <b>FLUX</b> in <b>Planinka</b> se generirata avtomatsko iz datuma — vedno rešljivi, brez ročnega vnosa.
         </div>
 
-        <EditorRow label="Sestavil (urednik dneva)">
+        <EditorRow label="Danes pripravil (urednik dneva)">
           <input
             key={date + (daily_?.editor_name ?? "")}
             defaultValue={currentEditor}
