@@ -77,7 +77,7 @@ function HomePage() {
           </p>
           {editorName && (
             <p className="mt-1 eyebrow text-muted-foreground">
-              Sestavil<span className="lowercase">a</span>: <span className="text-foreground">{editorName}</span>
+              Danes pripravil: <span className="text-foreground">{editorName}</span>
             </p>
           )}
         </header>

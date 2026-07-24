@@ -216,7 +216,7 @@ function timeOfDayFact(): Fact | null {
   const now = new Date();
   const h = now.getHours();
   const day = now.getDay(); // 0 Sun .. 6 Sat
-  if (h < 6) return { icon: "🌙", title: "Nočna sova", body: "Rešeno pred jutranjo kavo." };
+  if (h < 6) return { icon: "🌙", title: "Nočna sova", body: "Miselni trening v tišini noči." };
   if (h < 9) return { icon: "🐦", title: "Zgodnja ptica", body: "Sveži možgani, sveža uganka." };
   if (h >= 12 && h < 14) return { icon: "☕", title: "Odmor za kosilo", body: "Vitamin za popoldne." };
   if (h >= 22) return { icon: "🌜", title: "Pozno v noč", body: "Zadnji miselni sprint dneva." };
@@ -227,7 +227,7 @@ function timeOfDayFact(): Fact | null {
 function buildFacts(r: ResultInfo): Fact[] {
   if (!r.solved) return [];
   const f: Fact[] = [];
-  f.push({ icon: "⏱️", title: `Čas: ${formatDuration(r.totalMs)}`, body: r.hintsUsed ? `Vključno s kaznimi za ${r.hintsUsed} namigov` : "Brez kazni." });
+  f.push({ icon: "⏱️", title: `Čas: ${formatDuration(r.totalMs)}`, body: r.hintsUsed ? `Z ${r.hintsUsed} namigi.` : "Brez namigov." });
   if (typeof r.rank === "number" && r.rank > 0 && (r.solvedCount ?? 0) > 0) {
     f.push({ icon: "🏅", title: `${r.rank}. mesto danes`, body: `Med ${r.solvedCount} igralci, ki so rešili to uganko.` });
   }
