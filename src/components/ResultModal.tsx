@@ -227,7 +227,7 @@ function timeOfDayFact(): Fact | null {
 function buildFacts(r: ResultInfo): Fact[] {
   if (!r.solved) return [];
   const f: Fact[] = [];
-  f.push({ icon: "⏱️", title: `Čas: ${formatDuration(r.totalMs)}`, body: r.hintsUsed ? `Vključno s kaznimi za ${r.hintsUsed} namigov` : "Brez kazni." });
+  f.push({ icon: "⏱️", title: `Čas: ${formatDuration(r.totalMs)}`, body: r.hintsUsed ? `Z ${r.hintsUsed} namigi.` : "Brez namigov." });
   if (typeof r.rank === "number" && r.rank > 0 && (r.solvedCount ?? 0) > 0) {
     f.push({ icon: "🏅", title: `${r.rank}. mesto danes`, body: `Med ${r.solvedCount} igralci, ki so rešili to uganko.` });
   }
