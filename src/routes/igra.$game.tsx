@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { getDailyBundle, startPlay, submitPlay, ensurePlayer, finalizeDay } from "@/lib/games.functions";
+import { submitGroupScore } from "@/lib/druzbe.functions";
 import { getOrCreatePlayer } from "@/lib/player";
 import { getPuzzleDate } from "@/lib/time";
 import { getGame, type GameKey } from "@/lib/game-config";
@@ -13,6 +14,7 @@ import { PlaninkaGame } from "@/games/PlaninkaGame";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
 import { DailyNoteGate } from "@/components/DailyNoteGate";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/igra/$game")({
   head: ({ params }) => {
@@ -94,9 +96,22 @@ function GamePage() {
     });
     // Try finalize (updates streak if all 5 solved)
     finalizeDay({ data: { playerId, date } }).catch(() => {});
+    // Also record to Družbe leaderboard if the player is signed in.
+    supabase.auth.getSession().then(({ data: s }) => {
+      if (!s.session) return;
+      submitGroupScore({
+        data: {
+          date, game: gameKey,
+          solved: input.solved, gaveUp: input.gaveUp,
+          mistakes: input.mistakes, hintsUsed: input.hintsUsed,
+          durationMs, penaltyMs,
+        },
+      }).catch(() => {});
+    }).catch(() => {});
     qc.invalidateQueries({ queryKey: ["daily", date] });
     qc.invalidateQueries({ queryKey: ["day-stats", date] });
     qc.invalidateQueries({ queryKey: ["streak", playerId] });
+    qc.invalidateQueries({ queryKey: ["group-dash"] });
     return {
       solved: input.solved,
       gaveUp: input.gaveUp,
@@ -153,7 +168,7 @@ function GamePage() {
   let inner: React.ReactNode = null;
   switch (gameKey as GameKey) {
     case "povezave":
-      inner = <PovezaveGame game={game} groups={b.povezave} onSubmit={handleSubmit} />;
+      inner = <PovezaveGame game={game} groups={b.povezave} puzzleTitle={b.povezaveTitle} onSubmit={handleSubmit} />;
       break;
     case "casovnica":
       inner = <CasovnicaGame game={game} items={b.casovnica} onSubmit={handleSubmit} />;
@@ -186,7 +201,7 @@ function GamePage() {
       break;
   }
   return (
-    <DailyNoteGate date={date} gameKey={gameKey}>
+    <DailyNoteGate date={date}>
       {solvedBanner}
       {inner}
       <GameExplainer game={game} onStart={() => {}} />

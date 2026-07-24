@@ -4,9 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import {
   adminLogout,
   adminOverview, adminCoverage, adminListCalendar,
-  adminGetDaily, adminSetDailyEvent, adminSetDailyQuote, adminDeleteDaily, adminCopySchedule,
+  adminGetDaily, adminSetDailyEvent, adminSetDailyEditor, adminDeleteDaily, adminCopySchedule,
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
-  adminListQuotes, adminUpsertQuote, adminDeleteQuote, adminBulkImportQuotes, adminAssignQuotes,
   adminAutoPlanAll,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
   type EventRow,
@@ -34,7 +33,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "eventi" | "misli" | "note";
+type Tab = "pregled" | "urnik" | "eventi" | "note";
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
@@ -57,10 +56,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
         </div>
         <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","urnik","eventi","misli","note"] as Tab[]).map((t) => (
+          {(["pregled","urnik","eventi","note"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 rounded-full px-3 py-2 capitalize ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : t === "misli" ? "Pozitivne misli" : "Uredniške note"}
+              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : "Uredniške note"}
             </button>
           ))}
         </nav>
@@ -68,7 +67,6 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {tab === "pregled" && <TabPregled />}
           {tab === "urnik" && <TabUrnik />}
           {tab === "eventi" && <TabEventi />}
-          {tab === "misli" && <TabMisli />}
           {tab === "note" && <TabEditorialNotes />}
         </div>
       </div>
@@ -238,7 +236,6 @@ function TabUrnik() {
   const povEvents = useQuery({ queryKey: ["ev","povezave_events"], queryFn: () => adminListEvents({ data: { table: "povezave_events" } }) });
   const casEvents = useQuery({ queryKey: ["ev","casovnica_events"], queryFn: () => adminListEvents({ data: { table: "casovnica_events" } }) });
   const vijEvents = useQuery({ queryKey: ["ev","vijuga_events"], queryFn: () => adminListEvents({ data: { table: "vijuga_events" } }) });
-  const quotes = useQuery({ queryKey: ["quotes-list"], queryFn: () => adminListQuotes({ data: {} }) });
 
   const invalidateAll = () => {
     qc.invalidateQueries({ queryKey: ["admin-daily", date] });
@@ -251,8 +248,8 @@ function TabUrnik() {
       adminSetDailyEvent({ data: { date, game: v.game, eventId: v.eventId } }),
     onSuccess: invalidateAll,
   });
-  const setQuote = useMutation({
-    mutationFn: (quoteId: string | null) => adminSetDailyQuote({ data: { date, quoteId } }),
+  const setEditor = useMutation({
+    mutationFn: (name: string) => adminSetDailyEditor({ data: { date, editorName: name || null } }),
     onSuccess: invalidateAll,
   });
   const del = useMutation({
@@ -273,11 +270,11 @@ function TabUrnik() {
   });
 
   const d = daily.data;
-  const daily_ = (d?.daily ?? null) as null | { povezave_event_id: string | null; casovnica_event_id: string | null; vijuga_event_id: string | null; quote_id: string | null };
+  const daily_ = (d?.daily ?? null) as null | { povezave_event_id: string | null; casovnica_event_id: string | null; vijuga_event_id: string | null; editor_name?: string | null };
   const currentPov = daily_?.povezave_event_id ?? null;
   const currentCas = daily_?.casovnica_event_id ?? null;
   const currentVij = daily_?.vijuga_event_id ?? null;
-  const currentQuote = daily_?.quote_id ?? null;
+  const currentEditor = daily_?.editor_name ?? "";
 
   const shiftMonth = (delta: number) => {
     const c = new Date(cursor + "T00:00:00");
@@ -352,10 +349,14 @@ function TabUrnik() {
           <b>FLUX</b> in <b>Planinka</b> se generirata avtomatsko iz datuma — vedno rešljivi, brez ročnega vnosa.
         </div>
 
-        <EditorRow label="Pozitivna misel">
-          <SinglePicker value={currentQuote}
-            options={(quotes.data ?? []).map((q) => ({ id: (q as { id: string }).id, label: String((q as { text: string }).text).slice(0, 80) }))}
-            onChange={(id) => setQuote.mutate(id)} allowNull />
+        <EditorRow label="Sestavil (urednik dneva)">
+          <input
+            key={date + (daily_?.editor_name ?? "")}
+            defaultValue={currentEditor}
+            onBlur={(e) => { const v = e.target.value.trim(); if (v !== currentEditor) setEditor.mutate(v); }}
+            placeholder="npr. Ana Novak"
+            className="w-full rounded border border-border bg-background px-2 py-2 text-sm"
+          />
         </EditorRow>
       </section>
     </div>
@@ -629,115 +630,8 @@ function BulkImportBtn({ table, onImported }: { table: EvTable; onImported: () =
   );
 }
 
-/* ============================ MISLI ============================ */
-function TabMisli() {
-  const qc = useQueryClient();
-  const [search, setSearch] = useState("");
-  const list = useQuery({ queryKey: ["quotes", search], queryFn: () => adminListQuotes({ data: { search: search || undefined } }) });
-  const [text, setText] = useState("");
-  const [doy, setDoy] = useState<string>("");
 
-  const add = useMutation({
-    mutationFn: (row: Record<string, unknown>) => adminUpsertQuote({ data: { row } }),
-    onSuccess: () => { setText(""); setDoy(""); qc.invalidateQueries({ queryKey: ["quotes"] }); qc.invalidateQueries({ queryKey: ["admin-coverage"] }); },
-  });
-  const del = useMutation({
-    mutationFn: (id: string) => adminDeleteQuote({ data: { id } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["quotes"] }),
-  });
-  const bulk = useMutation({
-    mutationFn: (lines: string[]) => adminBulkImportQuotes({ data: { lines } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["quotes"] }),
-  });
-  const assign = useMutation({
-    mutationFn: () => adminAssignQuotes({ data: { from: getPuzzleDate(), days: 365 } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-calendar"] }),
-  });
 
-  const rows = (list.data ?? []) as unknown as Array<{ id: string; text: string; day_of_year: number | null }>;
-  const count = rows.length;
-  const hasEnough = count >= 365;
-
-  return (
-    <div className="space-y-4">
-      <section className="rounded-2xl bg-card border border-border p-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h2 className="font-bold">Pozitivne misli</h2>
-            <p className="text-xs text-muted-foreground">Vsak dan mora igralec videti drugačno misel. Priporočamo vsaj 365.</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className={`rounded-full px-3 py-1 text-xs font-bold ${hasEnough ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
-              {count} / 365
-            </div>
-            <button onClick={() => { if (confirm("Dodeli misli naslednjih 365 dni?")) assign.mutate(); }}
-              disabled={!hasEnough || assign.isPending}
-              className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-40">
-              {assign.isPending ? "Dodeljujem…" : "Auto-dodeli 365 dni"}
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-4 grid md:grid-cols-2 gap-3">
-          <div className="rounded-lg border border-border p-3">
-            <div className="text-xs font-bold uppercase text-muted-foreground">Dodaj eno</div>
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Misel…"
-              className="mt-2 w-full rounded border border-border bg-background px-2 py-1.5 text-sm" />
-            <div className="mt-2 flex gap-2">
-              <input value={doy} onChange={(e) => setDoy(e.target.value)} placeholder="dan v letu (neobv.)"
-                className="w-40 rounded border border-border bg-background px-2 py-1.5 text-xs" />
-              <button onClick={() => add.mutate({ text, kind: "quote", day_of_year: doy ? Number(doy) : null })}
-                disabled={!text.trim()}
-                className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-40">Dodaj</button>
-            </div>
-          </div>
-          <BulkQuotesForm onBulk={(lines) => bulk.mutate(lines)} pending={bulk.isPending} />
-        </div>
-      </section>
-
-      <section className="rounded-2xl bg-card border border-border p-4">
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Iskanje po besedilu…"
-          className="w-full rounded border border-border bg-background px-2 py-1.5 text-sm" />
-        <div className="mt-3 max-h-[55vh] overflow-y-auto">
-          <ul className="divide-y divide-border text-sm">
-            {rows.map((q) => (
-              <li key={q.id} className="py-2 flex items-start justify-between gap-3">
-                <div>
-                  <div>{q.text}</div>
-                  <div className="text-[10px] text-muted-foreground">Dan v letu: {q.day_of_year ?? "—"}</div>
-                </div>
-                <button onClick={() => { if (confirm("Izbrišem?")) del.mutate(q.id); }}
-                  className="text-xs text-red-600 underline">Izbriši</button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function BulkQuotesForm({ onBulk, pending }: { onBulk: (lines: string[]) => void; pending: boolean }) {
-  const [text, setText] = useState("");
-  const lines = useMemo(() => text.split("\n").map((l) => l.trim()).filter(Boolean), [text]);
-  useEffect(() => {}, []);
-  return (
-    <div className="rounded-lg border border-border p-3">
-      <div className="text-xs font-bold uppercase text-muted-foreground">Množičen uvoz (ena misel na vrstico)</div>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Vsak dan je nova priložnost.
-Zaupaj procesu.
-…"
-        className="mt-2 w-full h-32 rounded border border-border bg-background p-2 font-mono text-xs" />
-      <div className="mt-2 flex items-center justify-between">
-        <div className="text-xs text-muted-foreground">{lines.length} misli</div>
-        <button onClick={() => onBulk(lines)} disabled={lines.length === 0 || pending}
-          className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-40">
-          {pending ? "Uvažam…" : "Uvozi"}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 /* ============================ UREDNIŠKE NOTE ============================ */
 type EditorialRow = { md: string; tag: string | null; occasion: string; note: string; theme: string | null };

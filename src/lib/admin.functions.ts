@@ -519,6 +519,21 @@ export const adminSetDailyQuote = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const adminSetDailyEditor = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string; editorName: string | null }) =>
+    z.object({ date: dateSchema, editorName: z.string().max(120).nullable() }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", data.date).maybeSingle();
+    if (existing) {
+      await sb.from("daily_puzzles").update({ editor_name: data.editorName } as never).eq("puzzle_date", data.date);
+    } else {
+      await sb.from("daily_puzzles").insert({ puzzle_date: data.date, editor_name: data.editorName } as never);
+    }
+    return { ok: true };
+  });
+
 export const adminDeleteDaily = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
   .handler(async ({ data }) => {

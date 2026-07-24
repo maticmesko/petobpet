@@ -9,21 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as StatistikaRouteImport } from './routes/statistika'
+import { Route as PrijavaRouteImport } from './routes/prijava'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as IgraGameRouteImport } from './routes/igra.$game'
+import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
+import { Route as AuthenticatedDruzbeIndexRouteImport } from './routes/_authenticated/druzbe.index'
 import { Route as AdminPreviewGameRouteImport } from './routes/admin.preview.$game'
+import { Route as AuthenticatedDruzbeIdRouteImport } from './routes/_authenticated/druzbe.$id'
 
-const StatistikaRoute = StatistikaRouteImport.update({
-  id: '/statistika',
-  path: '/statistika',
+const PrijavaRoute = PrijavaRouteImport.update({
+  id: '/prijava',
+  path: '/prijava',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -41,71 +49,114 @@ const IgraGameRoute = IgraGameRouteImport.update({
   path: '/igra/$game',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DruzbaCodeRoute = DruzbaCodeRouteImport.update({
+  id: '/druzba/$code',
+  path: '/druzba/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDruzbeIndexRoute =
+  AuthenticatedDruzbeIndexRouteImport.update({
+    id: '/druzbe/',
+    path: '/druzbe/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AdminPreviewGameRoute = AdminPreviewGameRouteImport.update({
   id: '/preview/$game',
   path: '/preview/$game',
   getParentRoute: () => AdminRoute,
 } as any)
+const AuthenticatedDruzbeIdRoute = AuthenticatedDruzbeIdRouteImport.update({
+  id: '/druzbe/$id',
+  path: '/druzbe/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
-  '/statistika': typeof StatistikaRoute
+  '/prijava': typeof PrijavaRoute
+  '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin/': typeof AdminIndexRoute
+  '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
+  '/druzbe/': typeof AuthenticatedDruzbeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/statistika': typeof StatistikaRoute
+  '/prijava': typeof PrijavaRoute
+  '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin': typeof AdminIndexRoute
+  '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
+  '/druzbe': typeof AuthenticatedDruzbeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
-  '/statistika': typeof StatistikaRoute
+  '/prijava': typeof PrijavaRoute
+  '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin/': typeof AdminIndexRoute
+  '/_authenticated/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
+  '/_authenticated/druzbe/': typeof AuthenticatedDruzbeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
-    | '/statistika'
+    | '/prijava'
+    | '/druzba/$code'
     | '/igra/$game'
     | '/admin/'
+    | '/druzbe/$id'
     | '/admin/preview/$game'
+    | '/druzbe/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/statistika' | '/igra/$game' | '/admin' | '/admin/preview/$game'
+  to:
+    | '/'
+    | '/prijava'
+    | '/druzba/$code'
+    | '/igra/$game'
+    | '/admin'
+    | '/druzbe/$id'
+    | '/admin/preview/$game'
+    | '/druzbe'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/admin'
-    | '/statistika'
+    | '/prijava'
+    | '/druzba/$code'
     | '/igra/$game'
     | '/admin/'
+    | '/_authenticated/druzbe/$id'
     | '/admin/preview/$game'
+    | '/_authenticated/druzbe/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
-  StatistikaRoute: typeof StatistikaRoute
+  PrijavaRoute: typeof PrijavaRoute
+  DruzbaCodeRoute: typeof DruzbaCodeRoute
   IgraGameRoute: typeof IgraGameRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/statistika': {
-      id: '/statistika'
-      path: '/statistika'
-      fullPath: '/statistika'
-      preLoaderRoute: typeof StatistikaRouteImport
+    '/prijava': {
+      id: '/prijava'
+      path: '/prijava'
+      fullPath: '/prijava'
+      preLoaderRoute: typeof PrijavaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -113,6 +164,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -136,6 +194,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IgraGameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/druzba/$code': {
+      id: '/druzba/$code'
+      path: '/druzba/$code'
+      fullPath: '/druzba/$code'
+      preLoaderRoute: typeof DruzbaCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/druzbe/': {
+      id: '/_authenticated/druzbe/'
+      path: '/druzbe'
+      fullPath: '/druzbe/'
+      preLoaderRoute: typeof AuthenticatedDruzbeIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/admin/preview/$game': {
       id: '/admin/preview/$game'
       path: '/preview/$game'
@@ -143,8 +215,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPreviewGameRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_authenticated/druzbe/$id': {
+      id: '/_authenticated/druzbe/$id'
+      path: '/druzbe/$id'
+      fullPath: '/druzbe/$id'
+      preLoaderRoute: typeof AuthenticatedDruzbeIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDruzbeIdRoute: typeof AuthenticatedDruzbeIdRoute
+  AuthenticatedDruzbeIndexRoute: typeof AuthenticatedDruzbeIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDruzbeIdRoute: AuthenticatedDruzbeIdRoute,
+  AuthenticatedDruzbeIndexRoute: AuthenticatedDruzbeIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface AdminRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
@@ -160,20 +252,12 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
-  StatistikaRoute: StatistikaRoute,
+  PrijavaRoute: PrijavaRoute,
+  DruzbaCodeRoute: DruzbaCodeRoute,
   IgraGameRoute: IgraGameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

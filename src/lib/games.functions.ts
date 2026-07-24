@@ -103,11 +103,13 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       date: data.date,
       ready,
       povezave,
+      povezaveTitle: (povSrc as { name?: string } | null)?.name ?? null,
       casovnica,
       wend,
       flux,
       zip,
       quote: quote.data,
+      editorName: (daily as unknown as { editor_name?: string | null } | null)?.editor_name ?? null,
       plays,
     };
   });

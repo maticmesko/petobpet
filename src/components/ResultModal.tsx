@@ -212,6 +212,18 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
 
 interface Fact { icon: string; title: string; body?: string }
 
+function timeOfDayFact(): Fact | null {
+  const now = new Date();
+  const h = now.getHours();
+  const day = now.getDay(); // 0 Sun .. 6 Sat
+  if (h < 6) return { icon: "🌙", title: "Nočna sova", body: "Rešeno pred jutranjo kavo." };
+  if (h < 9) return { icon: "🐦", title: "Zgodnja ptica", body: "Sveži možgani, sveža uganka." };
+  if (h >= 12 && h < 14) return { icon: "☕", title: "Odmor za kosilo", body: "Vitamin za popoldne." };
+  if (h >= 22) return { icon: "🌜", title: "Pozno v noč", body: "Zadnji miselni sprint dneva." };
+  if (day === 0 || day === 6) return { icon: "🛋️", title: "Vikend bojevnik", body: "Prosti dnevi, polni možgani." };
+  return null;
+}
+
 function buildFacts(r: ResultInfo): Fact[] {
   if (!r.solved) return [];
   const f: Fact[] = [];
@@ -237,8 +249,16 @@ function buildFacts(r: ResultInfo): Fact[] {
       f.push({ icon: "🧠", title: "Brez namigov", body: "Čisto po svoje." });
     }
   }
+  if (r.hintsUsed >= 3) {
+    f.push({ icon: "💡", title: `${r.hintsUsed} namigov`, body: "Vsak korak šteje — glavno je, da si prišel do konca." });
+  }
   if (r.earlyBird) {
-    f.push({ icon: "🐦", title: "Zgodnja ptica", body: "Med prvimi 50 igralci danes." });
+    f.push({ icon: "🐦", title: "Med prvimi 50", body: "Zjutraj brez vrste." });
+  }
+  const tod = timeOfDayFact();
+  if (tod && !(r.earlyBird && tod.title === "Zgodnja ptica")) f.push(tod);
+  if (typeof r.solvedCount === "number" && r.solvedCount >= 100) {
+    f.push({ icon: "👥", title: `Danes s teboj: ${r.solvedCount} igralcev`, body: "Cela redakcija na eni uganki." });
   }
   return f;
 }

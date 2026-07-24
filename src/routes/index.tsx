@@ -7,19 +7,15 @@ import { getPuzzleDate, formatDateSlovenian, puzzleNumber } from "@/lib/time";
 import { GAMES } from "@/lib/game-config";
 import { GameCard } from "@/components/GameCard";
 import { CountdownTimer } from "@/components/CountdownTimer";
-
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Top5 ob 5 — pet dnevnih miselnih ugank" },
-      {
-        name: "description",
-        content:
-          "Pet miselnih ugank v slovenščini, novih vsak dan ob 5. uri zjutraj. Enake za vse igralce.",
-      },
-      { property: "og:title", content: "Top5 ob 5 — pet dnevnih miselnih ugank" },
-      { property: "og:description", content: "Pet miselnih ugank v slovenščini, novih vsak dan ob 5. uri zjutraj. Enake za vse igralce." },
+      { title: "Top5 ob 5 — dnevne miselne uganke v slovenščini" },
+      { name: "description", content: "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi." },
+      { property: "og:title", content: "Top5 ob 5 — dnevne miselne uganke" },
+      { property: "og:description", content: "Pet dnevnih miselnih ugank v slovenščini. Igraj sam ali tekmuj s prijatelji v zasebni Družbi." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -29,12 +25,16 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const [playerId, setPlayerId] = useState<string>("");
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const date = getPuzzleDate();
 
   useEffect(() => {
     const rec = getOrCreatePlayer();
     setPlayerId(rec.id);
     ensurePlayer({ data: { playerId: rec.id } }).catch(() => {});
+    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const sub = supabase.auth.onAuthStateChange((_, s) => setSignedIn(!!s));
+    return () => sub.data.subscription.unsubscribe();
   }, []);
 
   const bundle = useQuery({
@@ -48,10 +48,12 @@ function HomePage() {
   });
 
   const plays = new Map<string, { solved: boolean; duration_ms: number | null; penalty_ms: number }>();
+  let editorName: string | null = null;
   if (bundle.data && bundle.data.ready) {
     for (const p of bundle.data.plays) {
       plays.set(p.game, { solved: p.solved, duration_ms: p.duration_ms, penalty_ms: p.penalty_ms });
     }
+    editorName = (bundle.data as unknown as { editorName?: string | null }).editorName ?? null;
   }
 
   return (
@@ -60,8 +62,8 @@ function HomePage() {
         {/* Top utility bar */}
         <div className="flex items-center justify-between eyebrow text-muted-foreground">
           <span>{formatDateSlovenian(date)}</span>
-          <Link to="/statistika" className="hover:text-foreground">
-            Statistika
+          <Link to={signedIn ? "/druzbe" : "/prijava"} className="hover:text-foreground">
+            {signedIn ? "Moje družbe" : "Družbe"}
           </Link>
         </div>
 
@@ -71,8 +73,13 @@ function HomePage() {
             Top5<span className="italic font-normal">ob</span>5
           </h1>
           <p className="mt-2 eyebrow text-muted-foreground">
-            Pet miselnih ugank · Uganka №{puzzleNumber(date)}
+            Uganka №{puzzleNumber(date)}
           </p>
+          {editorName && (
+            <p className="mt-1 eyebrow text-muted-foreground">
+              Sestavil<span className="lowercase">a</span>: <span className="text-foreground">{editorName}</span>
+            </p>
+          )}
         </header>
 
         {/* Meta strip */}
@@ -107,6 +114,23 @@ function HomePage() {
               />
             );
           })}
+        </section>
+
+        {/* Družbe CTA */}
+        <section className="mt-10 border-t border-foreground pt-5 text-center">
+          <div className="eyebrow text-muted-foreground">Družbe</div>
+          <p className="mt-2 font-serif text-xl leading-tight">
+            Premagaj sodelavca za sosednjo mizo.
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Ustvari zasebno družbo in tekmuj s prijatelji, družino ali ekipo.
+          </p>
+          <Link
+            to={signedIn ? "/druzbe" : "/prijava"}
+            className="mt-4 inline-flex rounded-full bg-foreground text-background px-5 py-2.5 text-sm font-bold"
+          >
+            {signedIn ? "Moje družbe →" : "Prijava z Googlom"}
+          </Link>
         </section>
 
         <p className="mt-10 text-center eyebrow text-muted-foreground">

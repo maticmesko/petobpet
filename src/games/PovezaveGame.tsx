@@ -23,10 +23,12 @@ const MAX_MISTAKES = 4;
 export function PovezaveGame({
   game,
   groups,
+  puzzleTitle,
   onSubmit,
 }: {
   game: GameMeta;
   groups: Group[];
+  puzzleTitle?: string | null;
   onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean }) => Promise<ResultInfo>;
 }) {
   const [startedAt] = useState(() => Date.now());
@@ -191,7 +193,7 @@ export function PovezaveGame({
         hintsUsed={hintsUsed}
         onHint={useHint}
         onGiveUp={reveal}
-        
+        puzzleTitle={puzzleTitle ?? undefined}
       >
         {sortedSolved.length > 0 && (
           <div className="space-y-1.5">
