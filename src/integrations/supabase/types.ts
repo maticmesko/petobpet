@@ -173,6 +173,42 @@ export type Database = {
           },
         ]
       }
+      daily_song: {
+        Row: {
+          artist: string
+          artwork_url: string | null
+          category: string
+          created_at: string
+          itunes_track_id: number | null
+          preview_url: string
+          puzzle_date: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          artist: string
+          artwork_url?: string | null
+          category: string
+          created_at?: string
+          itunes_track_id?: number | null
+          preview_url: string
+          puzzle_date: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          artist?: string
+          artwork_url?: string | null
+          category?: string
+          created_at?: string
+          itunes_track_id?: number | null
+          preview_url?: string
+          puzzle_date?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       editorial_notes: {
         Row: {
           md: string
@@ -507,6 +543,36 @@ export type Database = {
         }
         Relationships: []
       }
+      song_pool: {
+        Row: {
+          artist: string
+          category: string | null
+          created_at: string
+          difficulty: string | null
+          id: string
+          played_on: string | null
+          title: string
+        }
+        Insert: {
+          artist: string
+          category?: string | null
+          created_at?: string
+          difficulty?: string | null
+          id?: string
+          played_on?: string | null
+          title: string
+        }
+        Update: {
+          artist?: string
+          category?: string | null
+          created_at?: string
+          difficulty?: string | null
+          id?: string
+          played_on?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       streaks: {
         Row: {
           current_streak: number
@@ -685,7 +751,13 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      game_type: "povezave" | "casovnica" | "vijuga" | "flux" | "planinka"
+      game_type:
+        | "povezave"
+        | "casovnica"
+        | "vijuga"
+        | "flux"
+        | "planinka"
+        | "odmev"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -813,7 +885,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      game_type: ["povezave", "casovnica", "vijuga", "flux", "planinka"],
+      game_type: [
+        "povezave",
+        "casovnica",
+        "vijuga",
+        "flux",
+        "planinka",
+        "odmev",
+      ],
     },
   },
 } as const
