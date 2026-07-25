@@ -1,84 +1,54 @@
-## 5 sprememb — besedilo, RLS, in nova igra Odmev
 
-### 1) Serifna pisava za "Danes pripravil"
-V `src/routes/index.tsx` (label pod mastheadom) zamenjaj Libre Franklin (UI sans) s Source Serif 4 v italiku, manjše velikosti, `text-muted-foreground`, da se ujema z uredniško podobo strani (isti stil kot uvodniki NYT — "By …").
-- Razred: `font-serif italic text-sm text-muted-foreground`
-- Ime urednika naj bo v isti serifni pisavi, brez pretiranega poudarka.
+## 1. Pregled — vključi Odmev, umakni Flux iz "kompletno pokrito"
 
-### 2) Popravek RLS pri ustvarjanju družbe
-Simptom: `new row violates row-level security policy for table "groups"` — insert policy `(owner_id = auth.uid())` zavrne vrstico.
+- `adminCoverage` (`src/lib/admin.functions.ts`):
+  - Doda Odmev kot ločeno igro. Baza = `song_pool`, uporabljeni = pesmi razporejene v `daily_song` od danes naprej.
+  - `Game` tip razširi na `"povezave" | "casovnica" | "vijuga" | "planinka" | "odmev"`.
+  - `manualGames` za `completeUntil` = `["povezave","casovnica","vijuga","planinka","odmev"]` (planinka trenutno generativna, a admin mora vseeno videti, ali obstaja event; če ni eventa, pade nazaj na fallback, torej štejemo `planinka_event_id` prisotnost; enako za odmev preko `daily_song`).
+  - `completeUntil` = zadnji zaporedni dan od danes naprej, kjer je vseh 5 iger izpolnjenih. Če katerakoli manjka za določen dan, se veriga prekine.
+- `TabPregled` (`src/routes/admin.index.tsx`):
+  - `GAME_LABEL` doda `odmev: "Odmev"`.
+  - Iz opisne alineje odstrani "FLUX" — samo pojasnilo: "Planinka je generativna kot fallback; Odmev zahteva izbrano pesem dneva."
+  - Kartice pokažejo tudi Odmev (`generative: false`).
 
-Verjeten vzrok: `context.supabase` uporablja publishable apikey + user Bearer, a PostgREST za pravilen `auth.uid()` potrebuje, da je user JWT poslan kot Authorization Bearer in da middleware ne prepiše te glave. Preveril bom, ali auth-attacher na klicni strani (client) sploh doda `Authorization: Bearer <user_jwt>` za `createGroup` (uporabniku, ki je pravkar prijavljen prek Google OAuth-a).
+## 2. Koledar — 6 pik na dnevni kvadrat + preview za Odmev
 
-Ukrepi:
-- Server-side v `createGroup` dodam log ki potrdi, da `context.userId` obstaja (in odstranim po fixu).
-- Če je bearer OK, prehod na `supabaseAdmin` insert (kot pri `joinGroupByCode`) z eksplicitnim `owner_id: context.userId` — to obide RLS in ohrani varnost (userId prihaja iz preverjenega JWT-ja).
-- Trigger, ki dodaja owner-ja med `group_members`, mora vseeno delovati; če trigger uporablja `auth.uid()`, ga popravim, da bere `NEW.owner_id`.
+- `adminListCalendar` (`src/lib/admin.functions.ts`):
+  - Poleg `daily_puzzles` prebere še `daily_song` za isti razpon (`gte from`, limit days) in vrne kombiniran seznam: vsakemu dnevu doda `has_odmev: boolean`.
+- `CalendarGrid` (`src/components/admin/CalendarGrid.tsx`):
+  - `Row` tip razširi z `has_odmev?: boolean`.
+  - Dodaj šesto piko "Odmev" (npr. `bg-purple-400`) med Planinko in Miselo; posodobi `complete` da vključuje `hasOdm`.
+  - Dopolni legendo.
+- `admin.index.tsx` `TabUrnik` preview vrstica:
+  - Zamenja `flux` z `odmev` v seznamu `(["povezave","casovnica","vijuga","flux","planinka"] ...)` → `[..., "planinka", "odmev"]`.
+- `src/routes/admin.preview.$game.tsx`:
+  - V `switch` doda `case "odmev"` — če `!b.odmev` prikaži "Ni izbrane pesmi"; sicer render `<OdmevGame game={game} song={b.odmev} onSubmit={handleSubmit} />`.
 
-### 3) FLUX → Preklop
-Preimenovanje samo v UI-jih; `game_key = "flux"` v bazi ostane nespremenjen (izognemo se migraciji tuje kode).
-- `src/lib/game-config.ts`: `name: "Preklop"`, `tagline` osvežen.
-- Vsa druga UI besedila, ki omenjajo "FLUX", zamenjam s "Preklop".
+## 3. Eventi — pravi Planinka editor
 
-### 4) Preklop iz "Top5" v sekcijo "Poskusi tudi"
-- `src/routes/index.tsx`: seznam današnjih iger prikaže samo 4 igre (povezave, časovnica, vijuga, planinka) + peto (novo Odmev, korak 5).
-- Pod glavnim seznamom nova sekcija `Poskusi tudi` z ločenim naslovom in eno kartico (Preklop). Isti `GameCard` komponent, brez odštevalnika/statusa "danes".
-- `finalizeDay` (streak/perfect-day) upošteva samo 5 dnevnih iger; Preklop ne šteje.
-- Igra ostane dostopna na `/igra/flux` (route se ne preimenuje).
+- Migracija: `ALTER TABLE public.planinka_events ADD COLUMN difficulty smallint NOT NULL DEFAULT 3 CHECK (difficulty BETWEEN 1 AND 5);` (checkpoints/solution/size ostanejo, a admin jih ne bo urejal — event samo določa ime vrha in težavnost; generator še naprej riše mrežo iz datuma).
+- Nov `src/components/admin/PlaninkaEditor.tsx`: dve polji — `peak` (tekst) in `difficulty` (1–5 gumbi/slider). Shrani nazaj kot `{ id?, peak, difficulty, name: peak, size: 7, checkpoints: [], solution: [] }` (za obstoječi NOT NULL na `size/checkpoints/solution` uporabimo prazne vrednosti — dovolj, generator jih prepiše).
+- `EventEditor` v `admin.index.tsx`:
+  - Vrne `PlaninkaEditor` za `table === "planinka_events"` PRED `VijugaEditor` fallbackom.
+- `emptyEvent("planinka_events")` = `{ peak: "Triglav", difficulty: 3, name: "Triglav", size: 7, checkpoints: [], solution: [] }`.
+- `eventSummary("planinka_events")` prikaže `⛰️ {peak} · težavnost {difficulty}/5`.
+- `sampleImport("planinka_events")` posodobi na `[{"peak":"Triglav","difficulty":3}]`.
+- Generator (`src/lib/generators.ts`) podpiše `generatePlaninka(dateStr, opts?: { peak?: string; difficulty?: 1|2|3|4|5 })`:
+  - `difficulty` mapira na `N` in `checkpoints`: 1→(5,4), 2→(6,4), 3→(7,5), 4→(8,6), 5→(9,7).
+  - Če `peak` podan, ga uporabi namesto `PEAKS[..]`.
+- `games.functions.ts` in `admin.functions.ts` `getDaily` prenaša izbor iz `planinka_events` (peak + difficulty) v `generatePlaninka` in odvrže `checkpoints/solution` iz baze — mreža je vedno deterministično generirana.
 
-### 5) Nova igra: Odmev (audio-guess prek iTunes Search API)
+## 4. Planinka finale — vrh, nadmorska višina, funfact
 
-**Pravila (kot v priloženem prototipu, prilagojeno našemu stilu):**
-- 6 poskusov, vsak razkrije daljši odlomek: 0.1s → 0.5s → 2s → 4s → 8s → 15s.
-- Uporabnik ne piše prosto — v iskalno polje tipka, po 350 ms debounce se pokliče iTunes Search API, prikaže seznam zadetkov s cover artom; klik izbere odgovor, gumb "Ugani" se aktivira šele po izbiri (preprečimo tipkarske napake).
-- Match: primerjava izbrane pesmi (artist+title) s pravo pesmijo dne (case-insensitive, fuzzy izenačenje presledkov/diakritike).
-- Skip = poraba enega poskusa.
-- Ob rešitvi: cover, naslov, izvajalec, emoji-grid za deljenje, 30s preview.
+- Doda `src/lib/planinka-peaks.ts` s statičnim slovarjem 15+ slovenskih vrhov: `{ [name]: { elevation_m: number; funfact: string } }` (Triglav 2864, Grintovec 2558, Storžič 2132, Škrlatica 2740, Mangart 2679, Stol 2236, Rombon 2208, Krn 2244, Prisojnik 2547, Kanin 2587, Ojstrica 2350, Peca 2126, Raduha 2062, Snežnik 1796, Kamniško sedlo ~1876, ipd. — dejanske vrednosti iz preverjenih virov).
+- `PlaninkaGame.tsx` po uspešni rešitvi (`onSubmit` že vrne `ResultInfo`) dopolni pojavno besedilo:
+  - V `puzzleTitle` ostane ime vrha.
+  - Prenese `elevation` in `funfact` v `ResultInfo` kot dodatna polja (ali skozi `praise`), ki jih `ResultModal` prikaže kot bloka: "⛰️ {peak} · {elevation} m n.v." in kratek funfact pod tem. Če želimo zadržati logiko drugih iger, preprosto sestavimo besedilo (`praise = "Osvojen vrh: Snežnik (1796 m). Funfact: …"`) in ga izpišemo v modalu — brez sprememb `ResultModal` API-ja.
+- Logika igre in točkovanje ostane nespremenjena.
 
-**UI (v obstoječem uredniškem stilu):**
-- Nova komponenta `src/games/OdmevGame.tsx`. Brez temnega Songless dizajna — uporabimo naše tokene, serifni naslov, monospaced timer, minimalno waveform (thin CSS bars z animacijo).
-- Rezanje odlomka: `fetch(previewUrl) → AudioContext.decodeAudioData` za sample-accurate rezine; fallback na `<audio>` + `setTimeout(pause)`, če CORS blokira.
-- Hint: naslednji korak razkrije naslednjo dolžino odlomka (kot Wordle — 6 korakov je hkrati struktura hintov). Če želimo enotnost s časovno kaznijo, hint = kar "predvajaj naslednji, daljši odlomek" (brez dodatnih 30 s kazni, ker je to del pravil igre).
+## Kaj se ne dotika
 
-**Podatkovni model (Supabase):**
-- `song_pool` tabela — seed knjižnica pesmi:
-  - polja: `artist text`, `title text`, `category text` (opcijsko), `difficulty text` (opcijsko), `played_on date` (nullable, unique-ish za rotacijo), timestamps.
-  - RLS: samo admin (service_role) piše; javno branje ni potrebno.
-- `daily_song` tabela — kaj se predvaja določen dan:
-  - polja: `puzzle_date date PK`, `title`, `artist`, `preview_url`, `artwork_url`, `itunes_track_id bigint`, `category text` (naslov uganke dneva, obvezen — vsaka igra ima naslov).
-  - RLS: `anon` in `authenticated` SELECT samo za `puzzle_date <= today` (podpremo release ob 5:00 preko `is_published`).
-- Oba dobita `GRANT`e in RLS po pravilih projekta.
+- Igralne mehanike (drag, hinti, časovnik), točkovanje in ostale igre.
+- Public UI izven Planinka modala.
 
-**Admin (`/admin`):**
-- V koledarju ob kliku na dan poleg obstoječih polj (Povezave/Časovnica/…/urednik/quote) dodam nov razdelek "Odmev — pesem dneva":
-  - iskalno polje (iTunes search, debounced), rezultati s cover artom in previewUrl,
-  - polje "Kategorija/Naslov uganke" (obvezno),
-  - "Shrani" — kliče `adminSetDailySong` server function (uporabi `supabaseAdmin`), ki preveri `previewUrl` in vpiše/posodobi `daily_song`.
-- Poleg tega gumb "Auto-plan Odmev" — obide `song_pool`, izbere naključno pesem z `played_on IS NULL`, pokliče iTunes za `previewUrl`, retry do 5×, shrani `daily_song` in označi `played_on`.
-- Ločen zavihek "Song pool": upload `.json` (`[{artist,title,category?,difficulty?}]`) → bulk insert v `song_pool`.
-
-**Cron (opcijsko, ni v prvem paketu — ostane admin-driven):**
-- Kasneje dodamo `pg_cron` + `pg_net` klic na `/api/public/hooks/pick-daily-song` route, ki naredi enako kot "Auto-plan Odmev".
-
-**Integracija v bundle:**
-- `getDailyBundle` v `src/lib/games.functions.ts` doda polje `odmev: { title, artist, previewUrl, artworkUrl, itunesId, category } | null` in označi Odmev kot `ready`, če je zapis za današnji dan v `daily_song`.
-- `src/routes/igra.$game.tsx` doda case za `"odmev"` (in gameKey type).
-- `src/lib/game-config.ts` doda meta za Odmev (barva `--odmev`, emoji npr. `🔊`).
-- `src/styles.css` doda CSS spremenljivko `--odmev`.
-- Rezultat: `submitPlay` + `submitGroupScore` (score = enak vzorec: max(400, 1000 − 50·hints − seconds), kjer je "hints" število porabljenih odlomkov − 1).
-
-**Deljenje:** emoji-grid v `ResultModal.tsx` za Odmev — 6 kvadratkov s stanjem: 🟩 uganjeno, 🟥 zgrešeno, ⬜ neuporabljen.
-
-### Vpliv na obstoječe
-- Preklop ostane rešljiv, a ne šteje več v dnevni "perfect day". Streak ni več v UI (že prej odstranjen), zato ni regresije.
-- OG-slike in `head()` za `/igra/flux` in `/igra/odmev` dobita nove `title`/`description`.
-- Vsi nizi so v slovenščini, brez omembe "kazni".
-
-### Vrstni red implementacije
-1. Migracija: `song_pool`, `daily_song` + GRANTs + RLS.
-2. Rename FLUX → Preklop v `game-config` + kartica v "Poskusi tudi".
-3. RLS fix za `createGroup` (admin insert + trigger pregled).
-4. Serif fix za "Danes pripravil".
-5. Odmev: OdmevGame komponenta, admin UI (iTunes search + auto-plan + song pool importer), server fn `adminSetDailySong`, `adminAutoPlanSong`, `adminImportSongPool`, extension `getDailyBundle`, wiring v `igra.$game.tsx`, ResultModal emoji-grid.
-
-Vse spremembe spoštujejo obstoječi uredniški dizajn (Source Serif 4 headline + Libre Franklin UI + monokromatske ploskve, brez gradientov).
+<presentation-actions><presentation-open-backend>View Backend</presentation-open-backend></presentation-actions>
