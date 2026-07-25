@@ -200,10 +200,11 @@ export function PovezaveGame({
             {sortedSolved.map((g, i) => (
               <div
                 key={g.id}
-                className="rounded-xl px-3 py-2 text-center text-white animate-[groupPop_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both] shadow-lg"
+                className="px-3 py-2 text-center text-white animate-[groupPop_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]"
                 style={{
                   backgroundColor: COLOR_MAP[g.color] ?? color,
                   animationDelay: `${i * 0.08}s`,
+                  borderRadius: "var(--r-card)",
                 }}
               >
                 <div className="text-[11px] font-extrabold uppercase tracking-wider">{g.theme}</div>
@@ -231,13 +232,14 @@ export function PovezaveGame({
                 <button
                   key={w}
                   onClick={() => toggle(w)}
-                  className={`grid aspect-[3/2] place-items-center rounded-lg px-1 text-center font-extrabold uppercase leading-tight transition-transform ${
+                  className={`grid aspect-[3/2] place-items-center px-1 text-center font-extrabold uppercase leading-tight transition-transform ${
                     isSel ? "scale-95" : ""
                   } ${isSel && shake ? "animate-[shk_0.5s_ease]" : ""}`}
                   style={{
                     fontSize: fontFor(w),
                     backgroundColor: bg,
                     color: isSel || isPop || isRev ? "white" : "var(--foreground)",
+                    borderRadius: "var(--r-cell)",
                   }}
                 >
                   {w}
@@ -280,26 +282,26 @@ export function PovezaveGame({
           </div>
         )}
 
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 grid grid-cols-4 gap-2">
           <button
             onClick={shuffleTiles}
             disabled={locked || gameOver}
-            className="flex-1 rounded-full border border-border bg-card px-3 py-3 text-sm font-bold disabled:opacity-40"
+            className="h-14 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] font-bold disabled:opacity-30 disabled:border-muted-foreground disabled:bg-muted"
           >
-            ⇄ Premešaj
+            Premešaj
           </button>
           <button
             onClick={() => setSelected([])}
             disabled={locked || gameOver || selected.length === 0}
-            className="flex-1 rounded-full border border-border bg-card px-3 py-3 text-sm font-bold disabled:opacity-40"
+            className="h-14 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] font-bold disabled:opacity-30 disabled:border-muted-foreground disabled:bg-muted"
           >
             Počisti
           </button>
           <button
             onClick={submit}
             disabled={selected.length !== 4 || locked || gameOver}
-            className="flex-[2] rounded-full px-3 py-3 text-sm font-extrabold text-white disabled:opacity-40"
-            style={{ backgroundColor: color }}
+            className="col-span-2 h-14 rounded-2xl text-[16px] font-bold text-white disabled:opacity-30 disabled:bg-muted disabled:text-muted-foreground"
+            style={{ backgroundColor: selected.length === 4 && !locked && !gameOver ? color : undefined }}
           >
             Potrdi
           </button>
