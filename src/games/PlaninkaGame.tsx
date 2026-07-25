@@ -36,6 +36,21 @@ export function PlaninkaGame({
   const [result, setResult] = useState<ResultInfo | null>(null);
 
   const solutionFlat = useMemo(() => solution.map(([r, c]) => r * N + c), [solution, N]);
+  const peakInfo = PEAK_CATALOG[peakName];
+  const peakFacts = useMemo(() => {
+    const arr: Array<{ icon: string; title: string; body?: string }> = [];
+    arr.push({
+      icon: "🏔️",
+      title: `Osvojil/a si ${peakName}`,
+      body: peakInfo ? `Nadmorska višina: ${peakInfo.elevation_m} m.` : undefined,
+    });
+    if (peakInfo?.funfact) arr.push({ icon: "📖", title: "Ali si vedel?", body: peakInfo.funfact });
+    return arr;
+  }, [peakName, peakInfo]);
+  const withPeak = (r: ResultInfo): ResultInfo => ({
+    ...r,
+    extraFacts: [...peakFacts, ...(r.extraFacts ?? [])],
+  });
   const checkArr = useMemo(() => {
     const a = new Int8Array(SIZE);
     for (const p of points) a[p.r * N + p.c] = p.n;
