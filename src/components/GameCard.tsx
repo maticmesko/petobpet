@@ -2,16 +2,36 @@ import { Link } from "@tanstack/react-router";
 import type { GameMeta } from "@/lib/game-config";
 import { formatDuration } from "@/lib/time";
 import { GameIcon } from "@/components/icons/GameIcon";
+import { pluralizeSolutions, HIDE_COUNT_BELOW } from "@/lib/i18n";
 
 type State =
   | { kind: "todo" }
   | { kind: "inProgress" }
   | { kind: "done"; totalMs: number };
 
-export function GameCard({ game, state, playersToday, index, hideMeta }: { game: GameMeta; state: State; playersToday?: number; index?: number; hideMeta?: boolean }) {
+export function GameCard({
+  game,
+  state,
+  playersToday,
+  index,
+  hideMeta,
+}: {
+  game: GameMeta;
+  state: State;
+  playersToday?: number;
+  index?: number;
+  hideMeta?: boolean;
+}) {
   const done = state.kind === "done";
   const inProg = state.kind === "inProgress";
-  const cta = done ? "REZULTAT →" : inProg ? "NADALJUJ →" : "IGRAJ →";
+  const cta = done ? "REZULTAT" : inProg ? "NADALJUJ" : "IGRAJ";
+  const showCount = typeof playersToday === "number" && playersToday >= HIDE_COUNT_BELOW;
+  const subline = done && state.kind === "done"
+    ? `Tvoj čas: ${formatDuration(state.totalMs)}`
+    : showCount
+    ? `${pluralizeSolutions(playersToday!)} danes`
+    : game.shortHow;
+
   return (
     <Link
       to="/igra/$game"
@@ -24,7 +44,7 @@ export function GameCard({ game, state, playersToday, index, hideMeta }: { game:
       <div className="min-w-0">
         {!hideMeta && (
           <div className="eyebrow text-muted-foreground">
-            Igra №{index ?? 1}
+            Igra ŠT. {index ?? 1}
             {done && <span className="ml-2 text-foreground">· Rešeno</span>}
             {inProg && <span className="ml-2 text-foreground">· V teku</span>}
           </div>
@@ -38,15 +58,11 @@ export function GameCard({ game, state, playersToday, index, hideMeta }: { game:
           {game.name}
         </h3>
         <p className="mt-1 text-[13px] md:text-sm lg:text-base text-muted-foreground leading-snug">
-          {done && state.kind === "done"
-            ? `Tvoj čas: ${formatDuration(state.totalMs)}`
-            : hideMeta
-            ? game.tagline
-            : `${playersToday ?? 0} rešitev danes`}
+          {subline}
         </p>
       </div>
-      <span className="eyebrow md:text-sm border-b border-foreground pb-0.5 group-hover:opacity-60 self-center whitespace-nowrap">
-        {cta}
+      <span className="eyebrow md:text-sm self-center whitespace-nowrap text-foreground">
+        {cta} <span aria-hidden>→</span>
       </span>
     </Link>
   );

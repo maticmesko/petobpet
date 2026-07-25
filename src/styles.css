@@ -203,3 +203,12 @@
   border-style: solid;
   border-width: 0;
 }
+
+@utility pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@utility tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+

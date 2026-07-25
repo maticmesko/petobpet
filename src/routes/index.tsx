@@ -6,6 +6,7 @@ import { getOrCreatePlayer } from "@/lib/player";
 import { getPuzzleDate, formatDateSlovenianGenitiveUpper, puzzleNumber, formatCountdown, msUntilNextRelease, formatDuration } from "@/lib/time";
 import { dailyGames, bonusGames, DAILY_GAME_KEYS } from "@/lib/game-config";
 import { GameCard } from "@/components/GameCard";
+import { EditorialFooter } from "@/components/EditorialFooter";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
@@ -104,21 +105,25 @@ function HomePage() {
           </Link>
         </div>
 
-        {/* Compact masthead */}
+        {/* Compact masthead — dve vrstici, serifno */}
         <header className="mt-2 border-t border-b border-foreground py-3 md:py-4 text-center">
           <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[0.9]">
             Top5<span className="italic font-normal">ob</span>5
           </h1>
           <p className="mt-1.5 eyebrow text-muted-foreground">
-            Dnevna izdaja №{puzzleNumber(date)}
-            {editorName && <> · Danes pripravil: <span className="text-foreground">{editorName}</span></>}
+            Dnevna izdaja · ŠT. {puzzleNumber(date)}
           </p>
+          {editorName && (
+            <p className="mt-1 font-serif text-sm md:text-base italic text-muted-foreground">
+              Danes pripravil <span className="not-italic text-foreground font-semibold">{editorName}</span>
+            </p>
+          )}
         </header>
 
         {/* Section header */}
         <div className="mt-4 md:mt-5 flex items-baseline justify-between border-b border-foreground pb-2">
           <h2 className="eyebrow">Današnje uganke</h2>
-          <span className="eyebrow text-muted-foreground">{solvedDaily}/5</span>
+          <span className="eyebrow text-muted-foreground tabular">{solvedDaily}/5</span>
         </div>
 
         <section className="divide-y divide-border">
@@ -154,25 +159,31 @@ function HomePage() {
               </div>
               <button
                 onClick={shareResult}
-                className="mt-4 inline-flex rounded-full bg-foreground text-background px-6 py-3 md:py-3.5 text-sm md:text-base font-bold"
+                className="mt-4 inline-flex rounded-2xl bg-foreground text-background px-6 h-12 items-center text-sm md:text-base font-bold"
               >
                 Deli rezultat
               </button>
               <div className="mt-5 pt-4 border-t border-border">
                 <div className="eyebrow text-muted-foreground">Nova izdaja čez</div>
-                <div className="mt-1 tabular font-serif font-bold text-4xl md:text-5xl tracking-tight">
+                <div className="mt-1 tabular-nums font-serif font-bold text-4xl md:text-5xl tracking-tight">
                   {ms === null ? "--:--:--" : formatCountdown(ms)}
                 </div>
               </div>
             </div>
           ) : (
-            <div className="text-center">
-              <div className="eyebrow text-muted-foreground transition-opacity duration-500">
-                {countdownLabel}
+            <div className="text-center relative">
+              <div className="eyebrow text-muted-foreground h-4 relative">
+                <span
+                  key={countdownLabel}
+                  className="absolute inset-0 animate-[cdfade_0.4s_ease-out]"
+                >
+                  {countdownLabel}
+                </span>
               </div>
-              <div className="mt-2 tabular font-serif font-bold text-5xl md:text-6xl lg:text-7xl tracking-tight">
+              <div className="mt-3 tabular-nums font-serif font-bold text-5xl md:text-6xl lg:text-7xl tracking-tight">
                 {ms === null ? "--:--:--" : formatCountdown(ms)}
               </div>
+              <style>{`@keyframes cdfade{0%{opacity:0;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}`}</style>
             </div>
           )}
         </section>
@@ -205,7 +216,7 @@ function HomePage() {
           </p>
           <Link
             to={signedIn ? "/druzbe" : "/prijava"}
-            className="mt-4 inline-flex rounded-full bg-foreground text-background px-5 py-3 md:py-3.5 text-sm md:text-base font-bold"
+            className="mt-4 inline-flex rounded-2xl bg-foreground text-background px-5 h-12 items-center text-sm md:text-base font-bold"
           >
             {signedIn ? "Moje družbe →" : "Prijavi se"}
           </Link>
@@ -215,6 +226,7 @@ function HomePage() {
           Nova izdaja vsak dan ob 5.00
         </p>
       </div>
+      <EditorialFooter />
     </main>
   );
 }
