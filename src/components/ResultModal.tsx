@@ -78,6 +78,7 @@ export interface ResultInfo {
   earlyBird?: boolean;
   usedNoHints?: boolean;
   praise?: string;
+  extraFacts?: Array<{ icon: string; title: string; body?: string }>;
 }
 
 export function ResultModal({ game, result, onClose }: { game: GameMeta; result: ResultInfo; onClose: () => void }) {
@@ -227,6 +228,7 @@ function timeOfDayFact(): Fact | null {
 function buildFacts(r: ResultInfo): Fact[] {
   if (!r.solved) return [];
   const f: Fact[] = [];
+  if (r.extraFacts) for (const e of r.extraFacts) f.push(e);
   f.push({ icon: "⏱️", title: `Čas: ${formatDuration(r.totalMs)}`, body: r.hintsUsed ? `Z ${r.hintsUsed} namigi.` : "Brez namigov." });
   if (typeof r.rank === "number" && r.rank > 0 && (r.solvedCount ?? 0) > 0) {
     f.push({ icon: "🏅", title: `${r.rank}. mesto danes`, body: `Med ${r.solvedCount} igralci, ki so rešili to uganko.` });

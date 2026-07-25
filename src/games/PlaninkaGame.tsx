@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { PEAK_CATALOG } from "@/lib/planinka-peaks";
 
 interface Checkpoint { r: number; c: number; n: number }
 
@@ -35,6 +36,21 @@ export function PlaninkaGame({
   const [result, setResult] = useState<ResultInfo | null>(null);
 
   const solutionFlat = useMemo(() => solution.map(([r, c]) => r * N + c), [solution, N]);
+  const peakInfo = PEAK_CATALOG[peakName];
+  const peakFacts = useMemo(() => {
+    const arr: Array<{ icon: string; title: string; body?: string }> = [];
+    arr.push({
+      icon: "🏔️",
+      title: `Osvojil/a si ${peakName}`,
+      body: peakInfo ? `Nadmorska višina: ${peakInfo.elevation_m} m.` : undefined,
+    });
+    if (peakInfo?.funfact) arr.push({ icon: "📖", title: "Ali si vedel?", body: peakInfo.funfact });
+    return arr;
+  }, [peakName, peakInfo]);
+  const withPeak = (r: ResultInfo): ResultInfo => ({
+    ...r,
+    extraFacts: [...peakFacts, ...(r.extraFacts ?? [])],
+  });
   const checkArr = useMemo(() => {
     const a = new Int8Array(SIZE);
     for (const p of points) a[p.r * N + p.c] = p.n;
@@ -88,7 +104,7 @@ export function PlaninkaGame({
       if (checkArr[np[np.length - 1]] === maxChk) {
         setSolved(true);
         const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false });
-        setTimeout(() => setResult(r), 1800);
+        setTimeout(() => setResult(withPeak(r)), 1800);
       } else {
         setMistakes((m) => m + 1);
       }
@@ -138,7 +154,7 @@ export function PlaninkaGame({
     if (next === SIZE) {
       setSolved(true);
       const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false });
-      setTimeout(() => setResult(r), 1800);
+      setTimeout(() => setResult(withPeak(r)), 1800);
     }
   }
 
@@ -148,7 +164,7 @@ export function PlaninkaGame({
     setPath(solutionFlat);
     setSolved(true);
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true });
-    setResult(r);
+    setResult(withPeak(r));
   }
 
   // layout

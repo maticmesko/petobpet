@@ -1,0 +1,1 @@
+ALTER TABLE public.planinka_events ADD COLUMN IF NOT EXISTS difficulty smallint NOT NULL DEFAULT 3 CHECK (difficulty BETWEEN 1 AND 5);

@@ -153,8 +153,20 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
     .gte("puzzle_date", todayStr)
     .order("puzzle_date", { ascending: true });
   const list = rows ?? [];
-  type Game = "povezave" | "casovnica" | "vijuga" | "planinka";
-  const COL: Record<Game, keyof (typeof list)[number]> = {
+
+  // Odmev is stored in a separate daily_song table.
+  const { data: songRows } = await sb
+    .from("daily_song" as "praise_lines")
+    .select("puzzle_date, itunes_track_id")
+    .gte("puzzle_date" as never, todayStr)
+    .order("puzzle_date" as never, { ascending: true });
+  const songByDate = new Map<string, string | null>();
+  for (const r of ((songRows ?? []) as unknown) as Array<{ puzzle_date: string; itunes_track_id: number | null }>) {
+    songByDate.set(r.puzzle_date, r.itunes_track_id ? String(r.itunes_track_id) : "song");
+  }
+
+  type Game = "povezave" | "casovnica" | "vijuga" | "planinka" | "odmev";
+  const COL: Record<Exclude<Game, "odmev">, keyof (typeof list)[number]> = {
     povezave: "povezave_event_id",
     casovnica: "casovnica_event_id",
     vijuga: "vijuga_event_id",
@@ -165,9 +177,10 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
     casovnica: { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
     vijuga:   { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
     planinka: { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
+    odmev:    { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
   };
   for (const r of list) {
-    for (const g of Object.keys(perGame) as Game[]) {
+    for (const g of Object.keys(COL) as Array<Exclude<Game, "odmev">>) {
       const v = (r as Record<string, unknown>)[COL[g] as string] as string | null | undefined;
       if (v) {
         perGame[g].scheduledDays++;
@@ -176,22 +189,31 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
       }
     }
   }
+  for (const [d, tid] of songByDate) {
+    perGame.odmev.scheduledDays++;
+    if (!perGame.odmev.scheduledUntil || d > perGame.odmev.scheduledUntil) perGame.odmev.scheduledUntil = d;
+    if (tid) perGame.odmev.usedIds.add(tid);
+  }
 
-  // Fetch event totals per game
-  const [pov, cas, vij, plan] = await Promise.all([
+  // Fetch event totals per game (+ song pool for Odmev).
+  const [pov, cas, vij, plan, songPool] = await Promise.all([
     sb.from("povezave_events").select("id"),
     sb.from("casovnica_events").select("id"),
     sb.from("vijuga_events").select("id"),
     sb.from("planinka_events" as "povezave_events").select("id"),
+    sb.from("song_pool" as "praise_lines").select("itunes_track_id"),
   ]);
   const totals: Record<Game, string[]> = {
     povezave: (pov.data ?? []).map((r) => r.id as string),
     casovnica: (cas.data ?? []).map((r) => r.id as string),
     vijuga: (vij.data ?? []).map((r) => r.id as string),
     planinka: (plan.data ?? []).map((r) => (r as { id: string }).id),
+    odmev: (((songPool.data ?? []) as unknown) as Array<{ itunes_track_id: number | null }>)
+      .map((r) => (r.itunes_track_id ? String(r.itunes_track_id) : ""))
+      .filter(Boolean),
   };
 
-  const games = (["povezave","casovnica","vijuga","planinka"] as Game[]).map((g) => {
+  const games = (["povezave","casovnica","vijuga","planinka","odmev"] as Game[]).map((g) => {
     const total = totals[g].length;
     const used = totals[g].filter((id) => perGame[g].usedIds.has(id)).length;
     const unused = Math.max(0, total - used);
@@ -202,42 +224,44 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
       unused,
       scheduledUntil: perGame[g].scheduledUntil,
       scheduledDays: perGame[g].scheduledDays,
-      // planinka & flux are generative; treat as always-covered
-      generative: g === "planinka",
+      // Nič ni več "auto-gen": Planinka potrebuje event za ime vrha in težavnost,
+      // Odmev potrebuje izbrano pesem dneva.
+      generative: false,
     };
   });
 
-  // Complete-until: latest date where ALL manual-event games (pov/cas/vij) are scheduled AND planinka (auto) — flux is always auto.
-  const manualGames: Game[] = ["povezave", "casovnica", "vijuga"];
-  let completeUntil: string | null = null;
-  const cursor = new Date(today.getTime());
-  const bySet: Record<Game, Set<string>> = { povezave: new Set(), casovnica: new Set(), vijuga: new Set(), planinka: new Set() };
+  // Complete-until: latest consecutive date from today where ALL 5 daily games are present.
+  const manualGames: Game[] = ["povezave", "casovnica", "vijuga", "planinka", "odmev"];
+  const bySet: Record<Game, Set<string>> = {
+    povezave: new Set(), casovnica: new Set(), vijuga: new Set(), planinka: new Set(), odmev: new Set(),
+  };
   for (const r of list) {
-    for (const g of manualGames) if ((r as Record<string, unknown>)[COL[g] as string]) bySet[g].add(r.puzzle_date as string);
+    for (const g of ["povezave","casovnica","vijuga","planinka"] as Array<Exclude<Game, "odmev">>) {
+      if ((r as Record<string, unknown>)[COL[g] as string]) bySet[g].add(r.puzzle_date as string);
+    }
   }
+  for (const d of songByDate.keys()) bySet.odmev.add(d);
+
+  let completeUntil: string | null = null;
   for (let i = 0; i < 1000; i++) {
-    const ds = new Date(cursor.getTime() + i * 86400000).toISOString().slice(0, 10);
+    const ds = new Date(today.getTime() + i * 86400000).toISOString().slice(0, 10);
     if (manualGames.every((g) => bySet[g].has(ds))) completeUntil = ds;
     else break;
   }
 
-  const scheduledAllDates = list.filter((r) => r.povezave_event_id && r.casovnica_event_id && r.vijuga_event_id).map((r) => r.puzzle_date as string);
+  const scheduledAllDates: string[] = [];
+  for (let i = 0; i < 1000; i++) {
+    const ds = new Date(today.getTime() + i * 86400000).toISOString().slice(0, 10);
+    if (!manualGames.every((g) => bySet[g].has(ds))) break;
+    scheduledAllDates.push(ds);
+  }
   const withQuote = list.filter((r) => r.quote_id).length;
   const { count: quotesCount } = await sb.from("praise_lines").select("*", { count: "exact", head: true });
-
-  // Consecutive complete days (all 3 manual games) from today
-  let consecutive = 0;
-  const set = new Set(scheduledAllDates);
-  const cur = new Date(today.getTime());
-  while (set.has(cur.toISOString().slice(0,10))) {
-    consecutive++;
-    cur.setUTCDate(cur.getUTCDate() + 1);
-  }
 
   return {
     todayStr,
     totalScheduled: scheduledAllDates.length,
-    consecutiveFromToday: consecutive,
+    consecutiveFromToday: scheduledAllDates.length,
     lastScheduled: scheduledAllDates.length ? scheduledAllDates[scheduledAllDates.length - 1] : null,
     completeUntil,
     withQuote,
@@ -348,12 +372,25 @@ export const adminListCalendar = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { data: rows } = await sb
-      .from("daily_puzzles").select("*")
-      .gte("puzzle_date", data.from)
-      .order("puzzle_date", { ascending: true })
-      .limit(data.days);
-    return rows ?? [];
+    const to = new Date(data.from + "T00:00:00");
+    to.setDate(to.getDate() + data.days);
+    const toStr = to.toISOString().slice(0, 10);
+    const [rows, songs] = await Promise.all([
+      sb.from("daily_puzzles").select("*")
+        .gte("puzzle_date", data.from)
+        .order("puzzle_date", { ascending: true })
+        .limit(data.days),
+      sb.from("daily_song" as "praise_lines").select("puzzle_date")
+        .gte("puzzle_date" as never, data.from)
+        .lt("puzzle_date" as never, toStr),
+    ]);
+    const songDates = new Set(
+      (((songs.data ?? []) as unknown) as Array<{ puzzle_date: string }>).map((r) => r.puzzle_date),
+    );
+    return (rows.data ?? []).map((r) => ({
+      ...r,
+      has_odmev: songDates.has(r.puzzle_date as string),
+    }));
   });
 
 /** For admin editing/preview — loads scheduled events plus generated flux/planinka. */
@@ -414,10 +451,17 @@ export const adminGetDaily = createServerFn({ method: "POST" })
         }
       : null;
 
-    const planData = planEv.data as unknown as { size: number; peak: string; checkpoints: PlanCk[]; solution: [number, number][] } | null;
-    const zip = planData
-      ? { size: planData.size, peak_name: planData.peak, points: planData.checkpoints, solution: planData.solution }
-      : generatePlaninka(data.date);
+    const planData = planEv.data as unknown as { peak?: string; difficulty?: number } | null;
+    const zip = generatePlaninka(data.date, {
+      peak: planData?.peak,
+      difficulty: planData?.difficulty,
+    });
+
+    const { data: song } = await sb
+      .from("daily_song" as "praise_lines")
+      .select("*")
+      .eq("puzzle_date" as never, data.date)
+      .maybeSingle();
 
     return {
       date: data.date,
@@ -427,6 +471,7 @@ export const adminGetDaily = createServerFn({ method: "POST" })
       flux: generateFlux(data.date),
       zip,
       quote: quote.data,
+      odmev: (song ?? null) as unknown as { category: string; itunes_track_id: number; artist: string; title: string; preview_url: string } | null,
     };
   });
 

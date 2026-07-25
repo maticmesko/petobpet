@@ -7,6 +7,7 @@ type Row = {
   vijuga_event_id: string | null;
   planinka_event_id: string | null;
   quote_id: string | null;
+  has_odmev?: boolean;
 };
 
 
@@ -80,8 +81,9 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
           const hasCas = Boolean(row?.casovnica_event_id);
           const hasVij = Boolean(row?.vijuga_event_id);
           const hasPla = Boolean(row?.planinka_event_id);
+          const hasOdm = Boolean(row?.has_odmev);
           const hasQuote = Boolean(row?.quote_id);
-          const complete = hasPov && hasCas && hasVij && hasPla;
+          const complete = hasPov && hasCas && hasVij && hasPla && hasOdm && hasQuote;
           return (
             <button
               key={iso}
@@ -100,6 +102,7 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
                 <Dot on={hasCas} color="bg-sky-400" title="Časovnica" />
                 <Dot on={hasVij} color="bg-emerald-400" title="Vijuga" />
                 <Dot on={hasPla} color="bg-orange-400" title="Planinka" />
+                <Dot on={hasOdm} color="bg-purple-400" title="Odmev" />
                 <Dot on={hasQuote} color="bg-pink-400" title="Misel" />
               </div>
             </button>
@@ -111,6 +114,7 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
         <Legend color="bg-sky-400" label="Časovnica" />
         <Legend color="bg-emerald-400" label="Vijuga" />
         <Legend color="bg-orange-400" label="Planinka" />
+        <Legend color="bg-purple-400" label="Odmev" />
         <Legend color="bg-pink-400" label="Misel" />
       </div>
 

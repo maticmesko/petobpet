@@ -82,10 +82,11 @@ export const getDailyBundle = createServerFn({ method: "POST" })
 
     const wend = { theme: vijSrc.theme, grid: vijSrc.grid, words: vijSrc.words };
 
-    const planData = planEv.data as unknown as { size: number; peak: string; checkpoints: Array<{ n: number; r: number; c: number }>; solution: [number, number][] } | null;
-    const zip = planData
-      ? { size: planData.size, peak_name: planData.peak, points: planData.checkpoints, solution: planData.solution }
-      : generatePlaninka(data.date);
+    const planData = planEv.data as unknown as { peak?: string; difficulty?: number } | null;
+    const zip = generatePlaninka(data.date, {
+      peak: planData?.peak,
+      difficulty: planData?.difficulty,
+    });
 
 
     // Zdaj je dan vedno pripravljen (FLUX+Planinka generirano, ostalo default fallback).
