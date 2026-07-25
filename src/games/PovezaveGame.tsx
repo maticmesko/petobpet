@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
+import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 
 interface Group {
@@ -282,30 +283,40 @@ export function PovezaveGame({
           </div>
         )}
 
-        <div className="mt-3 grid grid-cols-4 gap-2">
-          <button
-            onClick={shuffleTiles}
-            disabled={locked || gameOver}
-            className="h-14 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] font-bold disabled:opacity-30 disabled:border-muted-foreground disabled:bg-muted"
-          >
-            Premešaj
-          </button>
-          <button
-            onClick={() => setSelected([])}
-            disabled={locked || gameOver || selected.length === 0}
-            className="h-14 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] font-bold disabled:opacity-30 disabled:border-muted-foreground disabled:bg-muted"
-          >
-            Počisti
-          </button>
-          <button
-            onClick={submit}
-            disabled={selected.length !== 4 || locked || gameOver}
-            className="col-span-2 h-14 rounded-2xl text-[16px] font-bold text-white disabled:opacity-30 disabled:bg-muted disabled:text-muted-foreground"
-            style={{ backgroundColor: selected.length === 4 && !locked && !gameOver ? color : undefined }}
-          >
-            Potrdi
-          </button>
-        </div>
+        <GameActionBar
+          hint={
+            gameOver
+              ? undefined
+              : selected.length > 0
+              ? `Izbrane ${selected.length} od 4`
+              : "Izberi štiri besede iz iste skupine."
+          }
+        >
+          <div className="grid grid-cols-4 gap-2">
+            <button
+              onClick={shuffleTiles}
+              disabled={locked || gameOver}
+              className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-foreground/30 disabled:text-foreground/50"
+            >
+              Premešaj
+            </button>
+            <button
+              onClick={() => setSelected([])}
+              disabled={locked || gameOver || selected.length === 0}
+              className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-foreground/30 disabled:text-foreground/50"
+            >
+              Počisti
+            </button>
+            <button
+              onClick={submit}
+              disabled={selected.length !== 4 || locked || gameOver}
+              className="col-span-2 h-14 md:h-16 rounded-2xl text-[16px] md:text-lg font-bold text-white disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
+              style={{ backgroundColor: selected.length === 4 && !locked && !gameOver ? color : undefined }}
+            >
+              Potrdi
+            </button>
+          </div>
+        </GameActionBar>
 
         <style>{`@keyframes shk{0%,100%{transform:translateX(0) scale(.95)}20%{transform:translateX(-6px) scale(.95)}45%{transform:translateX(6px) scale(.95)}70%{transform:translateX(-4px) scale(.95)}}@keyframes groupPop{0%{transform:scale(.6) translateY(20px);opacity:0}60%{transform:scale(1.05) translateY(-2px);opacity:1}100%{transform:scale(1) translateY(0);opacity:1}}`}</style>
       </GameShell>

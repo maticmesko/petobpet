@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
+import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { PEAK_CATALOG } from "@/lib/planinka-peaks";
 
@@ -310,30 +311,32 @@ export function PlaninkaGame({
           </div>
         </div>
 
-        <div className="mt-3 min-h-6 text-center text-xs text-muted-foreground">
-          {solved
-            ? showSolution ? "Prikazana je rešitev." : `Vrh ${peakName} osvojen.`
-            : path.length === 0
-            ? "Začni pri koči 1 in vleci markacijo."
-            : `Naslednja postojanka: ${Math.min(nextChk, maxChk)}`}
-        </div>
-
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button
-            onClick={() => setPath((p) => p.slice(0, -1))}
-            disabled={solved || path.length === 0}
-            className="h-14 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] font-bold disabled:opacity-30 disabled:border-muted-foreground disabled:bg-muted disabled:text-muted-foreground"
-          >
-            Korak nazaj
-          </button>
-          <button
-            onClick={() => setPath([])}
-            disabled={solved || path.length === 0}
-            className="h-14 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] font-bold disabled:opacity-30 disabled:border-muted-foreground disabled:bg-muted disabled:text-muted-foreground"
-          >
-            Ponastavi
-          </button>
-        </div>
+        <GameActionBar
+          hint={
+            solved
+              ? showSolution ? "Prikazana je rešitev." : `Vrh ${peakName} osvojen.`
+              : path.length === 0
+              ? "Začni pri koči 1 in vleci markacijo."
+              : `Naslednja postojanka: ${Math.min(nextChk, maxChk)}`
+          }
+        >
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => setPath((p) => p.slice(0, -1))}
+              disabled={solved || path.length === 0}
+              className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-foreground/30 disabled:text-foreground/50"
+            >
+              Korak nazaj
+            </button>
+            <button
+              onClick={() => setPath([])}
+              disabled={solved || path.length === 0}
+              className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-foreground/30 disabled:text-foreground/50"
+            >
+              Ponastavi
+            </button>
+          </div>
+        </GameActionBar>
       </GameShell>
       {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
     </>

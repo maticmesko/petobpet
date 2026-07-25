@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
+import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 
 interface Item {
@@ -201,7 +202,7 @@ export function CasovnicaGame({
                 key={itemIdx}
                 ref={(el) => { rowRefs.current[pos] = el; }}
                 onPointerDown={(e) => onPointerDown(e, pos)}
-                className={`flex items-center gap-2.5 border-[1.5px] p-3 transition-all ${
+                className={`flex items-center gap-2.5 border-[1.5px] p-2.5 transition-all ${
                   isLocked ? "border-foreground" : isWrong ? "bg-red-50 border-red-300" : "bg-card border-border"
                 } ${isDragging ? "opacity-50" : ""} ${isWrong && shake ? "animate-[shk_0.5s_ease]" : ""}`}
                 style={{
@@ -212,7 +213,7 @@ export function CasovnicaGame({
                 }}
               >
                 <div
-                  className="grid size-7 shrink-0 place-items-center text-xs font-extrabold tabular"
+                  className="grid size-7 shrink-0 place-items-center text-xs font-extrabold tabular-nums"
                   style={{
                     backgroundColor: isLocked ? color : "transparent",
                     color: isLocked ? "white" : "var(--muted-foreground)",
@@ -226,7 +227,7 @@ export function CasovnicaGame({
                   {showYears && (
                     <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
                       <span
-                        className="rounded px-1.5 py-0.5 text-[10px] font-extrabold tabular text-white"
+                        className="rounded px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-white"
                         style={{ backgroundColor: color }}
                       >
                         {item.year < 0 ? `${Math.abs(item.year)} pr. n. št.` : item.year}
@@ -238,23 +239,16 @@ export function CasovnicaGame({
                   )}
                 </div>
                 {!solved && !isLocked && (
-                  <div className="flex shrink-0 flex-col gap-1">
-                    <button
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={() => nudge(pos, -1)}
-                      className="grid h-5 w-6 place-items-center rounded border border-border bg-background text-[9px] text-muted-foreground"
-                      aria-label="Premakni navzgor"
-                    >
-                      ▲
-                    </button>
-                    <button
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={() => nudge(pos, 1)}
-                      className="grid h-5 w-6 place-items-center rounded border border-border bg-background text-[9px] text-muted-foreground"
-                      aria-label="Premakni navzdol"
-                    >
-                      ▼
-                    </button>
+                  <div
+                    aria-label="Vleci"
+                    className="shrink-0 grid place-items-center h-11 w-11 text-muted-foreground/70"
+                    style={{ touchAction: "none" }}
+                  >
+                    <svg width="16" height="20" viewBox="0 0 16 20" fill="currentColor" aria-hidden>
+                      <circle cx="4" cy="4" r="1.6"/><circle cx="12" cy="4" r="1.6"/>
+                      <circle cx="4" cy="10" r="1.6"/><circle cx="12" cy="10" r="1.6"/>
+                      <circle cx="4" cy="16" r="1.6"/><circle cx="12" cy="16" r="1.6"/>
+                    </svg>
                   </div>
                 )}
                 {!solved && isLocked && <div className="shrink-0 text-sm opacity-70">🔒</div>}
@@ -264,22 +258,24 @@ export function CasovnicaGame({
         </div>
         <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">▼ najnovejše</div>
 
-        <div className="mt-3 text-center text-xs text-muted-foreground">
-          {solved
-            ? "Časovnica sestavljena."
-            : justChecked
-            ? `${lockedCount} od ${items.length} na pravem mestu.`
-            : "Vleci kartice ali uporabi puščice."}
-        </div>
-
-        <button
-          onClick={confirm}
-          disabled={solved}
-          className="mt-4 w-full h-14 rounded-2xl text-[16px] font-bold text-white disabled:opacity-30 disabled:bg-muted disabled:text-muted-foreground"
-          style={{ backgroundColor: solved ? undefined : color }}
+        <GameActionBar
+          hint={
+            solved
+              ? "Časovnica sestavljena."
+              : justChecked
+              ? `${lockedCount} od ${items.length} na pravem mestu.`
+              : "Vleci kartice v pravilni vrstni red."
+          }
         >
-          Potrdi razporeditev
-        </button>
+          <button
+            onClick={confirm}
+            disabled={solved}
+            className="w-full h-14 md:h-16 rounded-2xl text-[16px] md:text-lg font-bold text-white disabled:opacity-40 disabled:bg-muted disabled:text-foreground/60"
+            style={{ backgroundColor: solved ? undefined : color }}
+          >
+            Potrdi razporeditev
+          </button>
+        </GameActionBar>
 
         <style>{`@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}`}</style>
       </GameShell>
