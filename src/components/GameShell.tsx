@@ -64,16 +64,16 @@ export function GameShell({
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-4">
         {/* Utility bar */}
-        <div className="flex items-center justify-between gap-3 eyebrow">
+        <div className="flex items-baseline justify-between gap-3 eyebrow">
           <Link to="/" className="text-muted-foreground hover:text-foreground">
             ← Domov
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-baseline gap-3">
             {!hideTimer && <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />}
             <button
               onClick={triggerHint}
               disabled={!onHint || cooling}
-              className={`eyebrow pb-0.5 transition-opacity ${hintPulse ? "border-b border-foreground" : "border-b border-transparent"} disabled:opacity-40 disabled:cursor-not-allowed`}
+              className={`eyebrow text-muted-foreground hover:text-foreground transition-opacity ${hintPulse ? "underline underline-offset-4 decoration-foreground" : ""} disabled:opacity-40 disabled:cursor-not-allowed`}
               title={!onHint ? "Ta igra nima namigov" : cooling ? `Počakaj ${remaining}s` : "Namig"}
             >
               {cooling ? `Namig ${remaining}s` : "Namig"}
