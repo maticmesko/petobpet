@@ -114,7 +114,7 @@ function TabPregled() {
           <div>
             <h2 className="font-bold">Baza ugank &amp; pokritost</h2>
             <p className="text-xs text-muted-foreground mt-1">
-              FLUX in Planinka se generirata avtomatsko. Za ostale igre je pokritost odvisna od tvojih eventov.
+              Planinka je generativna (potrebuje event za ime vrha + težavnost). Odmev potrebuje izbrano pesem dneva.
             </p>
           </div>
           <button
@@ -322,7 +322,7 @@ function TabUrnik() {
 
         {/* Preview buttons */}
         <div className="grid grid-cols-5 gap-2">
-          {(["povezave","casovnica","vijuga","flux","planinka"] as const).map((g) => (
+          {(["povezave","casovnica","vijuga","planinka","odmev"] as const).map((g) => (
             <Link key={g} to="/admin/preview/$game" params={{ game: g }} search={{ date }}
               className="rounded-lg bg-muted px-2 py-2 text-center text-xs font-bold hover:bg-accent capitalize">
               ▶ {g}
@@ -475,7 +475,7 @@ function emptyEvent(table: EvTable): Record<string, unknown> {
         words: [{ word: "PRIMER", path: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]] }],
       };
     case "planinka_events":
-      return { name: "Nova planinka", size: 7, peak: "Vrh", checkpoints: [], solution: [] };
+      return { peak: "Triglav", name: "Triglav", difficulty: 3, size: 7, checkpoints: [], solution: [] };
   }
 }
 
@@ -489,8 +489,8 @@ function eventSummary(table: EvTable, row: EventRow): string {
     case "vijuga_events":
       return `${row.icon ?? "〰️"} ${row.theme ?? "(brez teme)"} · ${(row.grid ?? []).length} vrstic × ${(row.words as unknown as unknown[] | undefined)?.length ?? 0} besed`;
     case "planinka_events": {
-      const r = row as unknown as { peak?: string; size?: number; checkpoints?: unknown[] };
-      return `⛰️ ${r.peak ?? "(brez vrha)"} · ${r.size ?? "?"}×${r.size ?? "?"} · ${r.checkpoints?.length ?? 0} točk`;
+      const r = row as unknown as { peak?: string; difficulty?: number };
+      return `⛰️ ${r.peak ?? "(brez vrha)"} · težavnost ${r.difficulty ?? 3}/5`;
     }
   }
 }
@@ -505,7 +505,7 @@ function sampleImport(table: EvTable): string {
     case "vijuga_events":
       return `[{"theme":"Živali","icon":"🦌","grid":["MEDVED","OLKALI","..."],"words":[{"word":"MEDVED","path":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]]}, ...]}]`;
     case "planinka_events":
-      return `[{"name":"Triglav","size":7,"peak":"Triglav","checkpoints":[{"n":1,"r":0,"c":0}],"solution":[[0,0]]}]`;
+      return `[{"peak":"Triglav","difficulty":3}]`;
   }
 }
 
@@ -587,6 +587,7 @@ function EventEditor({ table, row, onCancel, onSave }: {
 }) {
   if (table === "povezave_events") return <PovezaveEditor initial={row} onSave={onSave} onCancel={onCancel} />;
   if (table === "casovnica_events") return <CasovnicaEditor initial={row} onSave={onSave} onCancel={onCancel} />;
+  if (table === "planinka_events") return <PlaninkaEditor initial={row} onSave={onSave} onCancel={onCancel} />;
   return <VijugaEditor initial={row} onSave={onSave} onCancel={onCancel} />;
 }
 
