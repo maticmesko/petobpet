@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import type { GameMeta } from "@/lib/game-config";
 import { formatDuration } from "@/lib/time";
 import { GameIcon } from "@/components/icons/GameIcon";
+import { BrandBars } from "@/components/BrandBars";
+import { DAILY_GAME_KEYS } from "@/lib/game-config";
 
 function playSuccessSound() {
   try {
@@ -156,6 +158,12 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
             {game.name}
           </div>
         </div>
+
+        {result.solved && (DAILY_GAME_KEYS as readonly string[]).includes(game.key) && (
+          <div className="relative mt-4 flex justify-center animate-fade-in" style={{ animationDelay: "0.3s", animationFillMode: "both" }}>
+            <BrandBars variant="single" active={game.key} size="md" />
+          </div>
+        )}
 
         {result.solved && facts.length > 0 && (
           <ul className="relative mt-6 space-y-2.5">
