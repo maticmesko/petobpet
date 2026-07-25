@@ -207,10 +207,10 @@ export function OdmevGame({
 
   const emojiGrid = useMemo(() => {
     return Array.from({ length: MAX_TRIES }, (_, i) => {
-      if (i < guesses.length) return guesses[i].correct ? "🟩" : "🟥";
-      if (i === guesses.length && !done) return "▫️";
-      return "⬜";
-    }).join(" ");
+      if (i < guesses.length) return guesses[i].correct ? "correct" : "wrong";
+      if (i === guesses.length && !done) return "current";
+      return "empty";
+    });
   }, [guesses, done]);
 
   return (
@@ -223,40 +223,55 @@ export function OdmevGame({
         onGiveUp={reveal}
         puzzleTitle={song.category}
       >
-        <div className="space-y-4">
-          {/* Waveform / play area */}
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-center justify-between eyebrow text-muted-foreground">
-              <span>Poskus {Math.min(stage + 1, MAX_TRIES)} / {MAX_TRIES}</span>
-              <span className="tabular">{currentSec}s</span>
-            </div>
-            <div className="mt-3 flex items-center justify-center gap-1 h-16" aria-hidden>
-              {Array.from({ length: 24 }).map((_, i) => (
-                <span
-                  key={i}
-                  className="block rounded-full"
-                  style={{
-                    width: 3,
-                    height: playing ? `${20 + Math.abs(Math.sin((i + Date.now() / 60) * 0.6)) * 40}px` : "8px",
-                    backgroundColor: color,
-                    opacity: playing ? 0.9 : 0.35,
-                    transition: playing ? "none" : "height 0.3s",
-                  }}
-                />
-              ))}
-            </div>
-            <button
-              onClick={() => play(currentSec)}
-              disabled={done}
-              className="mt-3 w-full rounded-full py-3 text-sm font-bold text-white disabled:opacity-40"
-              style={{ backgroundColor: color }}
-            >
-              {playing ? "▶ Predvajam…" : `▶ Predvajaj ${currentSec}s odlomek`}
-            </button>
+        {/* Waveform / play area */}
+        <div className="border border-border bg-card p-5" style={{ borderRadius: "var(--r-card)" }}>
+          <div className="flex items-center justify-between game-status text-muted-foreground">
+            <span>Poskus {Math.min(stage + 1, MAX_TRIES)} od {MAX_TRIES}</span>
+            <span>{currentSec}s</span>
           </div>
+          <div className="mt-4 flex items-center justify-center gap-1 h-16" aria-hidden>
+            {Array.from({ length: 24 }).map((_, i) => (
+              <span
+                key={i}
+                className="block rounded-full"
+                style={{
+                  width: 3,
+                  height: playing ? `${20 + Math.abs(Math.sin((i + Date.now() / 60) * 0.6)) * 40}px` : "8px",
+                  backgroundColor: color,
+                  opacity: playing ? 0.9 : 0.35,
+                  transition: playing ? "none" : "height 0.3s",
+                }}
+              />
+            ))}
+          </div>
+          <button
+            onClick={() => play(currentSec)}
+            disabled={done}
+            className="mt-4 w-full h-14 rounded-2xl text-[16px] font-bold text-white disabled:opacity-30 disabled:bg-muted disabled:text-muted-foreground"
+            style={{ backgroundColor: done ? undefined : color }}
+          >
+            {playing ? "Predvajam…" : `Predvajaj ${currentSec}s odlomek`}
+          </button>
+        </div>
 
-          {/* Emoji grid — progress */}
-          <div className="text-center text-2xl tracking-wider tabular">{emojiGrid}</div>
+        {/* Attempt grid — neutral squares, no emoji */}
+        <div className="flex justify-center gap-1.5">
+          {progressCells.map((s, i) => (
+            <span
+              key={i}
+              className="block h-3 w-3"
+              style={{
+                borderRadius: "3px",
+                backgroundColor:
+                  s === "correct" ? color
+                  : s === "wrong" ? "var(--muted-foreground)"
+                  : s === "current" ? "var(--foreground)"
+                  : "var(--muted)",
+                opacity: s === "empty" ? 1 : 1,
+              }}
+            />
+          ))}
+        </div>
 
           {/* Guess input */}
           {!done && (
