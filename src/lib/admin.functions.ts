@@ -208,7 +208,7 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
     casovnica: (cas.data ?? []).map((r) => r.id as string),
     vijuga: (vij.data ?? []).map((r) => r.id as string),
     planinka: (plan.data ?? []).map((r) => (r as { id: string }).id),
-    odmev: ((songPool.data ?? []) as Array<{ itunes_track_id: number | null }>)
+    odmev: (((songPool.data ?? []) as unknown) as Array<{ itunes_track_id: number | null }>)
       .map((r) => (r.itunes_track_id ? String(r.itunes_track_id) : ""))
       .filter(Boolean),
   };
