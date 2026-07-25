@@ -372,12 +372,25 @@ export const adminListCalendar = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { data: rows } = await sb
-      .from("daily_puzzles").select("*")
-      .gte("puzzle_date", data.from)
-      .order("puzzle_date", { ascending: true })
-      .limit(data.days);
-    return rows ?? [];
+    const to = new Date(data.from + "T00:00:00");
+    to.setDate(to.getDate() + data.days);
+    const toStr = to.toISOString().slice(0, 10);
+    const [rows, songs] = await Promise.all([
+      sb.from("daily_puzzles").select("*")
+        .gte("puzzle_date", data.from)
+        .order("puzzle_date", { ascending: true })
+        .limit(data.days),
+      sb.from("daily_song" as "praise_lines").select("puzzle_date")
+        .gte("puzzle_date" as never, data.from)
+        .lt("puzzle_date" as never, toStr),
+    ]);
+    const songDates = new Set(
+      (((songs.data ?? []) as unknown) as Array<{ puzzle_date: string }>).map((r) => r.puzzle_date),
+    );
+    return (rows.data ?? []).map((r) => ({
+      ...r,
+      has_odmev: songDates.has(r.puzzle_date as string),
+    }));
   });
 
 /** For admin editing/preview — loads scheduled events plus generated flux/planinka. */
