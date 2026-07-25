@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { GameMeta } from "@/lib/game-config";
 import { formatDuration } from "@/lib/time";
+import { GameIcon } from "@/components/icons/GameIcon";
 
 type State =
   | { kind: "todo" }
@@ -14,14 +15,10 @@ export function GameCard({ game, state, playersToday, index, hideMeta }: { game:
     <Link
       to="/igra/$game"
       params={{ game: game.key }}
-      className="group flex items-center gap-4 py-4 active:opacity-70 transition-opacity"
+      className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 py-4 active:opacity-70 transition-opacity"
     >
-      <div
-        className="w-1 self-stretch shrink-0"
-        style={{ backgroundColor: `var(--${game.color})` }}
-        aria-hidden
-      />
-      <div className="flex-1 min-w-0">
+      <GameIcon game={game.key} size={44} className="text-foreground" />
+      <div className="min-w-0">
         {!hideMeta && (
           <div className="eyebrow text-muted-foreground">
             Igra №{index ?? 1}
@@ -45,11 +42,9 @@ export function GameCard({ game, state, playersToday, index, hideMeta }: { game:
             : `${playersToday ?? 0} rešitev danes`}
         </p>
       </div>
-      <div className="shrink-0 self-center">
-        <span className="eyebrow border-b border-foreground pb-0.5 group-hover:opacity-60">
-          {done ? "Poglej →" : inProg ? "Nadaljuj →" : "Reši →"}
-        </span>
-      </div>
+      <span className="eyebrow border-b border-foreground pb-0.5 group-hover:opacity-60 self-center">
+        {done ? "Poglej →" : inProg ? "Nadaljuj →" : "Reši →"}
+      </span>
     </Link>
   );
 }
