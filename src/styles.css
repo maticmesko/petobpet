@@ -76,19 +76,19 @@
   --input: oklch(0.88 0 0);
   --ring: oklch(0.4 0 0);
 
-  /* Game brand tokens — ena barva na igro */
-  --povezave: #4F46E5;      /* blue-violet */
-  --povezave-soft: #ECECFB;
+  /* Game brand tokens — ena barva na igro. Peterček logotipa: vijolična / oranžna / rožnata / turkizna / zelena. */
+  --povezave: #7C3AED;      /* violet */
+  --povezave-soft: #EDE4FE;
   --casovnica: #EA6B1F;     /* orange */
   --casovnica-soft: #FDECDD;
-  --vijuga: #DB2777;        /* pink */
+  --vijuga: #EC4899;        /* pink */
   --vijuga-soft: #FCE7F1;
+  --odmev: #0EA5B7;         /* turquoise */
+  --odmev-soft: #DFF4F6;
   --planinka: #15803D;      /* forest green */
   --planinka-soft: #E3F2E8;
-  --odmev: #5B21B6;         /* deep violet */
-  --odmev-soft: #EDE4FB;
-  --flux: #0891B2;          /* cyan */
-  --flux-soft: #DEF2F6;
+  --flux: #334155;          /* neutral graphite (bonus) */
+  --flux-soft: #E5E9EF;
 
   /* Unified radii */
   --r-cell: 8px;
