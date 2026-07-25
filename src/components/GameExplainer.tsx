@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { GameKey, GameMeta } from "@/lib/game-config";
+import { GameIcon } from "@/components/icons/GameIcon";
 
 /** Prvi obisk igre pokaže kratek vizualni uvod. Dismiss se hrani v localStorage. */
 export function GameExplainer({ game, onStart }: { game: GameMeta; onStart: () => void }) {
@@ -30,29 +31,24 @@ export function GameExplainer({ game, onStart }: { game: GameMeta; onStart: () =
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4">
-      <div className="w-full max-w-md rounded-t-3xl bg-card p-6 shadow-2xl sm:rounded-3xl">
+      <div className="w-full max-w-md bg-card p-6 sm:rounded-3xl rounded-t-3xl">
         <div className="flex items-start gap-3">
-          <div
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"
-            style={{ backgroundColor: soft }}
-          >
-            {game.emoji}
-          </div>
+          <GameIcon game={game.key} size={52} className="text-foreground shrink-0" />
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color }}>
+            <div className="eyebrow" style={{ color }}>
               Kako se igra
             </div>
-            <h2 className="text-xl font-extrabold">{game.name}</h2>
-            <p className="text-xs text-muted-foreground">{game.tagline}</p>
+            <h2 className="font-serif text-2xl font-bold tracking-tight">{game.name}</h2>
+            <p className="text-sm text-muted-foreground">{game.tagline}</p>
           </div>
         </div>
 
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-5 space-y-3">
           {content.steps.map((step, i) => (
             <li key={i} className="flex gap-3">
               <div
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-                style={{ backgroundColor: soft, color }}
+                className="flex h-7 w-7 shrink-0 items-center justify-center text-xs font-bold tabular"
+                style={{ backgroundColor: soft, color, borderRadius: "var(--r-cell)" }}
               >
                 {i + 1}
               </div>
@@ -65,15 +61,15 @@ export function GameExplainer({ game, onStart }: { game: GameMeta; onStart: () =
         </ul>
 
         <div
-          className="mt-4 rounded-xl p-3 text-xs"
-          style={{ backgroundColor: soft, color }}
+          className="mt-5 p-3 text-xs"
+          style={{ backgroundColor: soft, color, borderRadius: "var(--r-input)" }}
         >
-          💡 <b>Namig:</b> {content.tip}
+          <b>Namig:</b> {content.tip}
         </div>
 
         <button
           onClick={close}
-          className="mt-5 w-full rounded-full py-3 text-sm font-bold text-white shadow-lg"
+          className="mt-5 w-full h-14 rounded-2xl text-[16px] font-bold text-white"
           style={{ backgroundColor: color }}
         >
           Začni igro →
