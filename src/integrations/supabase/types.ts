@@ -365,6 +365,7 @@ export type Database = {
         Row: {
           checkpoints: Json
           created_at: string
+          difficulty: number
           id: string
           name: string | null
           peak: string
@@ -375,6 +376,7 @@ export type Database = {
         Insert: {
           checkpoints: Json
           created_at?: string
+          difficulty?: number
           id?: string
           name?: string | null
           peak: string
@@ -385,6 +387,7 @@ export type Database = {
         Update: {
           checkpoints?: Json
           created_at?: string
+          difficulty?: number
           id?: string
           name?: string | null
           peak?: string
