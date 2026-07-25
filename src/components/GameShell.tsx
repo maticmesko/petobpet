@@ -115,18 +115,25 @@ export function GameShell({
       </div>
 
       <AlertDialog open={revealOpen} onOpenChange={setRevealOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Razkrij rešitev</AlertDialogTitle>
-            <AlertDialogDescription>
+        <AlertDialogContent className="sm:rounded-none rounded-none border-2 border-foreground shadow-none max-w-sm p-6 gap-3">
+          <AlertDialogHeader className="space-y-2">
+            <div className="eyebrow" style={{ color }}>Razkrij rešitev</div>
+            <AlertDialogTitle className="font-serif text-3xl font-black tracking-tight leading-tight">
+              Si prepričan?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm leading-snug text-muted-foreground">
               S tem bo igra označena kot predana. Rezultat ne bo enak kot pri samostojni rešitvi.
-              Želiš razkriti rešitev?
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Prekliči</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { setRevealOpen(false); onGiveUp?.(); }}>
-              Razkrij rešitev
+          <AlertDialogFooter className="!flex-row !justify-between items-baseline !space-x-0 border-t border-border pt-4 mt-2">
+            <AlertDialogCancel className="eyebrow text-muted-foreground hover:text-foreground bg-transparent border-0 shadow-none h-auto px-0 py-0 mt-0 rounded-none hover:bg-transparent">
+              Prekliči
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => { setRevealOpen(false); onGiveUp?.(); }}
+              className="eyebrow border-b border-foreground rounded-none bg-transparent text-foreground hover:bg-transparent hover:text-foreground shadow-none h-auto px-0 py-0"
+            >
+              Razkrij →
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,92 +1,36 @@
-# Peterček barv kot vodilo znamke Top5ob5
+## Uredniški slog za oba banner-ja
 
-**Glavno pravilo:** vseh pet barv skupaj = Top5ob5. Ena barva = ena igra. Nikoli mešano.
+**1. AlertDialog "Razkrij rešitev" (`src/components/GameShell.tsx`, vrstice 117–133)**
+Trenutno uporablja shadcn defaults z `sm:rounded-lg`, standardnimi shadcn gumbi (pill / outline) in `text-lg font-semibold` sans naslovom — kar se ne ujema z uredniško podobo.
 
-| Igra | Barva | Hex | Motiv ikone |
-|---|---|---|---|
-| Povezave | vijolična | `#7C3AED` | štiri povezane točke |
-| Časovnica | oranžna | `#EA6B1F` | časovna os / koledar z uro |
-| Vijuga | rožnata | `#EC4899` | zavita pot |
-| Odmev | **turkizna** | `#0EA5B7` | zvočni val |
-| Planinka | zelena | `#15803D` | gora / vzpon |
+Popravek — brez spreminjanja `alert-dialog.tsx` primitiva, samo prek `className` override-ov na klicu:
+- `AlertDialogContent`: `sm:rounded-none rounded-none border-2 border-foreground shadow-none max-w-sm p-6` — ravni robovi, debela črna obroba.
+- `AlertDialogTitle`: dodam `font-serif text-2xl font-black tracking-tight` (serifni uredniški naslov).
+- Nad naslovom dodam eyebrow oznako `RAZKRIJ REŠITEV` v barvi trenutne igre (`var(--{color})`), naslov spremenim v kratek serifni H: "Si prepričan?".
+- `AlertDialogDescription`: prestavim v `text-sm leading-snug text-muted-foreground`, ohranim vsebino.
+- `AlertDialogFooter`: layout v dve tekstovni akciji (brez pill gumbov):
+  - `AlertDialogCancel` z `className` override → `eyebrow text-muted-foreground hover:text-foreground bg-transparent border-0 shadow-none h-auto px-0` = "Prekliči"
+  - `AlertDialogAction` z override → `eyebrow border-b border-foreground bg-transparent text-foreground hover:bg-transparent shadow-none h-auto px-0` = "RAZKRIJ →"
+  - Postavljena v `flex justify-between items-baseline` s tanko ločnico `border-t border-border pt-4 mt-2` nad njima.
 
-Preklop (bonus) dobi nevtralno grafitno akcentno barvo (`#334155`), tako da peterček ostaja rezerviran za pet dnevnih iger. Vrstni red barv (vijolična · oranžna · rožnata · turkizna · zelena) je fiksen povsod.
+**2. ResultModal "Bravo!" (`src/components/ResultModal.tsx`, celotna sekcija render 118–220)**
+Trenutne stvari, ki niso uredniške: `rounded-3xl`, `shadow-2xl`, radialni gradient v ozadju, konfeti, emoji ⏱️🏅⚡📊🚀🧠💡🐦👥, `rounded-full` "pill" gumba (`Zapri` / `Naprej`) z barvnim ozadjem in `hover:scale-105`.
 
-## 1. Popravi barve v tokenih
+Popravek — vizualni sloj (ohrani `ResultInfo`, zvok, vibracijo, `buildFacts()` logiko):
+- **Overlay & container**: overlay ostane `bg-black/60`, kartica gre v `rounded-none border-2 border-foreground shadow-none bg-background max-w-md p-6` z ravnimi robovi. Odstranim `overflow-hidden` gradient blob (140–148) in radialni sij.
+- **Konfeti**: umaknem barvni HSL konfeti; nadomestim s subtilnim uredniškim efektom — kratek fade-in črne oznake `+` znakov v ozadju **ali** kar odstranim. Načrtno odstranim za čist videz.
+- **Icon + header** (150–160): ostane centrirano; `h2` zamenjam v `font-serif text-4xl font-black tracking-tight` in ohranim tekst ("Bravo!" / "Naslednjič lažje" / "Zaključeno"). Ime igre v `eyebrow` obstaja — ohranim, ampak dodam še tanko `border-t border-b border-foreground py-3 mt-3` okvir okoli naslovnega bloka (podoba masthead-a).
+- **BrandBars** (162–166): ostane.
+- **Fact list** (168–184): preoblikujem v uredniški "notice" seznam:
+  - Kontejner: `divide-y divide-border border-t border-b border-border` (brez gradienta, brez shadow, brez rounded).
+  - Vsaka postavka: `flex items-baseline gap-3 py-3`
+    - levo: **številka `01`, `02`…** v `eyebrow tabular-nums text-muted-foreground w-6` (nadomesti emoji ikono),
+    - desno: naslov v `font-serif text-base font-bold leading-tight`, opis pod njim v `mt-0.5 eyebrow text-muted-foreground` (uppercase, tanjše).
+  - Fact objektov (v `buildFacts`) **ne diram** za icon polje — samo prenehamo ga renderirati (renderer ignore-ira `f.icon`). To ohrani obstoječi datamodel in extraFacts.
+- **Akcije** (186–200):
+  - Kontejner: `mt-6 flex items-baseline justify-between` (brez pill-ov).
+  - `Zapri`: `eyebrow text-muted-foreground hover:text-foreground` (tekstovni gumb).
+  - `Naprej` (Link to "/"): `eyebrow border-b border-foreground text-foreground` → "NAPREJ →" (brez ozadja, brez scale hover).
+- **`<style>` blok**: odstranim `factSlide` in `confettiFall` keyframe-je; ohranim `popIn` (ali celo poenostavim ikono na navaden fade-in za bolj uredniški občutek — **ohranim popIn** za drobno šarmiranje, ker uporabnik dovoljuje animacije v Bravo trenutku).
 
-V `src/styles.css`:
-- `--odmev` → turkizna (`#0EA5B7`), `--odmev-soft` → `#DFF4F6` (zamenja obstoječo globoko vijolično, ki se tepe s Povezavami).
-- `--povezave` → čistejša vijolična `#7C3AED`, `--povezave-soft` → `#EDE4FE`.
-- `--vijuga` → `#EC4899`, `--vijuga-soft` → `#FCE7F1`.
-- `--flux` → nevtralen grafit `#334155`, `--flux-soft` → `#E5E9EF` (odvzame turkizno iz Preklopa).
-- Časovnica in Planinka ostaneta.
-
-Nobene komponente ne beremo direktno hex vrednosti — vse berejo `var(--<igra>)`, zato spremembe stečejo skozi celotno aplikacijo brez ročnih posegov.
-
-## 2. Nova komponenta `BrandBars`
-
-`src/components/BrandBars.tsx` z eno prop `variant`:
-
-- **`static`** — pet enako obarvanih črt v fiksnem vrstnem redu. Uporabljamo pod logotipom (splash, masthead, footer, share slika).
-- **`progress`** — vsaka črta predstavlja eno igro; nerešena je svetlosiva (`--muted`), rešena zasveti v svoji barvi. Uporabljamo kot funkcionalni števec „Današnje uganke N/5".
-- **`single`** — ena barva izpostavljena, ostale svetlosive. Uporabljamo v glavi posamezne igre.
-
-Geometrija: 20 × 3 px na črto, 8 px razmik, zaobljeni robovi 2 px — enako razmerje kot v logotipu.
-
-## 3. Kje se peterček pojavi
-
-- **Splash** (`SplashScreen.tsx`): dodamo `static` peterček pod besedni logo.
-- **Naslovnica** (`routes/index.tsx`): masthead postane
-  ```
-  Top5ob5
-  ▬ ▬ ▬ ▬ ▬       ← static peterček
-  DNEVNA IZDAJA · ŠT. 4
-  Danes pripravil Matic M.
-  ```
-  Nad seznamom „Današnje uganke N/5" pa **`progress`** peterček (funkcionalni števec — nadomesti trenutno prazno vrstico pod odštevalnikom kot vizualni napredek).
-- **GameShell**: pod trenutno oznako igre dodamo `single` peterček. Ime igre v glavi tudi obarvano v barvi igre (že delno je).
-- **GameCard**: leva rob kartice postane 3 px trak v barvi igre — nadomesti trenutno ikonco okvir.
-- **ResultModal (5/5 zaključek)**: `static` peterček nad „Deli rezultat"; deljeno besedilo (canvas / share text) dobi enako peterček signature.
-- **EditorialFooter**: `static` peterček tik nad vrstico povezav — subtilno sidro znamke.
-- **Družbe dashboard**: naslovi posameznih iger dobijo `single` peterček ob imenu.
-
-## 4. Nove ikonice — enotna družina
-
-Trenutne ikonice imajo pravilne motive, a delujejo nekoliko različno debelo. Prenova (`GameIcon.tsx`):
-
-Skupna pravila za vseh šest ikon:
-- viewBox 44×44, zunanji zaobljen kvadrat `rx=10`, `stroke-width=2.5`, brez gradientov, brez senc.
-- osnovna risba v `currentColor` (črna), **en sam poudarek** v `var(--<igra>)`.
-- oblike dovolj drzne, da so čitljive pri 40–50 px (poenostavimo detajle).
-
-Motivi:
-
-- **Povezave** — štirje kvadratki povezani s tankimi črtami; en kvadratek in ena povezovalna črta v vijolični (poenostavljeno „štiri povezane točke").
-- **Časovnica** — vodoravna os s petimi točkami (namesto trenutnega koledarja z uro). Ena točka v oranžni. Bolj berljivo v majhni velikosti.
-- **Vijuga** — ista valovita črta, ampak z enakomerno debelino (odstrani obstoječi tanki obrobni kontrast); poudarek: cela črta rožnata.
-- **Odmev** — pet enako širokih vertikalnih palic zvočnega vala (sredinske turkizne, robne črne). Poenoti debelino s Povezavami/Časovnico.
-- **Planinka** — gora + pot: obris gore črn, pot v zeleni. Odstrani majhno piko na vrhu (v malih velikostih izgine).
-- **Preklop** — šestkotna celica z manjšo notranjo celico. Poudarek v grafitni (`--flux`), brez svetlo turkizne podlage (odstranimo `flux-soft` ozadje, da barva ne trka z Odmevom).
-
-Ikonice ostanejo iste komponente, prepiše se le SVG vsebina posamezne veje `switch (game)`.
-
-## 5. Kaj se NE spreminja
-
-- Tipografija (Source Serif 4 + Libre Franklin), črno-beli okvir, uredniški ton.
-- Layout naslovnice, GameShell, Družbe — dodamo le `BrandBars`.
-- Igralne mehanike, hint sistem, admin panel.
-
-## Seznam sprememb (za razvijalca)
-
-1. `src/styles.css` — posodobiti `--povezave`, `--vijuga`, `--odmev`, `--flux` in njihove `-soft` variante.
-2. `src/components/BrandBars.tsx` — nova komponenta z `variant` „static | progress | single".
-3. `src/components/icons/GameIcon.tsx` — poenotenje ikonic po zgornjih pravilih.
-4. `src/components/SplashScreen.tsx` — vključitev `<BrandBars variant="static" />`.
-5. `src/routes/index.tsx` — masthead + `<BrandBars variant="progress" solved={…} />` nad odštevalnikom.
-6. `src/components/GameShell.tsx` — `<BrandBars variant="single" game={game.key} />` v glavi.
-7. `src/components/GameCard.tsx` — levi barvni trak v barvi igre.
-8. `src/components/ResultModal.tsx` — peterček v 5/5 bloku + share slika.
-9. `src/components/EditorialFooter.tsx` — peterček nad povezavami.
-10. `src/routes/_authenticated/druzbe.$id.tsx` — peterček ob naslovih iger.
-
-Rezultat: kjer koli je uporabnik, vidi isti peterček in v hipu prepozna, katera barva pripada kateri igri. Odmev postane turkizen in ne trka več s Povezavami; turkizna iz logotipa dobi svoje mesto.
+Ne diram: `submitPlay`/`ResultInfo` logika, `buildFacts` vsebine, zvok, vibracija, `DAILY_GAME_KEYS` gate za `BrandBars`, in `alert-dialog.tsx` primitiv (samo class override na klicu).
