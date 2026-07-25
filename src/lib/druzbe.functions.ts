@@ -113,10 +113,10 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
 
     const { data: members } = await context.supabase
       .from("group_members")
-      .select("user_id, role, joined_at, profiles!inner(id, display_name, avatar_url)")
+      .select("user_id, role, joined_at, profiles(id, display_name, avatar_url)")
       .eq("group_id", data.groupId);
     const memberList = (members ?? []).map((m) => {
-      const p = (m as unknown as { profiles: { id: string; display_name: string | null; avatar_url: string | null } }).profiles;
+      const p = (m as unknown as { profiles: { id: string; display_name: string | null; avatar_url: string | null } | null }).profiles;
       return {
         userId: (m as { user_id: string }).user_id,
         role: (m as { role: string }).role,
@@ -143,14 +143,17 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
       .gte("puzzle_date", weekStartStr)
       .lte("puzzle_date", data.date);
 
-    // Aggregate today: total per user + per game
-    const today = new Map<string, { total: number; games: Record<string, number>; playedGames: number }>();
-    for (const m of memberList) today.set(m.userId, { total: 0, games: {}, playedGames: 0 });
+    // Aggregate today: total score + total time + per-game score/time
+    type GameEntry = { score: number; timeMs: number; solved: boolean };
+    const today = new Map<string, { total: number; totalTimeMs: number; games: Record<string, GameEntry>; playedGames: number }>();
+    for (const m of memberList) today.set(m.userId, { total: 0, totalTimeMs: 0, games: {}, playedGames: 0 });
     for (const r of todayRows ?? []) {
       const rec = today.get(r.user_id);
       if (!rec) continue;
+      const t = (r.duration_ms ?? 0) + (r.penalty_ms ?? 0);
       rec.total += r.score;
-      rec.games[r.game_key] = r.score;
+      rec.totalTimeMs += t;
+      rec.games[r.game_key] = { score: r.score, timeMs: t, solved: !!r.solved };
       rec.playedGames++;
     }
 
@@ -184,7 +187,7 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
       group,
       isOwner: group.owner_id === context.userId,
       members: memberList,
-      today: memberList.map((m) => ({ ...m, ...(today.get(m.userId) ?? { total: 0, games: {}, playedGames: 0 }) })),
+      today: memberList.map((m) => ({ ...m, ...(today.get(m.userId) ?? { total: 0, totalTimeMs: 0, games: {} as Record<string, GameEntry>, playedGames: 0 }) })),
       weekly: memberList
         .map((m) => ({ ...m, total: weekly.get(m.userId) ?? 0 }))
         .sort((a, b) => b.total - a.total),

@@ -1,119 +1,101 @@
-# Enoten uredniški oblikovni sistem za Top5 ob 5
+## 1) Družbe — vidnost današnjih rezultatov
 
-Cilj: pet iger + domača stran naj delujejo kot en sistem, ne šest sorodnih. Delo je izključno vizualno — igralna logika, backend in admin ostanejo nedotaknjeni.
+Podatki obstajajo (9 zapisov za 25. 7.), a se ne prikažejo. Popravki:
 
-## 1. Ikone iger (največja sprememba)
+- `getGroupDashboard` uporablja `profiles!inner(...)` — člani brez `profiles` vrstice izpadejo. Zamenjam z `profiles(...)` (left join), fallback ime "Igralec".
+- Prikaz danes razdelim v dva bloka:
+  1. **Skupno danes** — vrstica na igralca s skupno vsoto točk in skupnim časom (`duration_ms + penalty_ms`), razvrščeno po točkah.
+  2. **Po igrah** — za vsako od 5 dnevnih iger (Povezave, Časovnica, Vijuga, Planinka, Odmev) mini razpredelnica: igralec → točke + čas.
+- Odstranim opombo "Rezultatov drugih ne vidiš, dokler danes ne odigraš vseh svojih ugank." (RLS to že dovoli).
+- Brez migracij.
 
-Zamenjam vse emoji z enotnim setom SVG ikon v slogu naloženih referenc (tanka črna obroba ~2.5px, en barvni akcent iz barve igre, brez senc, brez fillov).
+## 2) Prijava z e-pošto — enkratna koda (OTP)
 
-Nove SVG komponente v `src/components/icons/`:
-- `PovezaveIcon` — štirje zaobljeni kvadrati povezani z linijami (vijolična referenca)
-- `CasovnicaIcon` — koledar + ura (oranžni akcent)
-- `VijugaIcon` — valovita črta z rožnatim srednjim segmentom
-- `PlaninkaIcon` — dvojni vrh z zeleno potjo
-- `OdmevIcon` — audio waveform, temno-vijolični srednji stolpci
-- `PreklopIcon` — obstoječi šestkotnik prerišem v enakem slogu
+Namesto gesla: uporabnik vpiše e-pošto, prejme 6-mestno kodo, jo vpiše.
 
-Uporaba: nova `<GameIcon game={key} size={...} />` komponenta zamenja vse emoji uporabe (homepage, game headers, ResultModal, admin preview, GameCard).
+- `supabase--configure_auth`: auto-confirm izklopljen, tako da prva prijava tudi registrira.
+- V `src/routes/prijava.tsx` preklop **Google | E-pošta**. E-poštni tok:
+  1. Vnos e-pošte → `supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })`.
+  2. Vnos 6-mestne kode → `supabase.auth.verifyOtp({ email, token, type: "email" })`; obstoječi `onAuthStateChange` naredi redirect na `next`.
+- Gumb "Pošlji novo kodo" z 60 s cooldown.
+- Brez `/reset-password` — geslo se ne uporablja.
+- Preverim, da obstoječi trigger za `profiles` pokrije tudi OTP signup; če ne, ga dopolnim.
 
-## 2. Barvni tokeni — ena barva na igro
+## 3) Splash / loading buffer
 
-V `src/styles.css` prevežem tokene:
+Nova `src/components/SplashScreen.tsx`: full-screen overlay na `bg-background` z logotipom "Top5ob5" (ista tipografija kot masthead) + tanek indikator. V `src/routes/__root.tsx` `useState`, ki po **2000 ms** odklopi overlay ob vsakem mountu. Reduced-motion varianta brez animacij.
 
-```
---povezave: temno modro-vijolična
---casovnica: oranžna
---vijuga: rožnata
---planinka: zelena
---odmev: temnejša vijolična (drugačna od povezave)
---preklop: obstoječa
-```
+## 4) Naslovnica — kompaktnejša glava + dinamični blok + CTA po stanju
 
-Za vsako igro dodam `--<game>-soft` (svetla varianta za ozadja/disabled). Vse referenced barvne uporabe (ikona, ime, aktivno stanje, gumb) črpajo iz iste spremenljivke. Odstranim rumeno ikono Povezav in dvojno identiteto.
-
-## 3. Enoten sistem gumbov
-
-Nova komponenta `src/components/ui/GameButton.tsx` s tremi varinatami:
-
-- **primary**: `h-14`, barva igre, bel bold napis 18px, radius `rounded-2xl` (16px), ikona levo
-- **secondary**: `h-14`, belo ozadje, 1.5px črna obroba, črn bold napis, radius 16px, ikona levo
-- **disabled**: svetlo sivo ozadje, siv napis, brez obrobe
-
-Zamenjam vse ad-hoc gumbe v vseh šestih igrah + ResultModal + GameShell. Ikone vedno levo od napisa (`Premešaj`, `Počisti`, `Korak nazaj`, `Ponastavi`, `Predvajaj`, `Ugani`).
-
-## 4. Enoten radius sistem
-
-Uvedem CSS spremenljivke:
-```
---r-cell: 8px    (igralne celice: Povezave, Vijuga, Planinka)
---r-card: 16px   (kartice, večji bloki)
---r-input: 12px  (vnosna polja)
---r-btn: 16px    (gumbi)
-```
-Popravim vsa mesta z random vrednostmi (Odmev kartica, Povezave ploščice, Casovnica kartice, itd.). Odstranim sence okoli Planinka številčnih krogcev, naredim jih ploske.
-
-## 5. Fiksna zgornja navigacija
-
-Popravim `GameShell` (in Odmev, ki nima hint gumba) tako, da ima glava vedno isti raster:
+Glava:
 
 ```
-[DOMOV]  ····  [ČAS]  [NAMIG]  [RAZKRIJ]
+SOBOTA, 25. JULIJA                       Moje družbe
+──────────────────────────────────────────
+              Top5 ob 5
+DNEVNA IZDAJA №4 · Danes pripravil: Ime
+──────────────────────────────────────────
+        [ dinamični status blok ]
+──────────────────────────────────────────
+Današnje uganke                    5 iger
+1  Povezave                       IGRAJ →
 ```
 
-Za Odmev prikažem `NAMIG` kot disabled (siv, ne-kliknilen) namesto da bi ga skril — postavitev ostane stabilna. Preverim, da vsaka igra uporablja `GameShell` in nič od tega ne overrida lokalno.
+Konkretno:
 
-## 6. Vertikalni razmiki
+- Masthead skrčen na `py-3`; ena kompaktna meta vrstica `DNEVNA IZDAJA №{n} · Danes pripravil: {ime}`.
+- Countdown pomaknjen nižje z manjšimi vertikalnimi razmiki.
+- Dinamični status blok nad odštevalnikom:
+  - **Rešenih < 5**: menjava vsakih 5 s med **"Nova izdaja čez:"** ↔ **"Današnja uganka na voljo še:"** (isti odštevalnik do 05:00).
+  - **Rešenih = 5**: zaključni blok namesto odštevalnika:
+    ```
+    5/5 REŠENO · SKUPNI ČAS 4:32
+    🔥 6 DNI ZAPORED           (če obstaja niz)
+    [ DELI REZULTAT ]
+    Nova izdaja čez (odštevalnik)
+    ```
+    Deljenje prek `navigator.share` (fallback clipboard).
+- **CTA po stanju** v `GameCard`:
+  - nerešena → `IGRAJ →`
+  - začeta → `NADALJUJ →`
+  - rešena / predana → `REZULTAT →`
 
-V `GameShell` fiksiram: `header → hairline → eyebrow → title → hairline → 32px → status/surface`. Med gumbi 16px, med sklopi 24px. Vse igre uporabljajo enak wrapper spacing (odstranim per-game `space-y-*` odstopanja).
+## 5) Responzivnost za tablice in računalnike — večje za starejše
 
-## 7. Napredek / status
+Ohranim mobile-first postavitev in vsebino; na širših zaslonih **povečam velikosti**, ne dodajam stolpcev. Pravilo: pri `md:` (≥768 px) skočimo v "confort" velikost, pri `lg:` (≥1024 px) v "senior" velikost. Vsebina ostane centrirana, ker je linearni bralni tok najbolj prijazen starejšim uporabnikom.
 
-Pod naslovom v vsaki igri dodam `<GameStatus />` slot v enotnem slogu (majhna verzalka + tabular številka), različna vsebina:
-- Povezave: `0 / 4 skupin`
-- Časovnica: `0 / 5 pravilnih`
-- Vijuga: `0 / N besed`
-- Planinka: `0 / N²`
-- Odmev: `POSKUS 2 OD 6 · 0,5 s`
+Konkretni ukrepi (uporabljeni skozi vse strani in igre):
 
-Tipografija in položaj enaka; vizualizacija (bar/kvadratki) sme ostati različna.
+- **Širina vsebnika**: obstoječ `max-w-md` v `src/routes/index.tsx`, `src/routes/igra.$game.tsx`, `src/routes/_authenticated/druzbe.$id.tsx`, `src/routes/prijava.tsx`, `src/components/GameShell.tsx` zamenjam z `max-w-md md:max-w-2xl lg:max-w-3xl`, `px-5 md:px-8`.
+- **Osnovna tipografija**: v `src/styles.css` nastavim `html { font-size: 16px }` z `md:` (18px) in `lg:` (20px) prek media query-ja — vse `rem` mere se skalirajo enotno.
+- **Igre — celice/kartice**:
+  - Povezave: mreža 4×N s celicami `h-16 md:h-20 lg:h-24`, besedilo `text-base md:text-lg lg:text-xl`.
+  - Časovnica: kartice `p-4 md:p-6`, `text-lg md:text-xl lg:text-2xl`.
+  - Vijuga: črke mreža `text-xl md:text-2xl lg:text-3xl`, tap target ≥ 48 px.
+  - Planinka: SVG viewBox nespremenjen, kontejner `max-w-xs md:max-w-md lg:max-w-lg` (SVG se sam skalira).
+  - Odmev: input `text-base md:text-lg`, gumbi `h-14 md:h-16`.
+  - Preklop (FLUX): mreža celic `h-14 md:h-16 lg:h-20`.
+- **`GameButton`**: dopolnim variante — `h-14 md:h-16 lg:h-18`, `text-[18px] md:text-xl lg:text-2xl`, ohranim polmer 16 px. Tap target ostane ≥ 48 px na mobitelu, ≥ 56 px na tablici.
+- **`GameShell` header grid** (fiksni 3-stolpčni raster): višja utility vrstica na `md:` (naslov igre `text-2xl md:text-3xl lg:text-4xl`), časovnik `text-lg md:text-xl`.
+- **Naslovnica**: `Top5ob5` masthead `text-5xl md:text-7xl lg:text-8xl`; `GameCard` naslovi iger `text-2xl md:text-3xl lg:text-4xl`, ikona iger `size={44}` → `size={56}` na `md:` in `size={72}` na `lg:` (prop postane responziven prek dveh instanc — mobilna skrita `md:hidden`, večja `hidden md:block`).
+- **ResultModal / GameExplainer**: povečana besedila (`text-base md:text-lg lg:text-xl`), večja glavna ikona.
+- **Družbe dashboard**: imena in točke `text-lg md:text-xl`, sekcijski naslovi `text-xl md:text-2xl`.
+- **Admin panel**: **ostane nespremenjen** — namenjen je uredniku, ne končnim uporabnikom.
+- **Skalirano razporejanje**: povsod uporabljam `grid-cols-[minmax(0,1fr)_auto]` + `min-w-0` / `shrink-0` / `truncate` (kot v `responsive-layout-patterns`), da se glave in vrstice s podaljšanim besedilom pri večjih pisavah ne prelomijo.
+- Kontrast in fokus: v `src/styles.css` `:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px }` (bolj vidno starejšim uporabnikom).
 
-## 8. Tipografska lestvica
+## Datoteke
 
-Dodam utility razrede v `styles.css`:
-- `.game-title`: Source Serif 4, 44px (clamp 36–48), line-height 1.02, z auto-shrink na dolge naslove (`text-balance`, `[&:has(>span:nth-child(20))]` fallback ni potreben — uporabim `clamp`)
-- `.eyebrow`: 18px bold uppercase, letter-spacing 0.12em
-- `.game-body`: 18px
-- `.game-instructions`: 16px muted
-- `.game-btn`: 18px bold
-
-Aplikiram povsod, kjer naslovi trenutno uporabljajo random velikosti.
-
-## 9. Domača stran — manjše prilagoditve
-
-- Zmanjšam navpični prostor okoli odštevalnika
-- Poravnam vse `REŠI →` na isto osnovno črto (grid namesto flex)
-- Preverim, da so barvne črte enake debeline
-- `0 rešitev danes` → `Danes še brez rešitev` (če count=0) sicer `Danes rešilo N igralcev`
-
-## 10. Igre — konkretne posamične spremembe
-
-**Povezave**: ikona vijolična, aktivni izbrani = barva igre, ploščice radius 8px, gumbi v novi sistem.
-
-**Časovnica**: nižje kartice, tanjše obrobe, številke brez sivih krogov, gumba gor/dol manjša z isto barvo/radiusom.
-
-**Vijuga**: `Počisti` sekundarni gumb, oznake dolžin besed bolj tipografske (verzalke, brez izrazitega blokovnega ozadja).
-
-**Planinka**: odstranim sence in 3D videz krogcev, mreža enaka kot Vijuga, `Korak nazaj` in `Ponastavi` sekundarna gumba.
-
-**Odmev**: dodam NAMIG placeholder v glavo, status v enotni obliki `POSKUS 2 OD 6 · 0,5 s`, primarni gumb temnejša vijolična, poskusni kvadratki (emoji grid) manj barviti — nadomestim s sivimi/barvo-igre kvadratki brez emojijev, vnos in kartica enakega radiusa.
-
-## Tehnično
-
-- Nove datoteke: `src/components/icons/{Povezave,Casovnica,Vijuga,Planinka,Odmev,Preklop}Icon.tsx`, `src/components/icons/GameIcon.tsx`, `src/components/ui/GameButton.tsx`, po potrebi `src/components/GameStatus.tsx`.
-- Urejene: `src/styles.css` (tokeni, radiusi, tipografija), `src/components/GameShell.tsx`, `src/components/GameCard.tsx`, `src/components/ResultModal.tsx`, vseh 6 iger v `src/games/*`, `src/routes/index.tsx`, `src/routes/admin.index.tsx` (samo tam, kjer se prikazujejo emoji).
-- `src/lib/game-config.ts`: `emoji` polje ostane za backward compat, a v UI ga zamenjam z `GameIcon`.
-- Brez sprememb backendovske logike, admin funkcionalnosti, `game-config.ts` semantike ali podatkovnih shem.
-
-## Kaj NE spreminjam
-
-- Mehanike iger, namige, časovnike, admin panel, backend/RLS, points/scoring, družbe.
+- `src/lib/druzbe.functions.ts` — `profiles!inner` → `profiles`; agregat totalTime + per-game breakdown.
+- `src/routes/_authenticated/druzbe.$id.tsx` — "Skupno" + "Po igrah" prikaz; odstrani opombo; večje tipografije.
+- `src/routes/prijava.tsx` — Google/E-pošta preklop, OTP dvokoračni obrazec; večje inputi in gumbi.
+- `src/components/SplashScreen.tsx` — nova komponenta.
+- `src/routes/__root.tsx` — 2 s splash mount.
+- `src/routes/index.tsx` — kompaktna glava, dinamični blok, zaključni blok, responzivne velikosti.
+- `src/components/GameCard.tsx` — CTA po stanju, večje pisave in ikone od `md:`.
+- `src/components/GameShell.tsx` — večji header od `md:`, širši kontejner.
+- `src/components/ui/GameButton.tsx` — večje višine in besedilo od `md:`.
+- `src/components/ResultModal.tsx`, `src/components/GameExplainer.tsx` — responzivna tipografija.
+- `src/games/*.tsx` — večje celice/kartice/besedila od `md:`.
+- `src/styles.css` — root font-size media queries, `:focus-visible`.
+- `supabase--configure_auth` — email OTP omogočen.
