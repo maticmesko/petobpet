@@ -161,7 +161,7 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
     .gte("puzzle_date" as never, todayStr)
     .order("puzzle_date" as never, { ascending: true });
   const songByDate = new Map<string, string | null>();
-  for (const r of (songRows ?? []) as Array<{ puzzle_date: string; itunes_track_id: number | null }>) {
+  for (const r of ((songRows ?? []) as unknown) as Array<{ puzzle_date: string; itunes_track_id: number | null }>) {
     songByDate.set(r.puzzle_date, r.itunes_track_id ? String(r.itunes_track_id) : "song");
   }
 
