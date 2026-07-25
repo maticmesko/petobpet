@@ -143,23 +143,28 @@ function GamePage() {
     ? (existingPlay!.duration_ms ?? 0) + (existingPlay!.penalty_ms ?? 0)
     : 0;
   const solvedBanner = alreadyDone && !replaying ? (
-    <div className="mx-auto mt-3 flex w-full max-w-md items-center gap-3 rounded-xl border border-border bg-card px-3 py-2 text-xs">
-      <span className="text-lg">{existingPlay!.solved ? "✅" : "🔓"}</span>
-      <div className="flex-1 leading-tight">
-        <div className="font-bold text-foreground">
-          {existingPlay!.solved
-            ? `Že rešeno${existingPlay!.duration_ms ? ` · ${Math.floor(solvedBannerMs / 60000)}:${String(Math.floor((solvedBannerMs % 60000) / 1000)).padStart(2, "0")}` : ""}`
-            : "Rešitev razkrita"}
+    <div className="mx-auto mt-3 w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
+      <div className="border-t border-b border-foreground py-3 flex items-baseline justify-between gap-4">
+        <div className="min-w-0">
+          <div className="eyebrow" style={{ color: `var(--${game.color})` }}>
+            {existingPlay!.solved ? "Rešeno" : "Razkrito"}
+          </div>
+          {existingPlay!.solved && existingPlay!.duration_ms != null && (
+            <div className="mt-0.5 font-serif font-bold text-base tabular-nums leading-tight">
+              {Math.floor(solvedBannerMs / 60000)}:{String(Math.floor((solvedBannerMs % 60000) / 1000)).padStart(2, "0")}
+            </div>
+          )}
+          <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
+            Rezultat je shranjen. Igraš za vajo.
+          </div>
         </div>
-        <div className="text-muted-foreground">Rezultat je shranjen. Igraš za vajo.</div>
+        <button
+          onClick={() => setReplaying(true)}
+          className="eyebrow border-b border-foreground text-foreground shrink-0"
+        >
+          Igraj znova →
+        </button>
       </div>
-      <button
-        onClick={() => setReplaying(true)}
-        className="rounded-full px-3 py-1.5 text-xs font-bold text-white"
-        style={{ backgroundColor: `var(--${game.color})` }}
-      >
-        Igraj znova
-      </button>
     </div>
   ) : null;
 
