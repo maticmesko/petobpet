@@ -76,19 +76,25 @@
   --input: oklch(0.88 0 0);
   --ring: oklch(0.4 0 0);
 
-  /* Game brand tokens */
-  --povezave: #6366F1;      /* indigo */
-  --povezave-soft: #EEF0FF;
-  --casovnica: #F59E0B;     /* amber */
-  --casovnica-soft: #FFF6E5;
-  --vijuga: #EC4899;        /* pink */
-  --vijuga-soft: #FEECF5;
-  --flux: #06B6D4;          /* cyan */
-  --flux-soft: #E2F7FB;
-  --planinka: #10B981;      /* emerald */
-  --planinka-soft: #E4F8F1;
-  --odmev: #7C3AED;         /* violet */
-  --odmev-soft: #F1EBFF;
+  /* Game brand tokens — ena barva na igro */
+  --povezave: #4F46E5;      /* blue-violet */
+  --povezave-soft: #ECECFB;
+  --casovnica: #EA6B1F;     /* orange */
+  --casovnica-soft: #FDECDD;
+  --vijuga: #DB2777;        /* pink */
+  --vijuga-soft: #FCE7F1;
+  --planinka: #15803D;      /* forest green */
+  --planinka-soft: #E3F2E8;
+  --odmev: #5B21B6;         /* deep violet */
+  --odmev-soft: #EDE4FB;
+  --flux: #0891B2;          /* cyan */
+  --flux-soft: #DEF2F6;
+
+  /* Unified radii */
+  --r-cell: 8px;
+  --r-card: 16px;
+  --r-input: 12px;
+  --r-btn: 16px;
 
   /* Connections tile colors */
   --conn-yellow: #F4CE5C;
@@ -158,4 +164,28 @@
   font-size: 0.6875rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+@utility game-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 6vw + 0.5rem, 2.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility game-status {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility hairline {
+  border-color: var(--color-foreground);
+  border-style: solid;
+  border-width: 0;
 }
