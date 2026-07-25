@@ -112,7 +112,7 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
           <h2 className="mt-3 font-serif text-4xl font-black tracking-tight leading-[0.95] animate-fade-in" style={{ animationDelay: "0.15s", animationFillMode: "both" }}>
             {result.solved ? "Bravo!" : result.gaveUp ? "Naslednjič lažje" : "Zaključeno"}
           </h2>
-          <div className="mt-2 eyebrow text-muted-foreground animate-fade-in" style={{ animationDelay: "0.25s", animationFillMode: "both" }} style-name="game">
+          <div className="mt-2 eyebrow text-muted-foreground animate-fade-in" style={{ animationDelay: "0.25s", animationFillMode: "both" }}>
             {game.name}
           </div>
         </div>
