@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { BrandBars } from "@/components/BrandBars";
+import { DAILY_GAME_KEYS } from "@/lib/game-config";
 
 /**
  * Full-screen splash shown for a maximum of 2s on every mount.
- * The logo mirrors the homepage masthead typography.
+ * Peterček petih barvnih črtic (staggered pulse) namesto klasičnega progress traku.
  */
 export function SplashScreen() {
   const [visible, setVisible] = useState(true);
@@ -24,17 +24,27 @@ export function SplashScreen() {
         fading ? "opacity-0" : "opacity-100"
       }`}
     >
-      <div className="flex flex-col items-center gap-5">
+      <div className="flex flex-col items-center gap-6">
         <h1 className="font-serif text-6xl md:text-8xl lg:text-9xl font-black tracking-tight leading-[0.95]">
           Top5<span className="italic font-normal">ob</span>5
         </h1>
-        <BrandBars variant="static" size="lg" />
-        <div className="h-[3px] w-16 md:w-24 overflow-hidden bg-muted rounded-full mt-2">
-          <div className="h-full w-1/3 bg-foreground animate-[splash-slide_1.6s_ease-in-out_infinite]" />
+        <div className="flex items-center" style={{ gap: "10px" }}>
+          {DAILY_GAME_KEYS.map((key, i) => (
+            <span
+              key={key}
+              style={{
+                width: "28px",
+                height: "4px",
+                borderRadius: "2px",
+                backgroundColor: `var(--${key})`,
+                animation: "splash-pulse 1.4s ease-in-out infinite",
+                animationDelay: `${i * 120}ms`,
+              }}
+            />
+          ))}
         </div>
       </div>
-      <style>{`@keyframes splash-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }`}</style>
+      <style>{`@keyframes splash-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }`}</style>
     </div>
   );
 }
-

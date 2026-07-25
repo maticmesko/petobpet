@@ -111,9 +111,6 @@ function HomePage() {
           <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[0.9]">
             Top5<span className="italic font-normal">ob</span>5
           </h1>
-          <div className="mt-2 flex justify-center">
-            <BrandBars variant="static" size="md" />
-          </div>
           <p className="mt-2 eyebrow text-muted-foreground">
             Dnevna izdaja · ŠT. {puzzleNumber(date)}
           </p>

@@ -1,23 +1,22 @@
-## Dva popravka
+## Štirje popravki na naslovnici
 
-**1. Poravnava "Namig" v isto vrstico kot "Domov" / "Razkrij" (`src/components/GameShell.tsx`, vrstice 73–80)**
-Trenutno ima gumb `Namig` `pb-0.5` in pogojni `border-b border-foreground` pri pulse-u, kar spremeni njegovo skupno višino in ga potiska navzgor glede na sosednja elementa. Popravek:
-- odstranim `pb-0.5`,
-- pulse efekt naredim s `underline underline-offset-4 decoration-foreground` (namesto `border-b`), ker underline ne poveča višine elementa in ne premakne baseline-a,
-- dodam `text-muted-foreground hover:text-foreground` da se ujema z ostalima "Domov" in "Razkrij",
-- kontejner (`div` na vrstici 71) preklopim iz `items-center` v `items-baseline` skupaj s `flex items-baseline gap-3 eyebrow` na vrstici 67, da so vsi trije elementi (Domov, timer, Namig, Razkrij) na isti baseline-i.
+### 1. Enako dolge barvne črtice pri karticah iger
+`src/components/GameCard.tsx` — zamenjaj `self-stretch` s fiksno višino `h-16 md:h-20` in `self-center`. Črtica bo enako dolga ne glede na višino kartice.
 
-**2. "Že rešeno" banner v uredniški slog (`src/routes/igra.$game.tsx`, vrstice 145–164)**
-Prejšnjič spregledan. Trenutno: `rounded-xl border border-border bg-card`, emoji ✅/🔓, pill gumb `rounded-full` z barvnim ozadjem in belim tekstom.
+### 2. Odstranitev peterčka pod glavnim logotipom
+`src/routes/index.tsx` — v mastheadu odstrani blok:
+```
+<div className="mt-2 flex justify-center">
+  <BrandBars variant="static" size="md" />
+</div>
+```
 
-Preoblikovanje:
-- **Kontejner**: širina/pozicija poravnana s stranjo igre — `mx-auto mt-3 w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8`.
-- **Notranji blok**: `border-t border-b border-foreground py-3 flex items-baseline justify-between gap-4` (ravne črte, brez rounded, brez bg, brez emojijev).
-- **Levo (info)**:
-  - eyebrow oznaka v barvi trenutne igre: `REŠENO` ali `RAZKRITO` (`eyebrow` + `style={{ color: var(--{game.color}) }}`),
-  - pod njo `font-serif font-bold text-base tabular-nums` s časom (`M:SS`), če je bila igra rešena in obstaja `duration_ms`,
-  - pod tem manjši `eyebrow text-muted-foreground normal-case` z besedilom "Rezultat je shranjen. Igraš za vajo."
-- **Desno (akcija)**: tekstovni gumb `eyebrow border-b border-foreground text-foreground hover:text-foreground` → `Igraj znova →` (brez pill-a, brez ozadja).
-- Ohranim obstoječo logiko (`setReplaying`, prikaz samo če `alreadyDone && !replaying`, kalkulacija `solvedBannerMs`).
+### 3. Splash: pet barvnih črtic namesto sliding črte
+`src/components/SplashScreen.tsx` — odstrani `<BrandBars variant="static" size="lg" />` in spodnji sliding progress `<div>`. Nadomesti s peterčkom petih `<span>` črtic (28×4 px, gap 10 px), vsak v svoji barvi (`var(--{gameKey})` iz `DAILY_GAME_KEYS`), z animacijo `splash-pulse` (opacity 0.25 ↔ 1) in staggered `animation-delay` po 120 ms. Odstrani stari `splash-slide` keyframe.
 
-Ne spreminjam ničesar drugega.
+### 4. Odstranitev "Igra ŠT. N" napisa
+`src/components/GameCard.tsx` — v eyebrow vrstici odstrani "Igra ŠT. {index}". Prikaži eyebrow samo kadar je stanje `done` (»Rešeno«) ali `inProg` (»V teku«); sicer ničesar. `index` in `hideMeta` prop-a ostaneta v tipu za združljivost s klicalcem.
+
+### Tehnično
+- Sprememba je izključno v `GameCard.tsx`, `SplashScreen.tsx` in mastheadu `routes/index.tsx`.
+- Brez sprememb na drugih ekranih ali v igralni logiki.
