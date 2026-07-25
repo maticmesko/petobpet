@@ -1,101 +1,107 @@
-## 1) Družbe — vidnost današnjih rezultatov
+# Premium polish: sticky CTA, unified buttons, kopija, po igrah
 
-Podatki obstajajo (9 zapisov za 25. 7.), a se ne prikažejo. Popravki:
+Velik, a strukturiran sklop popravkov. Razdeljeno v 6 delov po prioriteti — prvi trije rešijo največje težave (skriti gumbi v Safariju, kaos gumbov, slovnica).
 
-- `getGroupDashboard` uporablja `profiles!inner(...)` — člani brez `profiles` vrstice izpadejo. Zamenjam z `profiles(...)` (left join), fallback ime "Igralec".
-- Prikaz danes razdelim v dva bloka:
-  1. **Skupno danes** — vrstica na igralca s skupno vsoto točk in skupnim časom (`duration_ms + penalty_ms`), razvrščeno po točkah.
-  2. **Po igrah** — za vsako od 5 dnevnih iger (Povezave, Časovnica, Vijuga, Planinka, Odmev) mini razpredelnica: igralec → točke + čas.
-- Odstranim opombo "Rezultatov drugih ne vidiš, dokler danes ne odigraš vseh svojih ugank." (RLS to že dovoli).
-- Brez migracij.
+## 1. Sticky spodnja akcijska vrstica (največja prioriteta)
 
-## 2) Prijava z e-pošto — enkratna koda (OTP)
+Trenutno so »Potrdi razporeditev« (Časovnica), »Počisti« (Vijuga) in »Korak nazaj/Ponastavi« (Planinka) pod Safarijevo spodnjo vrstico.
 
-Namesto gesla: uporabnik vpiše e-pošto, prejme 6-mestno kodo, jo vpiše.
+- Nova komponenta `src/components/GameActionBar.tsx`: `position: sticky; bottom: 0` z `env(safe-area-inset-bottom)` paddingom in belim/gradientnim fadom navzgor, da vsebina za njim ne moti.
+- Uporabi jo v `CasovnicaGame`, `VijugaGame`, `PlaninkaGame`, `PovezaveGame`, `OdmevGame`, `FluxGame`. Primarni CTA vedno v tej vrstici.
+- `GameShell` doda `pb-[env(safe-area-inset-bottom)]` in dovolj `pb-` prostora, da sticky vrstica nikoli ne prekrije zadnjega elementa vsebine.
+- Testirano na iPhone SE (375), iPhone 14 (390), Android (360) prek Playwright viewport check.
 
-- `supabase--configure_auth`: auto-confirm izklopljen, tako da prva prijava tudi registrira.
-- V `src/routes/prijava.tsx` preklop **Google | E-pošta**. E-poštni tok:
-  1. Vnos e-pošte → `supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })`.
-  2. Vnos 6-mestne kode → `supabase.auth.verifyOtp({ email, token, type: "email" })`; obstoječi `onAuthStateChange` naredi redirect na `next`.
-- Gumb "Pošlji novo kodo" z 60 s cooldown.
-- Brez `/reset-password` — geslo se ne uporablja.
-- Preverim, da obstoječi trigger za `profiles` pokrije tudi OTP signup; če ne, ga dopolnim.
+## 2. Enoten sistem gumbov
 
-## 3) Splash / loading buffer
+`src/components/ui/GameButton.tsx` razširim v edino komponento za vse gumbe v aplikaciji, s tremi variantami:
 
-Nova `src/components/SplashScreen.tsx`: full-screen overlay na `bg-background` z logotipom "Top5ob5" (ista tipografija kot masthead) + tanek indikator. V `src/routes/__root.tsx` `useState`, ki po **2000 ms** odklopi overlay ob vsakem mountu. Reduced-motion varianta brez animacij.
+- `primary` — polna barva igre ali `--foreground`, bela pisava, radij 12px, višina 56px (mobile) / 64px (md+).
+- `secondary` — bela podlaga, črn 1.5px rob, črn tekst, ista višina in radij.
+- `text` — brez okvirja, puščica » desno, brez podčrtaja privzeto.
 
-## 4) Naslovnica — kompaktnejša glava + dinamični blok + CTA po stanju
+Disabled: `opacity: 0.55` + `bg-muted` + `text-foreground/70` — vedno berljivo, nikoli skoraj nevidno. Odstranim mešane sloge (podčrtan »Prijavi se«, vijolični Odmev CTA, siva »Počisti«).
 
-Glava:
+Zamenjava v: `prijava.tsx`, `OdmevGame`, `VijugaGame` (Počisti = secondary), `PovezaveGame` (Premešaj = secondary, Potrdi = primary), `PlaninkaGame` (Korak nazaj / Ponastavi = secondary), naslovnica CTA-ji.
 
-```
-SOBOTA, 25. JULIJA                       Moje družbe
-──────────────────────────────────────────
-              Top5 ob 5
-DNEVNA IZDAJA №4 · Danes pripravil: Ime
-──────────────────────────────────────────
-        [ dinamični status blok ]
-──────────────────────────────────────────
-Današnje uganke                    5 iger
-1  Povezave                       IGRAJ →
-```
+## 3. Kopija, slovnica, tipografija
 
-Konkretno:
+Globalna zamenjava skozi codebase:
 
-- Masthead skrčen na `py-3`; ena kompaktna meta vrstica `DNEVNA IZDAJA №{n} · Danes pripravil: {ime}`.
-- Countdown pomaknjen nižje z manjšimi vertikalnimi razmiki.
-- Dinamični status blok nad odštevalnikom:
-  - **Rešenih < 5**: menjava vsakih 5 s med **"Nova izdaja čez:"** ↔ **"Današnja uganka na voljo še:"** (isti odštevalnik do 05:00).
-  - **Rešenih = 5**: zaključni blok namesto odštevalnika:
-    ```
-    5/5 REŠENO · SKUPNI ČAS 4:32
-    🔥 6 DNI ZAPORED           (če obstaja niz)
-    [ DELI REZULTAT ]
-    Nova izdaja čez (odštevalnik)
-    ```
-    Deljenje prek `navigator.share` (fallback clipboard).
-- **CTA po stanju** v `GameCard`:
-  - nerešena → `IGRAJ →`
-  - začeta → `NADALJUJ →`
-  - rešena / predana → `REZULTAT →`
+- `N°4` → `ŠT. 4`; `N°1` → `ŠT. 1` (`index.tsx`, `GameShell.tsx`).
+- `0.1S` → `0,1 s`; »Predvajaj 0.1s odlomek« → »Predvajaj 0,1-sekundni odlomek« (`OdmevGame`).
+- Slovnica množin za rešitve: helper `pluralizeSolutions(n)` → 1 rešitev / 2 rešitvi / 3–4 rešitve / 5+ rešitev.
+- **Skrij števec pod pragom 25**: pod imenom igre kratek opis igre namesto »N rešitev«. Slovarček v `game-config.ts` (`tagline` že obstaja — dodam novo polje `shortHow`):
+  - Povezave: »Razvrsti 16 pojmov v štiri skupine.«
+  - Časovnica: »Postavi pet dogodkov v pravi vrstni red.«
+  - Vijuga: »Poišči besede v mreži črk.«
+  - Odmev: »Prepoznaj skladbo po kratkem odlomku.«
+  - Planinka: »Poveži koče z neprekinjeno potjo.«
+  - Preklop: »Ugasni vse luči.«
+- Masthead razbijem v dve vrstici: `DNEVNA IZDAJA · ŠT. 4` / `Danes pripravil Matic M.` (serifno, ne verzalke).
+- Vse `tabular-nums` na časovnih/številčnih izpisih (timer, odštevalnik, števci).
 
-## 5) Responzivnost za tablice in računalnike — večje za starejše
+## 4. Igralni okvir (GameShell)
 
-Ohranim mobile-first postavitev in vsebino; na širših zaslonih **povečam velikosti**, ne dodajam stolpcev. Pravilo: pri `md:` (≥768 px) skočimo v "confort" velikost, pri `lg:` (≥1024 px) v "senior" velikost. Vsebina ostane centrirana, ker je linearni bralni tok najbolj prijazen starejšim uporabnikom.
+- »NAMIG« ni več stalno podčrtan; podčrta se le, ko je aktivno prikazan namig, sicer navaden text-gumb s puščico.
+- »RAZKRIJ« → potrditveni dialog: »S tem bo igra označena kot predana. Želiš razkriti rešitev?« (`AlertDialog` iz shadcn).
+- V rezultatu ločim: `solved && !gaveUp` vs `gaveUp` — »predana« ni enako kot »rešena«: `ResultModal` že to loči, poskrbim, da tudi statistika/deljenje razlikuje.
+- Tanka enotna ločnica: `--hairline: 1px solid var(--border)`; preverim vse `border-t/border-b` da uporabljajo isto barvo/debelino.
 
-Konkretni ukrepi (uporabljeni skozi vse strani in igre):
+## 5. Po igrah
 
-- **Širina vsebnika**: obstoječ `max-w-md` v `src/routes/index.tsx`, `src/routes/igra.$game.tsx`, `src/routes/_authenticated/druzbe.$id.tsx`, `src/routes/prijava.tsx`, `src/components/GameShell.tsx` zamenjam z `max-w-md md:max-w-2xl lg:max-w-3xl`, `px-5 md:px-8`.
-- **Osnovna tipografija**: v `src/styles.css` nastavim `html { font-size: 16px }` z `md:` (18px) in `lg:` (20px) prek media query-ja — vse `rem` mere se skalirajo enotno.
-- **Igre — celice/kartice**:
-  - Povezave: mreža 4×N s celicami `h-16 md:h-20 lg:h-24`, besedilo `text-base md:text-lg lg:text-xl`.
-  - Časovnica: kartice `p-4 md:p-6`, `text-lg md:text-xl lg:text-2xl`.
-  - Vijuga: črke mreža `text-xl md:text-2xl lg:text-3xl`, tap target ≥ 48 px.
-  - Planinka: SVG viewBox nespremenjen, kontejner `max-w-xs md:max-w-md lg:max-w-lg` (SVG se sam skalira).
-  - Odmev: input `text-base md:text-lg`, gumbi `h-14 md:h-16`.
-  - Preklop (FLUX): mreža celic `h-14 md:h-16 lg:h-20`.
-- **`GameButton`**: dopolnim variante — `h-14 md:h-16 lg:h-18`, `text-[18px] md:text-xl lg:text-2xl`, ohranim polmer 16 px. Tap target ostane ≥ 48 px na mobitelu, ≥ 56 px na tablici.
-- **`GameShell` header grid** (fiksni 3-stolpčni raster): višja utility vrstica na `md:` (naslov igre `text-2xl md:text-3xl lg:text-4xl`), časovnik `text-lg md:text-xl`.
-- **Naslovnica**: `Top5ob5` masthead `text-5xl md:text-7xl lg:text-8xl`; `GameCard` naslovi iger `text-2xl md:text-3xl lg:text-4xl`, ikona iger `size={44}` → `size={56}` na `md:` in `size={72}` na `lg:` (prop postane responziven prek dveh instanc — mobilna skrita `md:hidden`, večja `hidden md:block`).
-- **ResultModal / GameExplainer**: povečana besedila (`text-base md:text-lg lg:text-xl`), večja glavna ikona.
-- **Družbe dashboard**: imena in točke `text-lg md:text-xl`, sekcijski naslovi `text-xl md:text-2xl`.
-- **Admin panel**: **ostane nespremenjen** — namenjen je uredniku, ne končnim uporabnikom.
-- **Skalirano razporejanje**: povsod uporabljam `grid-cols-[minmax(0,1fr)_auto]` + `min-w-0` / `shrink-0` / `truncate` (kot v `responsive-layout-patterns`), da se glave in vrstice s podaljšanim besedilom pri večjih pisavah ne prelomijo.
-- Kontrast in fokus: v `src/styles.css` `:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px }` (bolj vidno starejšim uporabnikom).
+**Povezave**
+- Izbrano stanje: debel črn rob + rahel scale, ne le barvna sprememba.
+- Nad Potrdi: »Izbrane 3 od 4« (dinamično).
+- Napačen poskus: 250ms shake + subtle red flash, brez zvoka.
+- Disabled Potrdi: uporabi enoten disabled slog (točka 2).
+- Rešene skupine v natanko `--game color`, brez dodatnih barv.
+- Celice: radij 8px (že v CSS var `--r-cell`), preverim da je dosledno.
 
-## Datoteke
+**Časovnica**
+- Odstranim puščice ▲/▼, dodam vidno drag handle (dve pikčasti liniji) na desni, tap-tarča 44×44.
+- Kartice ~15 % nižje (`p-2.5` namesto `p-3`, `text-[13px]` ostane).
+- Potrdi v sticky action baru.
 
-- `src/lib/druzbe.functions.ts` — `profiles!inner` → `profiles`; agregat totalTime + per-game breakdown.
-- `src/routes/_authenticated/druzbe.$id.tsx` — "Skupno" + "Po igrah" prikaz; odstrani opombo; večje tipografije.
-- `src/routes/prijava.tsx` — Google/E-pošta preklop, OTP dvokoračni obrazec; večje inputi in gumbi.
-- `src/components/SplashScreen.tsx` — nova komponenta.
-- `src/routes/__root.tsx` — 2 s splash mount.
-- `src/routes/index.tsx` — kompaktna glava, dinamični blok, zaključni blok, responzivne velikosti.
-- `src/components/GameCard.tsx` — CTA po stanju, večje pisave in ikone od `md:`.
-- `src/components/GameShell.tsx` — večji header od `md:`, širši kontejner.
-- `src/components/ui/GameButton.tsx` — večje višine in besedilo od `md:`.
-- `src/components/ResultModal.tsx`, `src/components/GameExplainer.tsx` — responzivna tipografija.
-- `src/games/*.tsx` — večje celice/kartice/besedila od `md:`.
-- `src/styles.css` — root font-size media queries, `:focus-visible`.
-- `supabase--configure_auth` — email OTP omogočen.
+**Vijuga**
+- Debelejša sled izbranih črk (thick stroke lin. gradient med središči celic).
+- Shake 200ms ob neveljavni potezi.
+- Seznam iskanih besed: prikaz dolžin kot pikčasti podčrtaji (5 pik = 5 črk), ob najdbi barvno + prečrtano in premik na dno kot »najdene«.
+- »Počisti« kompakten sekundarni gumb v sticky baru.
+
+**Odmev**
+- Avdio kartica nižja (`py-6` → `py-4`).
+- Prava valovna oblika: majhen `<canvas>` z `AnalyserNode` iz obstoječega `HTMLAudioElement`, ali statična generirana valovna sled (deterministična po `preview_url`), če analyser ne deluje na iOS Safari.
+- Play gumb: ikona ▶ z manjšo krožno površino (56px), primarni slog v barvi igre.
+- Poskusi: pika-indikator `● ● ○ ○ ○ ○` z jasnim trenutnim (obarvana), porabljenimi (siva) in prihodnjimi (obroba).
+- Vnos naslova/izvajalca s predlogi: v `OdmevGame` uporabim `<datalist>` polnjen iz iTunes search rezultatov (že klicem API v tem componentu; dodam second-tier suggest).
+- »Naslednji« → »PRESKOČI POSKUS →«.
+
+**Planinka**
+- Debelejša črta izrisane poti; zadnje polje s pulse-ring markerjem.
+- Nedovoljena poteza: kratek shake + toast »Ni sosednje polje« oz. »Že obiskano«.
+- »Korak nazaj« in »Ponastavi« vedno vidna v sticky baru (secondary), z berljivim disabled stanjem.
+- Progress bar v barvi igre (zelena), da je v skladu s pravilom »ena barva na igro«.
+
+## 6. Naslovnica in footer
+
+- Nad odštevalnikom cross-fade med »Nova izdaja čez« / »Današnja uganka na voljo še« (250ms opacity, brez layout shift), ne trd cut. Menjava vsakih 5s ostane.
+- Nov `src/components/EditorialFooter.tsx` z linki: `O Top5ob5 · Kako igrati · Pišite nam · Zasebnost · Pogoji`. Ustvarim tudi 5 statičnih route stubov (`/o-nas`, `/kako-igrati`, `/kontakt`, `/zasebnost`, `/pogoji`) s placeholder vsebino, da linki ne vodijo v 404.
+- Footer se pojavi na `/` in `/igra/$game` pod glavno vsebino.
+
+## Tehnične podrobnosti
+
+- Safe-area: v `styles.css` dodam util `.pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }` in ga uporabim v action baru.
+- Sticky bar wrapper: `sticky bottom-0 z-40 bg-background/95 backdrop-blur border-t border-border pt-3 pb-safe`.
+- Novih migracij ni. Vse spremembe frontend + kopija.
+- Verifikacija: Playwright headless na 375×667, 390×844, 360×800; screenshot vsake igre in naslovnice s sticky barom vidnim, disabled gumbi berljivi.
+
+## Kaj NI v tem planu (za kasneje)
+
+Zavestno izpuščam iz tega sklopa, da ostane obvladljivo:
+- PWA / Add to Home Screen
+- Offline način in error stanja za zvok/omrežje
+- Zaključni »NASLEDNJA IGRA →« ekran po vsaki igri (delno že v ResultModal — full flow rework ločeno)
+- Server-side analitika začni/dokončaj
+- Preverba, da release ob 5.00 uporablja izključno server čas
+
+Če želiš, katerokoli od teh vključim, ali ločim v naslednji plan.
