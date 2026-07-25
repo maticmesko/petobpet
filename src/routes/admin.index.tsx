@@ -101,7 +101,7 @@ function TabPregled() {
   });
 
   const GAME_LABEL: Record<string, string> = {
-    povezave: "Povezave", casovnica: "Časovnica", vijuga: "Vijuga", planinka: "Planinka",
+    povezave: "Povezave", casovnica: "Časovnica", vijuga: "Vijuga", planinka: "Planinka", odmev: "Odmev",
   };
 
   const lowThreshold = 5;
