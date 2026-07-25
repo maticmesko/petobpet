@@ -10,6 +10,7 @@ import { CasovnicaGame } from "@/games/CasovnicaGame";
 import { VijugaGame } from "@/games/VijugaGame";
 import { FluxGame } from "@/games/FluxGame";
 import { PlaninkaGame } from "@/games/PlaninkaGame";
+import { OdmevGame } from "@/games/OdmevGame";
 import type { ResultInfo } from "@/components/ResultModal";
 
 export const Route = createFileRoute("/admin/preview/$game")({
