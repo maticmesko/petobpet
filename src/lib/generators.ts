@@ -58,13 +58,30 @@ const PEAKS = [
   "Kanin", "Ojstrica", "Peca", "Raduha", "Snežnik",
 ];
 
-export function generatePlaninka(dateStr: string, N = 7, checkpoints = 5): {
+/** Map admin difficulty (1..5) to grid size N and checkpoint count. */
+const DIFFICULTY_TABLE: Record<number, { N: number; checkpoints: number }> = {
+  1: { N: 5, checkpoints: 4 },
+  2: { N: 6, checkpoints: 4 },
+  3: { N: 7, checkpoints: 5 },
+  4: { N: 8, checkpoints: 6 },
+  5: { N: 9, checkpoints: 7 },
+};
+
+export function generatePlaninka(
+  dateStr: string,
+  opts?: { peak?: string; difficulty?: number; N?: number; checkpoints?: number },
+): {
   size: number;
   points: { r: number; c: number; n: number }[];
   solution: [number, number][];
   peak_name: string;
 } {
-  const rand = mulberry32(hashSeed("planinka:" + dateStr));
+  const diff = opts?.difficulty && DIFFICULTY_TABLE[opts.difficulty]
+    ? DIFFICULTY_TABLE[opts.difficulty]
+    : DIFFICULTY_TABLE[3];
+  const N = opts?.N ?? diff.N;
+  const checkpoints = opts?.checkpoints ?? diff.checkpoints;
+  const rand = mulberry32(hashSeed("planinka:" + dateStr + ":" + N + ":" + checkpoints));
   const SIZE = N * N;
 
   // snake path
