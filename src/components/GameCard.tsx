@@ -36,8 +36,13 @@ export function GameCard({
     <Link
       to="/igra/$game"
       params={{ game: game.key }}
-      className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 md:gap-5 py-4 md:py-5 active:opacity-70 transition-opacity"
+      className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 md:gap-5 py-4 md:py-5 active:opacity-70 transition-opacity"
     >
+      <span
+        aria-hidden
+        className="self-stretch rounded-sm"
+        style={{ backgroundColor: `var(--${game.color})` }}
+      />
       <GameIcon game={game.key} size={44} className="text-foreground shrink-0 md:hidden" />
       <GameIcon game={game.key} size={60} className="text-foreground shrink-0 hidden md:block lg:hidden" />
       <GameIcon game={game.key} size={72} className="text-foreground shrink-0 hidden lg:block" />

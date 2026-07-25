@@ -7,6 +7,7 @@ import { getPuzzleDate, formatDateSlovenianGenitiveUpper, puzzleNumber, formatCo
 import { dailyGames, bonusGames, DAILY_GAME_KEYS } from "@/lib/game-config";
 import { GameCard } from "@/components/GameCard";
 import { EditorialFooter } from "@/components/EditorialFooter";
+import { BrandBars } from "@/components/BrandBars";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
@@ -110,7 +111,10 @@ function HomePage() {
           <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[0.9]">
             Top5<span className="italic font-normal">ob</span>5
           </h1>
-          <p className="mt-1.5 eyebrow text-muted-foreground">
+          <div className="mt-2 flex justify-center">
+            <BrandBars variant="static" size="md" />
+          </div>
+          <p className="mt-2 eyebrow text-muted-foreground">
             Dnevna izdaja · ŠT. {puzzleNumber(date)}
           </p>
           {editorName && (
@@ -121,9 +125,16 @@ function HomePage() {
         </header>
 
         {/* Section header */}
-        <div className="mt-4 md:mt-5 flex items-baseline justify-between border-b border-foreground pb-2">
+        <div className="mt-4 md:mt-5 flex items-center justify-between border-b border-foreground pb-2">
           <h2 className="eyebrow">Današnje uganke</h2>
-          <span className="eyebrow text-muted-foreground tabular">{solvedDaily}/5</span>
+          <div className="flex items-center gap-3">
+            <BrandBars
+              variant="progress"
+              size="sm"
+              solved={DAILY_GAME_KEYS.filter((k) => plays.get(k)?.solved)}
+            />
+            <span className="eyebrow text-muted-foreground tabular">{solvedDaily}/5</span>
+          </div>
         </div>
 
         <section className="divide-y divide-border">

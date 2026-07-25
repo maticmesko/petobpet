@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BrandBars } from "@/components/BrandBars";
 
 /**
  * Full-screen splash shown for a maximum of 2s on every mount.
@@ -23,11 +24,12 @@ export function SplashScreen() {
         fading ? "opacity-0" : "opacity-100"
       }`}
     >
-      <div className="flex flex-col items-center gap-6">
+      <div className="flex flex-col items-center gap-5">
         <h1 className="font-serif text-6xl md:text-8xl lg:text-9xl font-black tracking-tight leading-[0.95]">
           Top5<span className="italic font-normal">ob</span>5
         </h1>
-        <div className="h-[3px] w-16 md:w-24 overflow-hidden bg-muted rounded-full">
+        <BrandBars variant="static" size="lg" />
+        <div className="h-[3px] w-16 md:w-24 overflow-hidden bg-muted rounded-full mt-2">
           <div className="h-full w-1/3 bg-foreground animate-[splash-slide_1.6s_ease-in-out_infinite]" />
         </div>
       </div>
@@ -35,3 +37,4 @@ export function SplashScreen() {
     </div>
   );
 }
+

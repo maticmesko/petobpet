@@ -1,107 +1,92 @@
-# Premium polish: sticky CTA, unified buttons, kopija, po igrah
+# Peterček barv kot vodilo znamke Top5ob5
 
-Velik, a strukturiran sklop popravkov. Razdeljeno v 6 delov po prioriteti — prvi trije rešijo največje težave (skriti gumbi v Safariju, kaos gumbov, slovnica).
+**Glavno pravilo:** vseh pet barv skupaj = Top5ob5. Ena barva = ena igra. Nikoli mešano.
 
-## 1. Sticky spodnja akcijska vrstica (največja prioriteta)
+| Igra | Barva | Hex | Motiv ikone |
+|---|---|---|---|
+| Povezave | vijolična | `#7C3AED` | štiri povezane točke |
+| Časovnica | oranžna | `#EA6B1F` | časovna os / koledar z uro |
+| Vijuga | rožnata | `#EC4899` | zavita pot |
+| Odmev | **turkizna** | `#0EA5B7` | zvočni val |
+| Planinka | zelena | `#15803D` | gora / vzpon |
 
-Trenutno so »Potrdi razporeditev« (Časovnica), »Počisti« (Vijuga) in »Korak nazaj/Ponastavi« (Planinka) pod Safarijevo spodnjo vrstico.
+Preklop (bonus) dobi nevtralno grafitno akcentno barvo (`#334155`), tako da peterček ostaja rezerviran za pet dnevnih iger. Vrstni red barv (vijolična · oranžna · rožnata · turkizna · zelena) je fiksen povsod.
 
-- Nova komponenta `src/components/GameActionBar.tsx`: `position: sticky; bottom: 0` z `env(safe-area-inset-bottom)` paddingom in belim/gradientnim fadom navzgor, da vsebina za njim ne moti.
-- Uporabi jo v `CasovnicaGame`, `VijugaGame`, `PlaninkaGame`, `PovezaveGame`, `OdmevGame`, `FluxGame`. Primarni CTA vedno v tej vrstici.
-- `GameShell` doda `pb-[env(safe-area-inset-bottom)]` in dovolj `pb-` prostora, da sticky vrstica nikoli ne prekrije zadnjega elementa vsebine.
-- Testirano na iPhone SE (375), iPhone 14 (390), Android (360) prek Playwright viewport check.
+## 1. Popravi barve v tokenih
 
-## 2. Enoten sistem gumbov
+V `src/styles.css`:
+- `--odmev` → turkizna (`#0EA5B7`), `--odmev-soft` → `#DFF4F6` (zamenja obstoječo globoko vijolično, ki se tepe s Povezavami).
+- `--povezave` → čistejša vijolična `#7C3AED`, `--povezave-soft` → `#EDE4FE`.
+- `--vijuga` → `#EC4899`, `--vijuga-soft` → `#FCE7F1`.
+- `--flux` → nevtralen grafit `#334155`, `--flux-soft` → `#E5E9EF` (odvzame turkizno iz Preklopa).
+- Časovnica in Planinka ostaneta.
 
-`src/components/ui/GameButton.tsx` razširim v edino komponento za vse gumbe v aplikaciji, s tremi variantami:
+Nobene komponente ne beremo direktno hex vrednosti — vse berejo `var(--<igra>)`, zato spremembe stečejo skozi celotno aplikacijo brez ročnih posegov.
 
-- `primary` — polna barva igre ali `--foreground`, bela pisava, radij 12px, višina 56px (mobile) / 64px (md+).
-- `secondary` — bela podlaga, črn 1.5px rob, črn tekst, ista višina in radij.
-- `text` — brez okvirja, puščica » desno, brez podčrtaja privzeto.
+## 2. Nova komponenta `BrandBars`
 
-Disabled: `opacity: 0.55` + `bg-muted` + `text-foreground/70` — vedno berljivo, nikoli skoraj nevidno. Odstranim mešane sloge (podčrtan »Prijavi se«, vijolični Odmev CTA, siva »Počisti«).
+`src/components/BrandBars.tsx` z eno prop `variant`:
 
-Zamenjava v: `prijava.tsx`, `OdmevGame`, `VijugaGame` (Počisti = secondary), `PovezaveGame` (Premešaj = secondary, Potrdi = primary), `PlaninkaGame` (Korak nazaj / Ponastavi = secondary), naslovnica CTA-ji.
+- **`static`** — pet enako obarvanih črt v fiksnem vrstnem redu. Uporabljamo pod logotipom (splash, masthead, footer, share slika).
+- **`progress`** — vsaka črta predstavlja eno igro; nerešena je svetlosiva (`--muted`), rešena zasveti v svoji barvi. Uporabljamo kot funkcionalni števec „Današnje uganke N/5".
+- **`single`** — ena barva izpostavljena, ostale svetlosive. Uporabljamo v glavi posamezne igre.
 
-## 3. Kopija, slovnica, tipografija
+Geometrija: 20 × 3 px na črto, 8 px razmik, zaobljeni robovi 2 px — enako razmerje kot v logotipu.
 
-Globalna zamenjava skozi codebase:
+## 3. Kje se peterček pojavi
 
-- `N°4` → `ŠT. 4`; `N°1` → `ŠT. 1` (`index.tsx`, `GameShell.tsx`).
-- `0.1S` → `0,1 s`; »Predvajaj 0.1s odlomek« → »Predvajaj 0,1-sekundni odlomek« (`OdmevGame`).
-- Slovnica množin za rešitve: helper `pluralizeSolutions(n)` → 1 rešitev / 2 rešitvi / 3–4 rešitve / 5+ rešitev.
-- **Skrij števec pod pragom 25**: pod imenom igre kratek opis igre namesto »N rešitev«. Slovarček v `game-config.ts` (`tagline` že obstaja — dodam novo polje `shortHow`):
-  - Povezave: »Razvrsti 16 pojmov v štiri skupine.«
-  - Časovnica: »Postavi pet dogodkov v pravi vrstni red.«
-  - Vijuga: »Poišči besede v mreži črk.«
-  - Odmev: »Prepoznaj skladbo po kratkem odlomku.«
-  - Planinka: »Poveži koče z neprekinjeno potjo.«
-  - Preklop: »Ugasni vse luči.«
-- Masthead razbijem v dve vrstici: `DNEVNA IZDAJA · ŠT. 4` / `Danes pripravil Matic M.` (serifno, ne verzalke).
-- Vse `tabular-nums` na časovnih/številčnih izpisih (timer, odštevalnik, števci).
+- **Splash** (`SplashScreen.tsx`): dodamo `static` peterček pod besedni logo.
+- **Naslovnica** (`routes/index.tsx`): masthead postane
+  ```
+  Top5ob5
+  ▬ ▬ ▬ ▬ ▬       ← static peterček
+  DNEVNA IZDAJA · ŠT. 4
+  Danes pripravil Matic M.
+  ```
+  Nad seznamom „Današnje uganke N/5" pa **`progress`** peterček (funkcionalni števec — nadomesti trenutno prazno vrstico pod odštevalnikom kot vizualni napredek).
+- **GameShell**: pod trenutno oznako igre dodamo `single` peterček. Ime igre v glavi tudi obarvano v barvi igre (že delno je).
+- **GameCard**: leva rob kartice postane 3 px trak v barvi igre — nadomesti trenutno ikonco okvir.
+- **ResultModal (5/5 zaključek)**: `static` peterček nad „Deli rezultat"; deljeno besedilo (canvas / share text) dobi enako peterček signature.
+- **EditorialFooter**: `static` peterček tik nad vrstico povezav — subtilno sidro znamke.
+- **Družbe dashboard**: naslovi posameznih iger dobijo `single` peterček ob imenu.
 
-## 4. Igralni okvir (GameShell)
+## 4. Nove ikonice — enotna družina
 
-- »NAMIG« ni več stalno podčrtan; podčrta se le, ko je aktivno prikazan namig, sicer navaden text-gumb s puščico.
-- »RAZKRIJ« → potrditveni dialog: »S tem bo igra označena kot predana. Želiš razkriti rešitev?« (`AlertDialog` iz shadcn).
-- V rezultatu ločim: `solved && !gaveUp` vs `gaveUp` — »predana« ni enako kot »rešena«: `ResultModal` že to loči, poskrbim, da tudi statistika/deljenje razlikuje.
-- Tanka enotna ločnica: `--hairline: 1px solid var(--border)`; preverim vse `border-t/border-b` da uporabljajo isto barvo/debelino.
+Trenutne ikonice imajo pravilne motive, a delujejo nekoliko različno debelo. Prenova (`GameIcon.tsx`):
 
-## 5. Po igrah
+Skupna pravila za vseh šest ikon:
+- viewBox 44×44, zunanji zaobljen kvadrat `rx=10`, `stroke-width=2.5`, brez gradientov, brez senc.
+- osnovna risba v `currentColor` (črna), **en sam poudarek** v `var(--<igra>)`.
+- oblike dovolj drzne, da so čitljive pri 40–50 px (poenostavimo detajle).
 
-**Povezave**
-- Izbrano stanje: debel črn rob + rahel scale, ne le barvna sprememba.
-- Nad Potrdi: »Izbrane 3 od 4« (dinamično).
-- Napačen poskus: 250ms shake + subtle red flash, brez zvoka.
-- Disabled Potrdi: uporabi enoten disabled slog (točka 2).
-- Rešene skupine v natanko `--game color`, brez dodatnih barv.
-- Celice: radij 8px (že v CSS var `--r-cell`), preverim da je dosledno.
+Motivi:
 
-**Časovnica**
-- Odstranim puščice ▲/▼, dodam vidno drag handle (dve pikčasti liniji) na desni, tap-tarča 44×44.
-- Kartice ~15 % nižje (`p-2.5` namesto `p-3`, `text-[13px]` ostane).
-- Potrdi v sticky action baru.
+- **Povezave** — štirje kvadratki povezani s tankimi črtami; en kvadratek in ena povezovalna črta v vijolični (poenostavljeno „štiri povezane točke").
+- **Časovnica** — vodoravna os s petimi točkami (namesto trenutnega koledarja z uro). Ena točka v oranžni. Bolj berljivo v majhni velikosti.
+- **Vijuga** — ista valovita črta, ampak z enakomerno debelino (odstrani obstoječi tanki obrobni kontrast); poudarek: cela črta rožnata.
+- **Odmev** — pet enako širokih vertikalnih palic zvočnega vala (sredinske turkizne, robne črne). Poenoti debelino s Povezavami/Časovnico.
+- **Planinka** — gora + pot: obris gore črn, pot v zeleni. Odstrani majhno piko na vrhu (v malih velikostih izgine).
+- **Preklop** — šestkotna celica z manjšo notranjo celico. Poudarek v grafitni (`--flux`), brez svetlo turkizne podlage (odstranimo `flux-soft` ozadje, da barva ne trka z Odmevom).
 
-**Vijuga**
-- Debelejša sled izbranih črk (thick stroke lin. gradient med središči celic).
-- Shake 200ms ob neveljavni potezi.
-- Seznam iskanih besed: prikaz dolžin kot pikčasti podčrtaji (5 pik = 5 črk), ob najdbi barvno + prečrtano in premik na dno kot »najdene«.
-- »Počisti« kompakten sekundarni gumb v sticky baru.
+Ikonice ostanejo iste komponente, prepiše se le SVG vsebina posamezne veje `switch (game)`.
 
-**Odmev**
-- Avdio kartica nižja (`py-6` → `py-4`).
-- Prava valovna oblika: majhen `<canvas>` z `AnalyserNode` iz obstoječega `HTMLAudioElement`, ali statična generirana valovna sled (deterministična po `preview_url`), če analyser ne deluje na iOS Safari.
-- Play gumb: ikona ▶ z manjšo krožno površino (56px), primarni slog v barvi igre.
-- Poskusi: pika-indikator `● ● ○ ○ ○ ○` z jasnim trenutnim (obarvana), porabljenimi (siva) in prihodnjimi (obroba).
-- Vnos naslova/izvajalca s predlogi: v `OdmevGame` uporabim `<datalist>` polnjen iz iTunes search rezultatov (že klicem API v tem componentu; dodam second-tier suggest).
-- »Naslednji« → »PRESKOČI POSKUS →«.
+## 5. Kaj se NE spreminja
 
-**Planinka**
-- Debelejša črta izrisane poti; zadnje polje s pulse-ring markerjem.
-- Nedovoljena poteza: kratek shake + toast »Ni sosednje polje« oz. »Že obiskano«.
-- »Korak nazaj« in »Ponastavi« vedno vidna v sticky baru (secondary), z berljivim disabled stanjem.
-- Progress bar v barvi igre (zelena), da je v skladu s pravilom »ena barva na igro«.
+- Tipografija (Source Serif 4 + Libre Franklin), črno-beli okvir, uredniški ton.
+- Layout naslovnice, GameShell, Družbe — dodamo le `BrandBars`.
+- Igralne mehanike, hint sistem, admin panel.
 
-## 6. Naslovnica in footer
+## Seznam sprememb (za razvijalca)
 
-- Nad odštevalnikom cross-fade med »Nova izdaja čez« / »Današnja uganka na voljo še« (250ms opacity, brez layout shift), ne trd cut. Menjava vsakih 5s ostane.
-- Nov `src/components/EditorialFooter.tsx` z linki: `O Top5ob5 · Kako igrati · Pišite nam · Zasebnost · Pogoji`. Ustvarim tudi 5 statičnih route stubov (`/o-nas`, `/kako-igrati`, `/kontakt`, `/zasebnost`, `/pogoji`) s placeholder vsebino, da linki ne vodijo v 404.
-- Footer se pojavi na `/` in `/igra/$game` pod glavno vsebino.
+1. `src/styles.css` — posodobiti `--povezave`, `--vijuga`, `--odmev`, `--flux` in njihove `-soft` variante.
+2. `src/components/BrandBars.tsx` — nova komponenta z `variant` „static | progress | single".
+3. `src/components/icons/GameIcon.tsx` — poenotenje ikonic po zgornjih pravilih.
+4. `src/components/SplashScreen.tsx` — vključitev `<BrandBars variant="static" />`.
+5. `src/routes/index.tsx` — masthead + `<BrandBars variant="progress" solved={…} />` nad odštevalnikom.
+6. `src/components/GameShell.tsx` — `<BrandBars variant="single" game={game.key} />` v glavi.
+7. `src/components/GameCard.tsx` — levi barvni trak v barvi igre.
+8. `src/components/ResultModal.tsx` — peterček v 5/5 bloku + share slika.
+9. `src/components/EditorialFooter.tsx` — peterček nad povezavami.
+10. `src/routes/_authenticated/druzbe.$id.tsx` — peterček ob naslovih iger.
 
-## Tehnične podrobnosti
-
-- Safe-area: v `styles.css` dodam util `.pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }` in ga uporabim v action baru.
-- Sticky bar wrapper: `sticky bottom-0 z-40 bg-background/95 backdrop-blur border-t border-border pt-3 pb-safe`.
-- Novih migracij ni. Vse spremembe frontend + kopija.
-- Verifikacija: Playwright headless na 375×667, 390×844, 360×800; screenshot vsake igre in naslovnice s sticky barom vidnim, disabled gumbi berljivi.
-
-## Kaj NI v tem planu (za kasneje)
-
-Zavestno izpuščam iz tega sklopa, da ostane obvladljivo:
-- PWA / Add to Home Screen
-- Offline način in error stanja za zvok/omrežje
-- Zaključni »NASLEDNJA IGRA →« ekran po vsaki igri (delno že v ResultModal — full flow rework ločeno)
-- Server-side analitika začni/dokončaj
-- Preverba, da release ob 5.00 uporablja izključno server čas
-
-Če želiš, katerokoli od teh vključim, ali ločim v naslednji plan.
+Rezultat: kjer koli je uporabnik, vidi isti peterček in v hipu prepozna, katera barva pripada kateri igri. Odmev postane turkizen in ne trka več s Povezavami; turkizna iz logotipa dobi svoje mesto.

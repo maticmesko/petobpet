@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameMeta } from "@/lib/game-config";
+import { DAILY_GAME_KEYS } from "@/lib/game-config";
 import { ElapsedTimer } from "@/components/ElapsedTimer";
 import { GameIcon } from "@/components/icons/GameIcon";
+import { BrandBars } from "@/components/BrandBars";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -96,6 +98,11 @@ export function GameShell({
             <h1 className="mt-2 game-title animate-fade-in">
               {puzzleTitle}
             </h1>
+          )}
+          {(DAILY_GAME_KEYS as readonly string[]).includes(game.key) && (
+            <div className="mt-3">
+              <BrandBars variant="single" active={game.key} size="sm" />
+            </div>
           )}
         </header>
 
