@@ -137,6 +137,6 @@ export function generatePlaninka(
     points.push({ r, c, n: k + 1 });
   }
 
-  const peak_name = PEAKS[hashSeed("peak:" + dateStr) % PEAKS.length];
+  const peak_name = opts?.peak?.trim() || PEAKS[hashSeed("peak:" + dateStr) % PEAKS.length];
   return { size: N, points, solution, peak_name };
 }
