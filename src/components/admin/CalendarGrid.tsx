@@ -7,6 +7,7 @@ type Row = {
   vijuga_event_id: string | null;
   planinka_event_id: string | null;
   quote_id: string | null;
+  has_odmev?: boolean;
 };
 
 
