@@ -9,7 +9,12 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ZasebnostRouteImport } from './routes/zasebnost'
 import { Route as PrijavaRouteImport } from './routes/prijava'
+import { Route as PogojiRouteImport } from './routes/pogoji'
+import { Route as ONasRouteImport } from './routes/o-nas'
+import { Route as KontaktRouteImport } from './routes/kontakt'
+import { Route as KakoIgratiRouteImport } from './routes/kako-igrati'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -20,9 +25,34 @@ import { Route as AuthenticatedDruzbeIndexRouteImport } from './routes/_authenti
 import { Route as AdminPreviewGameRouteImport } from './routes/admin.preview.$game'
 import { Route as AuthenticatedDruzbeIdRouteImport } from './routes/_authenticated/druzbe.$id'
 
+const ZasebnostRoute = ZasebnostRouteImport.update({
+  id: '/zasebnost',
+  path: '/zasebnost',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrijavaRoute = PrijavaRouteImport.update({
   id: '/prijava',
   path: '/prijava',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PogojiRoute = PogojiRouteImport.update({
+  id: '/pogoji',
+  path: '/pogoji',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ONasRoute = ONasRouteImport.update({
+  id: '/o-nas',
+  path: '/o-nas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KontaktRoute = KontaktRouteImport.update({
+  id: '/kontakt',
+  path: '/kontakt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KakoIgratiRoute = KakoIgratiRouteImport.update({
+  id: '/kako-igrati',
+  path: '/kako-igrati',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -74,7 +104,12 @@ const AuthenticatedDruzbeIdRoute = AuthenticatedDruzbeIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/kako-igrati': typeof KakoIgratiRoute
+  '/kontakt': typeof KontaktRoute
+  '/o-nas': typeof ONasRoute
+  '/pogoji': typeof PogojiRoute
   '/prijava': typeof PrijavaRoute
+  '/zasebnost': typeof ZasebnostRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin/': typeof AdminIndexRoute
@@ -84,7 +119,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/kako-igrati': typeof KakoIgratiRoute
+  '/kontakt': typeof KontaktRoute
+  '/o-nas': typeof ONasRoute
+  '/pogoji': typeof PogojiRoute
   '/prijava': typeof PrijavaRoute
+  '/zasebnost': typeof ZasebnostRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin': typeof AdminIndexRoute
@@ -97,7 +137,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
+  '/kako-igrati': typeof KakoIgratiRoute
+  '/kontakt': typeof KontaktRoute
+  '/o-nas': typeof ONasRoute
+  '/pogoji': typeof PogojiRoute
   '/prijava': typeof PrijavaRoute
+  '/zasebnost': typeof ZasebnostRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin/': typeof AdminIndexRoute
@@ -110,7 +155,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/kako-igrati'
+    | '/kontakt'
+    | '/o-nas'
+    | '/pogoji'
     | '/prijava'
+    | '/zasebnost'
     | '/druzba/$code'
     | '/igra/$game'
     | '/admin/'
@@ -120,7 +170,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/kako-igrati'
+    | '/kontakt'
+    | '/o-nas'
+    | '/pogoji'
     | '/prijava'
+    | '/zasebnost'
     | '/druzba/$code'
     | '/igra/$game'
     | '/admin'
@@ -132,7 +187,12 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/admin'
+    | '/kako-igrati'
+    | '/kontakt'
+    | '/o-nas'
+    | '/pogoji'
     | '/prijava'
+    | '/zasebnost'
     | '/druzba/$code'
     | '/igra/$game'
     | '/admin/'
@@ -145,18 +205,58 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
+  KakoIgratiRoute: typeof KakoIgratiRoute
+  KontaktRoute: typeof KontaktRoute
+  ONasRoute: typeof ONasRoute
+  PogojiRoute: typeof PogojiRoute
   PrijavaRoute: typeof PrijavaRoute
+  ZasebnostRoute: typeof ZasebnostRoute
   DruzbaCodeRoute: typeof DruzbaCodeRoute
   IgraGameRoute: typeof IgraGameRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/zasebnost': {
+      id: '/zasebnost'
+      path: '/zasebnost'
+      fullPath: '/zasebnost'
+      preLoaderRoute: typeof ZasebnostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/prijava': {
       id: '/prijava'
       path: '/prijava'
       fullPath: '/prijava'
       preLoaderRoute: typeof PrijavaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pogoji': {
+      id: '/pogoji'
+      path: '/pogoji'
+      fullPath: '/pogoji'
+      preLoaderRoute: typeof PogojiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/o-nas': {
+      id: '/o-nas'
+      path: '/o-nas'
+      fullPath: '/o-nas'
+      preLoaderRoute: typeof ONasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kontakt': {
+      id: '/kontakt'
+      path: '/kontakt'
+      fullPath: '/kontakt'
+      preLoaderRoute: typeof KontaktRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kako-igrati': {
+      id: '/kako-igrati'
+      path: '/kako-igrati'
+      fullPath: '/kako-igrati'
+      preLoaderRoute: typeof KakoIgratiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -254,7 +354,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
+  KakoIgratiRoute: KakoIgratiRoute,
+  KontaktRoute: KontaktRoute,
+  ONasRoute: ONasRoute,
+  PogojiRoute: PogojiRoute,
   PrijavaRoute: PrijavaRoute,
+  ZasebnostRoute: ZasebnostRoute,
   DruzbaCodeRoute: DruzbaCodeRoute,
   IgraGameRoute: IgraGameRoute,
 }

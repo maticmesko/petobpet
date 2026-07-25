@@ -3,6 +3,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { ElapsedTimer } from "@/components/ElapsedTimer";
 import { GameIcon } from "@/components/icons/GameIcon";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const HINT_COOLDOWN_MS = 10_000;
 
@@ -30,6 +40,8 @@ export function GameShell({
   const color = `var(--${game.color})`;
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
+  const [revealOpen, setRevealOpen] = useState(false);
+  const [hintPulse, setHintPulse] = useState(false);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => {
     if (cooldownUntil <= now) return;
@@ -43,11 +55,13 @@ export function GameShell({
     onHint();
     setCooldownUntil(Date.now() + HINT_COOLDOWN_MS);
     setNow(Date.now());
+    setHintPulse(true);
+    setTimeout(() => setHintPulse(false), 700);
   }
   return (
-    <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-md px-5 pt-4">
-        {/* Fixed header grid: [Home] · space · [Time] [Hint] [Reveal] */}
+    <main className="min-h-screen bg-background">
+      <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-4">
+        {/* Utility bar */}
         <div className="flex items-center justify-between gap-3 eyebrow">
           <Link to="/" className="text-muted-foreground hover:text-foreground">
             ← Domov
@@ -57,15 +71,15 @@ export function GameShell({
             <button
               onClick={triggerHint}
               disabled={!onHint || cooling}
-              className="eyebrow border-b border-foreground pb-0.5 disabled:opacity-30 disabled:border-transparent disabled:cursor-not-allowed"
+              className={`eyebrow pb-0.5 transition-opacity ${hintPulse ? "border-b border-foreground" : "border-b border-transparent"} disabled:opacity-40 disabled:cursor-not-allowed`}
               title={!onHint ? "Ta igra nima namigov" : cooling ? `Počakaj ${remaining}s` : "Namig"}
             >
               {cooling ? `Namig ${remaining}s` : "Namig"}
             </button>
             <button
-              onClick={onGiveUp}
+              onClick={() => onGiveUp && setRevealOpen(true)}
               disabled={!onGiveUp}
-              className="eyebrow text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+              className="eyebrow text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
               title="Razkrij rešitev"
             >
               Razkrij
@@ -85,13 +99,31 @@ export function GameShell({
           )}
         </header>
 
-        <div className="mt-6 space-y-6">{children}</div>
+        <div className="mt-6 space-y-6 pb-6">{children}</div>
         {hintsUsed > 0 && (
-          <div className="mt-4 text-center eyebrow text-muted-foreground">
+          <div className="mt-2 mb-4 text-center eyebrow text-muted-foreground">
             {hintsUsed} {hintsUsed === 1 ? "namig" : "namigov"} porabljenih
           </div>
         )}
       </div>
+
+      <AlertDialog open={revealOpen} onOpenChange={setRevealOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Razkrij rešitev</AlertDialogTitle>
+            <AlertDialogDescription>
+              S tem bo igra označena kot predana. Rezultat ne bo enak kot pri samostojni rešitvi.
+              Želiš razkriti rešitev?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Prekliči</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setRevealOpen(false); onGiveUp?.(); }}>
+              Razkrij rešitev
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </main>
   );
 }

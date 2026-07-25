@@ -6,6 +6,8 @@ export interface GameMeta {
   key: GameKey;
   name: string;
   tagline: string;
+  /** Kratek opis "kako igrati" — pokažemo na naslovnici, dokler ni dovolj igralcev. */
+  shortHow: string;
   emoji: string;
   color: string;
   route: string;
@@ -16,6 +18,7 @@ export const GAMES: GameMeta[] = [
     key: "povezave",
     name: "Povezave",
     tagline: "Poišči štiri skrite skupine besed.",
+    shortHow: "Razvrsti 16 pojmov v štiri skupine.",
     emoji: "🟨",
     color: "povezave",
     route: "/igra/povezave",
@@ -24,6 +27,7 @@ export const GAMES: GameMeta[] = [
     key: "casovnica",
     name: "Časovnica",
     tagline: "Razvrsti dogodke od najstarejšega do najnovejšega.",
+    shortHow: "Postavi pet dogodkov v pravi vrstni red.",
     emoji: "📅",
     color: "casovnica",
     route: "/igra/casovnica",
@@ -32,6 +36,7 @@ export const GAMES: GameMeta[] = [
     key: "vijuga",
     name: "Vijuga",
     tagline: "Vij pot skozi mrežo črk in poišči vse besede.",
+    shortHow: "Poišči besede v mreži črk.",
     emoji: "〰️",
     color: "vijuga",
     route: "/igra/vijuga",
@@ -40,6 +45,7 @@ export const GAMES: GameMeta[] = [
     key: "odmev",
     name: "Odmev",
     tagline: "Prepoznaj pesem po vse daljšem odlomku.",
+    shortHow: "Prepoznaj skladbo po kratkem odlomku.",
     emoji: "🔊",
     color: "odmev",
     route: "/igra/odmev",
@@ -48,6 +54,7 @@ export const GAMES: GameMeta[] = [
     key: "planinka",
     name: "Planinka",
     tagline: "Napleti markacijo do vrha, obiskati moraš vsako celico.",
+    shortHow: "Poveži koče z neprekinjeno potjo.",
     emoji: "⛰️",
     color: "planinka",
     route: "/igra/planinka",
@@ -56,6 +63,7 @@ export const GAMES: GameMeta[] = [
     key: "flux",
     name: "Preklop",
     tagline: "Prižgi vse celice s premišljenimi dotiki.",
+    shortHow: "Ugasni vse luči.",
     emoji: "⬡",
     color: "flux",
     route: "/igra/flux",

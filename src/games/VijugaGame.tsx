@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
+import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 
 type PairCell = [number, number];
@@ -335,15 +336,15 @@ export function VijugaGame({
           })}
         </div>
 
-        <div className="mt-3">
+        <GameActionBar>
           <button
             onClick={() => setDrag([])}
             disabled={gameOver || drag.length === 0}
-            className="w-full h-14 rounded-2xl border-[1.5px] border-foreground bg-card text-[16px] font-bold disabled:opacity-30 disabled:border-muted-foreground disabled:bg-muted disabled:text-muted-foreground"
+            className="w-full h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-[16px] md:text-lg font-bold disabled:opacity-50 disabled:border-foreground/30 disabled:text-foreground/50 disabled:bg-card"
           >
-            Počisti
+            Počisti izbor
           </button>
-        </div>
+        </GameActionBar>
       </GameShell>
       {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
     </>
