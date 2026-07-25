@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { PEAK_CATALOG } from "@/lib/planinka-peaks";
 
 interface Checkpoint { r: number; c: number; n: number }
 
