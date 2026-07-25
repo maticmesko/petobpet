@@ -22,7 +22,7 @@ export function GameButton({
   ...rest
 }: Props) {
   const base =
-    "inline-flex items-center justify-center gap-2 h-14 px-5 rounded-2xl text-[17px] font-bold tracking-tight transition-colors select-none disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-2 h-14 md:h-16 lg:h-[68px] px-5 md:px-6 rounded-2xl text-[17px] md:text-lg lg:text-xl font-bold tracking-tight transition-colors select-none disabled:cursor-not-allowed";
   const width = fullWidth ? " w-full" : "";
   let style: React.CSSProperties = {};
   let variantCls = "";
