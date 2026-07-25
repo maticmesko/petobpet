@@ -17,6 +17,7 @@ import { CalendarGrid } from "@/components/admin/CalendarGrid";
 import { PovezaveEditor } from "@/components/admin/PovezaveEditor";
 import { CasovnicaEditor } from "@/components/admin/CasovnicaEditor";
 import { VijugaEditor } from "@/components/admin/VijugaEditor";
+import { PlaninkaEditor } from "@/components/admin/PlaninkaEditor";
 import { UniversalImporter } from "@/components/admin/UniversalImporter";
 
 export const Route = createFileRoute("/admin/")({
