@@ -213,7 +213,7 @@ export function PlaninkaGame({
               height={BOARD}
               viewBox={`0 0 ${BOARD} ${BOARD}`}
               className="pointer-events-none absolute inset-0"
-              style={{ zIndex: 5, filter: "drop-shadow(0 0 3px rgba(0,0,0,0.15))" }}
+              style={{ zIndex: 5 }}
             >
               {path.length > 1 && (
                 <>
@@ -230,7 +230,7 @@ export function PlaninkaGame({
                   <polyline
                     points={polyPts}
                     fill="none"
-                    stroke={solved ? "hsl(150 65% 42%)" : "hsl(150 70% 40%)"}
+                    stroke={color}
                     strokeWidth={CELL * 0.28}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -241,10 +241,8 @@ export function PlaninkaGame({
                 <circle
                   cx={center(path[path.length - 1])[0]}
                   cy={center(path[path.length - 1])[1]}
-                  r={CELL * 0.16}
-                  fill={solved ? "hsl(150 65% 42%)" : "hsl(150 70% 40%)"}
-                  stroke="white"
-                  strokeWidth="3"
+                  r={CELL * 0.14}
+                  fill={color}
                 />
               )}
               {/* Re-render checkpoint markers ON TOP of the line so the numbers stay visible. */}
@@ -253,13 +251,20 @@ export function PlaninkaGame({
                 const isSummit = p.n === maxChk;
                 const isNext = p.n === nextChk && !solved;
                 const fill = isSummit
-                  ? "hsl(150 60% 30%)"
+                  ? color
                   : isNext
-                  ? "hsl(150 70% 40%)"
-                  : "hsl(220 5% 40%)";
+                  ? color
+                  : "var(--muted-foreground)";
                 return (
                   <g key={`chk-${p.n}`}>
-                    <circle cx={cx} cy={cy} r={CELL * 0.32} fill={fill} stroke="white" strokeWidth={2.5} />
+                    <rect
+                      x={cx - CELL * 0.32}
+                      y={cy - CELL * 0.32}
+                      width={CELL * 0.64}
+                      height={CELL * 0.64}
+                      rx={CELL * 0.12}
+                      fill={fill}
+                    />
                     <text
                       x={cx}
                       y={cy}
@@ -284,7 +289,7 @@ export function PlaninkaGame({
                 <div
                   key={i}
                   data-pcell={i}
-                  className="absolute rounded-md border"
+                  className="absolute border"
                   style={{
                     left: c * STEP,
                     top: r * STEP,
@@ -296,6 +301,7 @@ export function PlaninkaGame({
                       ? `color-mix(in oklab, ${color} 20%, var(--card))`
                       : "var(--card)",
                     borderColor: onPath ? color : "var(--border)",
+                    borderRadius: "var(--r-cell)",
                     zIndex: 2,
                   }}
                 />
@@ -312,20 +318,20 @@ export function PlaninkaGame({
             : `Naslednja postojanka: ${Math.min(nextChk, maxChk)}`}
         </div>
 
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             onClick={() => setPath((p) => p.slice(0, -1))}
             disabled={solved || path.length === 0}
-            className="flex-1 rounded-full border border-border bg-card px-3 py-3 text-sm font-bold disabled:opacity-40"
+            className="h-14 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] font-bold disabled:opacity-30 disabled:border-muted-foreground disabled:bg-muted disabled:text-muted-foreground"
           >
-            ↶ Korak nazaj
+            Korak nazaj
           </button>
           <button
             onClick={() => setPath([])}
             disabled={solved || path.length === 0}
-            className="flex-1 rounded-full border border-border bg-card px-3 py-3 text-sm font-bold disabled:opacity-40"
+            className="h-14 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] font-bold disabled:opacity-30 disabled:border-muted-foreground disabled:bg-muted disabled:text-muted-foreground"
           >
-            ↻ Ponastavi
+            Ponastavi
           </button>
         </div>
       </GameShell>

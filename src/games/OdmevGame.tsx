@@ -205,12 +205,12 @@ export function OdmevGame({
   const color = `var(--${game.color})`;
   const currentSec = STAGES[stage];
 
-  const emojiGrid = useMemo(() => {
+  const progressCells = useMemo(() => {
     return Array.from({ length: MAX_TRIES }, (_, i) => {
-      if (i < guesses.length) return guesses[i].correct ? "🟩" : "🟥";
-      if (i === guesses.length && !done) return "▫️";
-      return "⬜";
-    }).join(" ");
+      if (i < guesses.length) return guesses[i].correct ? "correct" : "wrong";
+      if (i === guesses.length && !done) return "current";
+      return "empty";
+    });
   }, [guesses, done]);
 
   return (
@@ -223,118 +223,139 @@ export function OdmevGame({
         onGiveUp={reveal}
         puzzleTitle={song.category}
       >
-        <div className="space-y-4">
-          {/* Waveform / play area */}
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-center justify-between eyebrow text-muted-foreground">
-              <span>Poskus {Math.min(stage + 1, MAX_TRIES)} / {MAX_TRIES}</span>
-              <span className="tabular">{currentSec}s</span>
-            </div>
-            <div className="mt-3 flex items-center justify-center gap-1 h-16" aria-hidden>
-              {Array.from({ length: 24 }).map((_, i) => (
-                <span
-                  key={i}
-                  className="block rounded-full"
-                  style={{
-                    width: 3,
-                    height: playing ? `${20 + Math.abs(Math.sin((i + Date.now() / 60) * 0.6)) * 40}px` : "8px",
-                    backgroundColor: color,
-                    opacity: playing ? 0.9 : 0.35,
-                    transition: playing ? "none" : "height 0.3s",
-                  }}
-                />
-              ))}
-            </div>
-            <button
-              onClick={() => play(currentSec)}
-              disabled={done}
-              className="mt-3 w-full rounded-full py-3 text-sm font-bold text-white disabled:opacity-40"
-              style={{ backgroundColor: color }}
-            >
-              {playing ? "▶ Predvajam…" : `▶ Predvajaj ${currentSec}s odlomek`}
-            </button>
+        {/* Waveform / play area */}
+        <div className="border border-border bg-card p-5" style={{ borderRadius: "var(--r-card)" }}>
+          <div className="flex items-center justify-between game-status text-muted-foreground">
+            <span>Poskus {Math.min(stage + 1, MAX_TRIES)} od {MAX_TRIES}</span>
+            <span>{currentSec}s</span>
           </div>
-
-          {/* Emoji grid — progress */}
-          <div className="text-center text-2xl tracking-wider tabular">{emojiGrid}</div>
-
-          {/* Guess input */}
-          {!done && (
-            <div className="space-y-2">
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Naslov ali izvajalec pesmi"
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm"
+          <div className="mt-4 flex items-center justify-center gap-1 h-16" aria-hidden>
+            {Array.from({ length: 24 }).map((_, i) => (
+              <span
+                key={i}
+                className="block rounded-full"
+                style={{
+                  width: 3,
+                  height: playing ? `${20 + Math.abs(Math.sin((i + Date.now() / 60) * 0.6)) * 40}px` : "8px",
+                  backgroundColor: color,
+                  opacity: playing ? 0.9 : 0.35,
+                  transition: playing ? "none" : "height 0.3s",
+                }}
               />
-              {searching && <div className="text-xs text-muted-foreground">Iščem…</div>}
-              {results.length > 0 && (
-                <ul className="max-h-64 overflow-y-auto rounded-xl border border-border divide-y divide-border">
-                  {results.map((r) => (
-                    <li key={r.trackId}>
-                      <button
-                        onClick={() => setSelected(r)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-muted ${selected?.trackId === r.trackId ? "bg-muted" : ""}`}
-                      >
-                        {r.artworkUrl100 && <img src={r.artworkUrl100} alt="" className="h-10 w-10 rounded object-cover" />}
-                        <div className="flex-1 min-w-0">
-                          <div className="truncate text-sm font-bold">{r.trackName}</div>
-                          <div className="truncate text-xs text-muted-foreground">{r.artistName}</div>
-                        </div>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="flex gap-2">
-                <button
-                  onClick={submitGuess}
-                  disabled={!selected}
-                  className="flex-1 rounded-full py-3 text-sm font-bold text-white disabled:opacity-40"
-                  style={{ backgroundColor: color }}
-                >
-                  Ugani
-                </button>
-                <button
-                  onClick={skip}
-                  className="rounded-full border border-border px-4 py-3 text-sm font-bold"
-                >
-                  Naslednji odlomek →
-                </button>
-              </div>
-            </div>
-          )}
+            ))}
+          </div>
+          <button
+            onClick={() => play(currentSec)}
+            disabled={done}
+            className="mt-4 w-full h-14 rounded-2xl text-[16px] font-bold text-white disabled:opacity-30 disabled:bg-muted disabled:text-muted-foreground"
+            style={{ backgroundColor: done ? undefined : color }}
+          >
+            {playing ? "Predvajam…" : `Predvajaj ${currentSec}s odlomek`}
+          </button>
+        </div>
 
-          {done && (
-            <div className="rounded-2xl border border-border bg-card p-4 text-center">
-              <div className="text-xs uppercase tracking-widest text-muted-foreground">Pesem dneva</div>
-              {song.artworkUrl && <img src={song.artworkUrl} alt="" className="mx-auto mt-2 h-32 w-32 rounded-lg object-cover" />}
-              <div className="mt-2 font-serif text-xl font-bold">{song.title}</div>
-              <div className="text-sm text-muted-foreground">{song.artist}</div>
-              <button
-                onClick={() => play(30)}
-                className="mt-3 rounded-full border border-border px-4 py-2 text-xs font-bold"
+        {/* Attempt grid — neutral squares, no emoji */}
+        <div className="flex justify-center gap-1.5">
+          {progressCells.map((s, i) => (
+            <span
+              key={i}
+              className="block h-3 w-3"
+              style={{
+                borderRadius: "3px",
+                backgroundColor:
+                  s === "correct" ? color
+                  : s === "wrong" ? "var(--muted-foreground)"
+                  : s === "current" ? "var(--foreground)"
+                  : "var(--muted)",
+                opacity: s === "empty" ? 1 : 1,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Guess input */}
+        {!done && (
+          <div className="space-y-2">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Naslov ali izvajalec pesmi"
+              className="w-full border border-border bg-background px-4 py-3 text-[15px]"
+              style={{ borderRadius: "var(--r-input)" }}
+            />
+            {searching && <div className="text-xs text-muted-foreground">Iščem…</div>}
+            {results.length > 0 && (
+              <ul
+                className="max-h-64 overflow-y-auto border border-border divide-y divide-border"
+                style={{ borderRadius: "var(--r-input)" }}
               >
-                🎧 Poslušaj 30s odlomek
+                {results.map((r) => (
+                  <li key={r.trackId}>
+                    <button
+                      onClick={() => setSelected(r)}
+                      className={`w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-muted ${selected?.trackId === r.trackId ? "bg-muted" : ""}`}
+                    >
+                      {r.artworkUrl100 && <img src={r.artworkUrl100} alt="" className="h-10 w-10 rounded object-cover" />}
+                      <div className="flex-1 min-w-0">
+                        <div className="truncate text-sm font-bold">{r.trackName}</div>
+                        <div className="truncate text-xs text-muted-foreground">{r.artistName}</div>
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="grid grid-cols-[1fr_auto] gap-2">
+              <button
+                onClick={submitGuess}
+                disabled={!selected}
+                className="h-14 rounded-2xl text-[16px] font-bold text-white disabled:opacity-30 disabled:bg-muted disabled:text-muted-foreground"
+                style={{ backgroundColor: selected ? color : undefined }}
+              >
+                Ugani
+              </button>
+              <button
+                onClick={skip}
+                className="h-14 rounded-2xl border-[1.5px] border-foreground bg-card px-5 text-[15px] font-bold"
+              >
+                Naslednji →
               </button>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Previous guesses */}
-          {guesses.length > 0 && (
-            <ul className="space-y-1 text-xs">
-              {guesses.map((g, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <span>{g.correct ? "🟩" : "🟥"}</span>
-                  <span className={`truncate ${g.correct ? "font-bold" : "text-muted-foreground"}`}>
-                    {g.song.trackName === "(izpuščeno)" ? "Izpuščeno" : `${g.song.trackName} — ${g.song.artistName}`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        {done && (
+          <div className="border border-border bg-card p-4 text-center" style={{ borderRadius: "var(--r-card)" }}>
+            <div className="eyebrow text-muted-foreground">Pesem dneva</div>
+            {song.artworkUrl && <img src={song.artworkUrl} alt="" className="mx-auto mt-2 h-32 w-32 rounded object-cover" />}
+            <div className="mt-2 font-serif text-xl font-bold">{song.title}</div>
+            <div className="text-sm text-muted-foreground">{song.artist}</div>
+            <button
+              onClick={() => play(30)}
+              className="mt-3 rounded-2xl border-[1.5px] border-foreground bg-card px-4 py-2 text-xs font-bold"
+            >
+              Poslušaj 30s odlomek
+            </button>
+          </div>
+        )}
+
+        {/* Previous guesses */}
+        {guesses.length > 0 && (
+          <ul className="space-y-1 text-xs">
+            {guesses.map((g, i) => (
+              <li key={i} className="flex items-center gap-2">
+                <span
+                  className="inline-block h-2.5 w-2.5 rounded-sm"
+                  style={{ backgroundColor: g.correct ? color : "var(--muted-foreground)" }}
+                />
+                <span className={`truncate ${g.correct ? "font-bold" : "text-muted-foreground"}`}>
+                  {g.song.trackName === "(izpuščeno)" ? "Izpuščeno" : `${g.song.trackName} — ${g.song.artistName}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </GameShell>
       {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
     </>

@@ -99,12 +99,11 @@ export function FluxGame({
                 <button
                   key={`${r},${c}`}
                   onClick={() => press(r, c)}
-                  className={`aspect-square rounded-lg transition-all ${
-                    on ? "shadow-lg scale-[1.02]" : "bg-muted"
-                  }`}
+                  className="aspect-square transition-colors"
                   style={{
-                    backgroundColor: on ? color : undefined,
-                    outline: isHint ? `3px dashed hsl(45 100% 50%)` : undefined,
+                    backgroundColor: on ? color : "var(--muted)",
+                    borderRadius: "var(--r-cell)",
+                    outline: isHint ? `2px dashed ${color}` : undefined,
                     outlineOffset: isHint ? "2px" : undefined,
                   }}
                 />

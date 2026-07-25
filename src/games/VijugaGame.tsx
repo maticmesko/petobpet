@@ -317,18 +317,16 @@ export function VijugaGame({
             : "Vleci čez sosednje črke."}
         </div>
 
-        <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+        <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 eyebrow">
           {wordsFlat.map((w, i) => {
             const isFound = found.includes(i);
             const col = WORD_COLORS[i % WORD_COLORS.length];
             return (
               <span
                 key={i}
-                className="rounded-full border px-2.5 py-1 text-[11px] font-extrabold tracking-wide"
+                className="tracking-widest"
                 style={{
-                  background: isFound ? `${col}20` : "var(--muted)",
                   color: isFound ? col : "var(--muted-foreground)",
-                  borderColor: isFound ? `${col}55` : "var(--border)",
                 }}
               >
                 {isFound ? w.word : "•".repeat(w.word.length)}
@@ -337,13 +335,13 @@ export function VijugaGame({
           })}
         </div>
 
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3">
           <button
             onClick={() => setDrag([])}
             disabled={gameOver || drag.length === 0}
-            className="flex-1 rounded-full border border-border bg-card px-3 py-3 text-sm font-bold disabled:opacity-40"
+            className="w-full h-14 rounded-2xl border-[1.5px] border-foreground bg-card text-[16px] font-bold disabled:opacity-30 disabled:border-muted-foreground disabled:bg-muted disabled:text-muted-foreground"
           >
-            ↻ Počisti
+            Počisti
           </button>
         </div>
       </GameShell>

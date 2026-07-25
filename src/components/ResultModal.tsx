@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import type { GameMeta } from "@/lib/game-config";
 import { formatDuration } from "@/lib/time";
+import { GameIcon } from "@/components/icons/GameIcon";
 
 function playSuccessSound() {
   try {
@@ -145,14 +146,14 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
         )}
 
         <div className="relative text-center">
-          <div className="text-6xl animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
-            {result.solved ? "🎉" : "🌱"}
+          <div className="flex justify-center animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
+            <GameIcon game={game.key} size={72} className="text-foreground" />
           </div>
-          <h2 className="mt-3 text-3xl font-black tracking-tight animate-fade-in" style={{ animationDelay: "0.15s", animationFillMode: "both" }}>
+          <h2 className="mt-4 font-serif text-3xl font-bold tracking-tight animate-fade-in" style={{ animationDelay: "0.15s", animationFillMode: "both" }}>
             {result.solved ? "Bravo!" : result.gaveUp ? "Naslednjič lažje" : "Zaključeno"}
           </h2>
-          <div className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground animate-fade-in" style={{ animationDelay: "0.25s", animationFillMode: "both" }}>
-            {game.emoji} {game.name}
+          <div className="mt-1 eyebrow text-muted-foreground animate-fade-in" style={{ animationDelay: "0.25s", animationFillMode: "both" }}>
+            {game.name}
           </div>
         </div>
 
