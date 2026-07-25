@@ -34,6 +34,12 @@ function normalize(s: string): string {
     .trim();
 }
 
+/** "0,1 s" ali "2 s" — slovenska decimalna vejica. */
+function formatSec(n: number): string {
+  const s = n.toString().replace(".", ",");
+  return `${s} s`;
+}
+
 function matches(guess: { title: string; artist: string }, truth: { title: string; artist: string }): boolean {
   return normalize(guess.title) === normalize(truth.title) && normalize(guess.artist) === normalize(truth.artist);
 }
