@@ -201,19 +201,22 @@ export function CasovnicaGame({
                 key={itemIdx}
                 ref={(el) => { rowRefs.current[pos] = el; }}
                 onPointerDown={(e) => onPointerDown(e, pos)}
-                className={`flex items-center gap-2.5 rounded-xl border p-2.5 transition-all ${
-                  isLocked ? "bg-emerald-50 border-emerald-300" : isWrong ? "bg-red-50 border-red-300" : "bg-card border-border"
-                } ${isDragging ? "opacity-50 shadow-lg" : ""} ${isWrong && shake ? "animate-[shk_0.5s_ease]" : ""}`}
+                className={`flex items-center gap-2.5 border-[1.5px] p-3 transition-all ${
+                  isLocked ? "border-foreground" : isWrong ? "bg-red-50 border-red-300" : "bg-card border-border"
+                } ${isDragging ? "opacity-50" : ""} ${isWrong && shake ? "animate-[shk_0.5s_ease]" : ""}`}
                 style={{
                   cursor: isLocked || solved ? "default" : "grab",
                   borderColor: isLocked ? color : undefined,
+                  backgroundColor: isLocked ? `color-mix(in oklab, ${color} 8%, var(--card))` : undefined,
+                  borderRadius: "var(--r-card)",
                 }}
               >
                 <div
-                  className="grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold"
+                  className="grid size-7 shrink-0 place-items-center text-xs font-extrabold tabular"
                   style={{
-                    backgroundColor: isLocked ? color : "var(--muted)",
+                    backgroundColor: isLocked ? color : "transparent",
                     color: isLocked ? "white" : "var(--muted-foreground)",
+                    borderRadius: "var(--r-cell)",
                   }}
                 >
                   {isLocked ? "✓" : pos + 1}
@@ -272,8 +275,8 @@ export function CasovnicaGame({
         <button
           onClick={confirm}
           disabled={solved}
-          className="mt-3 w-full rounded-full px-5 py-4 font-extrabold text-white disabled:opacity-40"
-          style={{ backgroundColor: color }}
+          className="mt-4 w-full h-14 rounded-2xl text-[16px] font-bold text-white disabled:opacity-30 disabled:bg-muted disabled:text-muted-foreground"
+          style={{ backgroundColor: solved ? undefined : color }}
         >
           Potrdi razporeditev
         </button>
