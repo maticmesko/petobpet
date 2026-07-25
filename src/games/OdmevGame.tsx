@@ -205,7 +205,7 @@ export function OdmevGame({
   const color = `var(--${game.color})`;
   const currentSec = STAGES[stage];
 
-  const emojiGrid = useMemo(() => {
+  const progressCells = useMemo(() => {
     return Array.from({ length: MAX_TRIES }, (_, i) => {
       if (i < guesses.length) return guesses[i].correct ? "correct" : "wrong";
       if (i === guesses.length && !done) return "current";
