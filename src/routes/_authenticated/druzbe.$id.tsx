@@ -99,6 +99,15 @@ function GroupDashboard() {
               </button>
             )}
           </div>
+          {g.isOwner && (
+            <button
+              onClick={() => { if (confirm("Izbrišem družbo? Tega ni mogoče razveljaviti.")) del.mutate(); }}
+              disabled={del.isPending}
+              className="mt-3 eyebrow text-red-600 hover:underline disabled:opacity-40"
+            >
+              {del.isPending ? "Brišem…" : "Izbriši družbo"}
+            </button>
+          )}
         </section>
 
         <div className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs md:text-sm font-bold">
