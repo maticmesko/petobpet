@@ -58,13 +58,15 @@ const PEAKS = [
   "Kanin", "Ojstrica", "Peca", "Raduha", "Snežnik",
 ];
 
-/** Map admin difficulty (1..5) to grid size N and checkpoint count. */
-const DIFFICULTY_TABLE: Record<number, { N: number; checkpoints: number }> = {
-  1: { N: 5, checkpoints: 4 },
-  2: { N: 6, checkpoints: 4 },
-  3: { N: 7, checkpoints: 5 },
-  4: { N: 8, checkpoints: 6 },
-  5: { N: 9, checkpoints: 7 },
+/** Map admin difficulty (1..5) to ranges for grid size N and checkpoint count.
+ * Actual values are picked per-day from a deterministic seed, so grids vary
+ * between days even at the same difficulty (LinkedIn Zip-like behaviour). */
+const DIFFICULTY_RANGES: Record<number, { N: [number, number]; checkpoints: [number, number] }> = {
+  1: { N: [5, 6], checkpoints: [4, 5] },
+  2: { N: [6, 7], checkpoints: [5, 7] },
+  3: { N: [7, 8], checkpoints: [6, 9] },
+  4: { N: [8, 9], checkpoints: [8, 11] },
+  5: { N: [9, 10], checkpoints: [10, 14] },
 };
 
 export function generatePlaninka(
@@ -76,11 +78,14 @@ export function generatePlaninka(
   solution: [number, number][];
   peak_name: string;
 } {
-  const diff = opts?.difficulty && DIFFICULTY_TABLE[opts.difficulty]
-    ? DIFFICULTY_TABLE[opts.difficulty]
-    : DIFFICULTY_TABLE[3];
-  const N = opts?.N ?? diff.N;
-  const checkpoints = opts?.checkpoints ?? diff.checkpoints;
+  const difficulty = opts?.difficulty && DIFFICULTY_RANGES[opts.difficulty] ? opts.difficulty : 3;
+  const range = DIFFICULTY_RANGES[difficulty];
+  const shapeRand = mulberry32(hashSeed("planinka-shape:" + dateStr + ":" + difficulty));
+  const pickInRange = ([lo, hi]: [number, number]) => lo + Math.floor(shapeRand() * (hi - lo + 1));
+  const N = opts?.N ?? pickInRange(range.N);
+  const rawCheckpoints = opts?.checkpoints ?? pickInRange(range.checkpoints);
+  // Keep checkpoints reasonably spaced along a Hamiltonian path.
+  const checkpoints = Math.max(2, Math.min(rawCheckpoints, Math.floor((N * N) / 4)));
   const rand = mulberry32(hashSeed("planinka:" + dateStr + ":" + N + ":" + checkpoints));
   const SIZE = N * N;
 
