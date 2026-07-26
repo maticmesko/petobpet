@@ -45,6 +45,10 @@ function GroupDashboard() {
     mutationFn: () => leaveGroup({ data: { groupId: id } }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["my-groups"] }); navigate({ to: "/druzbe" }); },
   });
+  const del = useMutation({
+    mutationFn: () => deleteGroup({ data: { groupId: id } }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["my-groups"] }); navigate({ to: "/druzbe" }); },
+  });
 
   if (data.isLoading) return <div className="p-8 text-center text-muted-foreground">Nalagam…</div>;
   if (data.error || !data.data) return <div className="p-8 text-center">Ni dostopa.</div>;
