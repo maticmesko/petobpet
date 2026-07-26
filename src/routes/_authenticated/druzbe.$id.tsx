@@ -34,6 +34,16 @@ function GroupDashboard() {
     queryFn: () => getGroupDashboard({ data: { groupId: id, date } }),
   });
 
+  // Backfill today's group results from the anonymous plays table on mount.
+  useEffect(() => {
+    const rec = getOrCreatePlayer();
+    syncTodayFromPlays({ data: { playerId: rec.id, date } })
+      .then((res) => {
+        if (res?.inserted) qc.invalidateQueries({ queryKey: ["group-dash", id, date] });
+      })
+      .catch(() => {});
+  }, [id, date, qc]);
+
   const regen = useMutation({
     mutationFn: () => regenerateInviteCode({ data: { groupId: id } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["group-dash", id] }),
