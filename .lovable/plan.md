@@ -1,36 +1,39 @@
-## 1. Email prijava vklopljena
+## Diagnoza
 
-Trenutno auth logi vračajo `422: Email logins are disabled` (`email_provider_disabled`) ob klicu `/otp`. Google prijava dela, e-pošta ne.
+Preveril sem bazo:
 
-- Vklopim email auth provider za projekt (magic link/OTP tok, ki ga `src/routes/prijava.tsx` že uporablja).
-- Ohranim obstoječi UX na strani za prijavo — samo backend flag.
+- Družba **Muce** ima 2 člana.
+- V `plays` (anonimni izidi) je za **2026-07-26** veliko rešenih iger, tudi za člane Muc.
+- V `group_game_results` za **2026-07-26** ni **niti ene** vrstice (obstajajo samo za 2026-07-25).
 
-## 2. "0 članov / 0 danes igralo" v družbi Muce
+Kaj se dogaja: `submitGroupScore` na klientu (`src/routes/igra.$game.tsx`) se izvede samo, če `supabase.auth.getSession()` med igranjem vrne sejo. V praksi (mobilni brskalnik, potekla seja, uporabnik odigra pred prijavo, replay, "že rešeno" povratek) mnogokrat ne izvede, in ker je klic v `.catch(() => {})`, napake ne vidimo. Tedenska lestvica prikazuje pretekle dneve (25.), današnji dan pa je prazen — točno kot tebi kaže.
 
-**Vzrok (potrjeno preko baze):** Družba Muce ima v `group_members` 2 vrstici, a `getGroupDashboard` v `src/lib/druzbe.functions.ts` bere člane s PostgREST embedom:
+Ločeno: tab **Ta teden** trenutno kaže samo ime + skupno število točk, brez razčlenitve po igrah.
 
-```
-.select("user_id, role, joined_at, profiles(id, display_name, avatar_url)")
-```
+## Popravki
 
-FK na `group_members.user_id` gre na `auth.users(id)`, **ne** na `public.profiles(id)`. PostgREST ne najde relacije `group_members → profiles`, poizvedba tiho odpove (napaka se v UI ne pokaže), `members` je prazen, zato `totalMembers = 0` in `playedToday = 0`.
+### 1. Družbe: rezultati "Danes" (nova sinhronizacija + trdnejši zapis)
 
-**Popravek:** V `getGroupDashboard` razdelim v dve zaporedni poizvedbi:
-1. `group_members` (brez embeda) za `user_id`, `role`, `joined_at`.
-2. `profiles` `.in("id", memberIds)` za `display_name`, `avatar_url`.
-Nato združim v `memberList` kot doslej.
+- Nova server funkcija `syncTodayFromPlays({ playerId, date })` v `src/lib/druzbe.functions.ts` (z `requireSupabaseAuth`):
+  - Prebere `plays` za dani `playerId` + `puzzle_date` (končane vrstice: `solved` ali `gave_up`).
+  - Izračuna `score` z obstoječo funkcijo `scoreFor` in vstavi v `group_game_results` z `user_id = auth.uid()` (idempotentno; obstoječe duplikate ignorira).
+- Klic vgradim v `src/routes/_authenticated/druzbe.$id.tsx` in `src/routes/_authenticated/druzbe.index.tsx` (v `useEffect` ob nalaganju: preberi `getOrCreatePlayer().id` in pokliči funkcijo za današnji `getPuzzleDate()`; nato `invalidateQueries(["group-dash"])`).
+- Manjši utrjevalni popravek v `src/routes/igra.$game.tsx`: v `handleSubmit` vedno poskusi `submitGroupScore` (tudi ob replayu, če ni "alreadyDone" tokrat), da se v prihodnje ni več treba zanašati na eno samo priložnost.
 
-## 3. Brisanje družbe (samo lastnik)
+Kaj to reši: vsi današnji rešeni izidi za prijavljene uporabnike se pojavijo v Družbi takoj po odprtju družbe, tudi če je bila seja med igranjem manjkajoča.
 
-- Dodam serversko funkcijo `deleteGroup({ groupId })` v `src/lib/druzbe.functions.ts`, ki uporablja `context.supabase.from("groups").delete().eq("id", groupId).eq("owner_id", context.userId)` — obstoječa RLS `groups delete by owner` že varuje. `group_members` in `group_game_results` se počistijo prek `ON DELETE CASCADE` (če manjka za `group_game_results`, dodam v migraciji).
-- V `src/routes/_authenticated/druzbe.$id.tsx`: za lastnika dodam gumb "Izbriši družbo" v uredniškem slogu (poleg gumba "Nova koda"), s potrditvijo (`confirm("Izbrišem družbo? Tega ni mogoče razveljaviti.")`) in navigacijo nazaj na `/druzbe` po uspehu; invalidiram `["my-groups"]`.
+### 2. "Ta teden" — razčlenitev po igrah kot "Danes"
 
-## 4. Generičen primer imena družbe
-
-- V `src/routes/_authenticated/druzbe.index.tsx` zamenjam `placeholder="npr. Radio 1 redakcija"` z nevtralnim primerom, npr. `"npr. Sobotna druščina"`.
+- V `getGroupDashboard` razširim vračilo:
+  - `weeklyToday`-slog struktura `weeklyByMember`: za vsakega člana `{ userId, displayName, total, totalTimeMs, games: Record<gameKey, { score, timeMs, solved, days }> }`, kjer se `score`/`timeMs` seštejeta čez zadnjih 7 dni po igrah (`solved` = OR čez teden).
+  - `weeklyGameLeaders`: enako kot `today` razdelek "Po igrah", le seštevek čez teden.
+- V `src/routes/_authenticated/druzbe.$id.tsx` zavihek **Ta teden** preoblikujem tako, da ima enako obliko kot "Danes":
+  1. Skupna lestvica čez teden (že obstaja — obdržim + dodam totalni čas).
+  2. "Po igrah" razdelek, ki za vsako igro pokaže vrstni red uporabnikov glede na tedensko vsoto točk pri tej igri (ali "Nihče še ni odigral.").
+- Obdržim opombo "najboljših 5 od 7 dni" samo za skupno lestvico; per-game seštevek je preprosta vsota čez 7 dni.
 
 ## Tehnično
 
-- Brez sprememb v igralni logiki, igrah ali domači strani.
-- Migracija samo če FK `group_game_results.group_id`/uporabniki nima `ON DELETE CASCADE` — preverim in po potrebi dopolnim.
-- Vse spremembe so majhne, ciljno usmerjene, brez preoblikovanja UI-ja družb.
+- Migracije ni potrebne — RLS in obstoječe INSERT politike so v redu.
+- Brez sprememb v igralni logiki.
+- Vse spremembe so v `src/lib/druzbe.functions.ts`, `src/routes/_authenticated/druzbe.$id.tsx`, `src/routes/_authenticated/druzbe.index.tsx`, `src/routes/igra.$game.tsx`.
