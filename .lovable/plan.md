@@ -1,22 +1,36 @@
-## Štirje popravki na naslovnici
+## 1. Email prijava vklopljena
 
-### 1. Enako dolge barvne črtice pri karticah iger
-`src/components/GameCard.tsx` — zamenjaj `self-stretch` s fiksno višino `h-16 md:h-20` in `self-center`. Črtica bo enako dolga ne glede na višino kartice.
+Trenutno auth logi vračajo `422: Email logins are disabled` (`email_provider_disabled`) ob klicu `/otp`. Google prijava dela, e-pošta ne.
 
-### 2. Odstranitev peterčka pod glavnim logotipom
-`src/routes/index.tsx` — v mastheadu odstrani blok:
+- Vklopim email auth provider za projekt (magic link/OTP tok, ki ga `src/routes/prijava.tsx` že uporablja).
+- Ohranim obstoječi UX na strani za prijavo — samo backend flag.
+
+## 2. "0 članov / 0 danes igralo" v družbi Muce
+
+**Vzrok (potrjeno preko baze):** Družba Muce ima v `group_members` 2 vrstici, a `getGroupDashboard` v `src/lib/druzbe.functions.ts` bere člane s PostgREST embedom:
+
 ```
-<div className="mt-2 flex justify-center">
-  <BrandBars variant="static" size="md" />
-</div>
+.select("user_id, role, joined_at, profiles(id, display_name, avatar_url)")
 ```
 
-### 3. Splash: pet barvnih črtic namesto sliding črte
-`src/components/SplashScreen.tsx` — odstrani `<BrandBars variant="static" size="lg" />` in spodnji sliding progress `<div>`. Nadomesti s peterčkom petih `<span>` črtic (28×4 px, gap 10 px), vsak v svoji barvi (`var(--{gameKey})` iz `DAILY_GAME_KEYS`), z animacijo `splash-pulse` (opacity 0.25 ↔ 1) in staggered `animation-delay` po 120 ms. Odstrani stari `splash-slide` keyframe.
+FK na `group_members.user_id` gre na `auth.users(id)`, **ne** na `public.profiles(id)`. PostgREST ne najde relacije `group_members → profiles`, poizvedba tiho odpove (napaka se v UI ne pokaže), `members` je prazen, zato `totalMembers = 0` in `playedToday = 0`.
 
-### 4. Odstranitev "Igra ŠT. N" napisa
-`src/components/GameCard.tsx` — v eyebrow vrstici odstrani "Igra ŠT. {index}". Prikaži eyebrow samo kadar je stanje `done` (»Rešeno«) ali `inProg` (»V teku«); sicer ničesar. `index` in `hideMeta` prop-a ostaneta v tipu za združljivost s klicalcem.
+**Popravek:** V `getGroupDashboard` razdelim v dve zaporedni poizvedbi:
+1. `group_members` (brez embeda) za `user_id`, `role`, `joined_at`.
+2. `profiles` `.in("id", memberIds)` za `display_name`, `avatar_url`.
+Nato združim v `memberList` kot doslej.
 
-### Tehnično
-- Sprememba je izključno v `GameCard.tsx`, `SplashScreen.tsx` in mastheadu `routes/index.tsx`.
-- Brez sprememb na drugih ekranih ali v igralni logiki.
+## 3. Brisanje družbe (samo lastnik)
+
+- Dodam serversko funkcijo `deleteGroup({ groupId })` v `src/lib/druzbe.functions.ts`, ki uporablja `context.supabase.from("groups").delete().eq("id", groupId).eq("owner_id", context.userId)` — obstoječa RLS `groups delete by owner` že varuje. `group_members` in `group_game_results` se počistijo prek `ON DELETE CASCADE` (če manjka za `group_game_results`, dodam v migraciji).
+- V `src/routes/_authenticated/druzbe.$id.tsx`: za lastnika dodam gumb "Izbriši družbo" v uredniškem slogu (poleg gumba "Nova koda"), s potrditvijo (`confirm("Izbrišem družbo? Tega ni mogoče razveljaviti.")`) in navigacijo nazaj na `/druzbe` po uspehu; invalidiram `["my-groups"]`.
+
+## 4. Generičen primer imena družbe
+
+- V `src/routes/_authenticated/druzbe.index.tsx` zamenjam `placeholder="npr. Radio 1 redakcija"` z nevtralnim primerom, npr. `"npr. Sobotna druščina"`.
+
+## Tehnično
+
+- Brez sprememb v igralni logiki, igrah ali domači strani.
+- Migracija samo če FK `group_game_results.group_id`/uporabniki nima `ON DELETE CASCADE` — preverim in po potrebi dopolnim.
+- Vse spremembe so majhne, ciljno usmerjene, brez preoblikovanja UI-ja družb.

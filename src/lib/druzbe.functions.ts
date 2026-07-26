@@ -113,18 +113,26 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
 
     const { data: members } = await context.supabase
       .from("group_members")
-      .select("user_id, role, joined_at, profiles(id, display_name, avatar_url)")
+      .select("user_id, role, joined_at")
       .eq("group_id", data.groupId);
-    const memberList = (members ?? []).map((m) => {
-      const p = (m as unknown as { profiles: { id: string; display_name: string | null; avatar_url: string | null } | null }).profiles;
+    const rawMembers = (members ?? []) as Array<{ user_id: string; role: string; joined_at: string }>;
+    const memberIds = rawMembers.map((m) => m.user_id);
+    const { data: profs } = memberIds.length
+      ? await context.supabase
+          .from("profiles")
+          .select("id, display_name, avatar_url")
+          .in("id", memberIds)
+      : { data: [] as Array<{ id: string; display_name: string | null; avatar_url: string | null }> };
+    const profMap = new Map((profs ?? []).map((p) => [p.id, p]));
+    const memberList = rawMembers.map((m) => {
+      const p = profMap.get(m.user_id);
       return {
-        userId: (m as { user_id: string }).user_id,
-        role: (m as { role: string }).role,
+        userId: m.user_id,
+        role: m.role,
         displayName: p?.display_name ?? "Igralec",
         avatarUrl: p?.avatar_url ?? null,
       };
     });
-    const memberIds = memberList.map((m) => m.userId);
 
     // Today's results per member
     const { data: todayRows } = await context.supabase
@@ -278,6 +286,21 @@ export const leaveGroup = createServerFn({ method: "POST" })
       .delete()
       .eq("group_id", data.groupId)
       .eq("user_id", context.userId);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+
+
+export const deleteGroup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { groupId: string }) => z.object({ groupId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("groups")
+      .delete()
+      .eq("id", data.groupId)
+      .eq("owner_id", context.userId);
     if (error) throw error;
     return { ok: true };
   });

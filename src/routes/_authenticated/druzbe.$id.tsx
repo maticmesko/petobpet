@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { getGroupDashboard, regenerateInviteCode, removeMember, leaveGroup } from "@/lib/druzbe.functions";
+import { getGroupDashboard, regenerateInviteCode, removeMember, leaveGroup, deleteGroup } from "@/lib/druzbe.functions";
 import { getPuzzleDate, formatDateSlovenian, formatDuration } from "@/lib/time";
 import { dailyGames } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
@@ -43,6 +43,10 @@ function GroupDashboard() {
   });
   const leave = useMutation({
     mutationFn: () => leaveGroup({ data: { groupId: id } }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["my-groups"] }); navigate({ to: "/druzbe" }); },
+  });
+  const del = useMutation({
+    mutationFn: () => deleteGroup({ data: { groupId: id } }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["my-groups"] }); navigate({ to: "/druzbe" }); },
   });
 
@@ -95,6 +99,15 @@ function GroupDashboard() {
               </button>
             )}
           </div>
+          {g.isOwner && (
+            <button
+              onClick={() => { if (confirm("Izbrišem družbo? Tega ni mogoče razveljaviti.")) del.mutate(); }}
+              disabled={del.isPending}
+              className="mt-3 eyebrow text-red-600 hover:underline disabled:opacity-40"
+            >
+              {del.isPending ? "Brišem…" : "Izbriši družbo"}
+            </button>
+          )}
         </section>
 
         <div className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs md:text-sm font-bold">
