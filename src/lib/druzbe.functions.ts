@@ -146,7 +146,7 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
     const weekStartStr = weekStart.toISOString().slice(0, 10);
     const { data: weekRows } = await context.supabase
       .from("group_game_results")
-      .select("user_id, puzzle_date, score, solved")
+      .select("user_id, puzzle_date, game_key, score, solved, duration_ms, penalty_ms")
       .in("user_id", memberIds.length ? memberIds : ["00000000-0000-0000-0000-000000000000"])
       .gte("puzzle_date", weekStartStr)
       .lte("puzzle_date", data.date);
@@ -165,15 +165,31 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
       rec.playedGames++;
     }
 
-    // Weekly aggregate: best 5 daily-totals per user
+    // Weekly aggregate: best 5 daily-totals per user + per-game sums for breakdown
     const weekly = new Map<string, number>();
     const byUserDay = new Map<string, Map<string, number>>();
+    const weeklyGames = new Map<string, Record<string, GameEntry>>();
+    const weeklyTotalTime = new Map<string, number>();
+    const weeklyPlayedGames = new Map<string, Set<string>>();
+    for (const m of memberList) {
+      weeklyGames.set(m.userId, {});
+      weeklyTotalTime.set(m.userId, 0);
+      weeklyPlayedGames.set(m.userId, new Set());
+    }
     for (const r of weekRows ?? []) {
       const key = r.user_id as string;
       const day = r.puzzle_date as string;
       const m = byUserDay.get(key) ?? new Map();
       m.set(day, (m.get(day) ?? 0) + (r.score as number));
       byUserDay.set(key, m);
+      const games = weeklyGames.get(key);
+      if (games) {
+        const t = (r.duration_ms ?? 0) + (r.penalty_ms ?? 0);
+        const prev = games[r.game_key] ?? { score: 0, timeMs: 0, solved: false };
+        games[r.game_key] = { score: prev.score + (r.score as number), timeMs: prev.timeMs + t, solved: prev.solved || !!r.solved };
+        weeklyTotalTime.set(key, (weeklyTotalTime.get(key) ?? 0) + t);
+        weeklyPlayedGames.get(key)?.add(r.game_key as string);
+      }
     }
     for (const [uid, m] of byUserDay) {
       const daily = Array.from(m.values()).sort((a, b) => b - a).slice(0, 5);
@@ -197,7 +213,13 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
       members: memberList,
       today: memberList.map((m) => ({ ...m, ...(today.get(m.userId) ?? { total: 0, totalTimeMs: 0, games: {} as Record<string, GameEntry>, playedGames: 0 }) })),
       weekly: memberList
-        .map((m) => ({ ...m, total: weekly.get(m.userId) ?? 0 }))
+        .map((m) => ({
+          ...m,
+          total: weekly.get(m.userId) ?? 0,
+          totalTimeMs: weeklyTotalTime.get(m.userId) ?? 0,
+          playedGames: weeklyPlayedGames.get(m.userId)?.size ?? 0,
+          games: weeklyGames.get(m.userId) ?? {},
+        }))
         .sort((a, b) => b.total - a.total),
       playedToday: (todayRows ?? []).map((r) => r.user_id).filter((v, i, a) => a.indexOf(v) === i).length,
       totalMembers: memberList.length,
