@@ -277,6 +277,21 @@ export const removeMember = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const leaveGroup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { groupId: string }) => z.object({ groupId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("group_members")
+      .delete()
+      .eq("group_id", data.groupId)
+      .eq("user_id", context.userId);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+
+
 export const deleteGroup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { groupId: string }) => z.object({ groupId: z.string().uuid() }).parse(data))
