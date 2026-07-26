@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { getGroupDashboard, regenerateInviteCode, removeMember, leaveGroup } from "@/lib/druzbe.functions";
+import { getGroupDashboard, regenerateInviteCode, removeMember, leaveGroup, deleteGroup } from "@/lib/druzbe.functions";
 import { getPuzzleDate, formatDateSlovenian, formatDuration } from "@/lib/time";
 import { dailyGames } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
