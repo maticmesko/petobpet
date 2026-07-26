@@ -89,7 +89,7 @@ function DruzbePage() {
           <div className="mt-3 flex gap-2">
             <input value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={4}
               className="w-14 rounded-lg border border-border bg-background px-2 py-3 text-center text-xl" />
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="npr. Radio 1 redakcija"
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="npr. Sobotna druščina"
               className="flex-1 rounded-lg border border-border bg-background px-3 py-3 text-sm" />
           </div>
           <button onClick={() => { setErr(null); create.mutate(); }} disabled={!name.trim() || create.isPending}
