@@ -169,7 +169,7 @@ export function PlaninkaGame({
   }
 
   // layout
-  const CELL = N === 5 ? 55 : N === 6 ? 48 : 42;
+  const CELL = N <= 5 ? 55 : N === 6 ? 48 : N === 7 ? 42 : N === 8 ? 38 : N === 9 ? 34 : 30;
   const GAP = 4;
   const STEP = CELL + GAP;
   const BOARD = N * CELL + (N - 1) * GAP;

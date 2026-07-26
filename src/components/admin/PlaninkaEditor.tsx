@@ -96,7 +96,7 @@ export function PlaninkaEditor({
             ))}
           </div>
           <p className="mt-1 text-[10px] text-muted-foreground">
-            1 = 5×5 s 4 postojankami · 3 = 7×7 s 5 postojankami · 5 = 9×9 s 7 postojankami.
+            1 = manjše mreže (5–6) s 4–5 postojankami · 3 = srednje (7–8) s 6–9 · 5 = velike (9–10) z do 14 postojankami. Točna velikost se dnevno spreminja.
           </p>
         </div>
 
