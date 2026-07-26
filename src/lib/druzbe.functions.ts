@@ -304,3 +304,49 @@ export const deleteGroup = createServerFn({ method: "POST" })
     if (error) throw error;
     return { ok: true };
   });
+
+/** Auth: backfill today's group_game_results for the signed-in user from
+ *  the anonymous `plays` table keyed by the local playerId. Idempotent. */
+export const syncTodayFromPlays = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { playerId: string; date: string }) =>
+    z.object({ playerId: z.string().uuid(), date: dateSchema }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("plays")
+      .select("game, solved, gave_up, duration_ms, penalty_ms, hints_used, mistakes")
+      .eq("player_id", data.playerId)
+      .eq("puzzle_date", data.date);
+    if (error) throw error;
+    const finished = (rows ?? []).filter((r) => r.solved || r.gave_up);
+    if (!finished.length) return { inserted: 0 };
+    let inserted = 0;
+    for (const r of finished) {
+      const durationMs = r.duration_ms ?? 0;
+      const penaltyMs = r.penalty_ms ?? 0;
+      const score = scoreFor({
+        solved: !!r.solved,
+        gaveUp: !!r.gave_up,
+        hintsUsed: r.hints_used ?? 0,
+        durationMs,
+        penaltyMs,
+      });
+      const { error: insErr } = await context.supabase.from("group_game_results").insert({
+        user_id: context.userId,
+        puzzle_date: data.date,
+        game_key: r.game as "povezave" | "casovnica" | "vijuga" | "flux" | "planinka" | "odmev",
+        score,
+        solved: !!r.solved,
+        mistakes: r.mistakes ?? 0,
+        hints_used: r.hints_used ?? 0,
+        duration_ms: durationMs,
+        penalty_ms: penaltyMs,
+        gave_up: !!r.gave_up,
+      });
+      if (!insErr) inserted++;
+      else if (!/duplicate|unique/i.test(insErr.message)) throw insErr;
+    }
+    return { inserted };
+  });
