@@ -1,62 +1,108 @@
-# Interaktivni explainerji za vseh 5 iger
+## Puzzle Archive Foundation — Top5ob5
 
-Zamenjamo obstoječi tekstovni `GameExplainer.tsx` z novim **interaktivnim** sistemom, ki v enem zaslonu pokaže mini primer igre. Uporabnik se igre nauči skozi kratko interakcijo, ne skozi 3 alineje besedila.
+Add permanent, immutable sequential numbering per game and a protected internal admin archive. No public archive, no paywall, no gameplay changes.
 
-## Kaj bomo naredili
+### 1. Current architecture (verified)
 
-### Nove datoteke
-- `src/components/explainer/InteractiveGameExplainer.tsx` — skupni ovoj (bottom-sheet na mobilu, centriran modal na desktopu), a11y (focus trap, Esc, `aria-modal`), sticky CTA vrstica z `safe-area-inset-bottom`, `100dvh`, `prefers-reduced-motion`.
-- `src/components/explainer/tutorials.ts` — tipizirana konfiguracija `GAME_TUTORIALS` (fiksni demo podatki za vsako igro, kopiji v točnem slovenskem besedilu iz zahteve).
-- `src/components/explainer/demos/PovezaveDemo.tsx` — 8 ploščic 4×2, dva veljavna razreda (SADJE / POHIŠTVO), "Preveri" gumb, subtle shake ob napačnem, brez štetja napak.
-- `src/components/explainer/demos/CasovnicaDemo.tsx` — 3 kartice, drag preko obstoječega vzorca iz `CasovnicaGame.tsx`, "Preveri" zaklene pravilne.
-- `src/components/explainer/demos/VijugaDemo.tsx` — 3×3 mreža `M U L / R E C / T O A`, pointer-drag pot skozi `M→U→C→A`, obstoječa rožnata linija iz `VijugaGame.tsx`.
-- `src/components/explainer/demos/PlaninkaDemo.tsx` — 4×4 mreža, kače pot, checkpointi 1@[0,0], 2@[1,0], 3@[3,0], samodejna validacija ko so vsa polja pokrita.
-- `src/components/explainer/demos/OdmevDemo.tsx` — sintetična "Mojster Jaka" melodija preko Web Audio API (brez omrežja, brez avtoplaya), mock iskalno polje.
-- `src/components/explainer/HintTooltip.tsx` — enkratni tooltip ob prvem kliku na "Namig" v pravi igri.
+- Puzzle content lives in separate event tables: `povezave_events`, `casovnica_events`, `vijuga_events`, `planinka_events`, plus `daily_song` (Odmev) and `song_pool`.
+- `daily_puzzles` maps a `puzzle_date` to event IDs per game (`*_event_id` columns) + `quote_id`. Odmev is stored in `daily_song` by date.
+- Scheduling paths: `adminSetDailyEvent`, `adminAutoAssignEvent`, `adminAutoPlanAll`, `adminBulkImportEvents` (via `UniversalImporter`). Auto-assign already skips dates already filled for that game (no double-scheduling), and tracks `usedIds` per game to avoid re-scheduling the same event — this remains the source of truth for the "no game event scheduled more than once" rule.
+- Daily rows are NOT overwritten: `daily_puzzles` is keyed by `puzzle_date` and each day inserts a new row; yesterday's row is preserved. Event rows are permanent.
 
-### Spremembe obstoječih datotek
-- `src/components/GameExplainer.tsx` — zamenjava vsebine, da uporablja `InteractiveGameExplainer`. Ohranimo obstoječi API (`{ game, onStart }`), da klicalec v `src/routes/igra.$game.tsx` ostane nespremenjen.
-- `src/components/GameShell.tsx` — dodamo diskreten "?" gumb v utility bar, ki znova odpre explainer (mode `"help"`, CTA "Nazaj k igri"). Komunikacija preko custom eventa ali propa, ki ga prenese `igra.$game.tsx`.
-- `src/routes/igra.$game.tsx` — timer se ne sme začeti dokler je first-visit explainer odprt: `startedAt` inicializiramo šele po `onStart`. Help mode med igro ne resetira timerja.
-- Vsak `*Game.tsx`: prvi klik na "Namig" prikaže `HintTooltip` z razlago namiga za to igro (versioned localStorage).
+Conclusion: architecture B (separate tables). Least disruptive path is a central registry that references any of the four event tables + `daily_song`.
 
-### localStorage ključi (versioned, per-game)
-```
-top5ob5.explainer.povezave.v2
-top5ob5.explainer.casovnica.v2
-top5ob5.explainer.vijuga.v2
-top5ob5.explainer.planinka.v2
-top5ob5.explainer.odmev.v2
-top5ob5.hint-tip.<game>.v1
-```
-Migracija: če obstaja stari `explainer:<key>`, ga preberemo kot "seen" za v2 in počistimo, da uporabnikov ne motimo znova (opcijsko — lahko pustimo, da se pokaže enkrat).
+### 2. Database changes (single migration)
 
-### Layout (skupen)
-- Mobilno: bottom-sheet, notranji scroll, page pod njim ne scrolla.
-- Desktop: centriran modal.
-- Struktura: obstoječa `GameIcon` (~48px) → eyebrow `KAKO SE IGRA` → serif naslov igre → 1 stavek navodila → interaktivni demo → success/feedback → do 2 kratka stavka razlage → sticky CTA.
-- Barve: obstoječi tokeni `--<gameKey>` in `--<gameKey>-soft` kot akcent.
-- Ni številčenih korakov, ni carouselov, ni emojijev.
+**`puzzle_archive_entries`** — central registry
+- `id uuid pk`, `game_type text` (enum-checked: povezave|casovnica|vijuga|planinka|odmev), `puzzle_id text` (uuid for event tables; `itunes_track_id` string for odmev), `puzzle_number int NOT NULL CHECK (>0)`, `publication_date date NULL`, `status text` (draft|scheduled|published|archived|unpublished), `title text`, `theme text`, `first_published_at timestamptz`, `deleted_at timestamptz`, `created_at`, `updated_at`.
+- `UNIQUE(game_type, puzzle_number)`, `UNIQUE(game_type, puzzle_id)`.
+- RLS: no anon/authenticated access; only `service_role` (all admin fns already use service-role client behind `requireAdmin`).
 
-### Human feedback fraze (uporabljene skozi vse demote)
-"To je povezava!", "Te štiri še nimajo iste povezave.", "Pravilno — najstarejše je zgoraj.", "Še ne. Pravilne kartice smo zaklenili.", "Lepo zavito!", "Pot osvojena!", "Ujeto v 0,5 sekunde!" — točno kot v zahtevi.
+**`puzzle_number_counters`**
+- `game_type text pk`, `last_number int NOT NULL DEFAULT 0`, `updated_at timestamptz`.
+- Seeded with all 5 game types at 0.
 
-### A11y
-- Radix `Dialog` (že v projektu preko shadcn) za focus trap, Esc, `aria-modal`.
-- Vsi tap-target ≥ 44px.
-- Uspeh vedno + tekst + kljukica (ne samo barva).
-- `role="status"` za feedback sporočila.
+**RPC `assign_puzzle_number(p_game_type, p_puzzle_id, p_publication_date)`** (SECURITY DEFINER, plpgsql, transactional):
+1. If an entry exists for `(game_type, puzzle_id)` → return existing number (and update `publication_date`/`status`/`first_published_at` if newly scheduled/published).
+2. Else `UPDATE puzzle_number_counters SET last_number = last_number + 1 WHERE game_type = $1 RETURNING last_number` (row lock ⇒ concurrency-safe).
+3. Insert into `puzzle_archive_entries` with returned number.
+4. Return `{ puzzle_number, first_time: bool }`.
 
-### Kaj se NE spremeni
-- Pravila iger, mehanika, timer logika, streak, statistika.
-- Home page, header, navigacija.
-- Design tokeni.
-- Preklop (Flux) ostane brez novega explainerja (spec zahteva samo 5 iger); obstoječi tekstovni ostane, ali ga tudi migriramo — v implementaciji tudi Preklop dobi zgolj tekstni explainer preko istega ovoja (brez interaktivnega demota).
+**Backfill (inside same migration, deterministic):**
+- For each game, gather event rows with `EXISTS(daily_puzzles where <col>=id)`, ordered by `MIN(puzzle_date) ASC, created_at ASC, id ASC`. Assign #001, #002 … via `assign_puzzle_number`.
+- Odmev: `daily_song` rows ordered by `puzzle_date ASC`.
+- Initialise `puzzle_number_counters.last_number` to the max assigned per game. Report counts.
 
-## Tehnična tveganja
-- Pointer events znotraj demota lahko trigirajo scroll na iOS Safariju → uporabimo `touch-action: none` znotraj mreže + `preventDefault` na `pointermove`.
-- Drag reordering (Časovnica): če je obstoječa implementacija v `CasovnicaGame.tsx` monolitna, jo izluščimo v majhen `SortableList` hook v `src/lib/` in reuseamo v demotu; sicer napišemo minimalen lokalen pointer-based reorder samo za 3 kartice.
-- Web Audio: `AudioContext` ustvarimo šele na klik uporabnika (iOS zahteva user gesture).
+### 3. Assignment integration points (server-side only)
 
-## Vprašanja pred implementacijo
-Nobenih — spec je zelo natančen. Nadaljujem, če potrdiš.
+All in `src/lib/admin.functions.ts` — after any successful write, call the RPC:
+
+- `adminSetDailyEvent` (assigns/clears event for a date) → after successful update, call `assign_puzzle_number(game, eventId, date)` and set `status='scheduled'` (or `published` if date ≤ today Ljubljana).
+- `adminAutoAssignEvent` → same after assignment.
+- `adminAutoPlanAll` → call RPC per assigned event.
+- `adminSetDailySong` (Odmev) + `daily_song` upsert path → call RPC with `itunes_track_id` as puzzle_id.
+- Import (`adminBulkImportEvents`) inserts events but does NOT assign numbers (drafts stay unnumbered until scheduled). Confirms the spec.
+- `getDailyBundle` (public read path) reads assigned number from `puzzle_archive_entries` for that day's event IDs and returns them to the client (no writes). If a number is missing (edge case for a legacy day), it will not be shown.
+
+Editing an event never changes its number (uniqueness on `puzzle_id`). Duplicating an event creates a new row with a new `id` → will receive a fresh number on next schedule. Soft-delete: introduce optional `status='unpublished'` and `deleted_at` set on removal instead of hard delete from admin UI (guard added to any current delete paths — none currently exist for events, so no code deletion path to remove).
+
+### 4. Auto-scheduler no-double-book (already correct, hardened)
+
+`adminAutoAssignEvent` and `adminAutoPlanAll` already track `usedIds` and skip events already scheduled. Plan adds:
+- A pre-check that queries `puzzle_archive_entries` for `status IN ('scheduled','published')` for the given `puzzle_id`; if present, skip. This is the durable guarantee across resets.
+
+### 5. Frontend — subtle number display
+
+- New util `src/lib/puzzle-number.ts`: `formatPuzzleNumber(n) => "#" + String(n).padStart(3,"0")` (no truncation above 999).
+- Extend `getDailyBundle` return type with `numbers: { povezave?: number; casovnica?: number; vijuga?: number; planinka?: number; odmev?: number }`.
+- `src/components/GameShell.tsx` (or the game header block in `igra.$game.tsx`): render `GAME · #043` as small uppercase sans-serif metadata under the puzzle title, using the game's accent color at low emphasis. No changes to home-page cards (kept clean per prior direction).
+- `src/components/ResultModal.tsx`: append `"{GameName} #043"` to the completion header. No change to share-grid text logic.
+
+### 6. Internal admin archive
+
+- New route `src/routes/admin.arhiv.tsx` (behind existing `adminStatus` gate, same as other admin routes).
+- New server fn `adminListArchive({ game?, status?, from?, to?, q?, sort })` → paginated read from `puzzle_archive_entries` joined with event tables for `title`/`theme`. Includes `total` count per filter.
+- UI: single table with columns Igra, #Number, Naslov/Tema, Datum, Status, Ustvarjeno, Predogled. Tabs for the 5 games + "Vse". Search, date range, status filter, sort by number/date. "Predogled" opens existing `/admin/preview/:game?date=…` route (read-only, no stats).
+- No public nav link. No route under `/arhiv/*` yet (reserved conceptually).
+
+### 7. Types
+
+`src/lib/game-types.ts` (or extend existing `game-config.ts`): export `GameType` union and `PuzzleArchiveEntry` type. Update `admin.functions.ts` and `games.functions.ts` to use it.
+
+### 8. Security
+
+- `puzzle_archive_entries` and `puzzle_number_counters`: RLS on, no policies for anon/authenticated. Only service-role client (admin fns) can read/write.
+- Public `getDailyBundle` still uses service-role fetch on the server; it only returns the integer number for the current day's puzzle — safe.
+- `assign_puzzle_number` is `SECURITY DEFINER` with fixed `search_path = public`.
+
+### 9. Validation
+
+Manual checks after apply:
+1. Backfill report: rows counted per game and highest number matches counter.
+2. Auto-plan a batch → each event lands on its own day, receives sequential number.
+3. Publishing same event twice → same number.
+4. Edit an event → number unchanged.
+5. Duplicate event via import → fresh number on schedule.
+6. Two concurrent `assign_puzzle_number` calls in psql → different numbers (row lock).
+7. Non-admin GET `/admin/arhiv` → redirected to login; server fn rejects without cookie/token.
+8. UI shows `#001`, `#043`, `#1000` correctly.
+9. Yesterday's `daily_puzzles` row remains after 05:00 rollover (already the case).
+
+### 10. Deliverables report (after run)
+
+Will report: tables/fields created, counts per game, assigned range per game, updated code paths, and next-number per game.
+
+### Technical section
+
+Files touched:
+- new migration (archive tables + RPC + backfill)
+- `src/lib/puzzle-number.ts` (new)
+- `src/lib/game-types.ts` (new)
+- `src/lib/admin.functions.ts` (assign calls + `adminListArchive`)
+- `src/lib/games.functions.ts` (`getDailyBundle` returns `numbers`)
+- `src/routes/admin.arhiv.tsx` (new)
+- `src/routes/admin.index.tsx` (add "Arhiv" link)
+- `src/routes/igra.$game.tsx` and/or `src/components/GameShell.tsx` (metadata line)
+- `src/components/ResultModal.tsx` (append number)
+
+No changes to games' gameplay, timers, RLS on user tables, share grids, or existing data.
