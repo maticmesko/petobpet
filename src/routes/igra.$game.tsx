@@ -214,8 +214,8 @@ function GamePage() {
   return (
     <DailyNoteGate date={date}>
       {solvedBanner}
-      {inner}
-      <GameExplainer game={game} onStart={() => {}} />
+      {started && inner}
+      <GameExplainer game={game} onStart={() => setStarted(true)} />
     </DailyNoteGate>
   );
 }
