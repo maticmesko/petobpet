@@ -1008,7 +1008,13 @@ export const adminListArchive = createServerFn({ method: "POST" })
     const offset = data.offset ?? 0;
     q = q.range(offset, offset + limit - 1);
     const { data: rows, count } = await q;
-    return { rows: (rows ?? []) as unknown as Array<Record<string, unknown>>, total: count ?? 0 };
+    type ArchiveRow = {
+      id: string; game_type: string; puzzle_id: string; puzzle_number: number;
+      publication_date: string | null; status: string;
+      title: string | null; theme: string | null;
+      first_published_at: string | null; created_at: string; updated_at: string;
+    };
+    return { rows: ((rows ?? []) as unknown) as ArchiveRow[], total: count ?? 0 };
   });
 
 export const adminGetDailySong = createServerFn({ method: "POST" })
