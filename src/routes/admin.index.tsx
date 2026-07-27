@@ -9,7 +9,7 @@ import {
   adminAutoPlanAll,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
   adminGetDailySong, adminSetDailySong, adminDeleteDailySong,
-  adminListArchive,
+  adminListArchive, adminAuditSchedule,
   type EventRow,
 } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
@@ -85,6 +85,7 @@ function TabPregled() {
   const [date, setDate] = useState(today);
   const overview = useQuery({ queryKey: ["admin-overview", date], queryFn: () => adminOverview({ data: { date } }) });
   const coverage = useQuery({ queryKey: ["admin-coverage"], queryFn: () => adminCoverage() });
+  const audit = useQuery({ queryKey: ["admin-audit-schedule"], queryFn: () => adminAuditSchedule(), refetchOnWindowFocus: false });
 
   const autoPlan = useMutation({
     mutationFn: () => adminAutoPlanAll(),
@@ -112,6 +113,21 @@ function TabPregled() {
 
   return (
     <div className="space-y-5">
+      {audit.data && audit.data.violations.length > 0 ? (
+        <section className="rounded-2xl border-2 border-red-500 bg-red-50 text-red-900 p-4 text-sm">
+          <div className="font-extrabold uppercase tracking-wide text-xs mb-2">
+            ⚠︎ Napaka: podvojene uganke ({audit.data.violations.length})
+          </div>
+          <ul className="space-y-1 font-mono text-xs">
+            {audit.data.violations.slice(0, 20).map((v, i) => (
+              <li key={i}>
+                <b>{GAME_LABEL[v.game] ?? v.game}</b> · {v.eventId.slice(0, 8)}… · {v.dates.join(", ")}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs">Ročno popravite v koledarju — vsaka uganka se sme pojaviti samo enkrat.</p>
+        </section>
+      ) : null}
       <section className="rounded-2xl bg-card border border-border p-4">
         <div className="flex items-start justify-between flex-wrap gap-3">
           <div>
@@ -250,7 +266,11 @@ function TabUrnik() {
   const setEvent = useMutation({
     mutationFn: (v: { game: "povezave"|"casovnica"|"vijuga"; eventId: string | null }) =>
       adminSetDailyEvent({ data: { date, game: v.game, eventId: v.eventId } }),
-    onSuccess: invalidateAll,
+    onSuccess: (r) => {
+      invalidateAll();
+      if (r?.moved && r.from) alert(`Uganka je bila prestavljena z ${r.from} → ${date}.`);
+    },
+    onError: (e: Error) => alert(e.message),
   });
   const setEditor = useMutation({
     mutationFn: (name: string) => adminSetDailyEditor({ data: { date, editorName: name || null } }),

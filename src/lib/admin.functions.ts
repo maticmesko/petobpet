@@ -311,12 +311,14 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
   today.setUTCHours(0, 0, 0, 0);
   const todayStr = today.toISOString().slice(0, 10);
 
-  const [pov, cas, vij, plan, daily] = await Promise.all([
+  const [pov, cas, vij, plan, daily, allDaily] = await Promise.all([
     sb.from("povezave_events").select("id, created_at").order("created_at", { ascending: true }),
     sb.from("casovnica_events").select("id, created_at").order("created_at", { ascending: true }),
     sb.from("vijuga_events").select("id, created_at").order("created_at", { ascending: true }),
     sb.from("planinka_events" as "povezave_events").select("id, created_at").order("created_at", { ascending: true }),
     sb.from("daily_puzzles").select("*").gte("puzzle_date", todayStr).order("puzzle_date", { ascending: true }).limit(2000),
+    // Full history: an event assigned in the past must not be reassigned.
+    sb.from("daily_puzzles").select("povezave_event_id,casovnica_event_id,vijuga_event_id,planinka_event_id").limit(10000),
   ]);
   const allEvents: Record<Game, string[]> = {
     povezave: (pov.data ?? []).map((r) => r.id as string),
@@ -329,7 +331,7 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
   for (const r of dailyRows) byDate.set(r.puzzle_date as string, r);
 
   const usedIds: Record<Game, Set<string>> = { povezave: new Set(), casovnica: new Set(), vijuga: new Set(), planinka: new Set() };
-  for (const r of dailyRows) {
+  for (const r of ((allDaily.data ?? []) as Array<Record<string, unknown>>)) {
     for (const g of Object.keys(COL) as Game[]) {
       const v = r[COL[g]] as string | null | undefined;
       if (v) usedIds[g].add(v);
@@ -517,6 +519,25 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
       vijuga: "vijuga_event_id",
       planinka: "planinka_event_id",
     }[data.game];
+
+    // Enforce uniqueness: if eventId is already scheduled on another date, move it.
+    let movedFrom: string | null = null;
+    if (data.eventId) {
+      const { data: dupes } = await sb
+        .from("daily_puzzles")
+        .select("puzzle_date")
+        .eq(col as never, data.eventId)
+        .neq("puzzle_date", data.date);
+      const dates = ((dupes ?? []) as Array<{ puzzle_date: string }>).map((r) => r.puzzle_date);
+      if (dates.length > 0) {
+        movedFrom = dates[0];
+        for (const d of dates) {
+          const { error: clrErr } = await sb.from("daily_puzzles").update({ [col]: null } as never).eq("puzzle_date", d);
+          if (clrErr) throw clrErr;
+        }
+      }
+    }
+
     const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", data.date).maybeSingle();
     if (existing) {
       const { error } = await sb.from("daily_puzzles").update({ [col]: data.eventId } as never).eq("puzzle_date", data.date);
@@ -528,7 +549,7 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
     if (data.eventId) {
       await assignArchiveNumber({ game: data.game, puzzleId: data.eventId, date: data.date });
     }
-    return { ok: true };
+    return { ok: true, moved: Boolean(movedFrom), from: movedFrom };
   });
 
 /** Auto-assign an event to the next date (from today onwards) that doesn't have this game assigned yet. */
@@ -547,10 +568,21 @@ export const adminAutoAssignEvent = createServerFn({ method: "POST" })
       vijuga: "vijuga_event_id",
       planinka: "planinka_event_id",
     }[data.game];
+
+    // Enforce uniqueness: reject if this event is already scheduled anywhere.
+    const { data: dupes } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date")
+      .eq(col as never, data.eventId)
+      .limit(1);
+    if (dupes && dupes.length > 0) {
+      const existingDate = (dupes[0] as { puzzle_date: string }).puzzle_date;
+      throw new Error(`DUPLICATE_EVENT: uganka je že razporejena na ${existingDate}.`);
+    }
+
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
     const todayStr = today.toISOString().slice(0, 10);
-    // Fetch 120 days ahead
     const { data: rows } = await sb
       .from("daily_puzzles")
       .select("*")
@@ -559,11 +591,9 @@ export const adminAutoAssignEvent = createServerFn({ method: "POST" })
       .limit(200);
     const filled = new Map<string, boolean>();
     for (const r of rows ?? []) filled.set((r as Record<string, unknown>).puzzle_date as string, Boolean((r as Record<string, unknown>)[col]));
-    // Find first date without this game assigned
     for (let i = 0; i < 200; i++) {
       const d = new Date(today.getTime() + i * 24 * 3600 * 1000).toISOString().slice(0, 10);
       if (!filled.get(d)) {
-        // assign
         const hasRow = filled.has(d);
         if (hasRow) {
           await sb.from("daily_puzzles").update({ [col]: data.eventId } as never).eq("puzzle_date", d);
@@ -635,12 +665,11 @@ export const adminCopySchedule = createServerFn({ method: "POST" })
       if (d === data.from) continue;
       const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", d).maybeSingle();
       if (existing && !data.overwrite) { skipped++; continue; }
+      // Event IDs are unique across dates — copy only non-unique fields (quote / editor).
       const payload = {
         puzzle_date: d,
-        povezave_event_id: src.povezave_event_id,
-        casovnica_event_id: src.casovnica_event_id,
-        vijuga_event_id: src.vijuga_event_id,
         quote_id: src.quote_id,
+        editor_name: (src as { editor_name?: string | null }).editor_name ?? null,
       };
       if (existing) await sb.from("daily_puzzles").update(payload as never).eq("puzzle_date", d);
       else await sb.from("daily_puzzles").insert(payload as never);
@@ -974,6 +1003,17 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
       itunes_track_id: data.itunesId ?? null,
       category: data.category,
     };
+    // Enforce uniqueness of itunes_track_id across dates: move any previous assignment.
+    if (data.itunesId != null) {
+      const { data: dupes } = await sb
+        .from("daily_song" as "praise_lines")
+        .select("puzzle_date")
+        .eq("itunes_track_id" as never, data.itunesId as never)
+        .neq("puzzle_date" as never, data.date as never);
+      for (const r of (((dupes ?? []) as unknown) as Array<{ puzzle_date: string }>)) {
+        await sb.from("daily_song" as "praise_lines").delete().eq("puzzle_date" as never, r.puzzle_date as never);
+      }
+    }
     const { error } = await sb.from("daily_song" as "praise_lines").upsert(row as never, { onConflict: "puzzle_date" } as never);
     if (error) throw error;
     const puzzleId = data.itunesId ? String(data.itunesId) : `date:${data.date}`;
@@ -1038,3 +1078,57 @@ export const adminDeleteDailySong = createServerFn({ method: "POST" })
     await sb.from("daily_song" as "praise_lines").delete().eq("puzzle_date" as never, data.date);
     return { ok: true };
   });
+
+/** Audit the schedule for any event ID that appears on more than one date. */
+export const adminAuditSchedule = createServerFn({ method: "GET" }).handler(async () => {
+  await requireAdmin();
+  const sb = await adm();
+  const { data: rows } = await sb
+    .from("daily_puzzles")
+    .select("puzzle_date, povezave_event_id, casovnica_event_id, vijuga_event_id, planinka_event_id")
+    .limit(10000);
+  type Game = "povezave" | "casovnica" | "vijuga" | "planinka";
+  const COL: Record<Game, string> = {
+    povezave: "povezave_event_id",
+    casovnica: "casovnica_event_id",
+    vijuga: "vijuga_event_id",
+    planinka: "planinka_event_id",
+  };
+  const seen: Record<Game, Map<string, string[]>> = {
+    povezave: new Map(), casovnica: new Map(), vijuga: new Map(), planinka: new Map(),
+  };
+  for (const r of ((rows ?? []) as Array<Record<string, unknown>>)) {
+    const d = r.puzzle_date as string;
+    for (const g of Object.keys(COL) as Game[]) {
+      const v = r[COL[g]] as string | null | undefined;
+      if (!v) continue;
+      const arr = seen[g].get(v) ?? [];
+      arr.push(d);
+      seen[g].set(v, arr);
+    }
+  }
+  const violations: Array<{ game: Game; eventId: string; dates: string[] }> = [];
+  for (const g of Object.keys(seen) as Game[]) {
+    for (const [eventId, dates] of seen[g]) {
+      if (dates.length > 1) violations.push({ game: g, eventId, dates: dates.sort() });
+    }
+  }
+  // Odmev via daily_song
+  const { data: songs } = await sb
+    .from("daily_song" as "praise_lines")
+    .select("puzzle_date, itunes_track_id")
+    .limit(10000);
+  const songSeen = new Map<string, string[]>();
+  for (const r of (((songs ?? []) as unknown) as Array<{ puzzle_date: string; itunes_track_id: number | null }>)) {
+    if (!r.itunes_track_id) continue;
+    const key = String(r.itunes_track_id);
+    const arr = songSeen.get(key) ?? [];
+    arr.push(r.puzzle_date);
+    songSeen.set(key, arr);
+  }
+  const odmevViolations: Array<{ game: "odmev"; eventId: string; dates: string[] }> = [];
+  for (const [eventId, dates] of songSeen) {
+    if (dates.length > 1) odmevViolations.push({ game: "odmev", eventId, dates: dates.sort() });
+  }
+  return { violations: [...violations, ...odmevViolations] };
+});
