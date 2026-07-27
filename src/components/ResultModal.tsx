@@ -5,6 +5,8 @@ import { formatDuration } from "@/lib/time";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { BrandBars } from "@/components/BrandBars";
 import { DAILY_GAME_KEYS } from "@/lib/game-config";
+import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
+import { formatPuzzleNumber } from "@/lib/puzzle-number";
 
 function playSuccessSound() {
   try {
@@ -114,6 +116,7 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
           </h2>
           <div className="mt-2 eyebrow text-muted-foreground animate-fade-in" style={{ animationDelay: "0.25s", animationFillMode: "both" }}>
             {game.name}
+            <PuzzleNumberSuffix />
           </div>
         </div>
 
@@ -222,4 +225,10 @@ function buildFacts(r: ResultInfo): Fact[] {
     f.push({ icon: "👥", title: `Danes s teboj: ${r.solvedCount} igralcev`, body: "Cela redakcija na eni uganki." });
   }
   return f;
+}
+
+function PuzzleNumberSuffix() {
+  const n = useCurrentPuzzleNumber();
+  if (!n) return null;
+  return <span className="tabular-nums"> · {formatPuzzleNumber(n)}</span>;
 }

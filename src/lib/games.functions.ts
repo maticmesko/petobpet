@@ -107,6 +107,29 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       ? { title: song.title, artist: song.artist, previewUrl: song.preview_url, artworkUrl: song.artwork_url, itunesId: song.itunes_track_id, category: song.category }
       : null;
 
+    // Assigned archive numbers for today's real (non-default) puzzles.
+    const numbers: { povezave?: number; casovnica?: number; vijuga?: number; planinka?: number; odmev?: number } = {};
+    type LookupKey = "povezave" | "casovnica" | "vijuga" | "planinka" | "odmev";
+    const lookups: Array<[LookupKey, string | null]> = [
+      ["povezave", povEv.data ? povId : null],
+      ["casovnica", casEv.data ? casId : null],
+      ["vijuga", vijEv.data ? vijId : null],
+      ["planinka", planEv.data ? planId : null],
+      ["odmev", song ? (song.itunes_track_id ? String(song.itunes_track_id) : `date:${data.date}`) : null],
+    ];
+    const active = lookups.filter((l): l is [LookupKey, string] => Boolean(l[1]));
+    if (active.length > 0) {
+      const orFilter = active
+        .map(([g, id]) => `and(game_type.eq.${g},puzzle_id.eq.${id})`)
+        .join(",");
+      const { data: entries } = await sb
+        .from("puzzle_archive_entries" as "praise_lines")
+        .select("game_type, puzzle_id, puzzle_number")
+        .or(orFilter as never);
+      const rows = ((entries ?? []) as unknown) as Array<{ game_type: LookupKey; puzzle_id: string; puzzle_number: number }>;
+      for (const r of rows) numbers[r.game_type] = r.puzzle_number;
+    }
+
     return {
       date: data.date,
       ready,
@@ -120,6 +143,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       quote: quote.data,
       editorName: (daily as unknown as { editor_name?: string | null } | null)?.editor_name ?? null,
       plays,
+      numbers,
     };
   });
 

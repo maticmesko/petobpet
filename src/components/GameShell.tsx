@@ -5,6 +5,8 @@ import { DAILY_GAME_KEYS } from "@/lib/game-config";
 import { ElapsedTimer } from "@/components/ElapsedTimer";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { BrandBars } from "@/components/BrandBars";
+import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
+import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -107,6 +109,7 @@ export function GameShell({
           <div className="flex items-center gap-2 eyebrow" style={{ color }}>
             <GameIcon game={game.key} size={20} className="text-foreground" />
             <span>{game.name}</span>
+            <PuzzleNumberBadge />
           </div>
           {puzzleTitle && (
             <h1 className="mt-2 game-title animate-fade-in">
@@ -154,4 +157,10 @@ export function GameShell({
       </AlertDialog>
     </main>
   );
+}
+
+function PuzzleNumberBadge() {
+  const n = useCurrentPuzzleNumber();
+  if (!n) return null;
+  return <span className="text-muted-foreground tabular-nums">· {formatPuzzleNumber(n)}</span>;
 }

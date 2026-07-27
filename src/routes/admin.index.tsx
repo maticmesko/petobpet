@@ -9,6 +9,7 @@ import {
   adminAutoPlanAll,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
   adminGetDailySong, adminSetDailySong, adminDeleteDailySong,
+  adminListArchive,
   type EventRow,
 } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "eventi" | "note";
+type Tab = "pregled" | "urnik" | "eventi" | "note" | "arhiv";
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
@@ -58,10 +59,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
         </div>
         <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","urnik","eventi","note"] as Tab[]).map((t) => (
+          {(["pregled","urnik","eventi","note","arhiv"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 rounded-full px-3 py-2 capitalize ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : "Uredniške note"}
+              {t === "pregled" ? "Pregled" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : t === "note" ? "Uredniške note" : "Arhiv"}
             </button>
           ))}
         </nav>
@@ -70,6 +71,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {tab === "urnik" && <TabUrnik />}
           {tab === "eventi" && <TabEventi />}
           {tab === "note" && <TabEditorialNotes />}
+          {tab === "arhiv" && <TabArhiv />}
         </div>
       </div>
     </main>
@@ -957,5 +959,90 @@ function OdmevSongPicker({ date }: { date: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+/* ============================ ARHIV ============================ */
+const ARCHIVE_GAMES = ["povezave", "casovnica", "vijuga", "planinka", "odmev"] as const;
+type ArchiveGameFilter = (typeof ARCHIVE_GAMES)[number];
+
+function formatArchiveNum(n: number): string {
+  const s = String(n);
+  return "#" + (s.length < 3 ? s.padStart(3, "0") : s);
+}
+
+function TabArhiv() {
+  const [game, setGame] = useState<ArchiveGameFilter | "vse">("vse");
+  const [search, setSearch] = useState("");
+  const q = useQuery({
+    queryKey: ["admin-archive", game, search],
+    queryFn: () => adminListArchive({
+      data: {
+        game: game === "vse" ? undefined : game,
+        search: search.trim() || undefined,
+        limit: 200,
+      },
+    }),
+  });
+  const rows = q.data?.rows ?? [];
+  return (
+    <section className="space-y-4">
+      <div className="rounded-2xl bg-card border border-border p-4">
+        <h2 className="font-bold">Arhiv ugank</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Interni pregled vseh ugank po zaporednih številkah. Vsaka igra ima svoj neodvisen niz.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2 items-center">
+          <select
+            value={game}
+            onChange={(e) => setGame(e.target.value as ArchiveGameFilter | "vse")}
+            className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs"
+          >
+            <option value="vse">Vse igre</option>
+            {ARCHIVE_GAMES.map((g) => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </select>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Išči po naslovu / temi…"
+            className="flex-1 min-w-[160px] rounded-lg border border-border bg-background px-3 py-1.5 text-xs"
+          />
+          <span className="text-xs text-muted-foreground">Skupaj: {q.data?.total ?? 0}</span>
+        </div>
+      </div>
+
+      <div className="rounded-2xl bg-card border border-border overflow-hidden">
+        {q.isLoading ? (
+          <div className="p-4 text-xs text-muted-foreground">Nalagam…</div>
+        ) : rows.length === 0 ? (
+          <div className="p-4 text-xs text-muted-foreground">Ni zapisov.</div>
+        ) : (
+          <table className="w-full text-xs">
+            <thead className="bg-muted text-muted-foreground uppercase text-[10px]">
+              <tr>
+                <th className="text-left px-3 py-2">Igra</th>
+                <th className="text-left px-3 py-2">Št.</th>
+                <th className="text-left px-3 py-2">Datum</th>
+                <th className="text-left px-3 py-2">Status</th>
+                <th className="text-left px-3 py-2">Naslov / Tema</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id} className="border-t border-border">
+                  <td className="px-3 py-2 capitalize">{r.game_type}</td>
+                  <td className="px-3 py-2 font-mono tabular-nums">{formatArchiveNum(r.puzzle_number)}</td>
+                  <td className="px-3 py-2 tabular-nums">{r.publication_date ?? "—"}</td>
+                  <td className="px-3 py-2">{r.status}</td>
+                  <td className="px-3 py-2">{r.title || r.theme || "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </section>
   );
 }

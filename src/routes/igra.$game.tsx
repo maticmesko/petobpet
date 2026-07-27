@@ -15,6 +15,7 @@ import { OdmevGame } from "@/games/OdmevGame";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
 import { DailyNoteGate } from "@/components/DailyNoteGate";
+import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/igra/$game")({
@@ -215,9 +216,11 @@ function GamePage() {
   }
   return (
     <DailyNoteGate date={date}>
-      {solvedBanner}
-      {started && inner}
-      <GameExplainer game={game} onStart={() => setStarted(true)} />
+      <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
+        {solvedBanner}
+        {started && inner}
+        <GameExplainer game={game} onStart={() => setStarted(true)} />
+      </PuzzleNumberProvider>
     </DailyNoteGate>
   );
 }

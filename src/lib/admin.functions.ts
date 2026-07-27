@@ -106,6 +106,30 @@ async function adm() {
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
+type ArchiveGame = "povezave" | "casovnica" | "vijuga" | "planinka" | "odmev";
+
+async function assignArchiveNumber(args: {
+  game: ArchiveGame;
+  puzzleId: string;
+  date: string | null;
+  title?: string | null;
+  theme?: string | null;
+}) {
+  try {
+    const sb = await adm();
+    await sb.rpc("assign_puzzle_number" as never, {
+      p_game_type: args.game,
+      p_puzzle_id: args.puzzleId,
+      p_publication_date: args.date,
+      p_title: args.title ?? null,
+      p_theme: args.theme ?? null,
+      p_status: "scheduled",
+    } as never);
+  } catch (e) {
+    console.warn("[archive] assign failed", e);
+  }
+}
+
 /* ============================ OVERVIEW ============================ */
 export const adminOverview = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
@@ -346,6 +370,7 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
       if (assignedDate) {
         result[g].assigned++;
         result[g].lastDate = assignedDate;
+        await assignArchiveNumber({ game: g, puzzleId: eventId, date: assignedDate });
       }
     }
   }
@@ -500,6 +525,9 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
       const { error } = await sb.from("daily_puzzles").insert({ puzzle_date: data.date, [col]: data.eventId } as never);
       if (error) throw error;
     }
+    if (data.eventId) {
+      await assignArchiveNumber({ game: data.game, puzzleId: data.eventId, date: data.date });
+    }
     return { ok: true };
   });
 
@@ -542,6 +570,7 @@ export const adminAutoAssignEvent = createServerFn({ method: "POST" })
         } else {
           await sb.from("daily_puzzles").insert({ puzzle_date: d, [col]: data.eventId } as never);
         }
+        await assignArchiveNumber({ game: data.game, puzzleId: data.eventId, date: d });
         return { ok: true, date: d };
       }
     }
@@ -947,7 +976,45 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
     };
     const { error } = await sb.from("daily_song" as "praise_lines").upsert(row as never, { onConflict: "puzzle_date" } as never);
     if (error) throw error;
+    const puzzleId = data.itunesId ? String(data.itunesId) : `date:${data.date}`;
+    await assignArchiveNumber({
+      game: "odmev",
+      puzzleId,
+      date: data.date,
+      title: data.title,
+      theme: data.artist,
+    });
     return { ok: true };
+  });
+
+export const adminListArchive = createServerFn({ method: "POST" })
+  .inputValidator((data: { game?: ArchiveGame; search?: string; limit?: number; offset?: number }) =>
+    z.object({
+      game: z.enum(["povezave", "casovnica", "vijuga", "planinka", "odmev"]).optional(),
+      search: z.string().optional(),
+      limit: z.number().int().min(1).max(500).optional(),
+      offset: z.number().int().min(0).optional(),
+    }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    let q = sb.from("puzzle_archive_entries" as "praise_lines")
+      .select("*", { count: "exact" } as never)
+      .order("game_type" as never, { ascending: true })
+      .order("puzzle_number" as never, { ascending: false });
+    if (data.game) q = q.eq("game_type" as never, data.game);
+    if (data.search) q = q.or(`title.ilike.%${data.search}%,theme.ilike.%${data.search}%` as never);
+    const limit = data.limit ?? 100;
+    const offset = data.offset ?? 0;
+    q = q.range(offset, offset + limit - 1);
+    const { data: rows, count } = await q;
+    type ArchiveRow = {
+      id: string; game_type: string; puzzle_id: string; puzzle_number: number;
+      publication_date: string | null; status: string;
+      title: string | null; theme: string | null;
+      first_published_at: string | null; created_at: string; updated_at: string;
+    };
+    return { rows: ((rows ?? []) as unknown) as ArchiveRow[], total: count ?? 0 };
   });
 
 export const adminGetDailySong = createServerFn({ method: "POST" })
