@@ -107,6 +107,7 @@ export function GameShell({
           <div className="flex items-center gap-2 eyebrow" style={{ color }}>
             <GameIcon game={game.key} size={20} className="text-foreground" />
             <span>{game.name}</span>
+            <PuzzleNumberBadge />
           </div>
           {puzzleTitle && (
             <h1 className="mt-2 game-title animate-fade-in">
