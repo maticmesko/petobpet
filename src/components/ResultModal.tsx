@@ -116,6 +116,7 @@ export function ResultModal({ game, result, onClose }: { game: GameMeta; result:
           </h2>
           <div className="mt-2 eyebrow text-muted-foreground animate-fade-in" style={{ animationDelay: "0.25s", animationFillMode: "both" }}>
             {game.name}
+            <PuzzleNumberSuffix />
           </div>
         </div>
 
