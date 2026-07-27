@@ -266,7 +266,11 @@ function TabUrnik() {
   const setEvent = useMutation({
     mutationFn: (v: { game: "povezave"|"casovnica"|"vijuga"; eventId: string | null }) =>
       adminSetDailyEvent({ data: { date, game: v.game, eventId: v.eventId } }),
-    onSuccess: invalidateAll,
+    onSuccess: (r) => {
+      invalidateAll();
+      if (r?.moved && r.from) alert(`Uganka je bila prestavljena z ${r.from} → ${date}.`);
+    },
+    onError: (e: Error) => alert(e.message),
   });
   const setEditor = useMutation({
     mutationFn: (name: string) => adminSetDailyEditor({ data: { date, editorName: name || null } }),
