@@ -1078,3 +1078,57 @@ export const adminDeleteDailySong = createServerFn({ method: "POST" })
     await sb.from("daily_song" as "praise_lines").delete().eq("puzzle_date" as never, data.date);
     return { ok: true };
   });
+
+/** Audit the schedule for any event ID that appears on more than one date. */
+export const adminAuditSchedule = createServerFn({ method: "GET" }).handler(async () => {
+  await requireAdmin();
+  const sb = await adm();
+  const { data: rows } = await sb
+    .from("daily_puzzles")
+    .select("puzzle_date, povezave_event_id, casovnica_event_id, vijuga_event_id, planinka_event_id")
+    .limit(10000);
+  type Game = "povezave" | "casovnica" | "vijuga" | "planinka";
+  const COL: Record<Game, string> = {
+    povezave: "povezave_event_id",
+    casovnica: "casovnica_event_id",
+    vijuga: "vijuga_event_id",
+    planinka: "planinka_event_id",
+  };
+  const seen: Record<Game, Map<string, string[]>> = {
+    povezave: new Map(), casovnica: new Map(), vijuga: new Map(), planinka: new Map(),
+  };
+  for (const r of ((rows ?? []) as Array<Record<string, unknown>>)) {
+    const d = r.puzzle_date as string;
+    for (const g of Object.keys(COL) as Game[]) {
+      const v = r[COL[g]] as string | null | undefined;
+      if (!v) continue;
+      const arr = seen[g].get(v) ?? [];
+      arr.push(d);
+      seen[g].set(v, arr);
+    }
+  }
+  const violations: Array<{ game: Game; eventId: string; dates: string[] }> = [];
+  for (const g of Object.keys(seen) as Game[]) {
+    for (const [eventId, dates] of seen[g]) {
+      if (dates.length > 1) violations.push({ game: g, eventId, dates: dates.sort() });
+    }
+  }
+  // Odmev via daily_song
+  const { data: songs } = await sb
+    .from("daily_song" as "praise_lines")
+    .select("puzzle_date, itunes_track_id")
+    .limit(10000);
+  const songSeen = new Map<string, string[]>();
+  for (const r of (((songs ?? []) as unknown) as Array<{ puzzle_date: string; itunes_track_id: number | null }>)) {
+    if (!r.itunes_track_id) continue;
+    const key = String(r.itunes_track_id);
+    const arr = songSeen.get(key) ?? [];
+    arr.push(r.puzzle_date);
+    songSeen.set(key, arr);
+  }
+  const odmevViolations: Array<{ game: "odmev"; eventId: string; dates: string[] }> = [];
+  for (const [eventId, dates] of songSeen) {
+    if (dates.length > 1) odmevViolations.push({ game: "odmev", eventId, dates: dates.sort() });
+  }
+  return { violations: [...violations, ...odmevViolations] };
+});
