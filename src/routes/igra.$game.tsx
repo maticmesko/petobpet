@@ -126,7 +126,9 @@ function GamePage() {
     };
   }
 
-  const [startedAt] = useState(() => Date.now());
+  const [started, setStarted] = useState(false);
+  const [startedAt, setStartedAt] = useState(() => Date.now());
+  useEffect(() => { if (started) setStartedAt(Date.now()); }, [started]);
 
   if (!bundle.data || !bundle.data.ready) {
     return (
