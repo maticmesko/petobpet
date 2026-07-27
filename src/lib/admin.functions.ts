@@ -106,6 +106,30 @@ async function adm() {
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
+type ArchiveGame = "povezave" | "casovnica" | "vijuga" | "planinka" | "odmev";
+
+async function assignArchiveNumber(args: {
+  game: ArchiveGame;
+  puzzleId: string;
+  date: string | null;
+  title?: string | null;
+  theme?: string | null;
+}) {
+  try {
+    const sb = await adm();
+    await sb.rpc("assign_puzzle_number" as never, {
+      p_game_type: args.game,
+      p_puzzle_id: args.puzzleId,
+      p_publication_date: args.date,
+      p_title: args.title ?? null,
+      p_theme: args.theme ?? null,
+      p_status: "scheduled",
+    } as never);
+  } catch (e) {
+    console.warn("[archive] assign failed", e);
+  }
+}
+
 /* ============================ OVERVIEW ============================ */
 export const adminOverview = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
