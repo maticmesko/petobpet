@@ -370,6 +370,7 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
       if (assignedDate) {
         result[g].assigned++;
         result[g].lastDate = assignedDate;
+        await assignArchiveNumber({ game: g, puzzleId: eventId, date: assignedDate });
       }
     }
   }
