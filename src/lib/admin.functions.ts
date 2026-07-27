@@ -569,6 +569,7 @@ export const adminAutoAssignEvent = createServerFn({ method: "POST" })
         } else {
           await sb.from("daily_puzzles").insert({ puzzle_date: d, [col]: data.eventId } as never);
         }
+        await assignArchiveNumber({ game: data.game, puzzleId: data.eventId, date: d });
         return { ok: true, date: d };
       }
     }
