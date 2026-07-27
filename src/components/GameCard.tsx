@@ -13,8 +13,6 @@ export function GameCard({
   game,
   state,
   playersToday,
-  index,
-  hideMeta,
 }: {
   game: GameMeta;
   state: State;
@@ -24,10 +22,11 @@ export function GameCard({
 }) {
   const done = state.kind === "done";
   const inProg = state.kind === "inProgress";
-  const cta = done ? "REZULTAT" : inProg ? "NADALJUJ" : "IGRAJ";
   const showCount = typeof playersToday === "number" && playersToday >= HIDE_COUNT_BELOW;
   const subline = done && state.kind === "done"
-    ? `Tvoj čas: ${formatDuration(state.totalMs)}`
+    ? `✓ ${formatDuration(state.totalMs)}`
+    : inProg
+    ? "V teku"
     : showCount
     ? `${pluralizeSolutions(playersToday!)} danes`
     : game.shortHow;
@@ -47,20 +46,15 @@ export function GameCard({
       <GameIcon game={game.key} size={60} className="text-foreground shrink-0 hidden md:block lg:hidden" />
       <GameIcon game={game.key} size={72} className="text-foreground shrink-0 hidden lg:block" />
       <div className="min-w-0">
-        {(done || inProg) && (
-          <div className="eyebrow text-foreground">
-            {done ? "Rešeno" : "V teku"}
-          </div>
-        )}
-        <h3 className="font-serif text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight leading-tight mt-0.5">
+        <h3 className="font-serif text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight leading-tight truncate">
           {game.name}
         </h3>
-        <p className="mt-1 text-[13px] md:text-sm lg:text-base text-muted-foreground leading-snug">
+        <p className={`mt-1 text-[13px] md:text-sm lg:text-base text-muted-foreground leading-snug ${done ? "tabular" : ""}`}>
           {subline}
         </p>
       </div>
-      <span className="eyebrow md:text-sm self-center whitespace-nowrap text-foreground">
-        {cta} <span aria-hidden>→</span>
+      <span aria-hidden className="self-center text-2xl md:text-3xl text-muted-foreground shrink-0 leading-none">
+        ›
       </span>
     </Link>
   );

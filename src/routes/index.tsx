@@ -99,10 +99,10 @@ function HomePage() {
     <main className="min-h-screen bg-background pb-24">
       <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-4 md:pt-6">
         {/* Top utility bar */}
-        <div className="flex items-center justify-between eyebrow text-muted-foreground">
-          <span>{formatDateSlovenianGenitiveUpper(date)}</span>
-          <Link to={signedIn ? "/druzbe" : "/prijava"} className="hover:text-foreground">
-            {signedIn ? "Moje družbe" : "Družbe"}
+        <div className="flex items-center justify-between eyebrow">
+          <span className="text-muted-foreground">{formatDateSlovenianGenitiveUpper(date)}</span>
+          <Link to={signedIn ? "/druzbe" : "/prijava"} className="text-foreground">
+            {signedIn ? "Moje družbe →" : "Družbe →"}
           </Link>
         </div>
 
@@ -123,16 +123,17 @@ function HomePage() {
 
         {/* Section header */}
         <div className="mt-4 md:mt-5 flex items-center justify-between border-b border-foreground pb-2">
-          <h2 className="eyebrow">Današnje uganke</h2>
+          <h2 className="eyebrow text-foreground">Današnje uganke</h2>
           <div className="flex items-center gap-3">
             <BrandBars
               variant="progress"
               size="sm"
               solved={DAILY_GAME_KEYS.filter((k) => plays.get(k)?.solved)}
             />
-            <span className="eyebrow text-muted-foreground tabular">{solvedDaily}/5</span>
+            <span className="text-[11px] text-muted-foreground tabular tracking-wide">{solvedDaily}/5</span>
           </div>
         </div>
+
 
         <section className="divide-y divide-border">
           {dailyGames().map((game, i) => {
@@ -198,8 +199,8 @@ function HomePage() {
 
         {/* Poskusi tudi — občasne uganke */}
         <div className="mt-10 flex items-baseline justify-between border-b border-foreground pb-2">
-          <h2 className="eyebrow">Poskusi tudi</h2>
-          <span className="eyebrow text-muted-foreground">Občasno</span>
+          <h2 className="eyebrow text-foreground">Poskusi tudi</h2>
+          <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
         </div>
         <section className="divide-y divide-border">
           {bonusGames().map((game) => {
