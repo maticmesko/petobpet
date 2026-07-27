@@ -199,8 +199,8 @@ function HomePage() {
 
         {/* Poskusi tudi — občasne uganke */}
         <div className="mt-10 flex items-baseline justify-between border-b border-foreground pb-2">
-          <h2 className="eyebrow">Poskusi tudi</h2>
-          <span className="eyebrow text-muted-foreground">Občasno</span>
+          <h2 className="eyebrow text-foreground">Poskusi tudi</h2>
+          <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
         </div>
         <section className="divide-y divide-border">
           {bonusGames().map((game) => {
