@@ -311,12 +311,14 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
   today.setUTCHours(0, 0, 0, 0);
   const todayStr = today.toISOString().slice(0, 10);
 
-  const [pov, cas, vij, plan, daily] = await Promise.all([
+  const [pov, cas, vij, plan, daily, allDaily] = await Promise.all([
     sb.from("povezave_events").select("id, created_at").order("created_at", { ascending: true }),
     sb.from("casovnica_events").select("id, created_at").order("created_at", { ascending: true }),
     sb.from("vijuga_events").select("id, created_at").order("created_at", { ascending: true }),
     sb.from("planinka_events" as "povezave_events").select("id, created_at").order("created_at", { ascending: true }),
     sb.from("daily_puzzles").select("*").gte("puzzle_date", todayStr).order("puzzle_date", { ascending: true }).limit(2000),
+    // Full history: an event assigned in the past must not be reassigned.
+    sb.from("daily_puzzles").select("povezave_event_id,casovnica_event_id,vijuga_event_id,planinka_event_id").limit(10000),
   ]);
   const allEvents: Record<Game, string[]> = {
     povezave: (pov.data ?? []).map((r) => r.id as string),
@@ -329,7 +331,7 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
   for (const r of dailyRows) byDate.set(r.puzzle_date as string, r);
 
   const usedIds: Record<Game, Set<string>> = { povezave: new Set(), casovnica: new Set(), vijuga: new Set(), planinka: new Set() };
-  for (const r of dailyRows) {
+  for (const r of ((allDaily.data ?? []) as Array<Record<string, unknown>>)) {
     for (const g of Object.keys(COL) as Game[]) {
       const v = r[COL[g]] as string | null | undefined;
       if (v) usedIds[g].add(v);
