@@ -517,6 +517,25 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
       vijuga: "vijuga_event_id",
       planinka: "planinka_event_id",
     }[data.game];
+
+    // Enforce uniqueness: if eventId is already scheduled on another date, move it.
+    let movedFrom: string | null = null;
+    if (data.eventId) {
+      const { data: dupes } = await sb
+        .from("daily_puzzles")
+        .select("puzzle_date")
+        .eq(col as never, data.eventId)
+        .neq("puzzle_date", data.date);
+      const dates = ((dupes ?? []) as Array<{ puzzle_date: string }>).map((r) => r.puzzle_date);
+      if (dates.length > 0) {
+        movedFrom = dates[0];
+        for (const d of dates) {
+          const { error: clrErr } = await sb.from("daily_puzzles").update({ [col]: null } as never).eq("puzzle_date", d);
+          if (clrErr) throw clrErr;
+        }
+      }
+    }
+
     const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", data.date).maybeSingle();
     if (existing) {
       const { error } = await sb.from("daily_puzzles").update({ [col]: data.eventId } as never).eq("puzzle_date", data.date);
@@ -528,7 +547,7 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
     if (data.eventId) {
       await assignArchiveNumber({ game: data.game, puzzleId: data.eventId, date: data.date });
     }
-    return { ok: true };
+    return { ok: true, moved: Boolean(movedFrom), from: movedFrom };
   });
 
 /** Auto-assign an event to the next date (from today onwards) that doesn't have this game assigned yet. */
@@ -547,10 +566,21 @@ export const adminAutoAssignEvent = createServerFn({ method: "POST" })
       vijuga: "vijuga_event_id",
       planinka: "planinka_event_id",
     }[data.game];
+
+    // Enforce uniqueness: reject if this event is already scheduled anywhere.
+    const { data: dupes } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date")
+      .eq(col as never, data.eventId)
+      .limit(1);
+    if (dupes && dupes.length > 0) {
+      const existingDate = (dupes[0] as { puzzle_date: string }).puzzle_date;
+      throw new Error(`DUPLICATE_EVENT: uganka je že razporejena na ${existingDate}.`);
+    }
+
     const today = new Date();
     today.setUTCHours(0, 0, 0, 0);
     const todayStr = today.toISOString().slice(0, 10);
-    // Fetch 120 days ahead
     const { data: rows } = await sb
       .from("daily_puzzles")
       .select("*")
@@ -559,11 +589,9 @@ export const adminAutoAssignEvent = createServerFn({ method: "POST" })
       .limit(200);
     const filled = new Map<string, boolean>();
     for (const r of rows ?? []) filled.set((r as Record<string, unknown>).puzzle_date as string, Boolean((r as Record<string, unknown>)[col]));
-    // Find first date without this game assigned
     for (let i = 0; i < 200; i++) {
       const d = new Date(today.getTime() + i * 24 * 3600 * 1000).toISOString().slice(0, 10);
       if (!filled.get(d)) {
-        // assign
         const hasRow = filled.has(d);
         if (hasRow) {
           await sb.from("daily_puzzles").update({ [col]: data.eventId } as never).eq("puzzle_date", d);
