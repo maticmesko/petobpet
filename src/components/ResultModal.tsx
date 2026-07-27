@@ -226,3 +226,9 @@ function buildFacts(r: ResultInfo): Fact[] {
   }
   return f;
 }
+
+function PuzzleNumberSuffix() {
+  const n = useCurrentPuzzleNumber();
+  if (!n) return null;
+  return <span className="tabular-nums"> · {formatPuzzleNumber(n)}</span>;
+}
