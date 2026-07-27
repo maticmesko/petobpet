@@ -524,6 +524,9 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
       const { error } = await sb.from("daily_puzzles").insert({ puzzle_date: data.date, [col]: data.eventId } as never);
       if (error) throw error;
     }
+    if (data.eventId) {
+      await assignArchiveNumber({ game: data.game, puzzleId: data.eventId, date: data.date });
+    }
     return { ok: true };
   });
 
