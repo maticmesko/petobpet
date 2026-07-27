@@ -976,7 +976,39 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
     };
     const { error } = await sb.from("daily_song" as "praise_lines").upsert(row as never, { onConflict: "puzzle_date" } as never);
     if (error) throw error;
+    const puzzleId = data.itunesId ? String(data.itunesId) : `date:${data.date}`;
+    await assignArchiveNumber({
+      game: "odmev",
+      puzzleId,
+      date: data.date,
+      title: data.title,
+      theme: data.artist,
+    });
     return { ok: true };
+  });
+
+export const adminListArchive = createServerFn({ method: "POST" })
+  .inputValidator((data: { game?: ArchiveGame; search?: string; limit?: number; offset?: number }) =>
+    z.object({
+      game: z.enum(["povezave", "casovnica", "vijuga", "planinka", "odmev"]).optional(),
+      search: z.string().optional(),
+      limit: z.number().int().min(1).max(500).optional(),
+      offset: z.number().int().min(0).optional(),
+    }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    let q = sb.from("puzzle_archive_entries" as "praise_lines")
+      .select("*", { count: "exact" } as never)
+      .order("game_type" as never, { ascending: true })
+      .order("puzzle_number" as never, { ascending: false });
+    if (data.game) q = q.eq("game_type" as never, data.game);
+    if (data.search) q = q.or(`title.ilike.%${data.search}%,theme.ilike.%${data.search}%` as never);
+    const limit = data.limit ?? 100;
+    const offset = data.offset ?? 0;
+    q = q.range(offset, offset + limit - 1);
+    const { data: rows, count } = await q;
+    return { rows: (rows ?? []) as unknown as Array<Record<string, unknown>>, total: count ?? 0 };
   });
 
 export const adminGetDailySong = createServerFn({ method: "POST" })
