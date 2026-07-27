@@ -5,6 +5,8 @@ import { formatDuration } from "@/lib/time";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { BrandBars } from "@/components/BrandBars";
 import { DAILY_GAME_KEYS } from "@/lib/game-config";
+import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
+import { formatPuzzleNumber } from "@/lib/puzzle-number";
 
 function playSuccessSound() {
   try {
