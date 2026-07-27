@@ -85,6 +85,7 @@ function TabPregled() {
   const [date, setDate] = useState(today);
   const overview = useQuery({ queryKey: ["admin-overview", date], queryFn: () => adminOverview({ data: { date } }) });
   const coverage = useQuery({ queryKey: ["admin-coverage"], queryFn: () => adminCoverage() });
+  const audit = useQuery({ queryKey: ["admin-audit-schedule"], queryFn: () => adminAuditSchedule(), refetchOnWindowFocus: false });
 
   const autoPlan = useMutation({
     mutationFn: () => adminAutoPlanAll(),
