@@ -65,9 +65,23 @@ export function GameShell({
       <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-4">
         {/* Utility bar */}
         <div className="flex items-baseline justify-between gap-3 eyebrow">
-          <Link to="/" className="text-muted-foreground hover:text-foreground">
-            ← Domov
-          </Link>
+          <div className="flex items-baseline gap-3">
+            <Link to="/" className="text-muted-foreground hover:text-foreground">
+              ← Domov
+            </Link>
+            <button
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("top5:explainer-reopen", { detail: { game: game.key } }),
+                )
+              }
+              aria-label="Kako se igra"
+              title="Kako se igra"
+              className="text-muted-foreground hover:text-foreground"
+            >
+              ?
+            </button>
+          </div>
           <div className="flex items-baseline gap-3">
             {!hideTimer && <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />}
             <button
