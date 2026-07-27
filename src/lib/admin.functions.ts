@@ -1003,6 +1003,17 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
       itunes_track_id: data.itunesId ?? null,
       category: data.category,
     };
+    // Enforce uniqueness of itunes_track_id across dates: move any previous assignment.
+    if (data.itunesId != null) {
+      const { data: dupes } = await sb
+        .from("daily_song" as "praise_lines")
+        .select("puzzle_date")
+        .eq("itunes_track_id" as never, data.itunesId as never)
+        .neq("puzzle_date" as never, data.date as never);
+      for (const r of ((dupes ?? []) as Array<{ puzzle_date: string }>)) {
+        await sb.from("daily_song" as "praise_lines").delete().eq("puzzle_date" as never, r.puzzle_date as never);
+      }
+    }
     const { error } = await sb.from("daily_song" as "praise_lines").upsert(row as never, { onConflict: "puzzle_date" } as never);
     if (error) throw error;
     const puzzleId = data.itunesId ? String(data.itunesId) : `date:${data.date}`;
