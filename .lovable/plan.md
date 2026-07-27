@@ -1,39 +1,35 @@
 ## Cilj
-Planinka naj bo bolj podobna LinkedIn Zipu: število markacij naj gre do ~14, mreža pa naj se za isto težavnost razlikuje iz dneva v dan (ne vedno enaka velikost).
+Uredniški polish naslovnice: manj ponovitev, jasnejša hierarhija, toplejše ozadje.
 
-## Sprememba logike (samo `src/lib/generators.ts`)
+## 1) `src/components/GameCard.tsx` — poenostavi vrstice
+- Odstrani status eyebrow ("REŠENO"/"V teku") nad naslovom.
+- Odstrani desni CTA napis (IGRAJ / NADALJUJ / REZULTAT).
+- Nova struktura vrstice (cela vrstica ostane klikljiva):
+  - levo: barvna črtica + ikona (nespremenjeno),
+  - sredina: ime igre; pod njim tanek podnapis:
+    - rešeno → `✓ 5:07` (siv, tabular),
+    - v teku → "V teku" (siv),
+    - todo → `game.shortHow` ali "N igralcev danes" (siv).
+  - desno: majhen chevron `›` (siv, ne bold, ne uppercase). Pri todo lahko ostane isti chevron — enotno.
+- Odstrani `eyebrow` na cardu; naslov ostane serif. Poskrbi da dolgi naslovi (Časovnica) ne trkajo z desno – uporabi `min-w-0` in `truncate` kjer je smiselno; chevron `shrink-0`.
 
-Nadomestimo fiksno `DIFFICULTY_TABLE` z **razponi**, iz katerih dnevni seed determinstično izbere N in število markacij. Tako isti datum + težavnost = ista mreža za vse igralce, a med dnevi se velikost in gostota markacij spreminjata.
+## 2) `src/routes/index.tsx` — hierarhija
+- Datum (`formatDateSlovenianGenitiveUpper`): pusti eyebrow ampak `text-muted-foreground`, brez hover na foreground (mirnejši).
+- "MOJE DRUŽBE / DRUŽBE" link: naj bo `text-foreground` (črn, ker je klikljiv), z majhno puščico `→`.
+- Naslov sekcije "DANAŠNJE UGANKE": ostane močan eyebrow črn, a povečaj težo/velikost rahlo (npr. `text-xs` namesto 0.6875rem s tighter tracking) — bolj jasen anchor.
+- Progress "N/5" desno: manjši, `text-muted-foreground`, manjši letter-spacing.
+- Podobno "POSKUSI TUDI" in "DRUŽBE" sekcije: naslovi črni, meta desno siva.
 
-Novi razponi (N × N, markacije):
+## 3) `src/styles.css` — toplejše papirnato ozadje
+- `--background` iz `oklch(1 0 0)` → papirnat ton približno `#FCFBF8` (v oklch nekje `oklch(0.985 0.004 85)`).
+- `--card` ostane bela `oklch(1 0 0)` (kartice za countdown/5/5 ostanejo malenkost svetlejše od ozadja — subtilna hierarhija).
+- Brez sprememb v dark mode.
+- Preveri kontraste in obrobe (rule-top/rule-bottom uporabljajo `--foreground`, kar ostane črno — OK).
 
-| Težavnost | N razpon | markacije razpon |
-|---|---|---|
-| 1 | 5–6 | 4–5 |
-| 2 | 6–7 | 5–7 |
-| 3 | 7–8 | 6–9 |
-| 4 | 8–9 | 8–11 |
-| 5 | 9–10 | 10–14 |
+## 4) Uredi eyebrow globalno (opcijsko, minimalno)
+- V `@utility eyebrow` zmanjšaj tracking pri statusih znotraj kartic ni več relevantno (odstranjeno v točki 1). Sam utility pustimo — uporablja se še za sekcijske labele in datum.
 
-Markacije so vedno omejene na `min(range_max, floor(N*N / 4))`, tako da ostanejo razumno razporejene po Hamiltonovi poti (trenutna logika `step = (SIZE-1)/(checkpoints-1)` ostane).
-
-Izbor je iz dnevnega seeda (`hashSeed("planinka-shape:" + dateStr + ":" + difficulty)`), ločenega od seeda za pot, da urejanje težavnosti ne poruši že rešenih dnevov po nepotrebnem.
-
-`opts.N` in `opts.checkpoints` še vedno lahko prekrijeta izbor (za admin preview / testiranje).
-
-## Prilagoditve na igralni strani
-
-- `src/games/PlaninkaGame.tsx` — `CELL` velikost razširimo na N=5..10: `CELL = N<=5 ? 55 : N===6 ? 48 : N===7 ? 42 : N===8 ? 38 : N===9 ? 34 : 30`. Ostala logika (drag, poti, namigi) je neodvisna od N.
-- `src/components/admin/PlaninkaEditor.tsx` — posodobimo pomoč pod drsnikom težavnosti: opis navede razpone namesto fiksnih vrednosti (npr. "1 = manjše mreže (5–6) s 4–5 postojankami · 5 = velike mreže (9–10) z do 14 postojankami").
-
-## Kaj se NE spremeni
-
-- Shema tabel, admin editor polja, ResultModal, peak katalog.
-- Deterministika: isti datum + težavnost daje isti board.
-- Backbite generator ostane; le N in število točk sta variabilna.
-
-## Tehnične podrobnosti
-
-- Nov seed key: `planinka-shape:<date>:<difficulty>` — ločen od `planinka:<date>:<N>:<checkpoints>`, da spremembe oblik ne premikajo že obstoječih poti za dani (N, k).
-- Zgornja meja `checkpoints ≤ floor(N²/4)` prepreči preveč gostih markacij na majhnih mrežah.
-- `CELL` sprememba drži skupno velikost table v mobilnem viewportu (N=10 ≈ 300 + 9·4 = 336 px, znotraj 375 px širine).
+## Kaj se NE spreminja
+- Ikone, barvne črtice, brand bars, countdown blok, footer.
+- Logika stanj in podatkov v `index.tsx` (le vizualne razrede).
+- Ostale strani (družbe, igre) ostanejo nespremenjene.
