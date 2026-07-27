@@ -5,6 +5,8 @@ import { DAILY_GAME_KEYS } from "@/lib/game-config";
 import { ElapsedTimer } from "@/components/ElapsedTimer";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { BrandBars } from "@/components/BrandBars";
+import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
+import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import {
   AlertDialog,
   AlertDialogAction,
