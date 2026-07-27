@@ -546,6 +546,69 @@ export type Database = {
         }
         Relationships: []
       }
+      puzzle_archive_entries: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          first_published_at: string | null
+          game_type: string
+          id: string
+          publication_date: string | null
+          puzzle_id: string
+          puzzle_number: number
+          status: string
+          theme: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          first_published_at?: string | null
+          game_type: string
+          id?: string
+          publication_date?: string | null
+          puzzle_id: string
+          puzzle_number: number
+          status?: string
+          theme?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          first_published_at?: string | null
+          game_type?: string
+          id?: string
+          publication_date?: string | null
+          puzzle_id?: string
+          puzzle_number?: number
+          status?: string
+          theme?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      puzzle_number_counters: {
+        Row: {
+          game_type: string
+          last_number: number
+          updated_at: string
+        }
+        Insert: {
+          game_type: string
+          last_number?: number
+          updated_at?: string
+        }
+        Update: {
+          game_type?: string
+          last_number?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       song_pool: {
         Row: {
           artist: string
@@ -751,7 +814,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      assign_puzzle_number: {
+        Args: {
+          p_game_type: string
+          p_publication_date: string
+          p_puzzle_id: string
+          p_status?: string
+          p_theme?: string
+          p_title?: string
+        }
+        Returns: {
+          first_time: boolean
+          puzzle_number: number
+        }[]
+      }
     }
     Enums: {
       game_type:
