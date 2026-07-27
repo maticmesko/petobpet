@@ -665,12 +665,11 @@ export const adminCopySchedule = createServerFn({ method: "POST" })
       if (d === data.from) continue;
       const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", d).maybeSingle();
       if (existing && !data.overwrite) { skipped++; continue; }
+      // Event IDs are unique across dates — copy only non-unique fields (quote / editor).
       const payload = {
         puzzle_date: d,
-        povezave_event_id: src.povezave_event_id,
-        casovnica_event_id: src.casovnica_event_id,
-        vijuga_event_id: src.vijuga_event_id,
         quote_id: src.quote_id,
+        editor_name: (src as { editor_name?: string | null }).editor_name ?? null,
       };
       if (existing) await sb.from("daily_puzzles").update(payload as never).eq("puzzle_date", d);
       else await sb.from("daily_puzzles").insert(payload as never);
