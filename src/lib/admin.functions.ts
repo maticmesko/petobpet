@@ -1010,7 +1010,7 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
         .select("puzzle_date")
         .eq("itunes_track_id" as never, data.itunesId as never)
         .neq("puzzle_date" as never, data.date as never);
-      for (const r of ((dupes ?? []) as Array<{ puzzle_date: string }>)) {
+      for (const r of (((dupes ?? []) as unknown) as Array<{ puzzle_date: string }>)) {
         await sb.from("daily_song" as "praise_lines").delete().eq("puzzle_date" as never, r.puzzle_date as never);
       }
     }
