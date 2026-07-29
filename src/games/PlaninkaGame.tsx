@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { PEAK_CATALOG } from "@/lib/planinka-peaks";
 
 interface Checkpoint { r: number; c: number; n: number }
@@ -21,12 +22,13 @@ export function PlaninkaGame({
   points: Checkpoint[];
   solution: Array<[number, number]>;
   peakName: string;
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean }) => Promise<ResultInfo>;
+  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
   const N = size;
   const SIZE = N * N;
 
-  const [startedAt] = useState(() => Date.now());
+  const clock = useActiveClock();
+  const once = useOnceGuard();
   const [penaltyMs, setPenalty] = useState(0);
   const [hintsUsed, setHints] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -104,7 +106,8 @@ export function PlaninkaGame({
     if (np.length === SIZE) {
       if (checkArr[np[np.length - 1]] === maxChk) {
         setSolved(true);
-        const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false });
+        if (!once()) return;
+        const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
         setTimeout(() => setResult(withPeak(r)), 1800);
       } else {
         setMistakes((m) => m + 1);
@@ -154,7 +157,8 @@ export function PlaninkaGame({
     setPenalty((p) => p + 30_000);
     if (next === SIZE) {
       setSolved(true);
-      const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false });
+      if (!once()) return;
+      const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs: clock.freeze() });
       setTimeout(() => setResult(withPeak(r)), 1800);
     }
   }
@@ -164,7 +168,8 @@ export function PlaninkaGame({
     setShowSolution(true);
     setPath(solutionFlat);
     setSolved(true);
-    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true });
+    if (!once()) return;
+    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
     setResult(withPeak(r));
   }
 
@@ -186,7 +191,7 @@ export function PlaninkaGame({
     <>
       <GameShell
         game={game}
-        startedAt={startedAt}
+        startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
         onHint={useHint}

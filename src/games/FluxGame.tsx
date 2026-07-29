@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { toggle, isSolved, nextHint, solveLightsOut, type FluxBoard } from "@/lib/flux-solver";
 
 export function FluxGame({
@@ -13,9 +14,10 @@ export function FluxGame({
   game: GameMeta;
   size: number;
   initial: boolean[];
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean }) => Promise<ResultInfo>;
+  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
-  const [startedAt] = useState(() => Date.now());
+  const clock = useActiveClock();
+  const once = useOnceGuard();
   const [penaltyMs, setPenalty] = useState(0);
   const [hintsUsed, setHints] = useState(0);
   const [presses, setPresses] = useState(0);
@@ -36,7 +38,8 @@ export function FluxGame({
     setHint(null);
     if (isSolved(next)) {
       setDone(true);
-      const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false });
+      if (!once()) return;
+      const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
       setTimeout(() => setResult(res), 1600);
     }
   }
@@ -61,7 +64,8 @@ export function FluxGame({
       setBoard(b);
     }
     setDone(true);
-    const r = await onSubmit({ solved: false, mistakes: 0, hintsUsed, gaveUp: true });
+    if (!once()) return;
+    const r = await onSubmit({ solved: false, mistakes: 0, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
     setResult(r);
   }
 
@@ -72,7 +76,7 @@ export function FluxGame({
     <>
       <GameShell
         game={game}
-        startedAt={startedAt}
+        startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
         onHint={useHint}

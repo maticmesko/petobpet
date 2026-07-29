@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 
 type PairCell = [number, number];
 interface WordDef { word: string; path: PairCell[] }
@@ -24,7 +25,7 @@ export function VijugaGame({
   grid: string[];
   words: WordDef[];
   theme: string;
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean }) => Promise<ResultInfo>;
+  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
   // Support both flat char arrays (["M","O",...]) and row-string arrays (["MORJE","POLJE",...]).
   const isRowStrings = grid.length > 0 && grid.some((s) => (s ?? "").length > 1);
@@ -36,7 +37,8 @@ export function VijugaGame({
   );
   const SIZE = ROWS * COLS;
 
-  const [startedAt] = useState(() => Date.now());
+  const clock = useActiveClock();
+  const once = useOnceGuard();
   const [penaltyMs, setPenalty] = useState(0);
   const [hintsUsed, setHints] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -109,7 +111,8 @@ export function VijugaGame({
       setDrag([]);
       if (nextFound.length === wordsFlat.length) {
         setGameOver(true);
-        const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false });
+        if (!once()) return;
+        const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
         setTimeout(() => setResult(r), 1800);
       }
     } else {
@@ -174,7 +177,8 @@ export function VijugaGame({
       setFound(nextFound);
       if (nextFound.length === wordsFlat.length) {
         setGameOver(true);
-        const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false });
+        if (!once()) return;
+        const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs: clock.freeze() });
         setTimeout(() => setResult(r), 1800);
       }
     } else {
@@ -186,7 +190,8 @@ export function VijugaGame({
     if (gameOver) return;
     setFound(wordsFlat.map((_, i) => i));
     setGameOver(true);
-    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true });
+    if (!once()) return;
+    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
     setResult(r);
   }
 
@@ -209,7 +214,7 @@ export function VijugaGame({
     <>
       <GameShell
         game={game}
-        startedAt={startedAt}
+        startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
         onHint={useHint}

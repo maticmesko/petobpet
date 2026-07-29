@@ -16,6 +16,8 @@ import type { ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
 import { DailyNoteGate } from "@/components/DailyNoteGate";
 import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
+import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
+import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/igra/$game")({
@@ -61,14 +63,16 @@ function GamePage() {
   });
 
   const [replaying, setReplaying] = useState(false);
+  const [replayKey, setReplayKey] = useState(0);
   const alreadyDoneRef = useRef(false);
   async function handleSubmit(input: {
     solved: boolean;
     mistakes: number;
     hintsUsed: number;
     gaveUp: boolean;
+    durationMs: number;
   }): Promise<ResultInfo> {
-    const durationMs = Date.now() - startedAt;
+    const durationMs = input.durationMs;
     const penaltyMs = input.hintsUsed * 30_000;
     if (replaying || alreadyDoneRef.current) {
       return {
@@ -80,7 +84,7 @@ function GamePage() {
         percentileFaster: undefined,
         solvedCount: 0,
         earlyBird: false,
-        praise: input.solved ? "Vaja dela mojstra! (rezultat ni shranjen)" : undefined,
+        practice: true,
       };
     }
     const res = await submitPlay({
@@ -121,15 +125,20 @@ function GamePage() {
       hintsUsed: input.hintsUsed,
       mistakes: input.mistakes,
       percentileFaster: res.percentileFaster,
+      slowerCount: res.slowerCount,
+      rank: res.rank,
+      fastestMs: res.fastestMs,
+      medianMs: res.medianMs,
+      avgMs: res.avgMs,
+      noHintsPct: res.noHintsPct,
+      totalAttempts: res.totalAttempts,
       solvedCount: res.solvedCount,
       earlyBird: res.earlyBird,
-      praise: input.solved ? "Bravo, en korak bližje popolnemu petku!" : undefined,
+      usedNoHints: res.usedNoHints,
     };
   }
 
   const [started, setStarted] = useState(false);
-  const [startedAt, setStartedAt] = useState(() => Date.now());
-  useEffect(() => { if (started) setStartedAt(Date.now()); }, [started]);
 
   if (!bundle.data || !bundle.data.ready) {
     return (
@@ -162,7 +171,7 @@ function GamePage() {
           </div>
         </div>
         <button
-          onClick={() => setReplaying(true)}
+          onClick={() => { setReplaying(true); setReplayKey((k) => k + 1); }}
           className="eyebrow border-b border-foreground text-foreground shrink-0"
         >
           Igraj znova →
@@ -214,12 +223,31 @@ function GamePage() {
       ) : <div className="p-8 text-center text-sm text-muted-foreground">Pesem dneva še ni izbrana. Vrni se ob 5.00.</div>;
       break;
   }
+  const dayPlays: Partial<Record<DailyKey, DayPlay>> = {};
+  for (const p of b.plays) {
+    if (!(DAILY_GAME_ORDER as readonly string[]).includes(p.game)) continue;
+    dayPlays[p.game as DailyKey] = {
+      solved: p.solved,
+      gaveUp: p.gave_up,
+      totalMs: (p.duration_ms ?? 0) + (p.penalty_ms ?? 0),
+      hintsUsed: p.hints_used ?? 0,
+    };
+  }
+
   return (
     <DailyNoteGate date={date}>
       <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
-        {solvedBanner}
-        {started && inner}
-        <GameExplainer game={game} onStart={() => setStarted(true)} />
+        <GameFlowProvider
+          value={{
+            date,
+            plays: dayPlays,
+            replay: () => { setReplaying(true); setReplayKey((k) => k + 1); },
+          }}
+        >
+          {solvedBanner}
+          {started && <div key={replayKey}>{inner}</div>}
+          <GameExplainer game={game} onStart={() => setStarted(true)} />
+        </GameFlowProvider>
       </PuzzleNumberProvider>
     </DailyNoteGate>
   );

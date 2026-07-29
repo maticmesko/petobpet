@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 
 interface Group {
   id: string;
@@ -19,7 +20,6 @@ const COLOR_MAP: Record<string, string> = {
   purple: "var(--conn-purple)",
 };
 const LEVEL_ORDER = ["yellow", "green", "blue", "purple"];
-const MAX_MISTAKES = 4;
 
 export function PovezaveGame({
   game,
@@ -30,9 +30,10 @@ export function PovezaveGame({
   game: GameMeta;
   groups: Group[];
   puzzleTitle?: string | null;
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean }) => Promise<ResultInfo>;
+  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
-  const [startedAt] = useState(() => Date.now());
+  const clock = useActiveClock();
+  const once = useOnceGuard();
   const [penaltyMs, setPenalty] = useState(0);
   const [hintsUsed, setHints] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -102,8 +103,11 @@ export function PovezaveGame({
       setLocked(false);
       if (nextSolved.length === groups.length) {
         setGameOver(true);
-        const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false });
-        setTimeout(() => setResult(r), 1600);
+        const durationMs = clock.freeze();
+        if (once()) {
+          const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs });
+          setTimeout(() => setResult(r), 1600);
+        }
       }
       return;
     }
@@ -122,24 +126,25 @@ export function PovezaveGame({
 
     setSelected([]);
     setLocked(false);
-  }, [selected, locked, gameOver, groups, solvedIds, mistakes, hintsUsed, onSubmit]);
+  }, [selected, locked, gameOver, groups, solvedIds, mistakes, hintsUsed, onSubmit, clock, once]);
 
   async function useHint() {
     if (gameOver || locked) return;
-    // Pick current group: easiest color first among unsolved
+    // Najlažja nerešena skupina; namig označi dve besedi iz nje.
     const unsolved = groups
       .filter((g) => !solvedIds.includes(g.id))
       .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
     const g = unsolved[0];
     if (!g) return;
-    const w = g.words.find((ww) => !revealed.includes(ww));
-    if (!w) return;
-    const nextRevealed = [...revealed, w];
+    const fresh = g.words.filter((ww) => !revealed.includes(ww)).slice(0, 2);
+    if (fresh.length === 0) return;
+    const nextRevealed = [...revealed, ...fresh];
     setRevealed(nextRevealed);
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
+    setMessage({ text: `Ti dve sodita skupaj: ${fresh.join(" · ")}`, tone: "ok" });
 
-    // If all 4 words of this group are revealed → auto-solve the group
+    // Ko so razkrite vse štiri, se skupina zaklene sama.
     const allRevealed = g.words.every((ww) => nextRevealed.includes(ww));
     if (allRevealed) {
       setLocked(true);
@@ -154,8 +159,11 @@ export function PovezaveGame({
       setLocked(false);
       if (nextSolved.length === groups.length) {
         setGameOver(true);
-        const res = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false });
-        setTimeout(() => setResult(res), 1600);
+        const durationMs = clock.freeze();
+        if (once()) {
+          const res = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs });
+          setTimeout(() => setResult(res), 1600);
+        }
       }
     }
   }
@@ -166,7 +174,9 @@ export function PovezaveGame({
     setSolvedIds([...solvedIds, ...rest.map((g) => g.id)]);
     setTiles([]);
     setGameOver(true);
-    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true });
+    const durationMs = clock.freeze();
+    if (!once()) return;
+    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs });
     setResult(r);
   }
 
@@ -174,7 +184,6 @@ export function PovezaveGame({
     .map((id) => groups.find((g) => g.id === id)!)
     .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
 
-  const won = solvedIds.length === groups.length && mistakes < MAX_MISTAKES;
   const color = `var(--${game.color})`;
 
   function fontFor(w: string) {
@@ -189,7 +198,7 @@ export function PovezaveGame({
     <>
       <GameShell
         game={game}
-        startedAt={startedAt}
+        startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
         onHint={useHint}
@@ -256,32 +265,15 @@ export function PovezaveGame({
               className="rounded-full px-3 py-1 text-xs font-bold"
               style={{
                 backgroundColor:
-                  message.tone === "warn" ? "hsl(45 80% 90%)" : "hsl(0 70% 92%)",
-                color: message.tone === "warn" ? "hsl(35 80% 25%)" : "hsl(0 70% 30%)",
+                  message.tone === "ok" ? "var(--muted)" : message.tone === "warn" ? "hsl(45 80% 90%)" : "hsl(0 70% 92%)",
+                color:
+                  message.tone === "ok" ? "var(--foreground)" : message.tone === "warn" ? "hsl(35 80% 25%)" : "hsl(0 70% 30%)",
               }}
             >
               {message.text}
             </span>
           )}
         </div>
-
-        {gameOver && (
-          <div
-            className="mt-3 rounded-2xl p-4 text-center text-white"
-            style={{
-              background: won
-                ? "linear-gradient(160deg, hsl(150 40% 30%), hsl(150 40% 20%))"
-                : "linear-gradient(160deg, hsl(0 30% 35%), hsl(0 30% 22%))",
-            }}
-          >
-            <div className="text-[10px] font-extrabold uppercase tracking-widest opacity-80">
-              {won ? "Uganka rešena" : "Konec igre"}
-            </div>
-            <div className="mt-1 text-2xl tracking-widest">
-              {sortedSolved.map((g) => ({ yellow: "🟨", green: "🟩", blue: "🟦", purple: "🟪" }[g.color] ?? "⬜")).join("")}
-            </div>
-          </div>
-        )}
 
         <GameActionBar
           hint={

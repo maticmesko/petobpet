@@ -101,3 +101,25 @@ export function puzzleNumber(dateStr: string, epoch = "2026-07-22"): number {
   const b = Date.UTC(y2, m2 - 1, d2);
   return Math.max(1, Math.round((a - b) / (24 * 3600 * 1000)) + 1);
 }
+
+/** e.g. "30. julija" */
+export function formatDayMonthGenitive(dateStr: string): string {
+  const [, m, d] = dateStr.split("-").map(Number);
+  return `${d}. ${MONTHS_GEN[m - 1]}`;
+}
+
+/** e.g. "sobota, 30. julija" */
+export function formatDateGenitive(dateStr: string): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12));
+  return `${DAYS[dt.getUTCDay()]}, ${d}. ${MONTHS_GEN[m - 1]}`;
+}
+
+/** Trajanje v obliki "4 min 12 s" — za povzetke in deljenje. */
+export function formatDurationWords(ms: number): string {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  if (m === 0) return `${sec} s`;
+  return `${m} min ${sec} s`;
+}

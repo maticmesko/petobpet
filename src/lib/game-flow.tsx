@@ -1,0 +1,27 @@
+import { createContext, useContext, type ReactNode } from "react";
+import type { GameKey } from "@/lib/game-config";
+
+export interface DayPlay {
+  solved: boolean;
+  gaveUp: boolean;
+  totalMs: number;
+  hintsUsed: number;
+}
+
+export interface GameFlow {
+  date: string;
+  /** Rezultati vseh iger za današnji dan (ključ = game key). */
+  plays: Partial<Record<GameKey, DayPlay>>;
+  /** Ponovno odigraj trenutno igro od začetka (brez shranjevanja). */
+  replay: () => void;
+}
+
+const Ctx = createContext<GameFlow>({ date: "", plays: {}, replay: () => {} });
+
+export function GameFlowProvider({ value, children }: { value: GameFlow; children: ReactNode }) {
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useGameFlow(): GameFlow {
+  return useContext(Ctx);
+}

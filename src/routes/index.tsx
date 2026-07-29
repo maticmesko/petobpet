@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { getDailyBundle, getDayStats, ensurePlayer } from "@/lib/games.functions";
 import { getOrCreatePlayer } from "@/lib/player";
 import { getPuzzleDate, formatDateSlovenianGenitiveUpper, puzzleNumber, formatCountdown, msUntilNextRelease, formatDuration } from "@/lib/time";
-import { dailyGames, bonusGames, DAILY_GAME_KEYS } from "@/lib/game-config";
+import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
+import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
 import { EditorialFooter } from "@/components/EditorialFooter";
 import { BrandBars } from "@/components/BrandBars";
@@ -82,17 +83,18 @@ function HomePage() {
     : "Današnja uganka na voljo še";
 
   async function shareResult() {
-    if (typeof navigator === "undefined") return;
-    const text = `Top5 ob 5 №${puzzleNumber(date)} — ${solvedDaily}/5 · ${formatDuration(totalDailyMs)}\nhttps://petobpet.lovable.app`;
-    const nav = navigator as Navigator & { share?: (data: { title?: string; text?: string; url?: string }) => Promise<void> };
-    try {
-      if (typeof nav.share === "function") {
-        await nav.share({ title: "Top5 ob 5", text, url: "https://petobpet.lovable.app" });
-      } else if (nav.clipboard) {
-        await nav.clipboard.writeText(text);
-        alert("Rezultat kopiran.");
-      }
-    } catch { /* user cancelled */ }
+    const dayPlays: Record<string, { solved: boolean; gaveUp: boolean; totalMs: number; hintsUsed: number }> = {};
+    for (const k of DAILY_GAME_KEYS) {
+      const p = plays.get(k);
+      if (!p) continue;
+      dayPlays[k] = {
+        solved: p.solved,
+        gaveUp: false,
+        totalMs: (p.duration_ms ?? 0) + (p.penalty_ms ?? 0),
+        hintsUsed: 0,
+      };
+    }
+    await doShare(buildShareText(date, dayPlays));
   }
 
   return (

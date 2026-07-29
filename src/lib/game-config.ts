@@ -87,3 +87,33 @@ export function dailyGames(): GameMeta[] {
 export function bonusGames(): GameMeta[] {
   return BONUS_GAME_KEYS.map((k) => GAMES.find((g) => g.key === k)!);
 }
+
+/**
+ * Edini vir resnice za vrstni red dnevnih iger.
+ * Uporablja se na naslovnici, v peterčku, v napredku in pri "Nadaljuj →".
+ */
+export const DAILY_GAME_ORDER: readonly GameKey[] = DAILY_GAME_KEYS;
+
+export function isDailyGame(key: string): key is GameKey {
+  return (DAILY_GAME_ORDER as readonly string[]).includes(key);
+}
+
+/** Naslednja nerešena dnevna igra po fiksnem vrstnem redu (ciklično od trenutne). */
+export function nextDailyGame(
+  current: GameKey | string,
+  solved: ReadonlySet<string>,
+): GameMeta | null {
+  const order = DAILY_GAME_ORDER;
+  const start = order.indexOf(current as GameKey);
+  for (let i = 1; i <= order.length; i++) {
+    const key = order[(Math.max(0, start) + i) % order.length];
+    if (key === current) continue;
+    if (!solved.has(key)) return getGame(key) ?? null;
+  }
+  return null;
+}
+
+/** Koliko dnevnih iger je rešenih. */
+export function dailySolvedCount(solved: ReadonlySet<string>): number {
+  return DAILY_GAME_ORDER.filter((k) => solved.has(k)).length;
+}
