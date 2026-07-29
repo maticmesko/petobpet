@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 
 interface Item {
   id: string;
@@ -20,9 +21,10 @@ export function CasovnicaGame({
 }: {
   game: GameMeta;
   items: Item[];
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean }) => Promise<ResultInfo>;
+  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
-  const [startedAt] = useState(() => Date.now());
+  const clock = useActiveClock();
+  const once = useOnceGuard();
   const [penaltyMs, setPenalty] = useState(0);
   const [hintsUsed, setHints] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -52,6 +54,19 @@ export function CasovnicaGame({
   const [solved, setSolved] = useState(false);
   const [showYears, setShowYears] = useState(false);
   const [dragId, setDragId] = useState<number | null>(null);
+  // Proti ugibanju: preveriti je mogoče šele po spremembi, po napaki pa sledi premor.
+  const [dirty, setDirty] = useState(true);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const [hintNote, setHintNote] = useState<string | null>(null);
+  const [revealedYears, setRevealedYears] = useState<number[]>([]);
+
+  useEffect(() => {
+    if (cooldownUntil <= Date.now()) return;
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [cooldownUntil]);
+  const cooldownLeft = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
 
   const orderRef = useRef(order);
   const lockedRef = useRef(locked);
@@ -75,6 +90,7 @@ export function CasovnicaGame({
     const next = [...ord];
     freePos.forEach((p, k) => { next[p] = freeItems[k]; });
     setOrder(next);
+    setDirty(true);
   }, []);
 
   function posFromPoint(y: number): number | null {
@@ -94,6 +110,7 @@ export function CasovnicaGame({
     draggingRef.current = true;
     setDragId(order[pos]);
     setJustChecked(false);
+    setHintNote(null);
   }
 
   useEffect(() => {
@@ -125,41 +142,48 @@ export function CasovnicaGame({
     if (t < 0 || t >= order.length) return;
     moveTo(pos, t);
     setJustChecked(false);
+    setHintNote(null);
   }
 
   async function confirm() {
-    if (solved) return;
+    if (solved || !dirty || cooldownLeft > 0) return;
     const nextLocked = order.map((itemIdx, pos) => correctOrder[pos] === itemIdx);
     const anyWrong = nextLocked.some((v) => !v);
     setLocked(nextLocked);
     setJustChecked(true);
+    setDirty(false);
     if (!anyWrong) {
       setSolved(true);
       setShowYears(true);
-      const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false });
-      setTimeout(() => setResult(r), 1800);
+      const durationMs = clock.freeze();
+      if (once()) {
+        const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs });
+        setTimeout(() => setResult(r), 1800);
+      }
     } else {
       setMistakes((m) => m + 1);
       setShake(true);
+      setNow(Date.now());
+      setCooldownUntil(Date.now() + 10_000);
       setTimeout(() => setShake(false), 500);
     }
   }
 
   function useHint() {
     if (solved) return;
-    // Lock one currently-wrong card into its correct slot
-    for (let i = 0; i < correctOrder.length; i++) {
-      if (locked[i]) continue;
-      const target = correctOrder[i];
-      if (order[i] === target) continue;
-      const from = order.indexOf(target);
-      moveTo(from, i);
-      const newLocked = [...locked];
-      newLocked[i] = true;
-      setLocked(newLocked);
+    // Namig razkrije letnico ene napačno postavljene kartice in smer premika.
+    for (let pos = 0; pos < correctOrder.length; pos++) {
+      if (locked[pos]) continue;
+      const itemIdx = order[pos];
+      const targetPos = correctOrder.indexOf(itemIdx);
+      if (targetPos === pos) continue;
+      const item = items[itemIdx];
+      const yearLabel = item.year < 0 ? `${Math.abs(item.year)} pr. n. št.` : String(item.year);
+      const dir = targetPos < pos ? "višje (starejše)" : "nižje (novejše)";
+      setRevealedYears((rs) => (rs.includes(itemIdx) ? rs : [...rs, itemIdx]));
+      setHintNote(`„${item.label}" je iz leta ${yearLabel} — sodi ${dir}.`);
       setHints((h) => h + 1);
       setPenalty((p) => p + 30_000);
-      setJustChecked(false);
       return;
     }
   }
@@ -170,7 +194,9 @@ export function CasovnicaGame({
     setLocked(correctOrder.map(() => true));
     setSolved(true);
     setShowYears(true);
-    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true });
+    const durationMs = clock.freeze();
+    if (!once()) return;
+    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs });
     setResult(r);
   }
 
@@ -183,7 +209,7 @@ export function CasovnicaGame({
     <>
       <GameShell
         game={game}
-        startedAt={startedAt}
+        startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
         onHint={useHint}
@@ -224,7 +250,7 @@ export function CasovnicaGame({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-[13px] font-semibold leading-tight">{item.label}</div>
-                  {showYears && (
+                  {(showYears || revealedYears.includes(itemIdx)) && (
                     <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
                       <span
                         className="rounded px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-white"
@@ -262,6 +288,10 @@ export function CasovnicaGame({
           hint={
             solved
               ? "Časovnica sestavljena."
+              : hintNote
+              ? hintNote
+              : cooldownLeft > 0
+              ? `Premisli — znova lahko preveriš čez ${cooldownLeft} s.`
               : justChecked
               ? `${lockedCount} od ${items.length} na pravem mestu.`
               : "Vleci kartice v pravilni vrstni red."
@@ -269,11 +299,11 @@ export function CasovnicaGame({
         >
           <button
             onClick={confirm}
-            disabled={solved}
+            disabled={solved || !dirty || cooldownLeft > 0}
             className="w-full h-14 md:h-16 rounded-2xl text-[16px] md:text-lg font-bold text-white disabled:opacity-40 disabled:bg-muted disabled:text-foreground/60"
-            style={{ backgroundColor: solved ? undefined : color }}
+            style={{ backgroundColor: solved || !dirty || cooldownLeft > 0 ? undefined : color }}
           >
-            Potrdi razporeditev
+            {cooldownLeft > 0 ? `Počakaj ${cooldownLeft} s` : "Potrdi razporeditev"}
           </button>
         </GameActionBar>
 

@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { getGroupDashboard, regenerateInviteCode, removeMember, leaveGroup, deleteGroup, syncTodayFromPlays } from "@/lib/druzbe.functions";
-import { getPuzzleDate, formatDateSlovenian, formatDuration } from "@/lib/time";
+import { getPuzzleDate, formatDateGenitive, formatDuration } from "@/lib/time";
 import { dailyGames } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { getOrCreatePlayer } from "@/lib/player";
@@ -85,7 +85,7 @@ function GroupDashboard() {
       <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-6">
         <div className="flex items-center justify-between eyebrow text-muted-foreground">
           <Link to="/druzbe" className="hover:text-foreground">← Moje družbe</Link>
-          <span>{formatDateSlovenian(date)}</span>
+          <span>{formatDateGenitive(date)}</span>
         </div>
 
         <header className="mt-4 border-t border-b border-foreground py-5 text-center">

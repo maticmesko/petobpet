@@ -8,9 +8,14 @@ import { CasovnicaDemo } from "./demos/CasovnicaDemo";
 import { VijugaDemo } from "./demos/VijugaDemo";
 import { PlaninkaDemo } from "./demos/PlaninkaDemo";
 import { OdmevDemo } from "./demos/OdmevDemo";
+import { FluxDemo } from "./demos/FluxDemo";
 
 export type ExplainerMode = "firstVisit" | "help";
 
+/**
+ * Celozaslonski interaktivni uvod v igro.
+ * Prava igra se ne začne (in ura ne teče), dokler je odprt.
+ */
 export function InteractiveGameExplainer({
   game,
   mode,
@@ -29,7 +34,6 @@ export function InteractiveGameExplainer({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  // Focus + Escape
   useEffect(() => {
     const prevActive = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus();
@@ -51,7 +55,7 @@ export function InteractiveGameExplainer({
     if (msg) setSuccessMsg(msg);
   }
 
-  const cta = mode === "help" ? "Nazaj k igri" : "Na današnjo uganko →";
+  const cta = mode === "help" ? "Nazaj k igri" : "Začni igro →";
 
   let demo: React.ReactNode = null;
   switch (game.key) {
@@ -70,58 +74,51 @@ export function InteractiveGameExplainer({
     case "odmev":
       demo = <OdmevDemo color={color} onSolved={() => handleSolved()} />;
       break;
-    default:
-      demo = <div className="text-sm text-muted-foreground">{copy.intro}</div>;
+    case "flux":
+      demo = <FluxDemo color={color} onSolved={() => handleSolved()} />;
+      break;
   }
 
   const node = (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4"
-      onClick={onClose}
-      role="presentation"
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Kako se igra ${game.name}`}
+      className="fixed inset-0 z-50 flex flex-col bg-background"
     >
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Kako se igra ${game.name}`}
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md bg-card sm:rounded-3xl rounded-t-3xl flex flex-col overflow-hidden"
-        style={{ maxHeight: "min(92dvh, 780px)" }}
-      >
-        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-3">
-          <div className="flex items-start gap-3">
-            <GameIcon game={game.key} size={44} className="text-foreground shrink-0" />
-            <div className="min-w-0 flex-1">
-              <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color }}>
-                Kako se igra
-              </div>
-              <h2 className="font-serif text-2xl font-black tracking-tight leading-tight">
-                {game.name}
-              </h2>
-            </div>
+      <div className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8 pt-5 pb-6">
+          <div className="flex items-baseline justify-between eyebrow">
+            <span className="text-muted-foreground">Kako se igra</span>
             <button
               onClick={onClose}
               aria-label="Zapri"
-              className="grid h-11 w-11 -mr-2 -mt-2 place-items-center text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-              </svg>
+              Zapri ✕
             </button>
           </div>
 
-          <p className="mt-3 text-sm leading-snug text-foreground">{copy.intro}</p>
+          <header className="mt-4 border-t border-b border-foreground py-4">
+            <div className="flex items-center gap-3">
+              <GameIcon game={game.key} size={40} className="text-foreground shrink-0" />
+              <div className="min-w-0">
+                <div className="eyebrow" style={{ color }}>{game.name}</div>
+                <h2 className="font-serif text-3xl font-black tracking-tight leading-none">
+                  {copy.intro}
+                </h2>
+              </div>
+            </div>
+          </header>
 
-          <div className="mt-4">{demo}</div>
+          <div className="mt-6">{demo}</div>
 
           {solved && (
-            <div className="mt-4 space-y-2 animate-in fade-in duration-200">
+            <div className="mt-6 space-y-2 animate-fade-in border-t border-border pt-4">
               {successMsg && (
-                <div className="text-xs font-bold uppercase tracking-widest" style={{ color }}>
-                  {successMsg}
-                </div>
+                <div className="eyebrow" style={{ color }}>{successMsg}</div>
               )}
               <p className="text-sm leading-snug">{copy.successExplain}</p>
               {copy.smallNote && (
@@ -129,23 +126,35 @@ export function InteractiveGameExplainer({
               )}
             </div>
           )}
-        </div>
 
-        <div
-          className="border-t border-border bg-card px-5 pt-3"
-          style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
-        >
+          <ol className="mt-6 divide-y divide-border border-t border-b border-border">
+            {copy.rules.map((rule, i) => (
+              <li key={i} className="flex items-baseline gap-4 py-3">
+                <span className="eyebrow tabular-nums text-muted-foreground w-6 shrink-0">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="text-sm leading-snug">{rule}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <div
+        className="border-t border-foreground bg-background px-5 md:px-8 pt-4"
+        style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+      >
+        <div className="mx-auto w-full max-w-md md:max-w-2xl">
           <button
             onClick={onStartGame}
-            className="w-full h-14 rounded-2xl text-[16px] font-bold text-white"
-            style={{ backgroundColor: color }}
+            className="w-full border-2 border-foreground bg-foreground text-background py-3 eyebrow"
           >
             {cta}
           </button>
           {mode === "firstVisit" && (
             <button
               onClick={onStartGame}
-              className="mt-2 w-full text-center text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+              className="mt-3 w-full text-center eyebrow text-muted-foreground hover:text-foreground"
             >
               Preskoči
             </button>

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 
-const STAGES = [0.1, 0.5, 2, 4, 8, 15] as const;
+/** Odlomki po poskusih — vsak naslednji je daljši. */
+const STAGES = [0.1, 0.5, 1, 2, 5, 10] as const;
 const MAX_TRIES = STAGES.length;
 
 interface ITunesResult {
@@ -36,8 +38,7 @@ function normalize(s: string): string {
 
 /** "0,1 s" ali "2 s" — slovenska decimalna vejica. */
 function formatSec(n: number): string {
-  const s = n.toString().replace(".", ",");
-  return `${s} s`;
+  return `${n.toString().replace(".", ",")} s`;
 }
 
 function matches(guess: { title: string; artist: string }, truth: { title: string; artist: string }): boolean {
@@ -51,9 +52,10 @@ export function OdmevGame({
 }: {
   game: GameMeta;
   song: Song;
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean }) => Promise<ResultInfo>;
+  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
-  const [startedAt] = useState(() => Date.now());
+  const clock = useActiveClock();
+  const once = useOnceGuard();
   const [stage, setStage] = useState(0);
   const [guesses, setGuesses] = useState<Array<{ song: ITunesResult; correct: boolean }>>([]);
   const [query, setQuery] = useState("");
@@ -61,90 +63,118 @@ export function OdmevGame({
   const [selected, setSelected] = useState<ITunesResult | null>(null);
   const [searching, setSearching] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [audioError, setAudioError] = useState(false);
   const [done, setDone] = useState(false);
   const [result, setResult] = useState<ResultInfo | null>(null);
 
-  // Audio infrastructure — decode once, slice per stage.
-  const audioBufferRef = useRef<AudioBuffer | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const fallbackAudioRef = useRef<HTMLAudioElement | null>(null);
-  const activeSourceRef = useRef<AudioBufferSourceNode | null>(null);
-  const stopTimeoutRef = useRef<number | null>(null);
+  // Zvok: <audio> je vedno na voljo (zanesljivo na iOS), WebAudio le kot izboljšava.
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const ctxRef = useRef<AudioContext | null>(null);
+  const bufferRef = useRef<AudioBuffer | null>(null);
+  const sourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const stopTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    const a = new Audio();
+    a.crossOrigin = "anonymous";
+    a.preload = "auto";
+    a.src = song.previewUrl;
+    a.load();
+    a.addEventListener("error", () => setAudioError(true));
+    audioElRef.current = a;
+
     let cancelled = false;
     (async () => {
       try {
-        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        const ctx = new AC();
         const resp = await fetch(song.previewUrl);
+        if (!resp.ok) return;
         const arr = await resp.arrayBuffer();
+        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
         const buf = await ctx.decodeAudioData(arr);
-        if (cancelled) return;
-        audioCtxRef.current = ctx;
-        audioBufferRef.current = buf;
+        if (cancelled) { ctx.close().catch(() => {}); return; }
+        ctxRef.current = ctx;
+        bufferRef.current = buf;
       } catch {
-        // Fallback: plain <audio>
-        if (cancelled) return;
-        const a = new Audio(song.previewUrl);
-        a.crossOrigin = "anonymous";
-        a.preload = "auto";
-        fallbackAudioRef.current = a;
+        // Ostane <audio> fallback.
       }
     })();
+
     return () => {
       cancelled = true;
-      if (stopTimeoutRef.current) window.clearTimeout(stopTimeoutRef.current);
-      activeSourceRef.current?.stop();
-      audioCtxRef.current?.close().catch(() => {});
-      fallbackAudioRef.current?.pause();
+      if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current);
+      try { sourceRef.current?.stop(); } catch { /* ignore */ }
+      sourceRef.current = null;
+      ctxRef.current?.close().catch(() => {});
+      ctxRef.current = null;
+      bufferRef.current = null;
+      a.pause();
+      a.src = "";
+      audioElRef.current = null;
     };
   }, [song.previewUrl]);
 
-  function play(seconds: number) {
-    // Stop anything currently playing
-    if (stopTimeoutRef.current) window.clearTimeout(stopTimeoutRef.current);
-    if (activeSourceRef.current) {
-      try { activeSourceRef.current.stop(); } catch { /* empty */ }
-      activeSourceRef.current = null;
+  const stopAll = useCallback(() => {
+    if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current);
+    stopTimerRef.current = null;
+    if (sourceRef.current) {
+      try { sourceRef.current.stop(); } catch { /* ignore */ }
+      sourceRef.current = null;
     }
-    if (fallbackAudioRef.current) {
-      fallbackAudioRef.current.pause();
-      fallbackAudioRef.current.currentTime = 0;
-    }
+    const a = audioElRef.current;
+    if (a) { a.pause(); try { a.currentTime = 0; } catch { /* ignore */ } }
+    setPlaying(false);
+  }, []);
+
+  const play = useCallback((seconds: number) => {
+    stopAll();
+    setAudioError(false);
     setPlaying(true);
 
-    const buf = audioBufferRef.current;
-    const ctx = audioCtxRef.current;
+    const buf = bufferRef.current;
+    const ctx = ctxRef.current;
     if (buf && ctx) {
       ctx.resume().catch(() => {});
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.connect(ctx.destination);
       const dur = Math.min(seconds, buf.duration);
-      src.start(0, 0, dur);
-      activeSourceRef.current = src;
+      sourceRef.current = src;
       src.onended = () => setPlaying(false);
-      stopTimeoutRef.current = window.setTimeout(() => {
-        try { src.stop(); } catch { /* empty */ }
+      try {
+        src.start(0, 0, dur);
+      } catch {
+        setAudioError(true);
         setPlaying(false);
-      }, dur * 1000 + 30);
-    } else if (fallbackAudioRef.current) {
-      const a = fallbackAudioRef.current;
-      a.currentTime = 0;
-      a.play().catch(() => {});
-      stopTimeoutRef.current = window.setTimeout(() => {
-        a.pause();
+        return;
+      }
+      stopTimerRef.current = window.setTimeout(() => {
+        try { src.stop(); } catch { /* ignore */ }
         setPlaying(false);
-      }, seconds * 1000);
-    } else {
-      setPlaying(false);
+      }, dur * 1000 + 40);
+      return;
     }
-  }
 
-  // iTunes debounced search
+    const a = audioElRef.current;
+    if (!a) { setPlaying(false); setAudioError(true); return; }
+    try { a.currentTime = 0; } catch { /* ignore */ }
+    a.play()
+      .then(() => {
+        stopTimerRef.current = window.setTimeout(() => {
+          a.pause();
+          setPlaying(false);
+        }, seconds * 1000);
+      })
+      .catch(() => {
+        setPlaying(false);
+        setAudioError(true);
+      });
+  }, [stopAll]);
+
+  // Iskanje po iTunes z zamikom.
   useEffect(() => {
-    if (!query.trim()) { setResults([]); return; }
+    if (!query.trim()) { setResults([]); setSearching(false); return; }
     setSearching(true);
     const t = window.setTimeout(async () => {
       try {
@@ -161,6 +191,20 @@ export function OdmevGame({
     return () => window.clearTimeout(t);
   }, [query]);
 
+  const songFacts = useMemo(
+    () => [{ icon: "🎵", title: `${song.title}`, body: `${song.artist} · ${song.category}` }],
+    [song],
+  );
+
+  async function finish(solved: boolean, gaveUp: boolean, mistakes: number) {
+    stopAll();
+    setDone(true);
+    const durationMs = clock.freeze();
+    if (!once()) return;
+    const r = await onSubmit({ solved, mistakes, hintsUsed: stage, gaveUp, durationMs });
+    setTimeout(() => setResult({ ...r, extraFacts: songFacts }), solved ? 1200 : 800);
+  }
+
   async function submitGuess() {
     if (!selected || done) return;
     const correct = matches(
@@ -173,64 +217,54 @@ export function OdmevGame({
     setQuery("");
     setResults([]);
     if (correct) {
-      setDone(true);
-      const r = await onSubmit({ solved: true, mistakes: newGuesses.filter((g) => !g.correct).length, hintsUsed: stage, gaveUp: false });
-      setTimeout(() => setResult(r), 1200);
+      await finish(true, false, newGuesses.filter((g) => !g.correct).length);
+    } else if (stage + 1 >= MAX_TRIES) {
+      await finish(false, false, newGuesses.length);
     } else {
-      if (stage + 1 >= MAX_TRIES) {
-        // Out of tries
-        setDone(true);
-        const r = await onSubmit({ solved: false, mistakes: newGuesses.length, hintsUsed: stage, gaveUp: false });
-        setTimeout(() => setResult(r), 800);
-      } else {
-        setStage(stage + 1);
-      }
-    }
-  }
-
-  function skip() {
-    if (done) return;
-    if (stage + 1 >= MAX_TRIES) {
-      setDone(true);
-      void (async () => {
-        const r = await onSubmit({ solved: false, mistakes: guesses.length, hintsUsed: stage, gaveUp: false });
-        setTimeout(() => setResult(r), 800);
-      })();
-    } else {
-      setGuesses([...guesses, { song: { trackId: -1, trackName: "(izpuščeno)", artistName: "", artworkUrl100: "" }, correct: false }]);
       setStage(stage + 1);
     }
   }
 
+  /** Odpre daljši odlomek — poskus se porabi, a ni "izpuščen". */
+  async function longerSnippet() {
+    if (done) return;
+    if (stage + 1 >= MAX_TRIES) {
+      await finish(false, false, guesses.length);
+      return;
+    }
+    const next = stage + 1;
+    setStage(next);
+    play(STAGES[next]);
+  }
+
   async function reveal() {
     if (done) return;
-    setDone(true);
-    const r = await onSubmit({ solved: false, mistakes: guesses.length, hintsUsed: stage, gaveUp: true });
-    setResult(r);
+    await finish(false, true, guesses.length);
   }
 
   const color = `var(--${game.color})`;
   const currentSec = STAGES[stage];
+  const nextSec = stage + 1 < MAX_TRIES ? STAGES[stage + 1] : null;
 
   const progressCells = useMemo(() => {
     return Array.from({ length: MAX_TRIES }, (_, i) => {
-      if (i < guesses.length) return guesses[i].correct ? "correct" : "wrong";
-      if (i === guesses.length && !done) return "current";
+      if (i < stage) return guesses[i]?.correct ? "correct" : "used";
+      if (i === stage && !done) return "current";
+      if (done && guesses[i]?.correct) return "correct";
       return "empty";
     });
-  }, [guesses, done]);
+  }, [guesses, stage, done]);
 
   return (
     <>
       <GameShell
         game={game}
-        startedAt={startedAt}
+        startedAt={clock.startedAt}
         penaltyMs={0}
         hintsUsed={0}
         onGiveUp={reveal}
         puzzleTitle={song.category}
       >
-        {/* Waveform / play area — kompaktnejša kartica */}
         <div className="border border-border bg-card p-4" style={{ borderRadius: "var(--r-card)" }}>
           <div className="flex items-center justify-between game-status text-muted-foreground">
             <span>Poskus {Math.min(stage + 1, MAX_TRIES)} od {MAX_TRIES}</span>
@@ -238,7 +272,6 @@ export function OdmevGame({
           </div>
           <div className="mt-3 flex items-center justify-center gap-[3px] h-12" aria-hidden>
             {Array.from({ length: 40 }).map((_, i) => {
-              // Deterministična psevdo-valovna oblika iz preview URL, tako je stabilna.
               const seed = (song.previewUrl.length * 7 + i * 13) % 100;
               const base = 6 + (Math.abs(Math.sin(seed * 0.31)) + Math.abs(Math.cos(seed * 0.53))) * 12;
               return (
@@ -247,7 +280,7 @@ export function OdmevGame({
                   className="block rounded-full transition-[height,opacity] duration-150"
                   style={{
                     width: 2,
-                    height: playing ? `${base + Math.abs(Math.sin((i + Date.now() / 60) * 0.6)) * 24}px` : `${base}px`,
+                    height: `${base + (playing ? 10 : 0)}px`,
                     backgroundColor: color,
                     opacity: playing ? 0.95 : 0.4,
                   }}
@@ -256,19 +289,22 @@ export function OdmevGame({
             })}
           </div>
           <button
-            onClick={() => play(currentSec)}
-            disabled={done}
-            className="mt-3 mx-auto flex items-center justify-center gap-2 h-14 md:h-16 px-6 rounded-2xl text-[15px] md:text-base font-bold text-white disabled:opacity-40 disabled:bg-muted disabled:text-foreground/60"
-            style={{ backgroundColor: done ? undefined : color }}
+            onClick={() => play(done ? 30 : currentSec)}
+            className="mt-3 mx-auto flex items-center justify-center gap-2 h-14 md:h-16 px-6 rounded-2xl text-[15px] md:text-base font-bold text-white"
+            style={{ backgroundColor: color }}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-              <path d="M8 5v14l11-7z"/>
+              <path d="M8 5v14l11-7z" />
             </svg>
-            {playing ? "Predvajam…" : `Predvajaj ${formatSec(currentSec)} odlomek`}
+            {playing ? "Predvajam…" : done ? "Poslušaj 30 s" : `Predvajaj ${formatSec(currentSec)}`}
           </button>
+          {audioError && (
+            <p className="mt-3 text-center text-xs text-muted-foreground" role="status">
+              Zvoka ni bilo mogoče predvajati. Tapni gumb še enkrat.
+            </p>
+          )}
         </div>
 
-        {/* Attempt indicator — 1 2 3 4 5 6 s stanji */}
         <div className="flex justify-center gap-2">
           {progressCells.map((s, i) => (
             <span
@@ -277,10 +313,10 @@ export function OdmevGame({
               style={{
                 backgroundColor:
                   s === "correct" ? color
-                  : s === "wrong" ? "var(--muted)"
+                  : s === "used" ? "var(--muted)"
                   : s === "current" ? "var(--foreground)"
                   : "transparent",
-                color: s === "correct" || s === "current" ? "white" : s === "wrong" ? "var(--muted-foreground)" : "var(--muted-foreground)",
+                color: s === "correct" || s === "current" ? "white" : "var(--muted-foreground)",
                 border: s === "empty" ? "1.5px solid var(--border)" : "none",
               }}
             >
@@ -289,7 +325,6 @@ export function OdmevGame({
           ))}
         </div>
 
-        {/* Guess input */}
         {!done && (
           <div className="space-y-2">
             <input
@@ -322,7 +357,7 @@ export function OdmevGame({
                 ))}
               </ul>
             )}
-            <GameActionBar>
+            <GameActionBar hint={nextSec ? `Naslednji odlomek traja ${formatSec(nextSec)}.` : "Zadnji poskus."}>
               <div className="grid grid-cols-[1fr_auto] gap-2">
                 <button
                   onClick={submitGuess}
@@ -333,10 +368,10 @@ export function OdmevGame({
                   Ugani
                 </button>
                 <button
-                  onClick={skip}
+                  onClick={longerSnippet}
                   className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card px-4 text-[13px] md:text-sm font-bold whitespace-nowrap"
                 >
-                  PRESKOČI POSKUS →
+                  {nextSec ? `Daljši odlomek · ${formatSec(nextSec)}` : "Zaključi"}
                 </button>
               </div>
             </GameActionBar>
@@ -349,16 +384,9 @@ export function OdmevGame({
             {song.artworkUrl && <img src={song.artworkUrl} alt="" className="mx-auto mt-2 h-32 w-32 rounded object-cover" />}
             <div className="mt-2 font-serif text-xl font-bold">{song.title}</div>
             <div className="text-sm text-muted-foreground">{song.artist}</div>
-            <button
-              onClick={() => play(30)}
-              className="mt-3 rounded-2xl border-[1.5px] border-foreground bg-card px-4 py-2 text-xs font-bold"
-            >
-              Poslušaj 30s odlomek
-            </button>
           </div>
         )}
 
-        {/* Previous guesses */}
         {guesses.length > 0 && (
           <ul className="space-y-1 text-xs">
             {guesses.map((g, i) => (
@@ -368,7 +396,7 @@ export function OdmevGame({
                   style={{ backgroundColor: g.correct ? color : "var(--muted-foreground)" }}
                 />
                 <span className={`truncate ${g.correct ? "font-bold" : "text-muted-foreground"}`}>
-                  {g.song.trackName === "(izpuščeno)" ? "Izpuščeno" : `${g.song.trackName} — ${g.song.artistName}`}
+                  {g.song.trackName} — {g.song.artistName}
                 </span>
               </li>
             ))}
