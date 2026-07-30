@@ -28,14 +28,11 @@ const T_FLIGHT = 250;
 const BAR_GAP = 70;
 const FLIGHT_DUR = 620;
 const T_LINE = T_FLIGHT + BAR_GAP * 4 + FLIGHT_DUR; // 1150
-const T_MORPH = 1450;
-const MORPH_DUR = 900;
-const T_CIRCLE = T_MORPH + MORPH_DUR; // 2350
-const T_LOGO = 2700;
-const T_TEXT = 2900;
-const T_STATS = 3500;
-
-const SAMPLES = 64;
+const T_MARK = 1450;
+const T_BURST = 2050;
+const T_LOGO = 2350;
+const T_TEXT = 2600;
+const T_STATS = 3200;
 
 function prefersReduced() {
   return (
@@ -46,16 +43,13 @@ function prefersReduced() {
 export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }: Props) {
   const reduced = prefersReduced();
   const [muted, setMuted] = useState(false);
-  const [stage, setStage] = useState(0); // 0 flight, 1 line, 2 morph, 3 circle, 4 logo, 5 text, 6 stats
+  const [stage, setStage] = useState(0); // 0 flight, 1 line, 2 mark, 3 confetti, 4 logo, 5 text, 6 stats
   const [shareMsg, setShareMsg] = useState<string | null>(null);
   const [ms, setMs] = useState<number | null>(null);
 
   const cloneRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const pathRefs = useRef<(SVGPathElement | null)[]>([]);
   const burstRef = useRef<HTMLDivElement | null>(null);
-  const rotRef = useRef<HTMLDivElement | null>(null);
   const timers = useRef<number[]>([]);
-  const rafRef = useRef<number>(0);
 
   useEffect(() => {
     setMuted(isCelebrationMuted());
@@ -69,16 +63,16 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
   // Geometrija
   const vw = typeof window === "undefined" ? 390 : window.innerWidth;
   const vh = typeof window === "undefined" ? 800 : window.innerHeight;
-  const D = vw < 640 ? Math.min(240, vw - 110) : 320;
-  const R = 170; // v SVG enotah (viewBox 400)
-  const unit = D / 400;
-  const lineW = Math.min(300, vw * 0.72);
-  const barH = 12 * unit; // debelina v px, usklajena s stroke-width 10
+  const D = vw < 640 ? Math.min(320, vw - 40) : 560;
+  const lineW = Math.min(360, vw * 0.78);
+  const barH = vw < 640 ? 13 : 16;
   const cx = vw / 2;
-  const cy = Math.round(vh * 0.42);
+  const cy = Math.round(vh * 0.34);
   const segW = lineW / 5;
   const lineLeft = cx - lineW / 2;
-  const Wl = lineW / unit; // dolžina ravne črte v SVG enotah
+  const brandW = Math.min(D, vw - 48);
+  const brandH = vw < 640 ? 260 : 320;
+  const brandTop = cy - brandH / 2;
 
   /* --- Let dejanskih (kloniranih) črtic --- */
   useLayoutEffect(() => {
@@ -124,14 +118,13 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
       push(() => playCelebrationCue(`bar${i}` as "bar0"), T_FLIGHT + i * BAR_GAP + FLIGHT_DUR - 40);
     });
 
-    const scale = reduced ? 0.35 : 1;
     push(() => setStage(1), reduced ? 120 : T_LINE);
     push(
       () => {
         setStage(2);
         playCelebrationCue("whoosh");
       },
-      reduced ? 200 : T_MORPH,
+      reduced ? 220 : T_MARK,
     );
     push(
       () => {
@@ -144,7 +137,7 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
           /* ignore */
         }
       },
-      reduced ? 200 + MORPH_DUR * scale : T_CIRCLE,
+      reduced ? 460 : T_BURST,
     );
     push(
       () => {
@@ -159,67 +152,24 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
     return () => {
       timers.current.forEach(clearTimeout);
       timers.current = [];
-      cancelAnimationFrame(rafRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  /* --- Pravi morph: ravna črta -> krožnica --- */
-  function pathFor(i: number, p: number) {
-    const pts: string[] = [];
-    for (let s = 0; s <= SAMPLES; s++) {
-      const u = (i + s / SAMPLES) / 5;
-      const lx = 200 - Wl / 2 + u * Wl;
-      const ly = 200;
-      const a = (-90 + u * 360) * (Math.PI / 180);
-      const ax = 200 + R * Math.cos(a);
-      const ay = 200 + R * Math.sin(a);
-      // konca se ukrivita najprej
-      const edge = Math.abs(u - 0.5) * 2;
-      const k = Math.min(1, p * (0.75 + 0.5 * edge));
-      pts.push(`${(lx + (ax - lx) * k).toFixed(2)},${(ly + (ay - ly) * k).toFixed(2)}`);
-    }
-    return `M${pts.join("L")}`;
-  }
-
-  function renderMorph(p: number) {
-    for (let i = 0; i < 5; i++) pathRefs.current[i]?.setAttribute("d", pathFor(i, p));
-  }
-
-  useLayoutEffect(() => {
-    renderMorph(0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (stage !== 2) return;
-    const dur = reduced ? MORPH_DUR * 0.35 : MORPH_DUR;
-    const start = performance.now();
-    const tick = () => {
-      const t = Math.min(1, (performance.now() - start) / dur);
-      const e = 1 - Math.pow(1 - t, 3);
-      renderMorph(e);
-      if (t < 1) rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage]);
 
   /* --- Delci iz logotipa --- */
   function burst() {
     const host = burstRef.current;
     if (!host) return;
-    const n = 64;
+    const n = 96;
     for (let i = 0; i < n; i++) {
       const el = document.createElement("span");
       const key = DAILY_GAME_ORDER[i % 5];
-      const w = 5 + Math.random() * 6;
-      const h = 8 + Math.random() * 10;
-      el.style.cssText = `position:absolute;left:50%;top:50%;width:${w}px;height:${h}px;background:var(--${key});will-change:transform,opacity`;
+      const w = 6 + Math.random() * 10;
+      const h = 10 + Math.random() * 18;
+      el.style.cssText = `position:absolute;left:50%;top:28%;width:${w}px;height:${h}px;background:var(--${key});border-radius:2px;will-change:transform,opacity`;
       host.appendChild(el);
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.25;
-      const dist = D * (0.5 + Math.random() * 0.9);
+      const dist = D * (0.35 + Math.random() * 0.95);
       const dx = Math.cos(a) * dist;
       const dy = Math.sin(a) * dist;
       const dur = 900 + Math.random() * 700;
@@ -227,7 +177,7 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
       el.animate(
         [
           {
-            transform: `translate(-50%,-50%) translate(${Math.cos(a) * D * 0.45}px, ${Math.sin(a) * D * 0.45}px) rotate(0deg)`,
+            transform: `translate(-50%,-50%) translate(${Math.cos(a) * D * 0.18}px, ${Math.sin(a) * D * 0.12}px) rotate(0deg)`,
             opacity: 1,
           },
           {
@@ -257,8 +207,9 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
     if (res !== "shared") setTimeout(() => setShareMsg(null), 2500);
   }
 
-  const svgVisible = stage >= 1;
-  const spinClass = stage >= 3 ? (reduced ? "" : "t5-spin") : "";
+  const markVisible = stage >= 1;
+  const markHeights = vw < 640 ? [116, 154, 132, 170, 124] : [142, 190, 160, 212, 150];
+  const markRotations = [-5, 2, -1, 4, -3];
 
   const body = (
     <div
@@ -307,56 +258,79 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
         />
       ))}
 
-      {/* črta -> krog */}
+      {/* črta -> uredniški brand signal + konfeti */}
       <div
         style={{
           position: "fixed",
-          left: cx - D / 2,
-          top: cy - D / 2,
-          width: D,
-          height: D,
-          opacity: svgVisible ? 1 : 0,
+          left: cx - brandW / 2,
+          top: brandTop,
+          width: brandW,
+          height: brandH,
+          opacity: markVisible ? 1 : 0,
           animation: stage === 1 ? "t5snap 260ms cubic-bezier(0.3,1.6,0.4,1)" : undefined,
         }}
       >
-        <div ref={rotRef} className={spinClass} style={{ width: "100%", height: "100%" }}>
-          <svg viewBox="0 0 400 400" width="100%" height="100%" aria-hidden>
-            {DAILY_GAME_ORDER.map((key, i) => (
-              <path
+        <div
+          aria-hidden
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: 0,
+            height: vw < 640 ? 178 : 220,
+          }}
+        >
+          {DAILY_GAME_ORDER.map((key, i) => {
+            const baseW = brandW / 5;
+            const lifted = stage >= 2;
+            return (
+              <span
                 key={key}
-                ref={(el) => {
-                  pathRefs.current[i] = el;
+                style={{
+                  position: "absolute",
+                  left: i * baseW + Math.max(5, baseW * 0.08),
+                  bottom: lifted ? 0 + Math.abs(2 - i) * 5 : 12,
+                  width: Math.max(44, baseW * 0.84),
+                  height: lifted ? markHeights[i] : barH,
+                  backgroundColor: `var(--${key})`,
+                  borderRadius: 4,
+                  opacity: 1,
+                  transform: lifted
+                    ? `translateY(${i % 2 === 0 ? -8 : 3}px) rotate(${markRotations[i]}deg)`
+                    : "translateY(0) rotate(0deg)",
+                  transformOrigin: "center bottom",
+                  transition:
+                    "height 640ms cubic-bezier(0.16,1,0.3,1), bottom 640ms cubic-bezier(0.16,1,0.3,1), transform 640ms cubic-bezier(0.16,1,0.3,1), opacity 260ms ease",
+                  boxShadow: lifted
+                    ? "0 18px 36px color-mix(in oklab, var(--foreground) 10%, transparent)"
+                    : undefined,
                 }}
-                fill="none"
-                stroke={`var(--${key})`}
-                strokeWidth={12}
-                strokeLinecap="round"
-                strokeLinejoin="round"
               />
-            ))}
-          </svg>
+            );
+          })}
         </div>
         <div ref={burstRef} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
 
         {/* logo v sredini */}
         <div
-          className="absolute inset-0 flex items-center justify-center"
+          className="absolute inset-x-0 bottom-0 flex items-center justify-center"
           style={{
+            height: vw < 640 ? 98 : 116,
             opacity: stage >= 4 ? 1 : 0,
             animation: stage >= 4 ? "t5logo 520ms cubic-bezier(0.34,1.56,0.64,1) both" : undefined,
           }}
         >
           <h1
             className="font-serif font-black tracking-tight leading-[0.9]"
-            style={{ fontSize: D * 0.155 }}
+            style={{ fontSize: Math.max(52, brandW * 0.18) }}
           >
             Top5<span className="italic font-normal">ob</span>5
           </h1>
         </div>
       </div>
 
-      {/* besedilo pod krogom */}
-      <div className="absolute inset-x-0 px-6 text-center" style={{ top: cy + D / 2 + 16 }}>
+      {/* besedilo pod animacijo */}
+      <div className="absolute inset-x-0 px-6 text-center" style={{ top: brandTop + brandH + 18 }}>
         <div
           style={{
             opacity: stage >= 5 ? 1 : 0,
@@ -395,7 +369,9 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
               <span key={k} className="eyebrow text-muted-foreground normal-case">
                 <span style={{ color: `var(--${k})` }}>■</span> {getGame(k)!.name}{" "}
                 <span className="tabular-nums text-foreground">
-                  {plays[k]?.solved ? formatDuration(plays[k]!.totalMs) : "—"}
+                  {plays[k]?.solved && plays[k]?.totalMs !== undefined
+                    ? formatDuration(plays[k].totalMs)
+                    : "—"}
                 </span>
               </span>
             ))}
@@ -433,13 +409,6 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
         @keyframes t5snap { 0% { transform: scale(1) } 40% { transform: scale(1.06) } 100% { transform: scale(1) } }
         @keyframes t5logo { 0% { opacity: 0; transform: scale(0.85) } 70% { opacity: 1; transform: scale(1.04) } 100% { opacity: 1; transform: scale(1) } }
         @keyframes t5up { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
-        @keyframes t5spinFast { from { transform: rotate(0deg) } to { transform: rotate(1080deg) } }
-        @keyframes t5spinSlow { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
-        .t5-spin {
-          animation: t5spinFast 850ms cubic-bezier(0.5,0,0.15,1) both,
-                     t5spinSlow 12s linear 850ms infinite;
-        }
-        .t5-spin { filter: drop-shadow(0 0 0 transparent); }
       `}</style>
     </div>
   );
