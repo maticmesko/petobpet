@@ -4,6 +4,7 @@ import { DAILY_GAME_ORDER, getGame, type GameKey } from "@/lib/game-config";
 import { formatDuration, formatCountdown, msUntilNextRelease } from "@/lib/time";
 import type { DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
+import { ShareSheet } from "@/components/ShareSheet";
 import {
   isCelebrationMuted,
   setCelebrationMuted,
@@ -44,11 +45,12 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
   const reduced = prefersReduced();
   const [muted, setMuted] = useState(false);
   const [stage, setStage] = useState(0); // 0 flight, 1 line, 2 mark, 3 confetti, 4 logo, 5 text, 6 stats
-  const [shareMsg, setShareMsg] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [ms, setMs] = useState<number | null>(null);
 
   const cloneRefs = useRef<(HTMLDivElement | null)[]>([]);
   const burstRef = useRef<HTMLDivElement | null>(null);
+  const markHostRef = useRef<HTMLDivElement | null>(null);
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
@@ -60,19 +62,23 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
     return () => clearInterval(t);
   }, []);
 
-  // Geometrija
+  // Geometrija — vse merjeno relativno na dejansko postavitev (flex, centrirano).
   const vw = typeof window === "undefined" ? 390 : window.innerWidth;
   const vh = typeof window === "undefined" ? 800 : window.innerHeight;
-  const D = vw < 640 ? Math.min(320, vw - 40) : 560;
-  const lineW = Math.min(360, vw * 0.78);
-  const barH = vw < 640 ? 13 : 16;
-  const cx = vw / 2;
-  const cy = Math.round(vh * 0.34);
-  const segW = lineW / 5;
-  const lineLeft = cx - lineW / 2;
-  const brandW = Math.min(D, vw - 48);
-  const brandH = vw < 640 ? 260 : 320;
-  const brandTop = cy - brandH / 2;
+  const compact = vw < 640;
+  const brandW = Math.min(compact ? 320 : 520, vw - 40);
+  // Višina brand znaka se prilagodi višini zaslona, da spodnji del ostane viden.
+  const fit = Math.max(0.55, Math.min(1, (vh - 470) / 260));
+  const barsAreaH = Math.round((compact ? 150 : 190) * fit);
+  const logoH = Math.round((compact ? 84 : 100) * fit);
+  const brandH = barsAreaH + logoH;
+  const barH = compact ? 12 : 15;
+  const D = compact ? Math.min(320, vw - 40) : 520;
+
+  const markHeights = (compact ? [96, 128, 110, 142, 104] : [118, 158, 134, 176, 126]).map((h) =>
+    Math.round(h * fit),
+  );
+  const markRotations = [-5, 2, -1, 4, -3];
 
   /* --- Let dejanskih (kloniranih) črtic --- */
   useLayoutEffect(() => {
@@ -81,11 +87,15 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
       timers.current.push(window.setTimeout(fn, Math.max(0, at - (performance.now() - t0))));
     };
 
+    const host = markHostRef.current?.getBoundingClientRect();
+    const lineLeft = host ? host.left : vw / 2 - brandW / 2;
+    const segW = (host ? host.width : brandW) / 5;
+    const targetY = (host ? host.top : vh * 0.3) + barsAreaH - 12 - barH;
+
     origins.forEach((o, i) => {
       const el = cloneRefs.current[i];
       if (!el) return;
       const targetX = lineLeft + i * segW;
-      const targetY = cy - barH / 2;
       const dx = targetX - o.rect.left;
       const dy = targetY - o.rect.top;
       const sx = segW / Math.max(1, o.rect.width);
@@ -200,41 +210,54 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
     }
   }
 
+  const shareText = buildShareText(date, plays);
+
   async function doShare() {
-    const res = await shareResult(buildShareText(date, plays));
-    if (res === "copied") setShareMsg("Kopirano v odložišče");
-    else if (res === "failed") setShareMsg("Deljenje ni uspelo");
-    if (res !== "shared") setTimeout(() => setShareMsg(null), 2500);
+    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
+    if (typeof nav.share === "function") {
+      const res = await shareResult(shareText);
+      if (res === "shared") return;
+    }
+    setSheetOpen(true);
   }
 
   const markVisible = stage >= 1;
-  const markHeights = vw < 640 ? [116, 154, 132, 170, 124] : [142, 190, 160, 212, 150];
-  const markRotations = [-5, 2, -1, 4, -3];
 
   const body = (
     <div
-      className="fixed inset-0 z-[70] overflow-hidden"
+      className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain"
       role="dialog"
       aria-modal="true"
       aria-label="Vseh pet rešenih"
       style={{
-        background: "color-mix(in oklab, var(--background) 88%, transparent)",
+        background: "color-mix(in oklab, var(--background) 92%, transparent)",
         backdropFilter: "blur(10px)",
       }}
     >
-      {/* mute */}
-      <button
-        onClick={() => {
-          const m = !muted;
-          setMuted(m);
-          setCelebrationMuted(m);
-        }}
-        className="absolute right-4 top-4 z-20 eyebrow text-muted-foreground hover:text-foreground"
-        style={{ paddingTop: "env(safe-area-inset-top)" }}
-        aria-label={muted ? "Vklopi zvok" : "Izklopi zvok"}
+      {/* zgornja orodna vrstica */}
+      <div
+        className="fixed inset-x-0 top-0 z-30 flex items-center justify-end gap-2 px-4 py-3"
+        style={{ paddingTop: "calc(0.75rem + env(safe-area-inset-top))" }}
       >
-        {muted ? "Zvok ×" : "Zvok ✓"}
-      </button>
+        <button
+          onClick={() => {
+            const m = !muted;
+            setMuted(m);
+            setCelebrationMuted(m);
+          }}
+          className="eyebrow text-muted-foreground hover:text-foreground"
+          aria-label={muted ? "Vklopi zvok" : "Izklopi zvok"}
+        >
+          {muted ? "Zvok ×" : "Zvok ✓"}
+        </button>
+        <button
+          onClick={onClose}
+          aria-label="Zapri"
+          className="h-9 w-9 flex items-center justify-center border border-foreground text-foreground text-lg leading-none"
+        >
+          ×
+        </button>
+      </div>
 
       {/* leteče klonirane črtice */}
       {origins.map((o, i) => (
@@ -254,156 +277,139 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
             transformOrigin: "top left",
             opacity: stage >= 1 ? 0 : 1,
             willChange: "transform",
+            zIndex: 10,
           }}
         />
       ))}
 
-      {/* črta -> uredniški brand signal + konfeti */}
-      <div
-        style={{
-          position: "fixed",
-          left: cx - brandW / 2,
-          top: brandTop,
-          width: brandW,
-          height: brandH,
-          opacity: markVisible ? 1 : 0,
-          animation: stage === 1 ? "t5snap 260ms cubic-bezier(0.3,1.6,0.4,1)" : undefined,
-        }}
-      >
+      {/* vsebina — centrirana in scrollable v vseh formatih */}
+      <div className="min-h-full flex flex-col items-center justify-center px-5 py-16">
         <div
-          aria-hidden
+          ref={markHostRef}
           style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: 0,
-            height: vw < 640 ? 178 : 220,
+            position: "relative",
+            width: brandW,
+            height: brandH,
+            opacity: markVisible ? 1 : 0,
+            animation: stage === 1 ? "t5snap 260ms cubic-bezier(0.3,1.6,0.4,1)" : undefined,
           }}
         >
-          {DAILY_GAME_ORDER.map((key, i) => {
-            const baseW = brandW / 5;
-            const lifted = stage >= 2;
-            return (
-              <span
-                key={key}
-                style={{
-                  position: "absolute",
-                  left: i * baseW + Math.max(5, baseW * 0.08),
-                  bottom: lifted ? 0 + Math.abs(2 - i) * 5 : 12,
-                  width: Math.max(44, baseW * 0.84),
-                  height: lifted ? markHeights[i] : barH,
-                  backgroundColor: `var(--${key})`,
-                  borderRadius: 4,
-                  opacity: 1,
-                  transform: lifted
-                    ? `translateY(${i % 2 === 0 ? -8 : 3}px) rotate(${markRotations[i]}deg)`
-                    : "translateY(0) rotate(0deg)",
-                  transformOrigin: "center bottom",
-                  transition:
-                    "height 640ms cubic-bezier(0.16,1,0.3,1), bottom 640ms cubic-bezier(0.16,1,0.3,1), transform 640ms cubic-bezier(0.16,1,0.3,1), opacity 260ms ease",
-                  boxShadow: lifted
-                    ? "0 18px 36px color-mix(in oklab, var(--foreground) 10%, transparent)"
-                    : undefined,
-                }}
-              />
-            );
-          })}
-        </div>
-        <div ref={burstRef} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
-
-        {/* logo v sredini */}
-        <div
-          className="absolute inset-x-0 bottom-0 flex items-center justify-center"
-          style={{
-            height: vw < 640 ? 98 : 116,
-            opacity: stage >= 4 ? 1 : 0,
-            animation: stage >= 4 ? "t5logo 520ms cubic-bezier(0.34,1.56,0.64,1) both" : undefined,
-          }}
-        >
-          <h1
-            className="font-serif font-black tracking-tight leading-[0.9]"
-            style={{ fontSize: Math.max(52, brandW * 0.18) }}
-          >
-            Top5<span className="italic font-normal">ob</span>5
-          </h1>
-        </div>
-      </div>
-
-      {/* besedilo pod animacijo */}
-      <div className="absolute inset-x-0 px-6 text-center" style={{ top: brandTop + brandH + 18 }}>
-        <div
-          style={{
-            opacity: stage >= 5 ? 1 : 0,
-            animation: stage >= 5 ? "t5up 420ms ease both" : undefined,
-          }}
-        >
-          <div className="eyebrow text-muted-foreground">Vseh pet.</div>
           <div
-            className="font-serif font-black tabular-nums leading-none mt-1"
-            style={{ fontSize: "clamp(2.4rem, 12vw, 3.6rem)" }}
+            aria-hidden
+            style={{ position: "absolute", left: 0, right: 0, top: 0, height: barsAreaH }}
           >
-            5/5
+            {DAILY_GAME_ORDER.map((key, i) => {
+              const baseW = brandW / 5;
+              const lifted = stage >= 2;
+              return (
+                <span
+                  key={key}
+                  style={{
+                    position: "absolute",
+                    left: i * baseW + Math.max(5, baseW * 0.08),
+                    bottom: lifted ? 0 + Math.abs(2 - i) * 5 : 12,
+                    width: Math.max(40, baseW * 0.84),
+                    height: lifted ? markHeights[i] : barH,
+                    backgroundColor: `var(--${key})`,
+                    borderRadius: 4,
+                    transform: lifted
+                      ? `translateY(${i % 2 === 0 ? -8 : 3}px) rotate(${markRotations[i]}deg)`
+                      : "translateY(0) rotate(0deg)",
+                    transformOrigin: "center bottom",
+                    transition:
+                      "height 640ms cubic-bezier(0.16,1,0.3,1), bottom 640ms cubic-bezier(0.16,1,0.3,1), transform 640ms cubic-bezier(0.16,1,0.3,1), opacity 260ms ease",
+                    boxShadow: lifted
+                      ? "0 18px 36px color-mix(in oklab, var(--foreground) 10%, transparent)"
+                      : undefined,
+                  }}
+                />
+              );
+            })}
           </div>
-          <p className="mt-2 font-serif text-lg md:text-xl leading-snug">
-            Bravo — današnji Top5ob5 je rešen.
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">Rešil si vseh pet današnjih ugank.</p>
+          <div ref={burstRef} style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
+
+          {/* logo v sredini */}
+          <div
+            className="absolute inset-x-0 bottom-0 flex items-center justify-center"
+            style={{
+              height: logoH,
+              opacity: stage >= 4 ? 1 : 0,
+              animation: stage >= 4 ? "t5logo 520ms cubic-bezier(0.34,1.56,0.64,1) both" : undefined,
+            }}
+          >
+            <h1
+              className="font-serif font-black tracking-tight leading-[0.9]"
+              style={{ fontSize: Math.max(40, Math.min(brandW * 0.18, logoH * 0.8)) }}
+            >
+              Top5<span className="italic font-normal">ob</span>5
+            </h1>
+          </div>
         </div>
 
-        <div
-          style={{
-            opacity: stage >= 6 ? 1 : 0,
-            animation: stage >= 6 ? "t5up 460ms ease 80ms both" : undefined,
-          }}
-        >
-          <div className="mt-4 flex items-center justify-center gap-4 eyebrow text-muted-foreground">
-            <span>
+        {/* besedilo pod animacijo */}
+        <div className="w-full max-w-md text-center mt-5">
+          <div
+            style={{
+              opacity: stage >= 5 ? 1 : 0,
+              animation: stage >= 5 ? "t5up 420ms ease both" : undefined,
+            }}
+          >
+            <div className="eyebrow text-muted-foreground">Vseh pet.</div>
+            <div
+              className="font-serif font-black tabular-nums leading-none mt-1"
+              style={{ fontSize: "clamp(2rem, 10vw, 3.2rem)" }}
+            >
+              5/5
+            </div>
+            <p className="mt-2 font-serif text-base md:text-lg leading-snug">
+              Bravo — današnji Top5ob5 je rešen.
+            </p>
+          </div>
+
+          <div
+            style={{
+              opacity: stage >= 6 ? 1 : 0,
+              animation: stage >= 6 ? "t5up 460ms ease 80ms both" : undefined,
+            }}
+          >
+            <div className="mt-3 eyebrow text-muted-foreground">
               Skupni čas{" "}
               <span className="text-foreground tabular-nums font-bold">
                 {formatDuration(totalMs)}
               </span>
-            </span>
-          </div>
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-            {DAILY_GAME_ORDER.map((k) => (
-              <span key={k} className="eyebrow text-muted-foreground normal-case">
-                <span style={{ color: `var(--${k})` }}>■</span> {getGame(k)!.name}{" "}
-                <span className="tabular-nums text-foreground">
-                  {plays[k]?.solved && plays[k]?.totalMs !== undefined
-                    ? formatDuration(plays[k].totalMs)
-                    : "—"}
-                </span>
-              </span>
-            ))}
-          </div>
-          <button
-            onClick={doShare}
-            className="mt-5 inline-flex items-center border-2 border-foreground bg-foreground text-background px-6 h-12 eyebrow"
-          >
-            Deli svoj 5/5 →
-          </button>
-          {shareMsg && (
-            <div className="mt-2 eyebrow text-muted-foreground normal-case" role="status">
-              {shareMsg}
             </div>
-          )}
-          <div className="mt-4 eyebrow text-muted-foreground">
-            Nove uganke čez{" "}
-            <span className="text-foreground tabular-nums font-bold">
-              {ms === null ? "--:--:--" : formatCountdown(ms)}
-            </span>
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+              {DAILY_GAME_ORDER.map((k) => (
+                <span key={k} className="eyebrow text-muted-foreground normal-case">
+                  <span style={{ color: `var(--${k})` }}>■</span> {getGame(k)!.name}{" "}
+                  <span className="tabular-nums text-foreground">
+                    {plays[k]?.solved && plays[k]?.totalMs !== undefined
+                      ? formatDuration(plays[k].totalMs)
+                      : "—"}
+                  </span>
+                </span>
+              ))}
+            </div>
+            <button
+              onClick={doShare}
+              className="mt-4 inline-flex items-center border-2 border-foreground bg-foreground text-background px-6 h-12 eyebrow"
+            >
+              Deli svoj 5/5 →
+            </button>
+            <div className="mt-4 eyebrow text-muted-foreground">
+              Nove uganke čez{" "}
+              <span className="text-foreground tabular-nums font-bold">
+                {ms === null ? "--:--:--" : formatCountdown(ms)}
+              </span>
+            </div>
+            <div className="mt-1 eyebrow text-muted-foreground normal-case">
+              Vidimo se jutri ob 5.00.
+            </div>
           </div>
-          <div className="mt-1 eyebrow text-muted-foreground normal-case">
-            Vidimo se jutri ob 5.00.
-          </div>
-          <button
-            onClick={onClose}
-            className="mt-4 eyebrow text-muted-foreground hover:text-foreground"
-          >
-            Zapri
-          </button>
         </div>
       </div>
+
+      {sheetOpen && <ShareSheet text={shareText} onClose={() => setSheetOpen(false)} />}
 
       <style>{`
         @keyframes t5snap { 0% { transform: scale(1) } 40% { transform: scale(1.06) } 100% { transform: scale(1) } }
