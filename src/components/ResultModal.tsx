@@ -82,8 +82,15 @@ export interface ResultInfo {
   praise?: string;
   /** Vsebinska dejstva iz same uganke (npr. vrh pri Planinki, pesem pri Odmevu). */
   extraFacts?: Array<{ icon: string; title: string; body?: string }>;
+  /** Glavna metrika igre — nadomesti privzeti "Čas: …". */
+  metric?: { title: string; body?: string };
+  /** Igra brez namigov (Odmev) — ne omenjaj namigov. */
+  hideHintFacts?: boolean;
+  /** Igra, kjer čas ni bistvo — ne hvali hitrosti. */
+  hideTimeFacts?: boolean;
   /** Rezultat ni bil shranjen (igra za vajo). */
   practice?: boolean;
+
 }
 
 export function ResultModal({
