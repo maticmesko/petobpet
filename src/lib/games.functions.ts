@@ -3,6 +3,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { generateFlux, generatePlaninka } from "./generators";
 import { DEFAULT_POVEZAVE, DEFAULT_CASOVNICA, DEFAULT_VIJUGA } from "./default-events";
+import { getPuzzleDate } from "./time";
+
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const gameSchema = z.enum(["povezave", "casovnica", "vijuga", "flux", "planinka", "odmev"]);
