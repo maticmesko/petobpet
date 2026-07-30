@@ -5,6 +5,7 @@ import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { PEAK_CATALOG } from "@/lib/planinka-peaks";
+import { markStreakAction } from "@/lib/streak-client";
 
 interface Checkpoint { r: number; c: number; n: number }
 
@@ -103,6 +104,7 @@ export function PlaninkaGame({
     }
     const np = [...p, cell];
     setPath(np);
+    if (np.length >= 2) markStreakAction("planinka");
     if (np.length === SIZE) {
       if (checkArr[np[np.length - 1]] === maxChk) {
         setSolved(true);

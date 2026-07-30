@@ -5,6 +5,7 @@ import { formatDuration, formatCountdown, msUntilNextRelease } from "@/lib/time"
 import type { DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
 import { ShareSheet } from "@/components/ShareSheet";
+import { StreakLine } from "@/components/StreakLine";
 import {
   isCelebrationMuted,
   setCelebrationMuted,
@@ -402,6 +403,7 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
                 {ms === null ? "--:--:--" : formatCountdown(ms)}
               </span>
             </div>
+            <StreakLine className="mt-2" />
             <div className="mt-1 eyebrow text-muted-foreground normal-case">
               Vidimo se jutri ob 5.00.
             </div>

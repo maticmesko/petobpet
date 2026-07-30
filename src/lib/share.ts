@@ -2,6 +2,7 @@ import { DAILY_GAME_ORDER, getGame, type GameKey } from "@/lib/game-config";
 import { formatDateGenitive } from "@/lib/time";
 import { computeScore, pluralizePoints } from "@/lib/scoring";
 import type { DayPlay } from "@/lib/game-flow";
+import { readStreakMirror } from "@/lib/streak-client";
 
 const SITE = "https://petobpet.lovable.app";
 
@@ -39,6 +40,8 @@ export function buildShareText(
       ? `Vseh 5/5 · skupaj ${pluralizePoints(total)}`
       : `${solved}/${DAILY_GAME_ORDER.length} rešenih`,
   );
+  const streak = readStreakMirror();
+  if (streak && streak.current > 0) lines.push(`Niz: ${streak.current} ${streak.current === 1 ? "dan" : "dni"}`);
   lines.push(SITE);
   return lines.join("\n");
 }

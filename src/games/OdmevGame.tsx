@@ -4,6 +4,7 @@ import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
+import { markStreakAction } from "@/lib/streak-client";
 
 /** Odlomki po poskusih — vsak naslednji je daljši. */
 const STAGES = [0.1, 0.5, 1, 2, 5, 10] as const;
@@ -223,6 +224,7 @@ export function OdmevGame({
 
   async function submitGuess() {
     if (!selected || done) return;
+    markStreakAction("odmev");
     const correct = matches(
       { title: selected.trackName, artist: selected.artistName },
       { title: song.title, artist: song.artist },
@@ -244,6 +246,7 @@ export function OdmevGame({
   /** Odpre daljši odlomek — poskus se porabi, a ni "izpuščen". */
   async function longerSnippet() {
     if (done) return;
+    markStreakAction("odmev");
     if (stage + 1 >= MAX_TRIES) {
       await finish(false, false, guesses.length);
       return;

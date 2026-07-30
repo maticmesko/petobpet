@@ -4,6 +4,7 @@ import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
+import { markStreakAction } from "@/lib/streak-client";
 
 interface Group {
   id: string;
@@ -87,6 +88,7 @@ export function PovezaveGame({
 
   const submit = useCallback(async () => {
     if (selected.length !== 4 || locked || gameOver) return;
+    markStreakAction("povezave");
     setLocked(true);
     const remaining = groups.filter((g) => !solvedIds.includes(g.id));
     const match = remaining.find((g) => g.words.every((w) => selected.includes(w)));
