@@ -213,22 +213,48 @@ export const submitPlay = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const sb = await admin();
     await sb.from("players").upsert({ id: data.playerId }, { onConflict: "id" });
-    const { error } = await sb.from("plays").upsert({
-      player_id: data.playerId,
-      puzzle_date: data.date,
-      game: data.game as "povezave" | "casovnica" | "vijuga" | "flux" | "planinka" | "odmev",
-      solved: data.solved,
-      mistakes: data.mistakes,
-      hints_used: data.hintsUsed,
-      duration_ms: data.durationMs,
-      penalty_ms: data.penaltyMs,
-      gave_up: data.gaveUp,
-      completed_at: new Date().toISOString(),
-      raw: (data.raw ?? null) as never,
-    }, { onConflict: "player_id,puzzle_date,game" });
-    if (error) throw error;
 
-    const totalMs = data.durationMs + data.penaltyMs;
+    // Obstoječi zapis: rezultat dneva je dokončen (rešeno ali vdaja).
+    const { data: existing } = await sb
+      .from("plays")
+      .select("solved, gave_up, started_at, duration_ms, penalty_ms, hints_used")
+      .eq("player_id", data.playerId)
+      .eq("puzzle_date", data.date)
+      .eq("game", data.game)
+      .maybeSingle();
+
+    const locked = !!(existing && (existing.solved || existing.gave_up));
+
+    // Kazen se vedno izračuna na strežniku (30 s na namig).
+    let effDuration = data.durationMs;
+    let effPenalty = data.hintsUsed * 30_000;
+
+    if (locked) {
+      effDuration = existing!.duration_ms ?? 0;
+      effPenalty = existing!.penalty_ms ?? 0;
+    } else {
+      // Čas ne more biti krajši od dejansko pretečenega časa na strežniku.
+      const startedAt = existing?.started_at ? Date.parse(existing.started_at) : Date.now();
+      const serverElapsed = Math.max(0, Date.now() - startedAt);
+      effDuration = Math.max(0, Math.min(data.durationMs, serverElapsed + 2000));
+      const { error } = await sb.from("plays").upsert({
+        player_id: data.playerId,
+        puzzle_date: data.date,
+        game: data.game as "povezave" | "casovnica" | "vijuga" | "flux" | "planinka" | "odmev",
+        solved: data.solved,
+        mistakes: data.mistakes,
+        hints_used: data.hintsUsed,
+        duration_ms: effDuration,
+        penalty_ms: effPenalty,
+        gave_up: data.gaveUp,
+        completed_at: new Date().toISOString(),
+        raw: (data.raw ?? null) as never,
+      }, { onConflict: "player_id,puzzle_date,game" });
+      if (error) throw error;
+    }
+
+    const totalMs = effDuration + effPenalty;
+
     const { data: peers } = await sb
       .from("plays")
       .select("duration_ms, penalty_ms, solved, hints_used")
