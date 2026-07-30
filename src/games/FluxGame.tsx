@@ -106,10 +106,10 @@ export function FluxGame({
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full transition-all"
-              style={{ width: `${(offCount / total) * 100}%`, backgroundColor: color }}
+              style={{ width: `${(litCount / total) * 100}%`, backgroundColor: color }}
             />
           </div>
-          <span className="tabular">{offCount}/{total} ugasnjenih</span>
+          <span className="tabular">{litCount}/{total} prižganih</span>
         </div>
 
         <div
@@ -137,7 +137,7 @@ export function FluxGame({
         </div>
         <div className="mt-4 flex justify-center gap-6 text-xs text-muted-foreground">
           <div>
-            {done ? "Vsa polja ugasnjena" : `Še ${litCount} prižganih`} ·{" "}
+            {done ? "Vsa polja prižgana" : `Še ${offCount} ugasnjenih`} ·{" "}
             <span>Pritiski: <b className="text-foreground tabular">{presses}</b></span>
           </div>
         </div>
