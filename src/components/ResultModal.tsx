@@ -426,31 +426,40 @@ function buildFacts(r: ResultInfo, seed: string): Fact[] {
           : `Najhitrejši danes: ${formatDuration(r.fastestMs)}`,
     });
   }
-  if (r.usedNoHints) {
+  if (r.usedNoHints && !r.hideHintFacts) {
     pool.push({
       icon: "🧠",
       title: "Brez namigov",
       body:
         enough && typeof r.noHintsPct === "number" && r.noHintsPct > 0 && r.noHintsPct < 100
           ? `Le ${r.noHintsPct} % igralcev je rešilo brez pomoči.`
-          : "Čisto po svoje.",
+          : undefined,
     });
   }
-  if (r.hintsUsed >= 3) {
-    pool.push({
-      icon: "💡",
-      title: `${r.hintsUsed} namigov`,
-      body: "Glavno je, da si prišel do konca.",
-    });
+  if (r.hintsUsed >= 3 && !r.hideHintFacts) {
+    pool.push({ icon: "💡", title: `${r.hintsUsed} namigov` });
   }
-  if (r.totalMs < 90_000) {
-    pool.push({ icon: "🔥", title: "Pod minuto in pol", body: "Hitra roka, hitra glava." });
+  if (r.totalMs < 90_000 && !r.hideTimeFacts) {
+    pool.push({ icon: "🔥", title: "Pod minuto in pol" });
   }
-  const tod = timeOfDayFact();
-  if (tod) pool.push(tod);
 
-  return [...pinned, ...seededShuffle(pool, seed)].slice(0, 4);
+  return [...pinned, ...seededShuffle(pool, seed)].slice(0, 3);
 }
+
+function ReportIssueLink({ game, date }: { game: GameMeta; date: string }) {
+  const n = useCurrentPuzzleNumber();
+  const subject = `Napaka v uganki — ${game.name} (${date})${n ? ` #${n}` : ""}`;
+  const body = `Igra: ${game.name}\nDatum: ${date}\nŠtevilka uganke: ${n ?? "—"}\n\nOpis napake:\n`;
+  return (
+    <a
+      href={`mailto:info@top5ob5.si?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+      className="eyebrow text-muted-foreground hover:text-foreground"
+    >
+      Prijavi napako
+    </a>
+  );
+}
+
 
 function timeOfDayFact(): Fact | null {
   const h = new Date().getHours();
