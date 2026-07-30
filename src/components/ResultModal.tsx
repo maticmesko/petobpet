@@ -142,7 +142,7 @@ export function ResultModal({
   );
 
   const facts = useMemo(
-    () => buildFacts(result, `${flow.date}:${game.key}`),
+    () => buildFacts(result, `${flow.date}:${game.key}`, game.key),
     [result, flow.date, game.key],
   );
 
@@ -354,7 +354,15 @@ function seededShuffle<T>(items: T[], seed: string): T[] {
   return arr;
 }
 
-function buildFacts(r: ResultInfo, seed: string): Fact[] {
+function metricBody(r: ResultInfo, key: string): string | undefined {
+  const n = r.mistakes ?? 0;
+  if (key === "povezave") return `${n} ${n === 1 ? "napačna potrditev" : "napačnih potrditev"}`;
+  if (key === "casovnica") return `${n} ${n === 1 ? "preverjanje" : "preverjanj"}`;
+  if (key === "planinka") return `${n} ${n === 1 ? "napačen korak" : "napačnih korakov"}`;
+  return undefined;
+}
+
+function buildFacts(r: ResultInfo, seed: string, key: string): Fact[] {
   const pinned: Fact[] = [];
   const pool: Fact[] = [];
 
@@ -378,10 +386,7 @@ function buildFacts(r: ResultInfo, seed: string): Fact[] {
     pinned.push({
       icon: "⏱️",
       title: `Čas: ${formatDuration(r.totalMs)}`,
-      body:
-        r.hintsUsed && !r.hideHintFacts
-          ? `Z ${r.hintsUsed} ${r.hintsUsed === 1 ? "namigom" : "namigi"}.`
-          : undefined,
+      body: metricBody(r, key),
     });
   }
 
