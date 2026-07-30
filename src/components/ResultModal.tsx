@@ -461,18 +461,6 @@ function ReportIssueLink({ game, date }: { game: GameMeta; date: string }) {
 }
 
 
-function timeOfDayFact(): Fact | null {
-  const h = new Date().getHours();
-  const day = new Date().getDay();
-  if (h < 6) return { icon: "🌙", title: "Nočna sova", body: "Rešeno, ko mesto spi." };
-  if (h < 9) return { icon: "🐦", title: "Zgodnja ptica", body: "Rešeno pred jutranjo kavo." };
-  if (h >= 12 && h < 14)
-    return { icon: "☕", title: "Odmor za kosilo", body: "Vitamin za popoldne." };
-  if (h >= 22) return { icon: "🌜", title: "Pozno v noč", body: "Zadnji miselni sprint dneva." };
-  if (day === 0 || day === 6)
-    return { icon: "🛋️", title: "Vikend bojevnik", body: "Prosti dnevi, polni možgani." };
-  return null;
-}
 
 function PuzzleNumberSuffix() {
   const n = useCurrentPuzzleNumber();
