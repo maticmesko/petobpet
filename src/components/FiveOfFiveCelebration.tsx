@@ -63,15 +63,15 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
   // Geometrija
   const vw = typeof window === "undefined" ? 390 : window.innerWidth;
   const vh = typeof window === "undefined" ? 800 : window.innerHeight;
-  const D = vw < 640 ? Math.min(280, vw - 56) : 380;
-  const lineW = Math.min(300, vw * 0.72);
-  const barH = 12;
+  const D = vw < 640 ? Math.min(320, vw - 40) : 560;
+  const lineW = Math.min(360, vw * 0.78);
+  const barH = vw < 640 ? 13 : 16;
   const cx = vw / 2;
-  const cy = Math.round(vh * 0.38);
+  const cy = Math.round(vh * 0.34);
   const segW = lineW / 5;
   const lineLeft = cx - lineW / 2;
   const brandW = Math.min(D, vw - 48);
-  const brandH = vw < 640 ? 144 : 164;
+  const brandH = vw < 640 ? 260 : 320;
   const brandTop = cy - brandH / 2;
 
   /* --- Let dejanskih (kloniranih) črtic --- */
@@ -160,16 +160,16 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
   function burst() {
     const host = burstRef.current;
     if (!host) return;
-    const n = 64;
+    const n = 96;
     for (let i = 0; i < n; i++) {
       const el = document.createElement("span");
       const key = DAILY_GAME_ORDER[i % 5];
-      const w = 5 + Math.random() * 6;
-      const h = 8 + Math.random() * 10;
-      el.style.cssText = `position:absolute;left:50%;top:50%;width:${w}px;height:${h}px;background:var(--${key});will-change:transform,opacity`;
+      const w = 6 + Math.random() * 10;
+      const h = 10 + Math.random() * 18;
+      el.style.cssText = `position:absolute;left:50%;top:28%;width:${w}px;height:${h}px;background:var(--${key});border-radius:2px;will-change:transform,opacity`;
       host.appendChild(el);
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.25;
-      const dist = D * (0.5 + Math.random() * 0.9);
+      const dist = D * (0.35 + Math.random() * 0.95);
       const dx = Math.cos(a) * dist;
       const dy = Math.sin(a) * dist;
       const dur = 900 + Math.random() * 700;
@@ -177,7 +177,7 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
       el.animate(
         [
           {
-            transform: `translate(-50%,-50%) translate(${Math.cos(a) * D * 0.45}px, ${Math.sin(a) * D * 0.45}px) rotate(0deg)`,
+            transform: `translate(-50%,-50%) translate(${Math.cos(a) * D * 0.18}px, ${Math.sin(a) * D * 0.12}px) rotate(0deg)`,
             opacity: 1,
           },
           {
@@ -208,8 +208,8 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
   }
 
   const markVisible = stage >= 1;
-  const markHeights = [34, 48, 38, 54, 42];
-  const markRotations = [-7, 3, -2, 6, -4];
+  const markHeights = vw < 640 ? [116, 154, 132, 170, 124] : [142, 190, 160, 212, 150];
+  const markRotations = [-5, 2, -1, 4, -3];
 
   const body = (
     <div
@@ -276,33 +276,34 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
             position: "absolute",
             left: 0,
             right: 0,
-            top: 8,
-            height: 72,
+            top: 0,
+            height: vw < 640 ? 178 : 220,
           }}
         >
           {DAILY_GAME_ORDER.map((key, i) => {
             const baseW = brandW / 5;
             const lifted = stage >= 2;
-            const scattered = stage >= 3;
             return (
               <span
                 key={key}
                 style={{
                   position: "absolute",
-                  left: i * baseW + 4,
-                  bottom: lifted ? 6 + Math.abs(2 - i) * 4 : 8,
-                  width: Math.max(34, baseW - 8),
+                  left: i * baseW + Math.max(5, baseW * 0.08),
+                  bottom: lifted ? 0 + Math.abs(2 - i) * 5 : 12,
+                  width: Math.max(44, baseW * 0.84),
                   height: lifted ? markHeights[i] : barH,
                   backgroundColor: `var(--${key})`,
-                  borderRadius: 3,
-                  opacity: scattered ? 0 : 1,
+                  borderRadius: 4,
+                  opacity: 1,
                   transform: lifted
-                    ? `translateY(${i % 2 === 0 ? -4 : 2}px) rotate(${markRotations[i]}deg)`
+                    ? `translateY(${i % 2 === 0 ? -8 : 3}px) rotate(${markRotations[i]}deg)`
                     : "translateY(0) rotate(0deg)",
                   transformOrigin: "center bottom",
                   transition:
-                    "height 520ms cubic-bezier(0.2,0.9,0.25,1.08), bottom 520ms cubic-bezier(0.2,0.9,0.25,1.08), transform 520ms cubic-bezier(0.2,0.9,0.25,1.08), opacity 260ms ease",
-                  boxShadow: lifted ? "0 10px 22px color-mix(in oklab, var(--foreground) 9%, transparent)" : undefined,
+                    "height 640ms cubic-bezier(0.16,1,0.3,1), bottom 640ms cubic-bezier(0.16,1,0.3,1), transform 640ms cubic-bezier(0.16,1,0.3,1), opacity 260ms ease",
+                  boxShadow: lifted
+                    ? "0 18px 36px color-mix(in oklab, var(--foreground) 10%, transparent)"
+                    : undefined,
                 }}
               />
             );
@@ -314,14 +315,14 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
         <div
           className="absolute inset-x-0 bottom-0 flex items-center justify-center"
           style={{
-            height: brandH - 54,
+            height: vw < 640 ? 98 : 116,
             opacity: stage >= 4 ? 1 : 0,
             animation: stage >= 4 ? "t5logo 520ms cubic-bezier(0.34,1.56,0.64,1) both" : undefined,
           }}
         >
           <h1
             className="font-serif font-black tracking-tight leading-[0.9]"
-            style={{ fontSize: Math.max(42, brandW * 0.16) }}
+            style={{ fontSize: Math.max(52, brandW * 0.18) }}
           >
             Top5<span className="italic font-normal">ob</span>5
           </h1>
