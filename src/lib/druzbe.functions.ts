@@ -2,6 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { getPuzzleDate } from "./time";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const gameSchema = z.enum(["povezave", "casovnica", "vijuga", "flux", "planinka", "odmev"]);
@@ -248,6 +249,7 @@ export const submitGroupScore = createServerFn({ method: "POST" })
     penaltyMs: z.number().int().min(0).max(24 * 3600 * 1000),
   }).parse(data))
   .handler(async ({ data, context }) => {
+    if (data.date > getPuzzleDate()) throw new Error("Uganka še ni na voljo.");
     const score = scoreFor(data);
     // First insert wins — no update path (no UPDATE policy).
     const { error } = await context.supabase.from("group_game_results").insert({
