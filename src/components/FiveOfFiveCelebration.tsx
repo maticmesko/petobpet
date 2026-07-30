@@ -318,9 +318,9 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
                 }}
                 fill="none"
                 stroke={`var(--${key})`}
-                strokeWidth={10}
+                strokeWidth={12}
                 strokeLinecap="round"
-                strokeDasharray="2 12"
+                strokeLinejoin="round"
               />
             ))}
           </svg>
