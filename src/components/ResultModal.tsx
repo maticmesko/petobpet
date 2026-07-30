@@ -9,6 +9,8 @@ import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
 import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import { useGameFlow, type DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
+import { computeScore, pluralizePoints } from "@/lib/scoring";
+
 
 function playSuccessSound() {
   try {
@@ -128,10 +130,22 @@ export function ResultModal({
   const allDone = solvedCount === DAILY_GAME_ORDER.length;
   const next = isDailyGame(game.key) ? nextDailyGame(game.key, solvedKeys) : null;
 
+  const score = useMemo(
+    () =>
+      computeScore({
+        solved: result.solved,
+        gaveUp: result.gaveUp,
+        durationMs: Math.max(0, result.totalMs - result.hintsUsed * 30_000),
+        hintsUsed: result.hintsUsed,
+      }),
+    [result],
+  );
+
   const facts = useMemo(
     () => buildFacts(result, `${flow.date}:${game.key}`),
     [result, flow.date, game.key],
   );
+
 
   useEffect(() => {
     if (result.solved) {
