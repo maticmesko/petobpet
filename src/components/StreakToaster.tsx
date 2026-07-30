@@ -105,7 +105,35 @@ export function StreakToaster() {
       }
     }
     window.addEventListener("top5:streak", onStreak as EventListener);
-    return () => window.removeEventListener("top5:streak", onStreak as EventListener);
+
+    // Demo predogled: ?streakPreview=1 (ali =25 za mejnik) — samo dev/admin.
+    let demoTimer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const raw = new URLSearchParams(window.location.search).get("streakPreview");
+      const isAdmin = !!window.localStorage.getItem("top5-admin-token");
+      if (raw && (import.meta.env.DEV || isAdmin)) {
+        const n = Number(raw) > 1 ? Number(raw) : 5;
+        demoTimer = setTimeout(() => {
+          window.dispatchEvent(
+            new CustomEvent("top5:streak", {
+              detail: {
+                outcome: "continued",
+                current: n,
+                pauseAwarded: n % 5 === 0,
+                milestone: [5, 10, 25, 50, 100, 365].includes(n) ? n : null,
+              },
+            }),
+          );
+        }, 1200);
+      }
+    } catch {
+      /* ignore */
+    }
+
+    return () => {
+      window.removeEventListener("top5:streak", onStreak as EventListener);
+      if (demoTimer) clearTimeout(demoTimer);
+    };
   }, []);
 
   return (
@@ -147,6 +175,7 @@ export function StreakToaster() {
             <div className="mt-3 flex items-center gap-4">
               <Link
                 to="/prijava"
+                search={{ next: "/" }}
                 onClick={() => {
                   trackStreakEvent("streak_save_prompt_accepted", { current: 3 });
                   setSavePrompt(false);
