@@ -288,7 +288,9 @@ export const submitPlay = createServerFn({ method: "POST" })
       .eq("game", data.game);
     return {
       ok: true,
+      locked,
       totalMs,
+      hintsUsed: locked ? (existing!.hints_used ?? 0) : data.hintsUsed,
       solvedCount,
       percentileFaster,
       slowerCount,
@@ -299,8 +301,9 @@ export const submitPlay = createServerFn({ method: "POST" })
       noHintsPct,
       totalAttempts: attempts ?? 0,
       earlyBird: solvedCount < 50,
-      usedNoHints: data.hintsUsed === 0,
+      usedNoHints: (locked ? (existing!.hints_used ?? 0) : data.hintsUsed) === 0,
     };
+
   });
 
 export const getStreak = createServerFn({ method: "POST" })
