@@ -35,7 +35,7 @@ const T_LOGO = 2700;
 const T_TEXT = 2900;
 const T_STATS = 3500;
 
-const SAMPLES = 26;
+const SAMPLES = 64;
 
 function prefersReduced() {
   return (
@@ -73,7 +73,7 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
   const R = 170; // v SVG enotah (viewBox 400)
   const unit = D / 400;
   const lineW = Math.min(300, vw * 0.72);
-  const barH = 10 * unit; // debelina v px, usklajena s stroke-width 10
+  const barH = 12 * unit; // debelina v px, usklajena s stroke-width 10
   const cx = vw / 2;
   const cy = Math.round(vh * 0.42);
   const segW = lineW / 5;
@@ -210,32 +210,43 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
   function burst() {
     const host = burstRef.current;
     if (!host) return;
-    const n = 18;
+    const n = 64;
     for (let i = 0; i < n; i++) {
       const el = document.createElement("span");
       const key = DAILY_GAME_ORDER[i % 5];
-      el.style.cssText = `position:absolute;left:50%;top:50%;width:${8 + (i % 3) * 4}px;height:3px;border-radius:2px;background:var(--${key});will-change:transform,opacity`;
+      const w = 5 + Math.random() * 6;
+      const h = 8 + Math.random() * 10;
+      el.style.cssText = `position:absolute;left:50%;top:50%;width:${w}px;height:${h}px;background:var(--${key});will-change:transform,opacity`;
       host.appendChild(el);
-      const a = (i / n) * Math.PI * 2 + Math.random() * 0.3;
-      const dist = D * (0.55 + Math.random() * 0.45);
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.25;
+      const dist = D * (0.5 + Math.random() * 0.9);
+      const dx = Math.cos(a) * dist;
+      const dy = Math.sin(a) * dist;
+      const dur = 900 + Math.random() * 700;
+      const spin = 360 + Math.random() * 720;
       el.animate(
         [
           {
-            transform: `translate(-50%,-50%) rotate(${(a * 180) / Math.PI}deg) translateX(${D * 0.45}px)`,
+            transform: `translate(-50%,-50%) translate(${Math.cos(a) * D * 0.45}px, ${Math.sin(a) * D * 0.45}px) rotate(0deg)`,
             opacity: 1,
           },
           {
-            transform: `translate(-50%,-50%) rotate(${(a * 180) / Math.PI}deg) translateX(${D * 0.45 + dist}px) scale(0.6)`,
+            transform: `translate(-50%,-50%) translate(${dx * 0.8}px, ${dy * 0.8 - 20}px) rotate(${spin * 0.6}deg)`,
+            opacity: 1,
+            offset: 0.55,
+          },
+          {
+            transform: `translate(-50%,-50%) translate(${dx}px, ${dy + D * 0.7}px) rotate(${spin}deg)`,
             opacity: 0,
           },
         ],
         {
-          duration: 400 + Math.random() * 120,
-          easing: "cubic-bezier(0.2,0.8,0.3,1)",
+          duration: dur,
+          easing: "cubic-bezier(0.15,0.7,0.3,1)",
           fill: "forwards",
         },
       );
-      setTimeout(() => el.remove(), 700);
+      setTimeout(() => el.remove(), dur + 120);
     }
   }
 
