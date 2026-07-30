@@ -111,24 +111,26 @@ function GamePage() {
     // Try finalize (updates streak if all 5 solved)
     finalizeDay({ data: { playerId, date } }).catch(() => {});
     // Also record to Družbe leaderboard if the player is signed in.
-    supabase.auth
-      .getSession()
-      .then(({ data: s }) => {
-        if (!s.session) return;
-        submitGroupScore({
-          data: {
-            date,
-            game: gameKey,
-            solved: input.solved,
-            gaveUp: input.gaveUp,
-            mistakes: input.mistakes,
-            hintsUsed: input.hintsUsed,
-            durationMs,
-            penaltyMs,
-          },
-        }).catch(() => {});
-      })
-      .catch(() => {});
+    if (!res.locked) {
+      supabase.auth
+        .getSession()
+        .then(({ data: s }) => {
+          if (!s.session) return;
+          submitGroupScore({
+            data: {
+              date,
+              game: gameKey,
+              solved: input.solved,
+              gaveUp: input.gaveUp,
+              mistakes: input.mistakes,
+              hintsUsed: input.hintsUsed,
+              durationMs,
+              penaltyMs,
+            },
+          }).catch(() => {});
+        })
+        .catch(() => {});
+    }
     qc.invalidateQueries({ queryKey: ["daily", date] });
     qc.invalidateQueries({ queryKey: ["day-stats", date] });
     qc.invalidateQueries({ queryKey: ["streak", playerId] });
@@ -150,7 +152,9 @@ function GamePage() {
       solvedCount: res.solvedCount,
       earlyBird: res.earlyBird,
       usedNoHints: res.usedNoHints,
+      practice: res.locked || undefined,
     };
+
   }
 
   const [started, setStarted] = useState(false);
