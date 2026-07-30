@@ -82,23 +82,60 @@ function HomePage() {
 
   const plays = new Map<
     string,
-    { solved: boolean; duration_ms: number | null; penalty_ms: number }
+    {
+      solved: boolean;
+      gaveUp: boolean;
+      duration_ms: number | null;
+      penalty_ms: number;
+      hints_used: number;
+    }
   >();
   let editorName: string | null = null;
   if (bundle.data && bundle.data.ready) {
     for (const p of bundle.data.plays) {
-      plays.set(p.game, { solved: p.solved, duration_ms: p.duration_ms, penalty_ms: p.penalty_ms });
+      plays.set(p.game, {
+        solved: p.solved,
+        gaveUp: p.gave_up,
+        duration_ms: p.duration_ms,
+        penalty_ms: p.penalty_ms,
+        hints_used: p.hints_used ?? 0,
+      });
     }
     editorName = (bundle.data as unknown as { editorName?: string | null }).editorName ?? null;
   }
 
+  function cardState(key: string): React.ComponentProps<typeof GameCard>["state"] {
+    const p = plays.get(key);
+    if (!p) return { kind: "todo" };
+    if (p.solved)
+      return {
+        kind: "done",
+        score: computeScore({
+          solved: true,
+          durationMs: p.duration_ms ?? 0,
+          hintsUsed: p.hints_used,
+        }),
+      };
+    if (p.gaveUp) return { kind: "revealed" };
+    return { kind: "inProgress" };
+  }
+
   const solvedDaily = DAILY_GAME_KEYS.filter((k) => plays.get(k)?.solved).length;
   const allSolved = solvedDaily === DAILY_GAME_KEYS.length;
+  const totalPoints = DAILY_GAME_KEYS.reduce((sum, k) => {
+    const p = plays.get(k);
+    if (!p?.solved) return sum;
+    return (
+      sum +
+      computeScore({ solved: true, durationMs: p.duration_ms ?? 0, hintsUsed: p.hints_used })
+    );
+  }, 0);
   const totalDailyMs = DAILY_GAME_KEYS.reduce((sum, k) => {
     const p = plays.get(k);
     if (!p?.solved) return sum;
     return sum + (p.duration_ms ?? 0) + (p.penalty_ms ?? 0);
   }, 0);
+
 
   /* --- 5/5 praznovanje: shared-element animacija iz dejanskih črtic --- */
   const barsHostRef = useRef<HTMLDivElement | null>(null);
