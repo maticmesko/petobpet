@@ -15,6 +15,8 @@ import { computeScore, pluralizePoints } from "@/lib/scoring";
 import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
+import { StreakLabel } from "@/components/StreakLabel";
+import { linkStreakAccount } from "@/lib/streak.functions";
 import { EditorialFooter } from "@/components/EditorialFooter";
 import { BrandBars } from "@/components/BrandBars";
 import { supabase } from "@/integrations/supabase/client";
@@ -56,6 +58,9 @@ function HomePage() {
     setPlayerId(rec.id);
     ensurePlayer({ data: { playerId: rec.id } }).catch(() => {});
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) linkStreakAccount({ data: { playerId: rec.id } }).catch(() => {});
+    });
     const sub = supabase.auth.onAuthStateChange((_, s) => setSignedIn(!!s));
     return () => sub.data.subscription.unsubscribe();
   }, []);
@@ -275,6 +280,7 @@ function HomePage() {
         {/* Section header */}
         <div className="mt-4 md:mt-5 flex items-center justify-between border-b border-foreground pb-2">
           <h2 className="eyebrow text-foreground">Današnje uganke</h2>
+          <div className="flex flex-col items-end gap-1">
           <div className="flex items-center gap-3">
             <div ref={barsHostRef} className="flex items-center">
               <BrandBars
@@ -291,6 +297,8 @@ function HomePage() {
             <span className="text-[11px] text-muted-foreground tabular tracking-wide">
               {solvedDaily}/5
             </span>
+            </div>
+            <StreakLabel playerId={playerId} />
           </div>
         </div>
 
