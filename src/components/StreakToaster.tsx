@@ -1,0 +1,170 @@
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { BrandBars } from "@/components/BrandBars";
+import { trackStreakEvent } from "@/lib/streak-client";
+
+interface Toast {
+  id: number;
+  eyebrow?: string;
+  line: string;
+  sub?: string;
+  ms: number;
+}
+
+function dniLabel(n: number) {
+  return n === 1 ? "1 DAN" : `${n} DNI`;
+}
+
+let seq = 0;
+
+/**
+ * Diskretna povratna informacija o dnevnem NIZU — fixed toasti, mejniki in
+ * enkratni predlog za shranjevanje niza (anonimni uporabnik).
+ */
+export function StreakToaster() {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [milestone, setMilestone] = useState<number | null>(null);
+  const [savePrompt, setSavePrompt] = useState(false);
+
+  function push(t: Omit<Toast, "id">) {
+    const id = ++seq;
+    setToasts((list) => [...list, { ...t, id }]);
+    setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), t.ms);
+  }
+
+  useEffect(() => {
+    async function onStreak(e: Event) {
+      const d = (e as CustomEvent).detail as {
+        outcome: string;
+        current: number;
+        pauseAwarded: boolean;
+        milestone: number | null;
+      };
+      if (d.outcome === "continued") {
+        push({ line: `NIZ SE NADALJUJE · ${dniLabel(d.current)}`, ms: 1800 });
+        trackStreakEvent("streak_continued", { current: d.current });
+      } else if (d.outcome === "paused") {
+        push({
+          eyebrow: "Včeraj te ni bilo? Nič hudega.",
+          line: `NIZ OSTAJA · ${dniLabel(d.current)}`,
+          ms: 2500,
+        });
+        trackStreakEvent("streak_pause_used", { current: d.current });
+      } else if (d.outcome === "repaired") {
+        push({
+          eyebrow: "Lepo, da si nazaj.",
+          line: `NIZ JE OBNOVLJEN · ${dniLabel(d.current)}`,
+          ms: 2500,
+        });
+        trackStreakEvent("streak_repaired", { current: d.current });
+      } else if (d.outcome === "restarted") {
+        push({
+          eyebrow: "Lepo, da si nazaj.",
+          line: `NOV NIZ · ${dniLabel(d.current)}`,
+          ms: 2500,
+        });
+        trackStreakEvent("streak_restarted", { current: d.current });
+      }
+
+      if (d.pauseAwarded) {
+        setTimeout(
+          () =>
+            push({
+              line: "Premor je shranjen.",
+              sub: "Tvoj niz prenese en prost dan.",
+              ms: 2500,
+            }),
+          d.outcome === "continued" ? 1900 : 2600,
+        );
+        trackStreakEvent("streak_pause_awarded", { current: d.current });
+      }
+
+      if (d.milestone) {
+        setTimeout(() => {
+          setMilestone(d.milestone);
+          setTimeout(() => setMilestone(null), 2500);
+        }, 800);
+        trackStreakEvent("streak_milestone_reached", { current: d.current });
+      }
+
+      // Anonimni uporabnik z nizom 3 — enkratna diskretna ponudba shranjevanja.
+      if (d.current === 3) {
+        try {
+          if (window.localStorage.getItem("t5:streakSavePrompt")) return;
+          const { supabase } = await import("@/integrations/supabase/client");
+          const { data } = await supabase.auth.getSession();
+          if (data.session) return;
+          window.localStorage.setItem("t5:streakSavePrompt", "1");
+          setTimeout(() => {
+            setSavePrompt(true);
+            trackStreakEvent("streak_save_prompt_shown", { current: d.current });
+          }, 3200);
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    window.addEventListener("top5:streak", onStreak as EventListener);
+    return () => window.removeEventListener("top5:streak", onStreak as EventListener);
+  }, []);
+
+  return (
+    <>
+      <div
+        className="pointer-events-none fixed inset-x-0 z-[70] flex flex-col items-center gap-2 px-5"
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)" }}
+        aria-live="polite"
+      >
+        {toasts.map((t) => (
+          <div
+            key={t.id}
+            className="motion-safe:animate-[t5fade_180ms_ease-out] max-w-sm border border-foreground bg-background px-4 py-2.5 text-center shadow-sm"
+          >
+            {t.eyebrow && (
+              <div className="font-serif text-sm text-foreground">{t.eyebrow}</div>
+            )}
+            <div className="eyebrow text-foreground">{t.line}</div>
+            {t.sub && <div className="mt-0.5 text-[11px] text-muted-foreground">{t.sub}</div>}
+          </div>
+        ))}
+      </div>
+
+      {milestone !== null && (
+        <div className="pointer-events-none fixed inset-0 z-[75] flex items-center justify-center bg-background/85">
+          <div className="motion-safe:animate-[t5fade_260ms_ease-out] text-center">
+            <BrandBars variant="static" size="lg" />
+            <div className="mt-4 eyebrow text-foreground">{milestone} DNI ZAPORED</div>
+          </div>
+        </div>
+      )}
+
+      {savePrompt && (
+        <div className="fixed inset-x-0 z-[76] mx-auto max-w-sm px-5"
+          style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)" }}>
+          <div className="border border-foreground bg-background p-4">
+            <div className="eyebrow text-foreground">NIZ · 3 DNI</div>
+            <p className="mt-1 font-serif text-sm">Ga želiš varno shraniti tudi za druge naprave?</p>
+            <div className="mt-3 flex items-center gap-4">
+              <Link
+                to="/prijava"
+                onClick={() => {
+                  trackStreakEvent("streak_save_prompt_accepted", { current: 3 });
+                  setSavePrompt(false);
+                }}
+                className="eyebrow border-b border-foreground"
+              >
+                SHRANI NIZ
+              </Link>
+              <button
+                onClick={() => setSavePrompt(false)}
+                className="eyebrow text-muted-foreground"
+              >
+                POZNEJE
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
