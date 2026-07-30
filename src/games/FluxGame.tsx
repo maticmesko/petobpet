@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
@@ -26,6 +26,12 @@ export function FluxGame({
     for (let r = 0; r < size; r++) b.push(initial.slice(r * size, (r + 1) * size));
     return b;
   });
+  const optimum = useMemo(() => {
+    const b: FluxBoard = [];
+    for (let r = 0; r < size; r++) b.push(initial.slice(r * size, (r + 1) * size));
+    const sol = solveLightsOut(b);
+    return sol ? sol.filter((v) => v === 1).length : null;
+  }, [initial, size]);
   const [hint, setHint] = useState<[number, number] | null>(null);
   const [done, setDone] = useState(false);
   const [result, setResult] = useState<ResultInfo | null>(null);
@@ -40,7 +46,19 @@ export function FluxGame({
       setDone(true);
       if (!once()) return;
       const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
-      setTimeout(() => setResult(res), 1600);
+      const usedPresses = presses + 1;
+      setTimeout(
+        () =>
+          setResult({
+            ...res,
+            metric: {
+              title: `${usedPresses} ${usedPresses === 1 ? "pritisk" : "pritiskov"}`,
+              body: optimum ? `Optimum je ${optimum}.` : undefined,
+            },
+            hideTimeFacts: true,
+          }),
+        1600,
+      );
     }
   }
 
@@ -71,6 +89,8 @@ export function FluxGame({
 
   const color = `var(--${game.color})`;
   const litCount = board.flat().filter(Boolean).length;
+  const total = size * size;
+  const offCount = total - litCount;
 
   return (
     <>
@@ -86,10 +106,10 @@ export function FluxGame({
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full transition-all"
-              style={{ width: `${(litCount / (size * size)) * 100}%`, backgroundColor: color }}
+              style={{ width: `${(offCount / total) * 100}%`, backgroundColor: color }}
             />
           </div>
-          <span className="tabular">{litCount}/{size * size}</span>
+          <span className="tabular">{offCount}/{total} ugasnjenih</span>
         </div>
 
         <div
@@ -116,7 +136,10 @@ export function FluxGame({
           )}
         </div>
         <div className="mt-4 flex justify-center gap-6 text-xs text-muted-foreground">
-          <div>Pritiski: <b className="text-foreground tabular">{presses}</b></div>
+          <div>
+            {done ? "Vsa polja ugasnjena" : `Še ${litCount} prižganih`} ·{" "}
+            <span>Pritiski: <b className="text-foreground tabular">{presses}</b></span>
+          </div>
         </div>
       </GameShell>
       {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
