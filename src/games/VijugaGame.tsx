@@ -77,6 +77,20 @@ export function VijugaGame({
     return Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) === 1;
   };
 
+  /** Ravna črta (vodoravno, navpično ali diagonalno) med dvema poljema. */
+  const lineBetween = (a: number, b: number): number[] | null => {
+    const [r1, c1] = [Math.floor(a / COLS), a % COLS];
+    const [r2, c2] = [Math.floor(b / COLS), b % COLS];
+    const dr = r2 - r1, dc = c2 - c1;
+    const steps = Math.max(Math.abs(dr), Math.abs(dc));
+    if (steps === 0) return null;
+    if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return null;
+    const sr = Math.sign(dr), sc = Math.sign(dc);
+    const out: number[] = [];
+    for (let i = 1; i <= steps; i++) out.push((r1 + sr * i) * COLS + (c1 + sc * i));
+    return out;
+  };
+
   const extend = useCallback((cell: number) => {
     if (gameOver) return;
     if (foundCells.has(cell)) return;
@@ -85,15 +99,18 @@ export function VijugaGame({
     const last = p[p.length - 1];
     if (cell === last) return;
     if (p.length >= 2 && cell === p[p.length - 2]) { setDrag(p.slice(0, -1)); return; }
-    if (!adjacent(last, cell)) return;
     if (p.includes(cell)) return;
-    setDrag([...p, cell]);
-  }, [gameOver, foundCells]);
+    if (adjacent(last, cell)) { setDrag([...p, cell]); return; }
+    // Prst preskoči polje (pogosto pri diagonalah) — dopolni vmesna polja.
+    const seg = lineBetween(last, cell);
+    if (!seg) return;
+    if (seg.some((c) => p.includes(c) || foundCells.has(c))) return;
+    setDrag([...p, ...seg]);
+  }, [gameOver, foundCells, COLS]);
 
   const commit = useCallback(async () => {
     const p = dragRef.current;
-    if (p.length === 0) return;
-    if (p.length < 2) { setDrag([]); return; }
+    if (p.length < 2) return;
     const str = p.map((c) => flat[c]).join("");
     const sortedDrag = [...p].sort((a, b) => a - b).join(",");
     let matchIdx = -1;
@@ -123,6 +140,24 @@ export function VijugaGame({
     }
   }, [grid, wordsFlat, found, mistakes, hintsUsed, onSubmit]);
 
+  const movedRef = useRef(false);
+  const startPtRef = useRef<[number, number] | null>(null);
+
+  /** Ob tapkanju: če trenutna sled sestavi iskano besedo, jo priznaj (brez napak). */
+  const tapCheck = useCallback(() => {
+    const p = dragRef.current;
+    if (p.length < 2) return;
+    const str = p.map((c) => flat[c]).join("");
+    const sortedDrag = [...p].sort((a, b) => a - b).join(",");
+    const hit = wordsFlat.findIndex(
+      (w, i) =>
+        !foundRef.current.includes(i) &&
+        w.word === str &&
+        [...w.cells].sort((a, b) => a - b).join(",") === sortedDrag,
+    );
+    if (hit >= 0) commit();
+  }, [flat, wordsFlat, commit]);
+
   // Najbližje polje glede na koordinate na plošči — velika toleranca olajša
   // vlečenje po diagonali (prst pokriva rob polja).
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -138,19 +173,25 @@ export function VijugaGame({
     if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return null;
     const [cx, cy] = [c * STEP + CELL / 2, r * STEP + CELL / 2];
     const dist = Math.hypot(bx - cx, by - cy);
-    if (dist > CELL * 0.85) return null;
+    if (dist > CELL * 1.05) return null;
     return r * COLS + c;
   };
 
   useEffect(() => {
     function onMove(e: PointerEvent) {
       if (!drawingRef.current || gameOver) return;
+      if (startPtRef.current) {
+        const [sx, sy] = startPtRef.current;
+        if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) movedRef.current = true;
+      }
       const cell = cellFromPoint(e.clientX, e.clientY);
       if (cell !== null) extend(cell);
     }
     function onUp() {
       if (!drawingRef.current) return;
       drawingRef.current = false;
+      // Tap-po-tap način: sled ostane, beseda se prizna samodejno.
+      if (!movedRef.current) { tapCheck(); return; }
       commit();
     }
     window.addEventListener("pointermove", onMove);
@@ -161,12 +202,14 @@ export function VijugaGame({
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [extend, commit, gameOver]);
+  }, [extend, commit, tapCheck, gameOver]);
 
   function onBoardDown(e: React.PointerEvent) {
     if (gameOver) return;
     e.preventDefault();
     drawingRef.current = true;
+    movedRef.current = false;
+    startPtRef.current = [e.clientX, e.clientY];
     const cell = cellFromPoint(e.clientX, e.clientY);
     if (cell !== null) extend(cell);
   }
@@ -332,7 +375,7 @@ export function VijugaGame({
             ? "Vse besede razkrite."
             : drag.length > 0
             ? <span className="text-lg font-extrabold tabular tracking-wider text-foreground">{currentWord}</span>
-            : "Vleci čez sosednje črke."}
+            : "Vleci čez črke ali jih tapkaj eno za drugo."}
         </div>
 
         <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 eyebrow">
