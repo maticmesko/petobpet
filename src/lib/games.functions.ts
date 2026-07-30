@@ -8,10 +8,19 @@ const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const gameSchema = z.enum(["povezave", "casovnica", "vijuga", "flux", "planinka", "odmev"]);
 const DAILY_GAMES = ["povezave", "casovnica", "vijuga", "planinka", "odmev"] as const;
 
+/**
+ * Prihodnjih ugank ni mogoče prenesti vnaprej (preprečuje "plonkanje" —
+ * predogled jutrišnjih rešitev in reševanje pred 5.00).
+ */
+function assertNotFuture(date: string) {
+  if (date > getPuzzleDate()) throw new Error("Uganka še ni na voljo.");
+}
+
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
+
 
 const LEVEL_TO_COLOR = ["yellow", "green", "blue", "purple"] as const;
 
