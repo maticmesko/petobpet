@@ -3,15 +3,26 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { generateFlux, generatePlaninka } from "./generators";
 import { DEFAULT_POVEZAVE, DEFAULT_CASOVNICA, DEFAULT_VIJUGA } from "./default-events";
+import { getPuzzleDate } from "./time";
+
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const gameSchema = z.enum(["povezave", "casovnica", "vijuga", "flux", "planinka", "odmev"]);
 const DAILY_GAMES = ["povezave", "casovnica", "vijuga", "planinka", "odmev"] as const;
 
+/**
+ * Prihodnjih ugank ni mogoče prenesti vnaprej (preprečuje "plonkanje" —
+ * predogled jutrišnjih rešitev in reševanje pred 5.00).
+ */
+function assertNotFuture(date: string) {
+  if (date > getPuzzleDate()) throw new Error("Uganka še ni na voljo.");
+}
+
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
+
 
 const LEVEL_TO_COLOR = ["yellow", "green", "blue", "purple"] as const;
 
@@ -32,6 +43,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
     z.object({ playerId: z.string().optional().default(""), date: dateSchema }).parse(data),
   )
   .handler(async ({ data }) => {
+    assertNotFuture(data.date);
     const sb = await admin();
     const { data: daily, error } = await sb
       .from("daily_puzzles")
@@ -165,6 +177,7 @@ export const startPlay = createServerFn({ method: "POST" })
     z.object({ playerId: z.string().uuid(), date: dateSchema, game: gameSchema }).parse(data),
   )
   .handler(async ({ data }) => {
+    assertNotFuture(data.date);
     const sb = await admin();
     await sb.from("players").upsert({ id: data.playerId }, { onConflict: "id" });
     const { error: upErr } = await sb
@@ -203,7 +216,7 @@ export const submitPlay = createServerFn({ method: "POST" })
       game: gameSchema,
       solved: z.boolean(),
       mistakes: z.number().int().min(0).max(50),
-      hintsUsed: z.number().int().min(0).max(10),
+      hintsUsed: z.number().int().min(0).max(200),
       durationMs: z.number().int().min(0).max(24 * 3600 * 1000),
       penaltyMs: z.number().int().min(0).max(24 * 3600 * 1000),
       gaveUp: z.boolean(),
@@ -211,24 +224,55 @@ export const submitPlay = createServerFn({ method: "POST" })
     }).parse(data),
   )
   .handler(async ({ data }) => {
+    assertNotFuture(data.date);
     const sb = await admin();
     await sb.from("players").upsert({ id: data.playerId }, { onConflict: "id" });
-    const { error } = await sb.from("plays").upsert({
-      player_id: data.playerId,
-      puzzle_date: data.date,
-      game: data.game as "povezave" | "casovnica" | "vijuga" | "flux" | "planinka" | "odmev",
-      solved: data.solved,
-      mistakes: data.mistakes,
-      hints_used: data.hintsUsed,
-      duration_ms: data.durationMs,
-      penalty_ms: data.penaltyMs,
-      gave_up: data.gaveUp,
-      completed_at: new Date().toISOString(),
-      raw: (data.raw ?? null) as never,
-    }, { onConflict: "player_id,puzzle_date,game" });
-    if (error) throw error;
 
-    const totalMs = data.durationMs + data.penaltyMs;
+    // Obstoječi zapis: rezultat dneva je dokončen (rešeno ali vdaja).
+    const { data: existing } = await sb
+      .from("plays")
+      .select("solved, gave_up, started_at, duration_ms, penalty_ms, hints_used")
+      .eq("player_id", data.playerId)
+      .eq("puzzle_date", data.date)
+      .eq("game", data.game)
+      .maybeSingle();
+
+    const locked = !!(existing && (existing.solved || existing.gave_up));
+
+    // Kazen se vedno izračuna na strežniku (30 s na namig).
+    let effDuration = data.durationMs;
+    let effPenalty = data.hintsUsed * 30_000;
+
+    if (locked) {
+      effDuration = existing!.duration_ms ?? 0;
+      effPenalty = existing!.penalty_ms ?? 0;
+    } else {
+      // Čas ne more biti krajši od dejansko pretečenega časa na strežniku.
+      if (existing?.started_at) {
+        const serverElapsed = Math.max(0, Date.now() - Date.parse(existing.started_at));
+        effDuration = Math.max(0, Math.min(data.durationMs, serverElapsed + 2000));
+      } else {
+        effDuration = Math.max(0, data.durationMs);
+      }
+
+      const { error } = await sb.from("plays").upsert({
+        player_id: data.playerId,
+        puzzle_date: data.date,
+        game: data.game as "povezave" | "casovnica" | "vijuga" | "flux" | "planinka" | "odmev",
+        solved: data.solved,
+        mistakes: data.mistakes,
+        hints_used: data.hintsUsed,
+        duration_ms: effDuration,
+        penalty_ms: effPenalty,
+        gave_up: data.gaveUp,
+        completed_at: new Date().toISOString(),
+        raw: (data.raw ?? null) as never,
+      }, { onConflict: "player_id,puzzle_date,game" });
+      if (error) throw error;
+    }
+
+    const totalMs = effDuration + effPenalty;
+
     const { data: peers } = await sb
       .from("plays")
       .select("duration_ms, penalty_ms, solved, hints_used")
@@ -262,7 +306,9 @@ export const submitPlay = createServerFn({ method: "POST" })
       .eq("game", data.game);
     return {
       ok: true,
+      locked,
       totalMs,
+      hintsUsed: locked ? (existing!.hints_used ?? 0) : data.hintsUsed,
       solvedCount,
       percentileFaster,
       slowerCount,
@@ -273,8 +319,9 @@ export const submitPlay = createServerFn({ method: "POST" })
       noHintsPct,
       totalAttempts: attempts ?? 0,
       earlyBird: solvedCount < 50,
-      usedNoHints: data.hintsUsed === 0,
+      usedNoHints: (locked ? (existing!.hints_used ?? 0) : data.hintsUsed) === 0,
     };
+
   });
 
 export const getStreak = createServerFn({ method: "POST" })
