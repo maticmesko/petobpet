@@ -176,12 +176,18 @@ function GamePage() {
             <div className="eyebrow" style={{ color: `var(--${game.color})` }}>
               {existingPlay!.solved ? "Rešeno" : "Razkrito"}
             </div>
-            {existingPlay!.solved && existingPlay!.duration_ms != null && (
+            {existingPlay!.solved && (
               <div className="mt-0.5 font-serif font-bold text-base tabular-nums leading-tight">
-                {Math.floor(solvedBannerMs / 60000)}:
-                {String(Math.floor((solvedBannerMs % 60000) / 1000)).padStart(2, "0")}
+                {pluralizePoints(
+                  computeScore({
+                    solved: true,
+                    durationMs: existingPlay!.duration_ms ?? 0,
+                    hintsUsed: existingPlay!.hints_used ?? 0,
+                  }),
+                )}
               </div>
             )}
+
             <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
               Rezultat je shranjen. Igraš za vajo.
             </div>
