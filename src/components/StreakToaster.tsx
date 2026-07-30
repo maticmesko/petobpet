@@ -158,9 +158,10 @@ export function StreakToaster() {
       </div>
 
       {milestone !== null && (
-        <div className="pointer-events-none fixed inset-0 z-[75] flex items-center justify-center bg-background/85">
-          <div className="motion-safe:animate-[t5fade_260ms_ease-out] text-center px-6">
-            <div className="font-serif leading-none text-foreground text-[clamp(72px,28vw,160px)]">
+        <div className="pointer-events-none fixed inset-0 z-[75] flex items-center justify-center overflow-hidden bg-background/85">
+          <MilestoneConfetti />
+          <div className="motion-safe:animate-[t5fade_260ms_ease-out] relative text-center px-6">
+            <div className="font-serif font-bold leading-none text-foreground text-[clamp(72px,28vw,160px)]">
               {milestone}
             </div>
             <div className="mt-6">
@@ -170,9 +171,9 @@ export function StreakToaster() {
               Tvoj {milestone}-dnevni niz je neustavljiv.
             </div>
           </div>
-
         </div>
       )}
+
 
       {savePrompt && (
         <div className="fixed inset-x-0 z-[76] mx-auto max-w-sm px-5"
