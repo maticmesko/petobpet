@@ -17,6 +17,49 @@ function dniLabel(n: number) {
 
 let seq = 0;
 
+const CONFETTI_KEYS = ["povezave", "casovnica", "vijuga", "odmev", "planinka"] as const;
+
+/** Zelo subtilni konfeti v barvah znamke — kot pri 5/5 animaciji. */
+function MilestoneConfetti() {
+  const pieces = Array.from({ length: 18 }, (_, i) => {
+    const rnd = (n: number) => ((Math.sin((i + 1) * n) + 1) / 2);
+    return {
+      key: i,
+      left: 8 + rnd(12.9898) * 84,
+      top: 12 + rnd(4.1414) * 60,
+      dx: (rnd(7.233) - 0.5) * 90,
+      dy: 90 + rnd(3.77) * 140,
+      rot: (rnd(9.11) - 0.5) * 320,
+      delay: rnd(2.31) * 420,
+      color: CONFETTI_KEYS[i % 5],
+      w: rnd(5.55) > 0.5 ? 6 : 4,
+    };
+  });
+  return (
+    <div className="pointer-events-none absolute inset-0 motion-reduce:hidden" aria-hidden>
+      {pieces.map((p) => (
+        <span
+          key={p.key}
+          className="absolute animate-[t5confetti_2200ms_ease-out_forwards]"
+          style={{
+            left: `${p.left}%`,
+            top: `${p.top}%`,
+            width: `${p.w}px`,
+            height: "2px",
+            opacity: 0,
+            background: `var(--${p.color})`,
+            animationDelay: `${p.delay}ms`,
+            ["--dx" as string]: `${p.dx}px`,
+            ["--dy" as string]: `${p.dy}px`,
+            ["--rot" as string]: `${p.rot}deg`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+
 /**
  * Diskretna povratna informacija o dnevnem NIZU — fixed toasti, mejniki in
  * enkratni predlog za shranjevanje niza (anonimni uporabnik).
