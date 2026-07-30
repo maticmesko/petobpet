@@ -110,7 +110,7 @@ export function StreakToaster() {
     let demoTimer: ReturnType<typeof setTimeout> | undefined;
     try {
       const raw = new URLSearchParams(window.location.search).get("streakPreview");
-      const isAdmin = !!window.localStorage.getItem("t5:adminToken");
+      const isAdmin = !!window.localStorage.getItem("top5-admin-token");
       if (raw && (import.meta.env.DEV || isAdmin)) {
         const n = Number(raw) > 1 ? Number(raw) : 5;
         demoTimer = setTimeout(() => {
@@ -175,6 +175,7 @@ export function StreakToaster() {
             <div className="mt-3 flex items-center gap-4">
               <Link
                 to="/prijava"
+                search={{ next: "/" }}
                 onClick={() => {
                   trackStreakEvent("streak_save_prompt_accepted", { current: 3 });
                   setSavePrompt(false);
