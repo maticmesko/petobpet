@@ -10,6 +10,7 @@ import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import { useGameFlow, type DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
 import { computeScore, pluralizePoints } from "@/lib/scoring";
+import { StreakLine } from "@/components/StreakLine";
 
 
 function playSuccessSound() {
@@ -227,6 +228,8 @@ export function ResultModal({
           <div className="mt-3 font-serif text-3xl font-bold tabular-nums leading-none">
             {pluralizePoints(score)}
           </div>
+
+          <StreakLine className="mt-2" />
 
           {result.practice && (
             <div className="mt-2 eyebrow text-muted-foreground normal-case">
