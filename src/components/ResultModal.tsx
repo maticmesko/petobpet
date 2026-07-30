@@ -372,13 +372,19 @@ function buildFacts(r: ResultInfo, seed: string): Fact[] {
     return pinned.slice(0, 4);
   }
 
-  pinned.push({
-    icon: "⏱️",
-    title: `Čas: ${formatDuration(r.totalMs)}`,
-    body: r.hintsUsed
-      ? `Z ${r.hintsUsed} ${r.hintsUsed === 1 ? "namigom" : "namigi"}.`
-      : "Brez namigov.",
-  });
+  if (r.metric) {
+    pinned.push({ icon: "◆", title: r.metric.title, body: r.metric.body });
+  } else {
+    pinned.push({
+      icon: "⏱️",
+      title: `Čas: ${formatDuration(r.totalMs)}`,
+      body:
+        r.hintsUsed && !r.hideHintFacts
+          ? `Z ${r.hintsUsed} ${r.hintsUsed === 1 ? "namigom" : "namigi"}.`
+          : undefined,
+    });
+  }
+
 
   const enough = (r.solvedCount ?? 0) >= 25;
   if (enough && typeof r.rank === "number" && r.rank > 0) {
