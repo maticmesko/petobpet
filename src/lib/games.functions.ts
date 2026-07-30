@@ -43,6 +43,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
     z.object({ playerId: z.string().optional().default(""), date: dateSchema }).parse(data),
   )
   .handler(async ({ data }) => {
+    assertNotFuture(data.date);
     const sb = await admin();
     const { data: daily, error } = await sb
       .from("daily_puzzles")
@@ -176,6 +177,7 @@ export const startPlay = createServerFn({ method: "POST" })
     z.object({ playerId: z.string().uuid(), date: dateSchema, game: gameSchema }).parse(data),
   )
   .handler(async ({ data }) => {
+    assertNotFuture(data.date);
     const sb = await admin();
     await sb.from("players").upsert({ id: data.playerId }, { onConflict: "id" });
     const { error: upErr } = await sb
@@ -222,6 +224,7 @@ export const submitPlay = createServerFn({ method: "POST" })
     }).parse(data),
   )
   .handler(async ({ data }) => {
+    assertNotFuture(data.date);
     const sb = await admin();
     await sb.from("players").upsert({ id: data.playerId }, { onConflict: "id" });
 
