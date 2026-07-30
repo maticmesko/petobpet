@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { GAMES, DAILY_GAME_ORDER } from "@/lib/game-config";
+import { GAMES } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
 
 export const Route = createFileRoute("/kako-igrati")({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/kako-igrati")({
 });
 
 function Page() {
-  const games = DAILY_GAME_ORDER.map((k) => GAMES[k]).filter(Boolean);
+  const games = GAMES;
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-md md:max-w-2xl px-5 md:px-8 pt-4 pb-16">
