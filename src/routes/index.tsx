@@ -300,25 +300,27 @@ function HomePage() {
           ))}
         </section>
 
-        {/* Countdown — nizek uredniški pas */}
-        <section className="mt-6 md:mt-8 border-t border-b border-border py-3">
+        {/* Countdown — centriran uredniški pas */}
+        <section className="mt-6 md:mt-8 border-t border-b border-border py-5 text-center">
           {allSolved ? (
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <div className="eyebrow">
-                5/5 rešeno ·{" "}
-                <span className="tabular font-bold">{pluralizePoints(totalPoints)}</span>
+            <>
+              <div className="eyebrow text-muted-foreground">
+                5/5 rešeno · <span className="tabular font-bold">{pluralizePoints(totalPoints)}</span>
               </div>
-              <button onClick={shareResult} className="eyebrow border-b border-foreground">
+              <div className="mt-2 tabular-nums font-serif font-black text-4xl md:text-5xl tracking-tight">
+                {ms === null ? "--:--:--" : formatCountdown(ms)}
+              </div>
+              <button onClick={shareResult} className="mt-3 eyebrow border-b border-foreground">
                 Deli rezultat →
               </button>
-            </div>
+            </>
           ) : (
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="eyebrow text-muted-foreground">{countdownLabel}</span>
-              <span className="tabular-nums font-serif font-bold text-lg md:text-xl tracking-tight">
+            <>
+              <div className="eyebrow text-muted-foreground">{countdownLabel}</div>
+              <div className="mt-2 tabular-nums font-serif font-black text-4xl md:text-5xl tracking-tight">
                 {ms === null ? "--:--:--" : formatCountdown(ms)}
-              </span>
-            </div>
+              </div>
+            </>
           )}
         </section>
 
@@ -333,35 +335,6 @@ function HomePage() {
           ))}
         </section>
 
-
-        {/* Družbe CTA — z majhnim primerom lestvice */}
-        <section className="mt-8 border-t border-foreground pt-4">
-          <div className="flex items-baseline justify-between">
-            <h2 className="eyebrow text-foreground">Družbe</h2>
-            <span className="eyebrow text-muted-foreground">Primer</span>
-          </div>
-          <ul className="mt-3 divide-y divide-border border-t border-b border-border">
-            {[
-              { n: "Ana", p: 4780 },
-              { n: "Miha", p: 4520 },
-              { n: "Ti", p: 4310 },
-            ].map((row, i) => (
-              <li key={row.n} className="flex items-baseline justify-between py-2">
-                <span className="text-sm">
-                  <span className="eyebrow text-muted-foreground tabular-nums mr-3">{i + 1}</span>
-                  {row.n}
-                </span>
-                <span className="text-sm tabular-nums font-semibold">{row.p}</span>
-              </li>
-            ))}
-          </ul>
-          <Link
-            to={signedIn ? "/druzbe" : "/prijava"}
-            className="mt-4 inline-flex eyebrow border-b border-foreground"
-          >
-            {signedIn ? "Moje družbe →" : "Ustvari Družbo →"}
-          </Link>
-        </section>
 
       </div>
       {celebration && (
