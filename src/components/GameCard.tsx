@@ -1,18 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import type { GameMeta } from "@/lib/game-config";
-import { formatDuration } from "@/lib/time";
 import { GameIcon } from "@/components/icons/GameIcon";
-import { pluralizeSolutions, HIDE_COUNT_BELOW } from "@/lib/i18n";
+import { pluralizePoints } from "@/lib/scoring";
 
 type State =
   | { kind: "todo" }
   | { kind: "inProgress" }
-  | { kind: "done"; totalMs: number };
+  | { kind: "revealed" }
+  | { kind: "done"; score: number };
 
 export function GameCard({
   game,
   state,
-  playersToday,
 }: {
   game: GameMeta;
   state: State;
@@ -20,40 +19,44 @@ export function GameCard({
   index?: number;
   hideMeta?: boolean;
 }) {
-  const done = state.kind === "done";
-  const inProg = state.kind === "inProgress";
-  const showCount = typeof playersToday === "number" && playersToday >= HIDE_COUNT_BELOW;
-  const subline = done && state.kind === "done"
-    ? `✓ ${formatDuration(state.totalMs)}`
-    : inProg
-    ? "V teku"
-    : showCount
-    ? `${pluralizeSolutions(playersToday!)} danes`
-    : game.shortHow;
+  const subline =
+    state.kind === "done"
+      ? `✓ ${pluralizePoints(state.score)}`
+      : state.kind === "revealed"
+        ? "Razkrito · 0 točk"
+        : state.kind === "inProgress"
+          ? "V teku"
+          : game.shortHow;
 
   return (
     <Link
       to="/igra/$game"
       params={{ game: game.key }}
-      className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 md:gap-5 py-4 md:py-5 active:opacity-70 transition-opacity"
+      className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 py-3 md:py-4 active:opacity-70 transition-opacity"
     >
       <span
         aria-hidden
-        className="self-center h-16 md:h-20 rounded-sm"
+        className="self-center h-12 md:h-14 rounded-sm"
         style={{ backgroundColor: `var(--${game.color})` }}
       />
-      <GameIcon game={game.key} size={44} className="text-foreground shrink-0 md:hidden" />
-      <GameIcon game={game.key} size={60} className="text-foreground shrink-0 hidden md:block lg:hidden" />
-      <GameIcon game={game.key} size={72} className="text-foreground shrink-0 hidden lg:block" />
+      <GameIcon game={game.key} size={36} className="text-foreground shrink-0 md:hidden" />
+      <GameIcon game={game.key} size={48} className="text-foreground shrink-0 hidden md:block" />
       <div className="min-w-0">
-        <h3 className="font-serif text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight leading-tight truncate">
+        <h3 className="font-serif text-xl md:text-2xl lg:text-3xl font-bold tracking-tight leading-tight truncate">
           {game.name}
         </h3>
-        <p className={`mt-1 text-[13px] md:text-sm lg:text-base text-muted-foreground leading-snug ${done ? "tabular" : ""}`}>
+        <p
+          className={`mt-0.5 text-[13px] md:text-sm text-muted-foreground leading-snug truncate ${
+            state.kind === "done" ? "tabular" : ""
+          }`}
+        >
           {subline}
         </p>
       </div>
-      <span aria-hidden className="self-center text-2xl md:text-3xl text-muted-foreground shrink-0 leading-none">
+      <span
+        aria-hidden
+        className="self-center text-2xl text-muted-foreground shrink-0 leading-none"
+      >
         ›
       </span>
     </Link>
