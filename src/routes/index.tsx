@@ -9,8 +9,9 @@ import {
   puzzleNumber,
   formatCountdown,
   msUntilNextRelease,
-  formatDuration,
 } from "@/lib/time";
+import { computeScore, pluralizePoints } from "@/lib/scoring";
+
 import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
@@ -333,26 +334,35 @@ function HomePage() {
         </section>
 
 
-        {/* Družbe CTA */}
-        <section className="mt-10 border-t border-foreground pt-5 text-center">
-          <div className="eyebrow text-muted-foreground">Družbe</div>
-          <p className="mt-2 font-serif text-xl md:text-2xl leading-tight">
-            Premagaj sodelavca za sosednjo mizo.
-          </p>
-          <p className="mt-2 text-sm md:text-base text-muted-foreground">
-            Ustvari zasebno družbo in tekmuj s prijatelji, družino ali ekipo.
-          </p>
+        {/* Družbe CTA — z majhnim primerom lestvice */}
+        <section className="mt-8 border-t border-foreground pt-4">
+          <div className="flex items-baseline justify-between">
+            <h2 className="eyebrow text-foreground">Družbe</h2>
+            <span className="eyebrow text-muted-foreground">Primer</span>
+          </div>
+          <ul className="mt-3 divide-y divide-border border-t border-b border-border">
+            {[
+              { n: "Ana", p: 4780 },
+              { n: "Miha", p: 4520 },
+              { n: "Ti", p: 4310 },
+            ].map((row, i) => (
+              <li key={row.n} className="flex items-baseline justify-between py-2">
+                <span className="text-sm">
+                  <span className="eyebrow text-muted-foreground tabular-nums mr-3">{i + 1}</span>
+                  {row.n}
+                </span>
+                <span className="text-sm tabular-nums font-semibold">{row.p}</span>
+              </li>
+            ))}
+          </ul>
           <Link
             to={signedIn ? "/druzbe" : "/prijava"}
-            className="mt-4 inline-flex rounded-2xl bg-foreground text-background px-5 h-12 items-center text-sm md:text-base font-bold"
+            className="mt-4 inline-flex eyebrow border-b border-foreground"
           >
-            {signedIn ? "Moje družbe →" : "Prijavi se"}
+            {signedIn ? "Moje družbe →" : "Ustvari Družbo →"}
           </Link>
         </section>
 
-        <p className="mt-10 text-center eyebrow text-muted-foreground">
-          Nova izdaja vsak dan ob 5.00
-        </p>
       </div>
       {celebration && (
         <FiveOfFiveCelebration
