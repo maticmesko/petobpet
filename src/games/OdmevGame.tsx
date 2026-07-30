@@ -200,10 +200,26 @@ export function OdmevGame({
     stopAll();
     setDone(true);
     const durationMs = clock.freeze();
+    const snippet = STAGES[Math.min(stage, MAX_TRIES - 1)];
+    const attempt = Math.min(stage + 1, MAX_TRIES);
     if (!once()) return;
     const r = await onSubmit({ solved, mistakes, hintsUsed: stage, gaveUp, durationMs });
-    setTimeout(() => setResult({ ...r, extraFacts: songFacts }), solved ? 1200 : 800);
+    setTimeout(
+      () =>
+        setResult({
+          ...r,
+          extraFacts: songFacts,
+          metric: {
+            title: `${formatSec(snippet)} · ${attempt}. poskus`,
+            body: "Krajši odlomek pomeni boljši rezultat.",
+          },
+          hideHintFacts: true,
+          hideTimeFacts: true,
+        }),
+      solved ? 1200 : 800,
+    );
   }
+
 
   async function submitGuess() {
     if (!selected || done) return;

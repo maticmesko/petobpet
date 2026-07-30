@@ -221,16 +221,17 @@ export function VijugaGame({
         onGiveUp={reveal}
         puzzleTitle={theme}
       >
-        {/* progress */}
+        {/* progress — po besedah, ne po celicah */}
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full transition-all"
-              style={{ width: `${(cellsDone / SIZE) * 100}%`, backgroundColor: `var(--${game.color})` }}
+              style={{ width: `${(found.length / wordsFlat.length) * 100}%`, backgroundColor: `var(--${game.color})` }}
             />
           </div>
-          <span className="tabular">{cellsDone}/{SIZE}</span>
+          <span className="tabular">{found.length}/{wordsFlat.length} besed</span>
         </div>
+
 
         <div className="mt-3 flex justify-center">
           <div
