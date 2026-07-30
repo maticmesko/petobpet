@@ -159,10 +159,18 @@ export function StreakToaster() {
 
       {milestone !== null && (
         <div className="pointer-events-none fixed inset-0 z-[75] flex items-center justify-center bg-background/85">
-          <div className="motion-safe:animate-[t5fade_260ms_ease-out] text-center">
-            <BrandBars variant="static" size="lg" />
-            <div className="mt-4 eyebrow text-foreground">{milestone} DNI ZAPORED</div>
+          <div className="motion-safe:animate-[t5fade_260ms_ease-out] text-center px-6">
+            <div className="font-serif leading-none text-foreground text-[clamp(72px,28vw,160px)]">
+              {milestone}
+            </div>
+            <div className="mt-6">
+              <BrandBars variant="static" size="lg" />
+            </div>
+            <div className="mt-6 font-serif text-base text-foreground">
+              Tvoj {milestone}-dnevni niz je neustavljiv.
+            </div>
           </div>
+
         </div>
       )}
 
