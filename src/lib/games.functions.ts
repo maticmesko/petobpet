@@ -214,7 +214,7 @@ export const submitPlay = createServerFn({ method: "POST" })
       game: gameSchema,
       solved: z.boolean(),
       mistakes: z.number().int().min(0).max(50),
-      hintsUsed: z.number().int().min(0).max(10),
+      hintsUsed: z.number().int().min(0).max(200),
       durationMs: z.number().int().min(0).max(24 * 3600 * 1000),
       penaltyMs: z.number().int().min(0).max(24 * 3600 * 1000),
       gaveUp: z.boolean(),
