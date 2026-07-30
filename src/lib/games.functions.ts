@@ -248,9 +248,13 @@ export const submitPlay = createServerFn({ method: "POST" })
       effPenalty = existing!.penalty_ms ?? 0;
     } else {
       // Čas ne more biti krajši od dejansko pretečenega časa na strežniku.
-      const startedAt = existing?.started_at ? Date.parse(existing.started_at) : Date.now();
-      const serverElapsed = Math.max(0, Date.now() - startedAt);
-      effDuration = Math.max(0, Math.min(data.durationMs, serverElapsed + 2000));
+      if (existing?.started_at) {
+        const serverElapsed = Math.max(0, Date.now() - Date.parse(existing.started_at));
+        effDuration = Math.max(0, Math.min(data.durationMs, serverElapsed + 2000));
+      } else {
+        effDuration = Math.max(0, data.durationMs);
+      }
+
       const { error } = await sb.from("plays").upsert({
         player_id: data.playerId,
         puzzle_date: data.date,
