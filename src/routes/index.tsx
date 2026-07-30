@@ -1,23 +1,41 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getDailyBundle, getDayStats, ensurePlayer } from "@/lib/games.functions";
 import { getOrCreatePlayer } from "@/lib/player";
-import { getPuzzleDate, formatDateSlovenianGenitiveUpper, puzzleNumber, formatCountdown, msUntilNextRelease, formatDuration } from "@/lib/time";
+import {
+  getPuzzleDate,
+  formatDateSlovenianGenitiveUpper,
+  puzzleNumber,
+  formatCountdown,
+  msUntilNextRelease,
+  formatDuration,
+} from "@/lib/time";
 import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
 import { EditorialFooter } from "@/components/EditorialFooter";
 import { BrandBars } from "@/components/BrandBars";
 import { supabase } from "@/integrations/supabase/client";
+import { FiveOfFiveCelebration, type BarOrigin } from "@/components/FiveOfFiveCelebration";
+import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
+import type { GameKey } from "@/lib/game-config";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Top5 ob 5 — dnevne miselne uganke v slovenščini" },
-      { name: "description", content: "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi." },
+      {
+        name: "description",
+        content:
+          "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
+      },
       { property: "og:title", content: "Top5 ob 5 — dnevne miselne uganke" },
-      { property: "og:description", content: "Pet dnevnih miselnih ugank v slovenščini. Igraj sam ali tekmuj s prijatelji v zasebni Družbi." },
+      {
+        property: "og:description",
+        content:
+          "Pet dnevnih miselnih ugank v slovenščini. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -45,7 +63,10 @@ function HomePage() {
     setMs(msUntilNextRelease());
     const t = setInterval(() => setMs(msUntilNextRelease()), 1000);
     const l = setInterval(() => setLabelIdx((v) => (v + 1) % 2), 5000);
-    return () => { clearInterval(t); clearInterval(l); };
+    return () => {
+      clearInterval(t);
+      clearInterval(l);
+    };
   }, []);
 
   const bundle = useQuery({
@@ -59,7 +80,10 @@ function HomePage() {
     refetchInterval: 60_000,
   });
 
-  const plays = new Map<string, { solved: boolean; duration_ms: number | null; penalty_ms: number }>();
+  const plays = new Map<
+    string,
+    { solved: boolean; duration_ms: number | null; penalty_ms: number }
+  >();
   let editorName: string | null = null;
   if (bundle.data && bundle.data.ready) {
     for (const p of bundle.data.plays) {
@@ -76,14 +100,100 @@ function HomePage() {
     return sum + (p.duration_ms ?? 0) + (p.penalty_ms ?? 0);
   }, 0);
 
+  /* --- 5/5 praznovanje: shared-element animacija iz dejanskih črtic --- */
+  const barsHostRef = useRef<HTMLDivElement | null>(null);
+  const [celebration, setCelebration] = useState<BarOrigin[] | null>(null);
+  const [barsHidden, setBarsHidden] = useState(false);
+  const armedRef = useRef(false);
+  const [preview, setPreview] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("celebrationPreview") !== "1") return;
+    const isAdmin = !!window.localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
+    if (import.meta.env.DEV || isAdmin) setPreview(true);
+  }, []);
+
+  const wantsCelebration =
+    preview ||
+    (allSolved &&
+      typeof window !== "undefined" &&
+      (() => {
+        try {
+          return (
+            sessionStorage.getItem("t5:celebrate") === date &&
+            localStorage.getItem(`t5:celebrationPlayed:${date}`) !== "1"
+          );
+        } catch {
+          return false;
+        }
+      })());
+
+  useLayoutEffect(() => {
+    if (!wantsCelebration || armedRef.current || celebration) return;
+    const host = barsHostRef.current;
+    if (!host) return;
+    let id = 0;
+    const attempt = () => {
+      // Počakaj, da uvodni splash izgine — sicer animacija teče skrita.
+      if (document.querySelector("[data-splash]")) {
+        id = requestAnimationFrame(attempt);
+        return;
+      }
+      const nodes = host.querySelectorAll<HTMLElement>("[data-brand-bar]");
+      if (nodes.length !== 5) {
+        id = requestAnimationFrame(attempt);
+        return;
+      }
+      armedRef.current = true;
+      const origins: BarOrigin[] = Array.from(nodes).map((n) => {
+        const r = n.getBoundingClientRect();
+        return {
+          key: n.dataset.brandBar as GameKey,
+          rect: { left: r.left, top: r.top, width: r.width, height: r.height },
+        };
+      });
+      setBarsHidden(true);
+      setCelebration(origins);
+      if (!preview) {
+        try {
+          sessionStorage.removeItem("t5:celebrate");
+          localStorage.setItem(`t5:celebrationPlayed:${date}`, "1");
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+    id = requestAnimationFrame(attempt);
+    return () => cancelAnimationFrame(id);
+  }, [wantsCelebration, celebration, date, preview]);
+
+  const celebrationPlays: Partial<
+    Record<GameKey, { solved: boolean; gaveUp: boolean; totalMs: number; hintsUsed: number }>
+  > = {};
+  for (const k of DAILY_GAME_KEYS) {
+    const p = plays.get(k);
+    if (!p) continue;
+    celebrationPlays[k] = {
+      solved: p.solved,
+      gaveUp: false,
+      totalMs: (p.duration_ms ?? 0) + (p.penalty_ms ?? 0),
+      hintsUsed: 0,
+    };
+  }
+
   const countdownLabel = allSolved
     ? "Nova izdaja čez"
     : labelIdx === 0
-    ? "Nova izdaja čez"
-    : "Današnja uganka na voljo še";
+      ? "Nova izdaja čez"
+      : "Današnja uganka na voljo še";
 
   async function shareResult() {
-    const dayPlays: Record<string, { solved: boolean; gaveUp: boolean; totalMs: number; hintsUsed: number }> = {};
+    const dayPlays: Record<
+      string,
+      { solved: boolean; gaveUp: boolean; totalMs: number; hintsUsed: number }
+    > = {};
     for (const k of DAILY_GAME_KEYS) {
       const p = plays.get(k);
       if (!p) continue;
@@ -118,7 +228,8 @@ function HomePage() {
           </p>
           {editorName && (
             <p className="mt-1 font-serif text-sm md:text-base italic text-muted-foreground">
-              Danes pripravil <span className="not-italic text-foreground font-semibold">{editorName}</span>
+              Danes pripravil{" "}
+              <span className="not-italic text-foreground font-semibold">{editorName}</span>
             </p>
           )}
         </header>
@@ -127,15 +238,23 @@ function HomePage() {
         <div className="mt-4 md:mt-5 flex items-center justify-between border-b border-foreground pb-2">
           <h2 className="eyebrow text-foreground">Današnje uganke</h2>
           <div className="flex items-center gap-3">
-            <BrandBars
-              variant="progress"
-              size="sm"
-              solved={DAILY_GAME_KEYS.filter((k) => plays.get(k)?.solved)}
-            />
-            <span className="text-[11px] text-muted-foreground tabular tracking-wide">{solvedDaily}/5</span>
+            <div ref={barsHostRef} className="flex items-center">
+              <BrandBars
+                variant="progress"
+                size="sm"
+                invisible={barsHidden}
+                solved={
+                  preview
+                    ? [...DAILY_GAME_KEYS]
+                    : DAILY_GAME_KEYS.filter((k) => plays.get(k)?.solved)
+                }
+              />
+            </div>
+            <span className="text-[11px] text-muted-foreground tabular tracking-wide">
+              {solvedDaily}/5
+            </span>
           </div>
         </div>
-
 
         <section className="divide-y divide-border">
           {dailyGames().map((game, i) => {
@@ -144,8 +263,8 @@ function HomePage() {
             const state: React.ComponentProps<typeof GameCard>["state"] = play?.solved
               ? { kind: "done", totalMs: (play.duration_ms ?? 0) + (play.penalty_ms ?? 0) }
               : play
-              ? { kind: "inProgress" }
-              : { kind: "todo" };
+                ? { kind: "inProgress" }
+                : { kind: "todo" };
             return (
               <GameCard
                 key={game.key}
@@ -166,7 +285,10 @@ function HomePage() {
                 5/5 REŠENO
               </div>
               <div className="mt-1 eyebrow text-muted-foreground">
-                Skupni čas <span className="text-foreground tabular font-bold">{formatDuration(totalDailyMs)}</span>
+                Skupni čas{" "}
+                <span className="text-foreground tabular font-bold">
+                  {formatDuration(totalDailyMs)}
+                </span>
               </div>
               <button
                 onClick={shareResult}
@@ -210,8 +332,8 @@ function HomePage() {
             const state: React.ComponentProps<typeof GameCard>["state"] = play?.solved
               ? { kind: "done", totalMs: (play.duration_ms ?? 0) + (play.penalty_ms ?? 0) }
               : play
-              ? { kind: "inProgress" }
-              : { kind: "todo" };
+                ? { kind: "inProgress" }
+                : { kind: "todo" };
             return <GameCard key={game.key} game={game} state={state} hideMeta />;
           })}
         </section>
@@ -237,6 +359,18 @@ function HomePage() {
           Nova izdaja vsak dan ob 5.00
         </p>
       </div>
+      {celebration && (
+        <FiveOfFiveCelebration
+          origins={celebration}
+          date={date}
+          totalMs={totalDailyMs}
+          plays={celebrationPlays}
+          onClose={() => {
+            setCelebration(null);
+            setBarsHidden(false);
+          }}
+        />
+      )}
       <EditorialFooter />
     </main>
   );

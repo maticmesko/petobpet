@@ -10,6 +10,8 @@ interface Props {
   active?: GameKey;
   /** Bar width in px (height auto-scales). */
   size?: "sm" | "md" | "lg";
+  /** Začasno skrij črtice (npr. med shared-element animacijo). */
+  invisible?: boolean;
   className?: string;
 }
 
@@ -20,7 +22,7 @@ const SIZES = {
 };
 
 /** Peterček barvnih črt — glavni znak znamke Top5ob5. */
-export function BrandBars({ variant, solved, active, size = "md", className }: Props) {
+export function BrandBars({ variant, solved, active, size = "md", invisible, className }: Props) {
   const s = SIZES[size];
   const solvedSet = solved
     ? solved instanceof Set
@@ -47,7 +49,9 @@ export function BrandBars({ variant, solved, active, size = "md", className }: P
         return (
           <span
             key={key}
+            data-brand-bar={key}
             style={{
+              visibility: invisible ? "hidden" : undefined,
               width: `${s.w}px`,
               height: `${s.h}px`,
               backgroundColor: color,
