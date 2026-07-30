@@ -13,12 +13,14 @@ function randomCode(len = 6): string {
   return out;
 }
 
-/** Compute a per-game score. base + speed bonus. */
+/** Compute a per-game score. Kazen za namige se vedno izračuna na strežniku. */
 export function scoreFor(input: { solved: boolean; gaveUp: boolean; hintsUsed: number; durationMs: number; penaltyMs: number }): number {
   if (!input.solved || input.gaveUp) return 0;
-  const seconds = Math.floor((input.durationMs + input.penaltyMs) / 1000);
+  const penalty = Math.max(0, input.hintsUsed) * 30_000;
+  const seconds = Math.floor((Math.max(0, input.durationMs) + penalty) / 1000);
   return Math.max(400, 1000 - 50 * input.hintsUsed - seconds);
 }
+
 
 /** Public: preview an invite without joining. */
 export const previewInvite = createServerFn({ method: "POST" })
