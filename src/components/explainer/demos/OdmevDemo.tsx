@@ -23,7 +23,6 @@ export function OdmevDemo({ color, onSolved }: { color: string; onSolved: () => 
   const stopRef = useRef<number | null>(null);
   const [stage, setStage] = useState(0);
   const [played, setPlayed] = useState(false);
-  const [q, setQ] = useState("");
   const [solved, setSolved] = useState(false);
 
   useEffect(() => {
@@ -73,8 +72,6 @@ export function OdmevDemo({ color, onSolved }: { color: string; onSolved: () => 
     );
   }
 
-  const matches = normalize(q).length >= 3 && ANSWER.startsWith(normalize(q).slice(0, ANSWER.length));
-
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-2">
@@ -104,24 +101,21 @@ export function OdmevDemo({ color, onSolved }: { color: string; onSolved: () => 
       {played && (
         <div className="space-y-2">
           <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            Vpiši naslov ali izvajalca
+            Predlog — tapni pravilno pesem
           </div>
           <input
-            autoFocus
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Išči po naslovu ali izvajalcu"
+            readOnly
+            value="Za Elizo"
+            aria-label="Iskalno polje s predlogom"
             className="w-full h-11 rounded-xl border-[1.5px] border-border bg-card px-3 text-sm"
           />
-          {matches && (
-            <button
-              onClick={select}
-              className="w-full rounded-xl border-[1.5px] bg-card px-3 py-2.5 text-left text-sm font-semibold"
-              style={{ borderColor: color }}
-            >
-              Za Elizo <span className="text-muted-foreground font-normal">— Ludwig van Beethoven</span>
-            </button>
-          )}
+          <button
+            onClick={select}
+            className="w-full rounded-xl border-[1.5px] bg-card px-3 py-2.5 text-left text-sm font-semibold"
+            style={{ borderColor: color }}
+          >
+            Za Elizo <span className="text-muted-foreground font-normal">— Ludwig van Beethoven</span>
+          </button>
         </div>
       )}
     </div>
