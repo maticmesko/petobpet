@@ -9,11 +9,12 @@ import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
 import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import { useGameFlow, type DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
-import { Celebration5 } from "@/components/Celebration5";
 
 function playSuccessSound() {
   try {
-    const AC = (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext);
+    const AC =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
     const ctx = new AC();
     const now = ctx.currentTime;
@@ -32,12 +33,16 @@ function playSuccessSound() {
       o.stop(t + 0.55);
     });
     setTimeout(() => ctx.close().catch(() => {}), 1400);
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 function playFailSound() {
   try {
-    const AC = (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext);
+    const AC =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
     const ctx = new AC();
     const now = ctx.currentTime;
@@ -52,7 +57,9 @@ function playFailSound() {
     o.start(now);
     o.stop(now + 0.55);
     setTimeout(() => ctx.close().catch(() => {}), 800);
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 export interface ResultInfo {
@@ -90,7 +97,6 @@ export function ResultModal({
 }) {
   const flow = useGameFlow();
   const navigate = useNavigate();
-  const [celebrate, setCelebrate] = useState(false);
   const [shareMsg, setShareMsg] = useState<string | null>(null);
 
   // Današnje stanje z upoštevanjem pravkar zaključene igre.
@@ -114,7 +120,6 @@ export function ResultModal({
   const solvedCount = solvedKeys.size;
   const allDone = solvedCount === DAILY_GAME_ORDER.length;
   const next = isDailyGame(game.key) ? nextDailyGame(game.key, solvedKeys) : null;
-  const dayTotalMs = DAILY_GAME_ORDER.reduce((sum, k) => sum + (plays[k]?.solved ? plays[k]!.totalMs : 0), 0);
 
   const facts = useMemo(
     () => buildFacts(result, `${flow.date}:${game.key}`),
@@ -125,23 +130,44 @@ export function ResultModal({
     if (result.solved) {
       playSuccessSound();
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-        try { navigator.vibrate([30, 40, 30, 40, 80]); } catch { /* ignore */ }
+        try {
+          navigator.vibrate([30, 40, 30, 40, 80]);
+        } catch {
+          /* ignore */
+        }
       }
     } else {
       playFailSound();
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-        try { navigator.vibrate(120); } catch { /* ignore */ }
+        try {
+          navigator.vibrate(120);
+        } catch {
+          /* ignore */
+        }
       }
     }
   }, [result.solved]);
 
-  // Zaključna animacija dneva se sproži samo enkrat, ob pravem 5/5.
+  // Zaključna animacija dneva se sproži samo enkrat, ob pravem prehodu na 5/5.
   useEffect(() => {
-    if (allDone && result.solved && !result.practice) {
-      const t = setTimeout(() => setCelebrate(true), 900);
-      return () => clearTimeout(t);
+    if (!(allDone && result.solved && !result.practice)) return;
+    let played = false;
+    try {
+      played = localStorage.getItem(`t5:celebrationPlayed:${flow.date}`) === "1";
+    } catch {
+      /* ignore */
     }
-  }, [allDone, result.solved, result.practice]);
+    if (played) return;
+    try {
+      sessionStorage.setItem("t5:celebrate", flow.date);
+    } catch {
+      /* ignore */
+    }
+    const t = setTimeout(() => {
+      navigate({ to: "/", state: { celebrateDailyComplete: true } as never });
+    }, 850);
+    return () => clearTimeout(t);
+  }, [allDone, result.solved, result.practice, flow.date, navigate]);
 
   async function doShare() {
     const res = await shareResult(buildShareText(flow.date, plays));
@@ -155,21 +181,7 @@ export function ResultModal({
     else navigate({ to: "/" });
   }
 
-  if (celebrate) {
-    return (
-      <Celebration5
-        totalMs={dayTotalMs}
-        onShare={doShare}
-        onClose={() => { setCelebrate(false); navigate({ to: "/" }); }}
-      />
-    );
-  }
-
-  const title = result.solved
-    ? "Rešeno"
-    : result.gaveUp
-    ? "Rešitev razkrita"
-    : "Zaključeno";
+  const title = result.solved ? "Rešeno" : result.gaveUp ? "Rešitev razkrita" : "Zaključeno";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 animate-fade-in">
@@ -178,10 +190,16 @@ export function ResultModal({
           <div className="flex justify-center animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
             <GameIcon game={game.key} size={64} className="text-foreground" />
           </div>
-          <h2 className="mt-3 font-serif text-4xl font-black tracking-tight leading-[0.95] animate-fade-in" style={{ animationDelay: "0.15s", animationFillMode: "both" }}>
+          <h2
+            className="mt-3 font-serif text-4xl font-black tracking-tight leading-[0.95] animate-fade-in"
+            style={{ animationDelay: "0.15s", animationFillMode: "both" }}
+          >
             {title}
           </h2>
-          <div className="mt-2 eyebrow text-muted-foreground animate-fade-in" style={{ animationDelay: "0.25s", animationFillMode: "both" }}>
+          <div
+            className="mt-2 eyebrow text-muted-foreground animate-fade-in"
+            style={{ animationDelay: "0.25s", animationFillMode: "both" }}
+          >
             {game.name}
             <PuzzleNumberSuffix />
           </div>
@@ -196,7 +214,10 @@ export function ResultModal({
         </div>
 
         {isDailyGame(game.key) && (
-          <div className="mt-4 flex flex-col items-center gap-2 animate-fade-in" style={{ animationDelay: "0.3s", animationFillMode: "both" }}>
+          <div
+            className="mt-4 flex flex-col items-center gap-2 animate-fade-in"
+            style={{ animationDelay: "0.3s", animationFillMode: "both" }}
+          >
             <BrandBars variant="progress" solved={[...solvedKeys] as never} size="md" />
             <div className="eyebrow text-muted-foreground tabular-nums">
               {solvedCount} / {DAILY_GAME_ORDER.length} danes
@@ -217,7 +238,9 @@ export function ResultModal({
                 </span>
                 <div className="flex-1 leading-snug">
                   <div className="font-serif text-base font-bold leading-tight">{f.title}</div>
-                  {f.body && <div className="mt-1 eyebrow text-muted-foreground normal-case">{f.body}</div>}
+                  {f.body && (
+                    <div className="mt-1 eyebrow text-muted-foreground normal-case">{f.body}</div>
+                  )}
                 </div>
               </li>
             ))}
@@ -229,21 +252,39 @@ export function ResultModal({
             onClick={goNext}
             className="w-full border-2 border-foreground bg-foreground text-background py-3 eyebrow"
           >
-            {allDone ? "Poglej današnji dan →" : next ? `Nadaljuj: ${next.name} →` : "Nazaj domov →"}
+            {allDone
+              ? "Poglej današnji dan →"
+              : next
+                ? `Nadaljuj: ${next.name} →`
+                : "Nazaj domov →"}
           </button>
           <div className="flex items-baseline justify-between">
-            <button onClick={() => { onClose(); flow.replay(); }} className="eyebrow text-muted-foreground hover:text-foreground">
+            <button
+              onClick={() => {
+                onClose();
+                flow.replay();
+              }}
+              className="eyebrow text-muted-foreground hover:text-foreground"
+            >
               Igraj znova
             </button>
-            <button onClick={doShare} className="eyebrow border-b border-foreground text-foreground">
+            <button
+              onClick={doShare}
+              className="eyebrow border-b border-foreground text-foreground"
+            >
               Deli
             </button>
           </div>
           {shareMsg && (
-            <div className="text-center eyebrow text-muted-foreground normal-case" role="status">{shareMsg}</div>
+            <div className="text-center eyebrow text-muted-foreground normal-case" role="status">
+              {shareMsg}
+            </div>
           )}
           <div className="text-center">
-            <button onClick={onClose} className="eyebrow text-muted-foreground hover:text-foreground">
+            <button
+              onClick={onClose}
+              className="eyebrow text-muted-foreground hover:text-foreground"
+            >
               Zapri
             </button>
           </div>
@@ -263,7 +304,11 @@ export function ResultModal({
 
 type GameFlowPlays = Partial<Record<(typeof DAILY_GAME_ORDER)[number], DayPlay>>;
 
-interface Fact { icon: string; title: string; body?: string }
+interface Fact {
+  icon: string;
+  title: string;
+  body?: string;
+}
 
 /** Determinističen "naključni" vrstni red, da se dejstva ne premikajo ob vsakem renderju. */
 function seededShuffle<T>(items: T[], seed: string): T[] {
@@ -294,7 +339,11 @@ function buildFacts(r: ResultInfo, seed: string): Fact[] {
 
   if (!r.solved) {
     if (r.hintsUsed > 0) {
-      pinned.push({ icon: "💡", title: `${r.hintsUsed} ${r.hintsUsed === 1 ? "namig" : "namigov"}`, body: "Jutri nova priložnost." });
+      pinned.push({
+        icon: "💡",
+        title: `${r.hintsUsed} ${r.hintsUsed === 1 ? "namig" : "namigov"}`,
+        body: "Jutri nova priložnost.",
+      });
     }
     return pinned.slice(0, 4);
   }
@@ -302,41 +351,67 @@ function buildFacts(r: ResultInfo, seed: string): Fact[] {
   pinned.push({
     icon: "⏱️",
     title: `Čas: ${formatDuration(r.totalMs)}`,
-    body: r.hintsUsed ? `Z ${r.hintsUsed} ${r.hintsUsed === 1 ? "namigom" : "namigi"}.` : "Brez namigov.",
+    body: r.hintsUsed
+      ? `Z ${r.hintsUsed} ${r.hintsUsed === 1 ? "namigom" : "namigi"}.`
+      : "Brez namigov.",
   });
 
   const enough = (r.solvedCount ?? 0) >= 25;
   if (enough && typeof r.rank === "number" && r.rank > 0) {
-    pool.push({ icon: "🏅", title: `${r.rank}. mesto danes`, body: `Med ${r.solvedCount} rešitvami te uganke.` });
+    pool.push({
+      icon: "🏅",
+      title: `${r.rank}. mesto danes`,
+      body: `Med ${r.solvedCount} rešitvami te uganke.`,
+    });
   }
   if (enough && typeof r.percentileFaster === "number" && r.percentileFaster > 0) {
-    pool.push({ icon: "⚡", title: `Hitrejši od ${r.percentileFaster} % igralcev`, body: r.slowerCount ? `Prehitel/a si ${r.slowerCount} rešitev.` : undefined });
+    pool.push({
+      icon: "⚡",
+      title: `Hitrejši od ${r.percentileFaster} % igralcev`,
+      body: r.slowerCount ? `Prehitel/a si ${r.slowerCount} rešitev.` : undefined,
+    });
   }
   if (enough && typeof r.medianMs === "number" && r.medianMs > 0) {
     const diff = r.medianMs - r.totalMs;
     pool.push(
       diff > 0
-        ? { icon: "📊", title: `${formatDuration(diff)} pod mediano`, body: `Mediana danes: ${formatDuration(r.medianMs)}.` }
-        : { icon: "📊", title: `Mediana danes: ${formatDuration(r.medianMs)}`, body: `Tvoj čas: ${formatDuration(r.totalMs)}.` },
+        ? {
+            icon: "📊",
+            title: `${formatDuration(diff)} pod mediano`,
+            body: `Mediana danes: ${formatDuration(r.medianMs)}.`,
+          }
+        : {
+            icon: "📊",
+            title: `Mediana danes: ${formatDuration(r.medianMs)}`,
+            body: `Tvoj čas: ${formatDuration(r.totalMs)}.`,
+          },
     );
   }
   if (enough && typeof r.fastestMs === "number" && r.fastestMs > 0) {
     pool.push({
       icon: "🚀",
-      title: r.fastestMs === r.totalMs ? "Najhitrejši čas dneva" : `Najhitrejši danes: ${formatDuration(r.fastestMs)}`,
+      title:
+        r.fastestMs === r.totalMs
+          ? "Najhitrejši čas dneva"
+          : `Najhitrejši danes: ${formatDuration(r.fastestMs)}`,
     });
   }
   if (r.usedNoHints) {
     pool.push({
       icon: "🧠",
       title: "Brez namigov",
-      body: enough && typeof r.noHintsPct === "number" && r.noHintsPct > 0 && r.noHintsPct < 100
-        ? `Le ${r.noHintsPct} % igralcev je rešilo brez pomoči.`
-        : "Čisto po svoje.",
+      body:
+        enough && typeof r.noHintsPct === "number" && r.noHintsPct > 0 && r.noHintsPct < 100
+          ? `Le ${r.noHintsPct} % igralcev je rešilo brez pomoči.`
+          : "Čisto po svoje.",
     });
   }
   if (r.hintsUsed >= 3) {
-    pool.push({ icon: "💡", title: `${r.hintsUsed} namigov`, body: "Glavno je, da si prišel do konca." });
+    pool.push({
+      icon: "💡",
+      title: `${r.hintsUsed} namigov`,
+      body: "Glavno je, da si prišel do konca.",
+    });
   }
   if (r.totalMs < 90_000) {
     pool.push({ icon: "🔥", title: "Pod minuto in pol", body: "Hitra roka, hitra glava." });
@@ -352,9 +427,11 @@ function timeOfDayFact(): Fact | null {
   const day = new Date().getDay();
   if (h < 6) return { icon: "🌙", title: "Nočna sova", body: "Rešeno, ko mesto spi." };
   if (h < 9) return { icon: "🐦", title: "Zgodnja ptica", body: "Rešeno pred jutranjo kavo." };
-  if (h >= 12 && h < 14) return { icon: "☕", title: "Odmor za kosilo", body: "Vitamin za popoldne." };
+  if (h >= 12 && h < 14)
+    return { icon: "☕", title: "Odmor za kosilo", body: "Vitamin za popoldne." };
   if (h >= 22) return { icon: "🌜", title: "Pozno v noč", body: "Zadnji miselni sprint dneva." };
-  if (day === 0 || day === 6) return { icon: "🛋️", title: "Vikend bojevnik", body: "Prosti dnevi, polni možgani." };
+  if (day === 0 || day === 6)
+    return { icon: "🛋️", title: "Vikend bojevnik", body: "Prosti dnevi, polni možgani." };
   return null;
 }
 

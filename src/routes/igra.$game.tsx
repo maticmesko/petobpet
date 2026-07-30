@@ -1,7 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { getDailyBundle, startPlay, submitPlay, ensurePlayer, finalizeDay } from "@/lib/games.functions";
+import {
+  getDailyBundle,
+  startPlay,
+  submitPlay,
+  ensurePlayer,
+  finalizeDay,
+} from "@/lib/games.functions";
 import { submitGroupScore } from "@/lib/druzbe.functions";
 import { getOrCreatePlayer } from "@/lib/player";
 import { getPuzzleDate } from "@/lib/time";
@@ -19,6 +25,7 @@ import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
 import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
 import { supabase } from "@/integrations/supabase/client";
+import { unlockCelebrationAudio } from "@/lib/celebrationAudio";
 
 export const Route = createFileRoute("/igra/$game")({
   head: ({ params }) => {
@@ -35,9 +42,7 @@ export const Route = createFileRoute("/igra/$game")({
     };
   },
   component: GamePage,
-  notFoundComponent: () => (
-    <div className="p-8 text-center">Igra ne obstaja.</div>
-  ),
+  notFoundComponent: () => <div className="p-8 text-center">Igra ne obstaja.</div>,
 });
 
 function GamePage() {
@@ -72,6 +77,8 @@ function GamePage() {
     gaveUp: boolean;
     durationMs: number;
   }): Promise<ResultInfo> {
+    // Odklep zvoka mora teči sinhrono v uporabnikovem kliku (iOS Safari).
+    if (input.solved) unlockCelebrationAudio();
     const durationMs = input.durationMs;
     const penaltyMs = input.hintsUsed * 30_000;
     if (replaying || alreadyDoneRef.current) {
@@ -103,17 +110,24 @@ function GamePage() {
     // Try finalize (updates streak if all 5 solved)
     finalizeDay({ data: { playerId, date } }).catch(() => {});
     // Also record to Družbe leaderboard if the player is signed in.
-    supabase.auth.getSession().then(({ data: s }) => {
-      if (!s.session) return;
-      submitGroupScore({
-        data: {
-          date, game: gameKey,
-          solved: input.solved, gaveUp: input.gaveUp,
-          mistakes: input.mistakes, hintsUsed: input.hintsUsed,
-          durationMs, penaltyMs,
-        },
-      }).catch(() => {});
-    }).catch(() => {});
+    supabase.auth
+      .getSession()
+      .then(({ data: s }) => {
+        if (!s.session) return;
+        submitGroupScore({
+          data: {
+            date,
+            game: gameKey,
+            solved: input.solved,
+            gaveUp: input.gaveUp,
+            mistakes: input.mistakes,
+            hintsUsed: input.hintsUsed,
+            durationMs,
+            penaltyMs,
+          },
+        }).catch(() => {});
+      })
+      .catch(() => {});
     qc.invalidateQueries({ queryKey: ["daily", date] });
     qc.invalidateQueries({ queryKey: ["day-stats", date] });
     qc.invalidateQueries({ queryKey: ["streak", playerId] });
@@ -154,39 +168,49 @@ function GamePage() {
   const solvedBannerMs = alreadyDone
     ? (existingPlay!.duration_ms ?? 0) + (existingPlay!.penalty_ms ?? 0)
     : 0;
-  const solvedBanner = alreadyDone && !replaying ? (
-    <div className="mx-auto mt-3 w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
-      <div className="border-t border-b border-foreground py-3 flex items-baseline justify-between gap-4">
-        <div className="min-w-0">
-          <div className="eyebrow" style={{ color: `var(--${game.color})` }}>
-            {existingPlay!.solved ? "Rešeno" : "Razkrito"}
-          </div>
-          {existingPlay!.solved && existingPlay!.duration_ms != null && (
-            <div className="mt-0.5 font-serif font-bold text-base tabular-nums leading-tight">
-              {Math.floor(solvedBannerMs / 60000)}:{String(Math.floor((solvedBannerMs % 60000) / 1000)).padStart(2, "0")}
+  const solvedBanner =
+    alreadyDone && !replaying ? (
+      <div className="mx-auto mt-3 w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
+        <div className="border-t border-b border-foreground py-3 flex items-baseline justify-between gap-4">
+          <div className="min-w-0">
+            <div className="eyebrow" style={{ color: `var(--${game.color})` }}>
+              {existingPlay!.solved ? "Rešeno" : "Razkrito"}
             </div>
-          )}
-          <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
-            Rezultat je shranjen. Igraš za vajo.
+            {existingPlay!.solved && existingPlay!.duration_ms != null && (
+              <div className="mt-0.5 font-serif font-bold text-base tabular-nums leading-tight">
+                {Math.floor(solvedBannerMs / 60000)}:
+                {String(Math.floor((solvedBannerMs % 60000) / 1000)).padStart(2, "0")}
+              </div>
+            )}
+            <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
+              Rezultat je shranjen. Igraš za vajo.
+            </div>
           </div>
+          <button
+            onClick={() => {
+              setReplaying(true);
+              setReplayKey((k) => k + 1);
+            }}
+            className="eyebrow border-b border-foreground text-foreground shrink-0"
+          >
+            Igraj znova →
+          </button>
         </div>
-        <button
-          onClick={() => { setReplaying(true); setReplayKey((k) => k + 1); }}
-          className="eyebrow border-b border-foreground text-foreground shrink-0"
-        >
-          Igraj znova →
-        </button>
       </div>
-    </div>
-  ) : null;
-
-
+    ) : null;
 
   const b = bundle.data;
   let inner: React.ReactNode = null;
   switch (gameKey as GameKey) {
     case "povezave":
-      inner = <PovezaveGame game={game} groups={b.povezave} puzzleTitle={b.povezaveTitle} onSubmit={handleSubmit} />;
+      inner = (
+        <PovezaveGame
+          game={game}
+          groups={b.povezave}
+          puzzleTitle={b.povezaveTitle}
+          onSubmit={handleSubmit}
+        />
+      );
       break;
     case "casovnica":
       inner = <CasovnicaGame game={game} items={b.casovnica} onSubmit={handleSubmit} />;
@@ -200,10 +224,14 @@ function GamePage() {
           theme={b.wend.theme}
           onSubmit={handleSubmit}
         />
-      ) : <div className="p-8 text-center">Ni podatkov.</div>;
+      ) : (
+        <div className="p-8 text-center">Ni podatkov.</div>
+      );
       break;
     case "flux":
-      inner = b.flux ? <FluxGame game={game} size={b.flux.size} initial={b.flux.initial} onSubmit={handleSubmit} /> : null;
+      inner = b.flux ? (
+        <FluxGame game={game} size={b.flux.size} initial={b.flux.initial} onSubmit={handleSubmit} />
+      ) : null;
       break;
     case "planinka":
       inner = b.zip ? (
@@ -220,7 +248,11 @@ function GamePage() {
     case "odmev":
       inner = b.odmev ? (
         <OdmevGame game={game} song={b.odmev} onSubmit={handleSubmit} />
-      ) : <div className="p-8 text-center text-sm text-muted-foreground">Pesem dneva še ni izbrana. Vrni se ob 5.00.</div>;
+      ) : (
+        <div className="p-8 text-center text-sm text-muted-foreground">
+          Pesem dneva še ni izbrana. Vrni se ob 5.00.
+        </div>
+      );
       break;
   }
   const dayPlays: Partial<Record<DailyKey, DayPlay>> = {};
@@ -241,7 +273,10 @@ function GamePage() {
           value={{
             date,
             plays: dayPlays,
-            replay: () => { setReplaying(true); setReplayKey((k) => k + 1); },
+            replay: () => {
+              setReplaying(true);
+              setReplayKey((k) => k + 1);
+            },
           }}
         >
           {solvedBanner}
