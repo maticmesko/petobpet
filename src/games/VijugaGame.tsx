@@ -4,6 +4,7 @@ import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
+import { markStreakAction } from "@/lib/streak-client";
 
 type PairCell = [number, number];
 interface WordDef { word: string; path: PairCell[] }
@@ -111,6 +112,7 @@ export function VijugaGame({
   const commit = useCallback(async () => {
     const p = dragRef.current;
     if (p.length < 2) return;
+    markStreakAction("vijuga");
     const str = p.map((c) => flat[c]).join("");
     const sortedDrag = [...p].sort((a, b) => a - b).join(",");
     let matchIdx = -1;

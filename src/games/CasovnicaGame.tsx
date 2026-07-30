@@ -4,6 +4,7 @@ import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
+import { markStreakAction } from "@/lib/streak-client";
 
 interface Item {
   id: string;
@@ -147,6 +148,7 @@ export function CasovnicaGame({
 
   async function confirm() {
     if (solved || !dirty || cooldownLeft > 0) return;
+    markStreakAction("casovnica");
     const nextLocked = order.map((itemIdx, pos) => correctOrder[pos] === itemIdx);
     const anyWrong = nextLocked.some((v) => !v);
     setLocked(nextLocked);
