@@ -302,7 +302,8 @@ export function ResultModal({
               {shareMsg}
             </div>
           )}
-          <div className="text-center">
+          <div className="flex items-baseline justify-between border-t border-border pt-3">
+            <ReportIssueLink game={game} date={flow.date} />
             <button
               onClick={onClose}
               className="eyebrow text-muted-foreground hover:text-foreground"
@@ -310,6 +311,7 @@ export function ResultModal({
               Zapri
             </button>
           </div>
+
         </div>
 
         <style>{`
