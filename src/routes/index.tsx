@@ -294,86 +294,44 @@ function HomePage() {
         </div>
 
         <section className="divide-y divide-border">
-          {dailyGames().map((game, i) => {
-            const play = plays.get(game.key);
-            const gameStats = stats.data?.[game.key];
-            const state: React.ComponentProps<typeof GameCard>["state"] = play?.solved
-              ? { kind: "done", totalMs: (play.duration_ms ?? 0) + (play.penalty_ms ?? 0) }
-              : play
-                ? { kind: "inProgress" }
-                : { kind: "todo" };
-            return (
-              <GameCard
-                key={game.key}
-                game={game}
-                state={state}
-                index={i + 1}
-                playersToday={gameStats?.solved ?? 0}
-              />
-            );
-          })}
+          {dailyGames().map((game) => (
+            <GameCard key={game.key} game={game} state={cardState(game.key)} />
+          ))}
         </section>
 
-        {/* Countdown / completion block */}
-        <section className="mt-8 md:mt-10">
+        {/* Countdown — nizek uredniški pas */}
+        <section className="mt-6 md:mt-8 border-t border-b border-border py-3">
           {allSolved ? (
-            <div className="rounded-2xl border-2 border-foreground bg-card p-5 md:p-6 text-center">
-              <div className="font-serif text-3xl md:text-4xl lg:text-5xl font-black tracking-tight">
-                5/5 REŠENO
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <div className="eyebrow">
+                5/5 rešeno ·{" "}
+                <span className="tabular font-bold">{pluralizePoints(totalPoints)}</span>
               </div>
-              <div className="mt-1 eyebrow text-muted-foreground">
-                Skupni čas{" "}
-                <span className="text-foreground tabular font-bold">
-                  {formatDuration(totalDailyMs)}
-                </span>
-              </div>
-              <button
-                onClick={shareResult}
-                className="mt-4 inline-flex rounded-2xl bg-foreground text-background px-6 h-12 items-center text-sm md:text-base font-bold"
-              >
-                Deli rezultat
+              <button onClick={shareResult} className="eyebrow border-b border-foreground">
+                Deli rezultat →
               </button>
-              <div className="mt-5 pt-4 border-t border-border">
-                <div className="eyebrow text-muted-foreground">Nova izdaja čez</div>
-                <div className="mt-1 tabular-nums font-serif font-bold text-4xl md:text-5xl tracking-tight">
-                  {ms === null ? "--:--:--" : formatCountdown(ms)}
-                </div>
-              </div>
             </div>
           ) : (
-            <div className="text-center relative">
-              <div className="eyebrow text-muted-foreground h-4 relative">
-                <span
-                  key={countdownLabel}
-                  className="absolute inset-0 animate-[cdfade_0.4s_ease-out]"
-                >
-                  {countdownLabel}
-                </span>
-              </div>
-              <div className="mt-3 tabular-nums font-serif font-bold text-5xl md:text-6xl lg:text-7xl tracking-tight">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="eyebrow text-muted-foreground">{countdownLabel}</span>
+              <span className="tabular-nums font-serif font-bold text-lg md:text-xl tracking-tight">
                 {ms === null ? "--:--:--" : formatCountdown(ms)}
-              </div>
-              <style>{`@keyframes cdfade{0%{opacity:0;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}`}</style>
+              </span>
             </div>
           )}
         </section>
 
         {/* Poskusi tudi — občasne uganke */}
-        <div className="mt-10 flex items-baseline justify-between border-b border-foreground pb-2">
+        <div className="mt-8 flex items-baseline justify-between border-b border-foreground pb-2">
           <h2 className="eyebrow text-foreground">Poskusi tudi</h2>
           <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
         </div>
         <section className="divide-y divide-border">
-          {bonusGames().map((game) => {
-            const play = plays.get(game.key);
-            const state: React.ComponentProps<typeof GameCard>["state"] = play?.solved
-              ? { kind: "done", totalMs: (play.duration_ms ?? 0) + (play.penalty_ms ?? 0) }
-              : play
-                ? { kind: "inProgress" }
-                : { kind: "todo" };
-            return <GameCard key={game.key} game={game} state={state} hideMeta />;
-          })}
+          {bonusGames().map((game) => (
+            <GameCard key={game.key} game={game} state={cardState(game.key)} hideMeta />
+          ))}
         </section>
+
 
         {/* Družbe CTA */}
         <section className="mt-10 border-t border-foreground pt-5 text-center">
