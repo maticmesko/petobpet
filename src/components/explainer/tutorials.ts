@@ -37,7 +37,7 @@ export const GAME_TUTORIALS: Record<GameKey, TutorialCopy> = {
   },
   flux: {
     intro: "Dotakni se polja — to in sosednja se preklopijo.",
-    successExplain: "Cilj je ugasniti vsa polja.",
+    successExplain: "Cilj je prižgati vsa polja.",
     rules: ["Dotik preklopi križ petih polj.", "Vrstni red dotikov ni pomemben."],
   },
 };
