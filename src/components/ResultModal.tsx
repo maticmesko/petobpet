@@ -211,8 +211,9 @@ export function ResultModal({
             <PuzzleNumberSuffix />
           </div>
           <div className="mt-3 font-serif text-3xl font-bold tabular-nums leading-none">
-            {formatDuration(result.totalMs)}
+            {pluralizePoints(score)}
           </div>
+
           {result.practice && (
             <div className="mt-2 eyebrow text-muted-foreground normal-case">
               Igra za vajo — rezultat ni shranjen.
