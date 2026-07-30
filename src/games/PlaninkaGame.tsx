@@ -115,11 +115,21 @@ export function PlaninkaGame({
     }
   }, [checkArr, showSolution, SIZE, maxChk, mistakes, hintsUsed, onSubmit]);
 
+  // Najbližje polje glede na koordinate na plošči — večja toleranca olajša vlečenje.
+  const boardRef = useRef<HTMLDivElement | null>(null);
   const cellFromPoint = (x: number, y: number): number | null => {
-    const el = document.elementFromPoint(x, y) as HTMLElement | null;
-    const t = el?.closest<HTMLElement>("[data-pcell]");
-    if (!t) return null;
-    return parseInt(t.dataset.pcell!, 10);
+    const el = boardRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const scale = rect.width / BOARD || 1;
+    const bx = (x - rect.left) / scale;
+    const by = (y - rect.top) / scale;
+    const c = Math.round((bx - CELL / 2) / STEP);
+    const r = Math.round((by - CELL / 2) / STEP);
+    if (r < 0 || c < 0 || r >= N || c >= N) return null;
+    const dist = Math.hypot(bx - (c * STEP + CELL / 2), by - (r * STEP + CELL / 2));
+    if (dist > CELL * 0.9) return null;
+    return r * N + c;
   };
 
   useEffect(() => {
@@ -205,11 +215,12 @@ export function PlaninkaGame({
               style={{ width: `${(path.length / SIZE) * 100}%`, backgroundColor: color }}
             />
           </div>
-          <span className="tabular">{path.length}/{SIZE}</span>
+          <span className="tabular">{path.length}/{SIZE} polj</span>
         </div>
 
         <div className="mt-3 flex justify-center">
           <div
+            ref={boardRef}
             className="relative touch-none select-none rounded-xl bg-muted"
             style={{ width: BOARD, height: BOARD }}
             onPointerDown={onBoardDown}

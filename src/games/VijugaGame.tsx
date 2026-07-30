@@ -123,12 +123,23 @@ export function VijugaGame({
     }
   }, [grid, wordsFlat, found, mistakes, hintsUsed, onSubmit]);
 
-  // pointer handlers
+  // Najbližje polje glede na koordinate na plošči — velika toleranca olajša
+  // vlečenje po diagonali (prst pokriva rob polja).
+  const boardRef = useRef<HTMLDivElement | null>(null);
   const cellFromPoint = (x: number, y: number): number | null => {
-    const el = document.elementFromPoint(x, y) as HTMLElement | null;
-    const t = el?.closest<HTMLElement>("[data-vcell]");
-    if (!t) return null;
-    return parseInt(t.dataset.vcell!, 10);
+    const el = boardRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const scale = rect.width / BOARD_W || 1;
+    const bx = (x - rect.left) / scale;
+    const by = (y - rect.top) / scale;
+    const c = Math.round((bx - CELL / 2) / STEP);
+    const r = Math.round((by - CELL / 2) / STEP);
+    if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return null;
+    const [cx, cy] = [c * STEP + CELL / 2, r * STEP + CELL / 2];
+    const dist = Math.hypot(bx - cx, by - cy);
+    if (dist > CELL * 0.85) return null;
+    return r * COLS + c;
   };
 
   useEffect(() => {
@@ -207,7 +218,6 @@ export function VijugaGame({
     return [c * STEP + CELL / 2, r * STEP + CELL / 2];
   };
   const dragPoints = drag.map((c) => center(c).join(",")).join(" ");
-  const cellsDone = found.reduce((a, wi) => a + wordsFlat[wi].cells.length, 0);
   const currentWord = drag.map((c) => flat[c]).join("");
 
   return (
@@ -221,19 +231,21 @@ export function VijugaGame({
         onGiveUp={reveal}
         puzzleTitle={theme}
       >
-        {/* progress */}
+        {/* progress — po besedah, ne po celicah */}
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full transition-all"
-              style={{ width: `${(cellsDone / SIZE) * 100}%`, backgroundColor: `var(--${game.color})` }}
+              style={{ width: `${(found.length / wordsFlat.length) * 100}%`, backgroundColor: `var(--${game.color})` }}
             />
           </div>
-          <span className="tabular">{cellsDone}/{SIZE}</span>
+          <span className="tabular">{found.length}/{wordsFlat.length} besed</span>
         </div>
+
 
         <div className="mt-3 flex justify-center">
           <div
+            ref={boardRef}
             className="relative touch-none select-none rounded-xl bg-muted p-0"
             style={{
               width: BOARD_W,

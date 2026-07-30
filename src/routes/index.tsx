@@ -9,8 +9,9 @@ import {
   puzzleNumber,
   formatCountdown,
   msUntilNextRelease,
-  formatDuration,
 } from "@/lib/time";
+import { computeScore, pluralizePoints } from "@/lib/scoring";
+
 import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
@@ -82,23 +83,60 @@ function HomePage() {
 
   const plays = new Map<
     string,
-    { solved: boolean; duration_ms: number | null; penalty_ms: number }
+    {
+      solved: boolean;
+      gaveUp: boolean;
+      duration_ms: number | null;
+      penalty_ms: number;
+      hints_used: number;
+    }
   >();
   let editorName: string | null = null;
   if (bundle.data && bundle.data.ready) {
     for (const p of bundle.data.plays) {
-      plays.set(p.game, { solved: p.solved, duration_ms: p.duration_ms, penalty_ms: p.penalty_ms });
+      plays.set(p.game, {
+        solved: p.solved,
+        gaveUp: p.gave_up,
+        duration_ms: p.duration_ms,
+        penalty_ms: p.penalty_ms,
+        hints_used: p.hints_used ?? 0,
+      });
     }
     editorName = (bundle.data as unknown as { editorName?: string | null }).editorName ?? null;
   }
 
+  function cardState(key: string): React.ComponentProps<typeof GameCard>["state"] {
+    const p = plays.get(key);
+    if (!p) return { kind: "todo" };
+    if (p.solved)
+      return {
+        kind: "done",
+        score: computeScore({
+          solved: true,
+          durationMs: p.duration_ms ?? 0,
+          hintsUsed: p.hints_used,
+        }),
+      };
+    if (p.gaveUp) return { kind: "revealed" };
+    return { kind: "inProgress" };
+  }
+
   const solvedDaily = DAILY_GAME_KEYS.filter((k) => plays.get(k)?.solved).length;
   const allSolved = solvedDaily === DAILY_GAME_KEYS.length;
+  const totalPoints = DAILY_GAME_KEYS.reduce((sum, k) => {
+    const p = plays.get(k);
+    if (!p?.solved) return sum;
+    return (
+      sum +
+      computeScore({ solved: true, durationMs: p.duration_ms ?? 0, hintsUsed: p.hints_used })
+    );
+  }, 0);
   const totalDailyMs = DAILY_GAME_KEYS.reduce((sum, k) => {
     const p = plays.get(k);
     if (!p?.solved) return sum;
     return sum + (p.duration_ms ?? 0) + (p.penalty_ms ?? 0);
   }, 0);
+
 
   /* --- 5/5 praznovanje: shared-element animacija iz dejanskih črtic --- */
   const barsHostRef = useRef<HTMLDivElement | null>(null);
@@ -257,107 +295,74 @@ function HomePage() {
         </div>
 
         <section className="divide-y divide-border">
-          {dailyGames().map((game, i) => {
-            const play = plays.get(game.key);
-            const gameStats = stats.data?.[game.key];
-            const state: React.ComponentProps<typeof GameCard>["state"] = play?.solved
-              ? { kind: "done", totalMs: (play.duration_ms ?? 0) + (play.penalty_ms ?? 0) }
-              : play
-                ? { kind: "inProgress" }
-                : { kind: "todo" };
-            return (
-              <GameCard
-                key={game.key}
-                game={game}
-                state={state}
-                index={i + 1}
-                playersToday={gameStats?.solved ?? 0}
-              />
-            );
-          })}
+          {dailyGames().map((game) => (
+            <GameCard key={game.key} game={game} state={cardState(game.key)} />
+          ))}
         </section>
 
-        {/* Countdown / completion block */}
-        <section className="mt-8 md:mt-10">
+        {/* Countdown — nizek uredniški pas */}
+        <section className="mt-6 md:mt-8 border-t border-b border-border py-3">
           {allSolved ? (
-            <div className="rounded-2xl border-2 border-foreground bg-card p-5 md:p-6 text-center">
-              <div className="font-serif text-3xl md:text-4xl lg:text-5xl font-black tracking-tight">
-                5/5 REŠENO
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <div className="eyebrow">
+                5/5 rešeno ·{" "}
+                <span className="tabular font-bold">{pluralizePoints(totalPoints)}</span>
               </div>
-              <div className="mt-1 eyebrow text-muted-foreground">
-                Skupni čas{" "}
-                <span className="text-foreground tabular font-bold">
-                  {formatDuration(totalDailyMs)}
-                </span>
-              </div>
-              <button
-                onClick={shareResult}
-                className="mt-4 inline-flex rounded-2xl bg-foreground text-background px-6 h-12 items-center text-sm md:text-base font-bold"
-              >
-                Deli rezultat
+              <button onClick={shareResult} className="eyebrow border-b border-foreground">
+                Deli rezultat →
               </button>
-              <div className="mt-5 pt-4 border-t border-border">
-                <div className="eyebrow text-muted-foreground">Nova izdaja čez</div>
-                <div className="mt-1 tabular-nums font-serif font-bold text-4xl md:text-5xl tracking-tight">
-                  {ms === null ? "--:--:--" : formatCountdown(ms)}
-                </div>
-              </div>
             </div>
           ) : (
-            <div className="text-center relative">
-              <div className="eyebrow text-muted-foreground h-4 relative">
-                <span
-                  key={countdownLabel}
-                  className="absolute inset-0 animate-[cdfade_0.4s_ease-out]"
-                >
-                  {countdownLabel}
-                </span>
-              </div>
-              <div className="mt-3 tabular-nums font-serif font-bold text-5xl md:text-6xl lg:text-7xl tracking-tight">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="eyebrow text-muted-foreground">{countdownLabel}</span>
+              <span className="tabular-nums font-serif font-bold text-lg md:text-xl tracking-tight">
                 {ms === null ? "--:--:--" : formatCountdown(ms)}
-              </div>
-              <style>{`@keyframes cdfade{0%{opacity:0;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}`}</style>
+              </span>
             </div>
           )}
         </section>
 
         {/* Poskusi tudi — občasne uganke */}
-        <div className="mt-10 flex items-baseline justify-between border-b border-foreground pb-2">
+        <div className="mt-8 flex items-baseline justify-between border-b border-foreground pb-2">
           <h2 className="eyebrow text-foreground">Poskusi tudi</h2>
           <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
         </div>
         <section className="divide-y divide-border">
-          {bonusGames().map((game) => {
-            const play = plays.get(game.key);
-            const state: React.ComponentProps<typeof GameCard>["state"] = play?.solved
-              ? { kind: "done", totalMs: (play.duration_ms ?? 0) + (play.penalty_ms ?? 0) }
-              : play
-                ? { kind: "inProgress" }
-                : { kind: "todo" };
-            return <GameCard key={game.key} game={game} state={state} hideMeta />;
-          })}
+          {bonusGames().map((game) => (
+            <GameCard key={game.key} game={game} state={cardState(game.key)} hideMeta />
+          ))}
         </section>
 
-        {/* Družbe CTA */}
-        <section className="mt-10 border-t border-foreground pt-5 text-center">
-          <div className="eyebrow text-muted-foreground">Družbe</div>
-          <p className="mt-2 font-serif text-xl md:text-2xl leading-tight">
-            Premagaj sodelavca za sosednjo mizo.
-          </p>
-          <p className="mt-2 text-sm md:text-base text-muted-foreground">
-            Ustvari zasebno družbo in tekmuj s prijatelji, družino ali ekipo.
-          </p>
+
+        {/* Družbe CTA — z majhnim primerom lestvice */}
+        <section className="mt-8 border-t border-foreground pt-4">
+          <div className="flex items-baseline justify-between">
+            <h2 className="eyebrow text-foreground">Družbe</h2>
+            <span className="eyebrow text-muted-foreground">Primer</span>
+          </div>
+          <ul className="mt-3 divide-y divide-border border-t border-b border-border">
+            {[
+              { n: "Ana", p: 4780 },
+              { n: "Miha", p: 4520 },
+              { n: "Ti", p: 4310 },
+            ].map((row, i) => (
+              <li key={row.n} className="flex items-baseline justify-between py-2">
+                <span className="text-sm">
+                  <span className="eyebrow text-muted-foreground tabular-nums mr-3">{i + 1}</span>
+                  {row.n}
+                </span>
+                <span className="text-sm tabular-nums font-semibold">{row.p}</span>
+              </li>
+            ))}
+          </ul>
           <Link
             to={signedIn ? "/druzbe" : "/prijava"}
-            className="mt-4 inline-flex rounded-2xl bg-foreground text-background px-5 h-12 items-center text-sm md:text-base font-bold"
+            className="mt-4 inline-flex eyebrow border-b border-foreground"
           >
-            {signedIn ? "Moje družbe →" : "Prijavi se"}
+            {signedIn ? "Moje družbe →" : "Ustvari Družbo →"}
           </Link>
         </section>
 
-        <p className="mt-10 text-center eyebrow text-muted-foreground">
-          Nova izdaja vsak dan ob 5.00
-        </p>
       </div>
       {celebration && (
         <FiveOfFiveCelebration

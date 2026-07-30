@@ -91,53 +91,52 @@ export function InteractiveGameExplainer({
       <div className="flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8 pt-5 pb-6">
           <div className="flex items-baseline justify-between eyebrow">
-            <span className="text-muted-foreground">Kako se igra</span>
+            <span
+              className="border px-2 py-0.5"
+              style={{ color, borderColor: "currentColor" }}
+            >
+              Vaja
+            </span>
             <button
               onClick={onClose}
-              aria-label="Zapri"
+              aria-label="Zapri navodila"
               className="text-muted-foreground hover:text-foreground"
             >
               Zapri ✕
             </button>
           </div>
 
-          <header className="mt-4 border-t border-b border-foreground py-4">
+          <header className="mt-4 border-b border-foreground pb-4">
             <div className="flex items-center gap-3">
-              <GameIcon game={game.key} size={40} className="text-foreground shrink-0" />
-              <div className="min-w-0">
-                <div className="eyebrow" style={{ color }}>{game.name}</div>
-                <h2 className="font-serif text-3xl font-black tracking-tight leading-none">
-                  {copy.intro}
-                </h2>
-              </div>
+              <GameIcon game={game.key} size={36} className="text-foreground shrink-0" />
+              <h2 className="font-serif text-3xl md:text-4xl font-black tracking-tight leading-[0.95]">
+                Kako igrati {game.name}?
+              </h2>
             </div>
+            <p className="mt-3 text-sm leading-snug text-muted-foreground">{copy.intro}</p>
           </header>
 
           <div className="mt-6">{demo}</div>
 
           {solved && (
-            <div className="mt-6 space-y-2 animate-fade-in border-t border-border pt-4">
-              {successMsg && (
-                <div className="eyebrow" style={{ color }}>{successMsg}</div>
-              )}
+            <div className="mt-6 space-y-1 animate-fade-in border-t border-border pt-4">
+              {successMsg && <div className="eyebrow" style={{ color }}>{successMsg}</div>}
               <p className="text-sm leading-snug">{copy.successExplain}</p>
-              {copy.smallNote && (
-                <p className="text-xs leading-snug text-muted-foreground">{copy.smallNote}</p>
-              )}
             </div>
           )}
 
           <ol className="mt-6 divide-y divide-border border-t border-b border-border">
-            {copy.rules.map((rule, i) => (
+            {copy.rules.slice(0, 2).map((rule, i) => (
               <li key={i} className="flex items-baseline gap-4 py-3">
-                <span className="eyebrow tabular-nums text-muted-foreground w-6 shrink-0">
-                  {String(i + 1).padStart(2, "0")}
+                <span className="eyebrow tabular-nums text-muted-foreground w-5 shrink-0">
+                  {i + 1}
                 </span>
                 <span className="text-sm leading-snug">{rule}</span>
               </li>
             ))}
           </ol>
         </div>
+
       </div>
 
       <div
@@ -156,9 +155,10 @@ export function InteractiveGameExplainer({
               onClick={onStartGame}
               className="mt-3 w-full text-center eyebrow text-muted-foreground hover:text-foreground"
             >
-              Preskoči
+              Preskoči navodila
             </button>
           )}
+
         </div>
       </div>
     </div>

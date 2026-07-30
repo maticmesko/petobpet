@@ -22,6 +22,7 @@ import type { ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
 import { DailyNoteGate } from "@/components/DailyNoteGate";
 import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
+import { computeScore, pluralizePoints } from "@/lib/scoring";
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
 import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
 import { supabase } from "@/integrations/supabase/client";
@@ -165,9 +166,6 @@ function GamePage() {
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
   const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
   alreadyDoneRef.current = alreadyDone;
-  const solvedBannerMs = alreadyDone
-    ? (existingPlay!.duration_ms ?? 0) + (existingPlay!.penalty_ms ?? 0)
-    : 0;
   const solvedBanner =
     alreadyDone && !replaying ? (
       <div className="mx-auto mt-3 w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
@@ -176,12 +174,18 @@ function GamePage() {
             <div className="eyebrow" style={{ color: `var(--${game.color})` }}>
               {existingPlay!.solved ? "Rešeno" : "Razkrito"}
             </div>
-            {existingPlay!.solved && existingPlay!.duration_ms != null && (
+            {existingPlay!.solved && (
               <div className="mt-0.5 font-serif font-bold text-base tabular-nums leading-tight">
-                {Math.floor(solvedBannerMs / 60000)}:
-                {String(Math.floor((solvedBannerMs % 60000) / 1000)).padStart(2, "0")}
+                {pluralizePoints(
+                  computeScore({
+                    solved: true,
+                    durationMs: existingPlay!.duration_ms ?? 0,
+                    hintsUsed: existingPlay!.hints_used ?? 0,
+                  }),
+                )}
               </div>
             )}
+
             <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
               Rezultat je shranjen. Igraš za vajo.
             </div>

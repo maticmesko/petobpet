@@ -1,5 +1,6 @@
 import { DAILY_GAME_ORDER, getGame, type GameKey } from "@/lib/game-config";
-import { formatDuration, formatDateGenitive } from "@/lib/time";
+import { formatDateGenitive } from "@/lib/time";
+import { computeScore, pluralizePoints } from "@/lib/scoring";
 import type { DayPlay } from "@/lib/game-flow";
 
 const SITE = "https://petobpet.lovable.app";
@@ -19,8 +20,13 @@ export function buildShareText(
     const p = plays[key];
     if (p?.solved) {
       solved++;
-      total += p.totalMs;
-      lines.push(`${g.name} ✓ ${formatDuration(p.totalMs)}`);
+      const score = computeScore({
+        solved: true,
+        durationMs: Math.max(0, p.totalMs - p.hintsUsed * 30_000),
+        hintsUsed: p.hintsUsed,
+      });
+      total += score;
+      lines.push(`${g.name} ✓ ${score}`);
     } else if (p) {
       lines.push(`${g.name} ·`);
     } else {
@@ -30,7 +36,7 @@ export function buildShareText(
   lines.push("");
   lines.push(
     solved === DAILY_GAME_ORDER.length
-      ? `Vseh 5/5 · skupaj ${formatDuration(total)}`
+      ? `Vseh 5/5 · skupaj ${pluralizePoints(total)}`
       : `${solved}/${DAILY_GAME_ORDER.length} rešenih`,
   );
   lines.push(SITE);

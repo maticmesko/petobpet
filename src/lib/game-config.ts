@@ -26,12 +26,13 @@ export const GAMES: GameMeta[] = [
   {
     key: "casovnica",
     name: "Časovnica",
-    tagline: "Razvrsti dogodke od najstarejšega do najnovejšega.",
-    shortHow: "Postavi pet dogodkov v pravi vrstni red.",
+    tagline: "Razporedi dogodke od najstarejšega do najnovejšega.",
+    shortHow: "Razporedi dogodke od najstarejšega do najnovejšega.",
     emoji: "📅",
     color: "casovnica",
     route: "/igra/casovnica",
   },
+
   {
     key: "vijuga",
     name: "Vijuga",
@@ -53,8 +54,9 @@ export const GAMES: GameMeta[] = [
   {
     key: "planinka",
     name: "Planinka",
-    tagline: "Napleti markacijo do vrha, obiskati moraš vsako celico.",
-    shortHow: "Poveži koče z neprekinjeno potjo.",
+    tagline: "Napleti markacijo do vrha skozi vsa polja.",
+    shortHow: "Poveži markacije z eno neprekinjeno potjo.",
+
     emoji: "⛰️",
     color: "planinka",
     route: "/igra/planinka",
@@ -62,12 +64,13 @@ export const GAMES: GameMeta[] = [
   {
     key: "flux",
     name: "Preklop",
-    tagline: "Prižgi vse celice s premišljenimi dotiki.",
-    shortHow: "Ugasni vse luči.",
+    tagline: "Ugasni vsa polja s premišljenimi dotiki.",
+    shortHow: "Ugasni vsa polja.",
     emoji: "⬡",
     color: "flux",
     route: "/igra/flux",
   },
+
 ];
 
 /** Igre, ki so vsak dan del "Top5" seznama. */

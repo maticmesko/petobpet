@@ -9,6 +9,8 @@ import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
 import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import { useGameFlow, type DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
+import { computeScore, pluralizePoints } from "@/lib/scoring";
+
 
 function playSuccessSound() {
   try {
@@ -82,8 +84,15 @@ export interface ResultInfo {
   praise?: string;
   /** Vsebinska dejstva iz same uganke (npr. vrh pri Planinki, pesem pri Odmevu). */
   extraFacts?: Array<{ icon: string; title: string; body?: string }>;
+  /** Glavna metrika igre — nadomesti privzeti "Čas: …". */
+  metric?: { title: string; body?: string };
+  /** Igra brez namigov (Odmev) — ne omenjaj namigov. */
+  hideHintFacts?: boolean;
+  /** Igra, kjer čas ni bistvo — ne hvali hitrosti. */
+  hideTimeFacts?: boolean;
   /** Rezultat ni bil shranjen (igra za vajo). */
   practice?: boolean;
+
 }
 
 export function ResultModal({
@@ -121,10 +130,22 @@ export function ResultModal({
   const allDone = solvedCount === DAILY_GAME_ORDER.length;
   const next = isDailyGame(game.key) ? nextDailyGame(game.key, solvedKeys) : null;
 
+  const score = useMemo(
+    () =>
+      computeScore({
+        solved: result.solved,
+        gaveUp: result.gaveUp,
+        durationMs: Math.max(0, result.totalMs - result.hintsUsed * 30_000),
+        hintsUsed: result.hintsUsed,
+      }),
+    [result],
+  );
+
   const facts = useMemo(
-    () => buildFacts(result, `${flow.date}:${game.key}`),
+    () => buildFacts(result, `${flow.date}:${game.key}`, game.key),
     [result, flow.date, game.key],
   );
+
 
   useEffect(() => {
     if (result.solved) {
@@ -204,8 +225,9 @@ export function ResultModal({
             <PuzzleNumberSuffix />
           </div>
           <div className="mt-3 font-serif text-3xl font-bold tabular-nums leading-none">
-            {formatDuration(result.totalMs)}
+            {pluralizePoints(score)}
           </div>
+
           {result.practice && (
             <div className="mt-2 eyebrow text-muted-foreground normal-case">
               Igra za vajo — rezultat ni shranjen.
@@ -280,7 +302,8 @@ export function ResultModal({
               {shareMsg}
             </div>
           )}
-          <div className="text-center">
+          <div className="flex items-baseline justify-between border-t border-border pt-3">
+            <ReportIssueLink game={game} date={flow.date} />
             <button
               onClick={onClose}
               className="eyebrow text-muted-foreground hover:text-foreground"
@@ -288,6 +311,7 @@ export function ResultModal({
               Zapri
             </button>
           </div>
+
         </div>
 
         <style>{`
@@ -330,7 +354,15 @@ function seededShuffle<T>(items: T[], seed: string): T[] {
   return arr;
 }
 
-function buildFacts(r: ResultInfo, seed: string): Fact[] {
+function metricBody(r: ResultInfo, key: string): string | undefined {
+  const n = r.mistakes ?? 0;
+  if (key === "povezave") return `${n} ${n === 1 ? "napačna potrditev" : "napačnih potrditev"}`;
+  if (key === "casovnica") return `${n} ${n === 1 ? "preverjanje" : "preverjanj"}`;
+  if (key === "planinka") return `${n} ${n === 1 ? "napačen korak" : "napačnih korakov"}`;
+  return undefined;
+}
+
+function buildFacts(r: ResultInfo, seed: string, key: string): Fact[] {
   const pinned: Fact[] = [];
   const pool: Fact[] = [];
 
@@ -348,13 +380,16 @@ function buildFacts(r: ResultInfo, seed: string): Fact[] {
     return pinned.slice(0, 4);
   }
 
-  pinned.push({
-    icon: "⏱️",
-    title: `Čas: ${formatDuration(r.totalMs)}`,
-    body: r.hintsUsed
-      ? `Z ${r.hintsUsed} ${r.hintsUsed === 1 ? "namigom" : "namigi"}.`
-      : "Brez namigov.",
-  });
+  if (r.metric) {
+    pinned.push({ icon: "◆", title: r.metric.title, body: r.metric.body });
+  } else {
+    pinned.push({
+      icon: "⏱️",
+      title: `Čas: ${formatDuration(r.totalMs)}`,
+      body: metricBody(r, key),
+    });
+  }
+
 
   const enough = (r.solvedCount ?? 0) >= 25;
   if (enough && typeof r.rank === "number" && r.rank > 0) {
@@ -396,44 +431,41 @@ function buildFacts(r: ResultInfo, seed: string): Fact[] {
           : `Najhitrejši danes: ${formatDuration(r.fastestMs)}`,
     });
   }
-  if (r.usedNoHints) {
+  if (r.usedNoHints && !r.hideHintFacts) {
     pool.push({
       icon: "🧠",
       title: "Brez namigov",
       body:
         enough && typeof r.noHintsPct === "number" && r.noHintsPct > 0 && r.noHintsPct < 100
           ? `Le ${r.noHintsPct} % igralcev je rešilo brez pomoči.`
-          : "Čisto po svoje.",
+          : undefined,
     });
   }
-  if (r.hintsUsed >= 3) {
-    pool.push({
-      icon: "💡",
-      title: `${r.hintsUsed} namigov`,
-      body: "Glavno je, da si prišel do konca.",
-    });
+  if (r.hintsUsed >= 3 && !r.hideHintFacts) {
+    pool.push({ icon: "💡", title: `${r.hintsUsed} namigov` });
   }
-  if (r.totalMs < 90_000) {
-    pool.push({ icon: "🔥", title: "Pod minuto in pol", body: "Hitra roka, hitra glava." });
+  if (r.totalMs < 90_000 && !r.hideTimeFacts) {
+    pool.push({ icon: "🔥", title: "Pod minuto in pol" });
   }
-  const tod = timeOfDayFact();
-  if (tod) pool.push(tod);
 
-  return [...pinned, ...seededShuffle(pool, seed)].slice(0, 4);
+  return [...pinned, ...seededShuffle(pool, seed)].slice(0, 3);
 }
 
-function timeOfDayFact(): Fact | null {
-  const h = new Date().getHours();
-  const day = new Date().getDay();
-  if (h < 6) return { icon: "🌙", title: "Nočna sova", body: "Rešeno, ko mesto spi." };
-  if (h < 9) return { icon: "🐦", title: "Zgodnja ptica", body: "Rešeno pred jutranjo kavo." };
-  if (h >= 12 && h < 14)
-    return { icon: "☕", title: "Odmor za kosilo", body: "Vitamin za popoldne." };
-  if (h >= 22) return { icon: "🌜", title: "Pozno v noč", body: "Zadnji miselni sprint dneva." };
-  if (day === 0 || day === 6)
-    return { icon: "🛋️", title: "Vikend bojevnik", body: "Prosti dnevi, polni možgani." };
-  return null;
+function ReportIssueLink({ game, date }: { game: GameMeta; date: string }) {
+  const n = useCurrentPuzzleNumber();
+  const subject = `Napaka v uganki — ${game.name} (${date})${n ? ` #${n}` : ""}`;
+  const body = `Igra: ${game.name}\nDatum: ${date}\nŠtevilka uganke: ${n ?? "—"}\n\nOpis napake:\n`;
+  return (
+    <a
+      href={`mailto:info@top5ob5.si?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+      className="eyebrow text-muted-foreground hover:text-foreground"
+    >
+      Prijavi napako
+    </a>
+  );
 }
+
+
 
 function PuzzleNumberSuffix() {
   const n = useCurrentPuzzleNumber();
