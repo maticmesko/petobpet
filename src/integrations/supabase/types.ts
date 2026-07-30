@@ -397,6 +397,57 @@ export type Database = {
         }
         Relationships: []
       }
+      player_streaks: {
+        Row: {
+          active_days_since_pause_award: number
+          created_at: string
+          current_streak: number
+          last_accounted_edition_id: string | null
+          last_qualified_edition_id: string | null
+          last_repair_used_edition_id: string | null
+          longest_streak: number
+          pauses_awarded_total: number
+          player_id: string
+          streak_pauses_available: number
+          streak_state: string
+          total_active_days: number
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          active_days_since_pause_award?: number
+          created_at?: string
+          current_streak?: number
+          last_accounted_edition_id?: string | null
+          last_qualified_edition_id?: string | null
+          last_repair_used_edition_id?: string | null
+          longest_streak?: number
+          pauses_awarded_total?: number
+          player_id: string
+          streak_pauses_available?: number
+          streak_state?: string
+          total_active_days?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          active_days_since_pause_award?: number
+          created_at?: string
+          current_streak?: number
+          last_accounted_edition_id?: string | null
+          last_qualified_edition_id?: string | null
+          last_repair_used_edition_id?: string | null
+          longest_streak?: number
+          pauses_awarded_total?: number
+          player_id?: string
+          streak_pauses_available?: number
+          streak_state?: string
+          total_active_days?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       players: {
         Row: {
           created_at: string
@@ -639,6 +690,60 @@ export type Database = {
         }
         Relationships: []
       }
+      streak_events: {
+        Row: {
+          created_at: string
+          current_streak: number | null
+          edition_id: string
+          event: string
+          game: string | null
+          id: string
+          pauses_available: number | null
+          player_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_streak?: number | null
+          edition_id: string
+          event: string
+          game?: string | null
+          id?: string
+          pauses_available?: number | null
+          player_id: string
+        }
+        Update: {
+          created_at?: string
+          current_streak?: number | null
+          edition_id?: string
+          event?: string
+          game?: string | null
+          id?: string
+          pauses_available?: number | null
+          player_id?: string
+        }
+        Relationships: []
+      }
+      streak_qualifications: {
+        Row: {
+          created_at: string
+          edition_id: string
+          game: string | null
+          player_id: string
+        }
+        Insert: {
+          created_at?: string
+          edition_id: string
+          game?: string | null
+          player_id: string
+        }
+        Update: {
+          created_at?: string
+          edition_id?: string
+          game?: string | null
+          player_id?: string
+        }
+        Relationships: []
+      }
       streaks: {
         Row: {
           current_streak: number
@@ -827,6 +932,15 @@ export type Database = {
           first_time: boolean
           puzzle_number: number
         }[]
+      }
+      streak_qualify: {
+        Args: {
+          p_edition: string
+          p_game: string
+          p_player_id: string
+          p_user_id?: string
+        }
+        Returns: Json
       }
     }
     Enums: {
