@@ -1132,3 +1132,139 @@ export const adminAuditSchedule = createServerFn({ method: "GET" }).handler(asyn
   }
   return { violations: [...violations, ...odmevViolations] };
 });
+
+/* ============================ PLANINKA — MESEČNI PLANER ============================ */
+
+/** Vrne dneve izbranega meseca z dodeljenim Planinka eventom (ime vrha + težavnost). */
+export const adminPlaninkaMonth = createServerFn({ method: "POST" })
+  .inputValidator((data: { month: string }) =>
+    z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const [y, m] = data.month.split("-").map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const dates: string[] = [];
+    for (let d = 1; d <= last; d++) {
+      dates.push(`${data.month}-${String(d).padStart(2, "0")}`);
+    }
+    const { data: rows } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date, planinka_event_id")
+      .gte("puzzle_date", dates[0])
+      .lte("puzzle_date", dates[dates.length - 1]);
+    const byDate = new Map<string, string | null>();
+    for (const r of (((rows ?? []) as unknown) as Array<{ puzzle_date: string; planinka_event_id: string | null }>)) {
+      byDate.set(r.puzzle_date, r.planinka_event_id);
+    }
+    const ids = [...byDate.values()].filter((v): v is string => Boolean(v));
+    const evById = new Map<string, { peak: string | null; difficulty: number | null }>();
+    if (ids.length) {
+      const { data: evs } = await sb
+        .from("planinka_events" as "povezave_events")
+        .select("id, peak, difficulty")
+        .in("id", ids);
+      for (const e of (((evs ?? []) as unknown) as Array<{ id: string; peak: string | null; difficulty: number | null }>)) {
+        evById.set(e.id, { peak: e.peak, difficulty: e.difficulty });
+      }
+    }
+    return dates.map((date) => {
+      const id = byDate.get(date) ?? null;
+      const ev = id ? evById.get(id) : undefined;
+      return {
+        date,
+        eventId: id,
+        peak: ev?.peak ?? null,
+        difficulty: ev?.difficulty ?? null,
+      };
+    });
+  });
+
+/** Ustvari in dodeli Planinka uganke za cel mesec (en event na dan). */
+export const adminGeneratePlaninkaMonth = createServerFn({ method: "POST" })
+  .inputValidator((data: { month: string; difficulty?: number | null; overwrite?: boolean }) =>
+    z.object({
+      month: z.string().regex(/^\d{4}-\d{2}$/),
+      difficulty: z.number().int().min(1).max(5).nullable().optional(),
+      overwrite: z.boolean().optional().default(false),
+    }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const { PEAK_CATALOG } = await import("@/lib/planinka-peaks");
+    const peaks = Object.keys(PEAK_CATALOG).sort();
+    const [y, m] = data.month.split("-").map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+
+    // Vzorec težavnosti po dnevu tedna (pon → ned), če ni izbrana fiksna.
+    const byWeekday = [2, 2, 3, 3, 4, 4, 3];
+
+    const { data: rows } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date, planinka_event_id")
+      .gte("puzzle_date", `${data.month}-01`)
+      .lte("puzzle_date", `${data.month}-${String(last).padStart(2, "0")}`);
+    const existing = new Map<string, string | null>();
+    for (const r of (((rows ?? []) as unknown) as Array<{ puzzle_date: string; planinka_event_id: string | null }>)) {
+      existing.set(r.puzzle_date, r.planinka_event_id);
+    }
+
+    let created = 0;
+    let skipped = 0;
+    for (let d = 1; d <= last; d++) {
+      const date = `${data.month}-${String(d).padStart(2, "0")}`;
+      const has = existing.get(date);
+      if (has && !data.overwrite) { skipped++; continue; }
+
+      const dow = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7; // 0 = pon
+      const difficulty = data.difficulty ?? byWeekday[dow];
+      const peak = peaks[(d - 1 + (y + m) * 7) % peaks.length];
+
+      const { data: ev, error: evErr } = await sb
+        .from("planinka_events" as "povezave_events")
+        .insert({ peak, name: peak, difficulty, size: 7, checkpoints: [], solution: [] } as never)
+        .select("id")
+        .maybeSingle();
+      if (evErr) throw evErr;
+      const eventId = (ev as { id: string } | null)?.id;
+      if (!eventId) continue;
+
+      if (existing.has(date)) {
+        const { error } = await sb.from("daily_puzzles")
+          .update({ planinka_event_id: eventId } as never)
+          .eq("puzzle_date", date);
+        if (error) throw error;
+      } else {
+        const { error } = await sb.from("daily_puzzles")
+          .insert({ puzzle_date: date, planinka_event_id: eventId } as never);
+        if (error) throw error;
+        existing.set(date, eventId);
+      }
+      await assignArchiveNumber({ game: "planinka", puzzleId: eventId, date, title: peak });
+      created++;
+    }
+    return { ok: true, created, skipped };
+  });
+
+/** Hitro urejanje enega dneva: ime vrha in/ali težavnost. */
+export const adminUpdatePlaninkaDay = createServerFn({ method: "POST" })
+  .inputValidator((data: { eventId: string; peak?: string; difficulty?: number }) =>
+    z.object({
+      eventId: z.string().uuid(),
+      peak: z.string().min(1).max(80).optional(),
+      difficulty: z.number().int().min(1).max(5).optional(),
+    }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const patch: Record<string, unknown> = {};
+    if (data.peak !== undefined) { patch.peak = data.peak.trim(); patch.name = data.peak.trim(); }
+    if (data.difficulty !== undefined) patch.difficulty = data.difficulty;
+    if (Object.keys(patch).length === 0) return { ok: true };
+    const { error } = await sb
+      .from("planinka_events" as "povezave_events")
+      .update(patch as never)
+      .eq("id", data.eventId);
+    if (error) throw error;
+    return { ok: true };
+  });
