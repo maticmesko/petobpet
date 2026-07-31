@@ -161,7 +161,9 @@ export function PlaninkaGame({
 
   async function useHint() {
     if (solved) return;
-    const next = Math.min(revealedSteps + 1, SIZE);
+    // Prvi namig razkrije dve polji (da je vidna tudi črta med njima),
+    // vsak naslednji pa le eno dodatno.
+    const next = Math.min(revealedSteps === 0 ? 2 : revealedSteps + 1, SIZE);
     setRevealedSteps(next);
     // Lock the path in to the revealed prefix
     setPath(solutionFlat.slice(0, next));
