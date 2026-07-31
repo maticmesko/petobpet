@@ -542,15 +542,19 @@ function EventTable({ table }: { table: EvTable }) {
   });
   const upsert = useMutation({
     mutationFn: (row: Record<string, unknown>) => adminUpsertEvent({ data: { table, row } }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["ev", table] }); qc.invalidateQueries({ queryKey: ["ev"] }); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["ev", table] }); qc.invalidateQueries({ queryKey: ["ev"] }); qc.invalidateQueries({ queryKey: ["planinka-month"] }); },
+    onError: (e: Error) => alert(`Shranjevanje ni uspelo: ${e.message}`),
   });
   const del = useMutation({
     mutationFn: (id: string) => adminDeleteEvent({ data: { table, id } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["ev", table] }),
+    onError: (e: Error) => alert(`Brisanje ni uspelo: ${e.message}`),
   });
   const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
 
   return (
+    <div className="space-y-3">
+      {table === "planinka_events" && <PlaninkaMonthPlanner />}
     <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Iskanje…"
@@ -559,6 +563,7 @@ function EventTable({ table }: { table: EvTable }) {
           className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">+ Nov event</button>
         <BulkImportBtn table={table} onImported={() => qc.invalidateQueries({ queryKey: ["ev", table] })} />
       </div>
+
 
       <div className="max-h-[55vh] overflow-y-auto text-sm">
         <ul className="divide-y divide-border">
