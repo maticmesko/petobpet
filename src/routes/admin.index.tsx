@@ -18,6 +18,8 @@ import { CalendarGrid } from "@/components/admin/CalendarGrid";
 import { PovezaveEditor } from "@/components/admin/PovezaveEditor";
 import { CasovnicaEditor } from "@/components/admin/CasovnicaEditor";
 import { VijugaEditor } from "@/components/admin/VijugaEditor";
+import { PlaninkaMonthPlanner } from "@/components/admin/PlaninkaMonthPlanner";
+
 import { PlaninkaEditor } from "@/components/admin/PlaninkaEditor";
 import { UniversalImporter } from "@/components/admin/UniversalImporter";
 
