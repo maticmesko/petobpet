@@ -606,6 +606,8 @@ function EventTable({ table }: { table: EvTable }) {
           onSave={(row) => { upsert.mutate(row); setEditing(null); }} />
       )}
     </div>
+    </div>
+
   );
 }
 
