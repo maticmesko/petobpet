@@ -402,9 +402,6 @@ export function OdmevGame({
             <p className="pt-1 text-center text-[12px] text-muted-foreground">
               Tapni pesem na seznamu in ugibanje se takoj potrdi.
             </p>
-
-
-            </GameActionBar>
           </div>
         )}
 
