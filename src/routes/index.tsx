@@ -29,17 +29,17 @@ import type { GameKey } from "@/lib/game-config";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Top5 ob 5 — dnevne miselne uganke v slovenščini" },
+      { title: "Top5 ob 5 - dnevne miselne uganke v slovenščini" },
       {
         name: "description",
         content:
           "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
       },
-      { property: "og:title", content: "Top5 ob 5 — dnevne miselne uganke" },
+      { property: "og:title", content: "Top5 ob 5 - dnevne miselne uganke v slovenščini" },
       {
         property: "og:description",
         content:
-          "Pet dnevnih miselnih ugank v slovenščini. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
+          "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
