@@ -386,7 +386,7 @@ export function OdmevGame({
                 {results.map((r) => (
                   <li key={r.trackId}>
                     <button
-                      onClick={() => setSelected(r)}
+                      onClick={() => { setSelected(r); void submitGuess(r); }}
                       className={`w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-muted ${selected?.trackId === r.trackId ? "bg-muted" : ""}`}
                     >
                       {r.artworkUrl100 && <img src={r.artworkUrl100} alt="" className="h-10 w-10 rounded object-cover" />}
