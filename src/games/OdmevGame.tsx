@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
-import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { markStreakAction } from "@/lib/streak-client";
@@ -222,14 +221,16 @@ export function OdmevGame({
   }
 
 
-  async function submitGuess() {
-    if (!selected || done) return;
+  async function submitGuess(pick?: ITunesResult) {
+    const guess = pick ?? selected;
+    if (!guess || done) return;
     markStreakAction("odmev");
     const correct = matches(
-      { title: selected.trackName, artist: selected.artistName },
+      { title: guess.trackName, artist: guess.artistName },
       { title: song.title, artist: song.artist },
     );
-    const newGuesses = [...guesses, { song: selected, correct }];
+    const newGuesses = [...guesses, { song: guess, correct }];
+
     setGuesses(newGuesses);
     setSelected(null);
     setQuery("");
@@ -384,7 +385,7 @@ export function OdmevGame({
                 {results.map((r) => (
                   <li key={r.trackId}>
                     <button
-                      onClick={() => setSelected(r)}
+                      onClick={() => { setSelected(r); void submitGuess(r); }}
                       className={`w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-muted ${selected?.trackId === r.trackId ? "bg-muted" : ""}`}
                     >
                       {r.artworkUrl100 && <img src={r.artworkUrl100} alt="" className="h-10 w-10 rounded object-cover" />}
@@ -397,25 +398,9 @@ export function OdmevGame({
                 ))}
               </ul>
             )}
-            <GameActionBar hint={nextSec ? `Ne veš? Uporabi »Poslušaj daljši odlomek« (${formatSec(nextSec)}).` : "Zadnji poskus."}>
-              <div className="grid grid-cols-1 gap-2">
-                <button
-                  onClick={submitGuess}
-                  disabled={!selected}
-                  className="h-14 md:h-16 rounded-2xl text-[16px] md:text-lg font-bold text-white disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
-                  style={{ backgroundColor: selected ? color : undefined }}
-                >
-                  Ugani
-                </button>
-                <button
-                  onClick={longerSnippet}
-                  className="h-12 md:h-14 rounded-2xl border-[1.5px] border-foreground bg-card px-4 text-[13px] md:text-sm font-bold whitespace-nowrap"
-                >
-                  {nextSec ? `Poslušaj daljši odlomek · ${formatSec(nextSec)}` : "Zaključi"}
-                </button>
-              </div>
-
-            </GameActionBar>
+            <p className="pt-1 text-center text-[12px] text-muted-foreground">
+              Tapni pesem na seznamu in ugibanje se takoj potrdi.
+            </p>
           </div>
         )}
 
