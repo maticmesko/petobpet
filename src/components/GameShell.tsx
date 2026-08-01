@@ -60,18 +60,6 @@ export function GameShell({
             <Link to="/" className="text-muted-foreground hover:text-foreground">
               ← Domov
             </Link>
-            <button
-              onClick={() =>
-                window.dispatchEvent(
-                  new CustomEvent("top5:explainer-reopen", { detail: { game: game.key } }),
-                )
-              }
-              aria-label="Kako se igra"
-              title="Kako se igra"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              ?
-            </button>
           </div>
           <div className="flex items-baseline gap-3">
             {!hideTimer && <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />}
@@ -83,7 +71,20 @@ export function GameShell({
             >
               {cooling ? `Namig ${remaining}s` : "Namig"}
             </button>
+            <button
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("top5:explainer-reopen", { detail: { game: game.key } }),
+                )
+              }
+              aria-label="Kako igrati"
+              title="Kako igrati"
+              className="eyebrow text-muted-foreground hover:text-foreground"
+            >
+              Kako igrati
+            </button>
           </div>
+
         </div>
 
         <header className="mt-5 border-t border-b border-foreground py-4">
