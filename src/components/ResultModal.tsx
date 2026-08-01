@@ -229,7 +229,24 @@ export function ResultModal({
             {pluralizePoints(score)}
           </div>
 
+          {result.solved &&
+            !result.practice &&
+            (result.solvedCount ?? 0) >= 10 &&
+            typeof result.percentileFaster === "number" &&
+            result.percentileFaster > 0 && (
+              <div
+                className="mt-3 inline-flex items-center gap-2 border-[1.5px] border-foreground px-3 py-1.5 animate-fade-in"
+                style={{ animationDelay: "0.35s", animationFillMode: "both" }}
+              >
+                <span aria-hidden>⚡</span>
+                <span className="text-[13px] font-bold">
+                  Hitrejši od <span className="tabular-nums">{result.percentileFaster} %</span> igralcev
+                </span>
+              </div>
+            )}
+
           <StreakLine className="mt-2" />
+
 
           {result.practice && (
             <div className="mt-2 eyebrow text-muted-foreground normal-case">
