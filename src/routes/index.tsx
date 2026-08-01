@@ -303,10 +303,11 @@ function HomePage() {
         </div>
 
         <section className="divide-y divide-border">
-          {dailyGames().map((game) => (
-            <GameCard key={game.key} game={game} state={cardState(game.key)} />
+          {dailyGames().map((game, i) => (
+            <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} />
           ))}
         </section>
+
 
         {/* Countdown — centriran uredniški pas */}
         <section className="mt-6 md:mt-8 border-t border-b border-border py-5 text-center">
