@@ -95,11 +95,12 @@ export function GameShell({
               {cooling ? `Namig ${remaining}s` : "Namig"}
             </button>
             <button
-              onClick={() =>
+              onClick={() => {
+                track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
                 window.dispatchEvent(
                   new CustomEvent("top5:explainer-reopen", { detail: { game: game.key } }),
-                )
-              }
+                );
+              }}
               aria-label="Kako igrati"
               title="Kako igrati"
               className="eyebrow text-muted-foreground hover:text-foreground"
@@ -128,7 +129,14 @@ export function GameShell({
           )}
         </header>
 
-        <div className="mt-6 space-y-6 pb-6">{children}</div>
+        {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
+        <div
+          className="mt-6 space-y-6 pb-6"
+          onPointerDownCapture={() => tracker?.trackAction("interaction")}
+        >
+          {children}
+        </div>
+
         {hintsUsed > 0 && (
           <div className="mt-2 mb-4 text-center eyebrow text-muted-foreground">
             {hintsUsed} {hintsUsed === 1 ? "namig" : "namigov"} porabljenih
