@@ -272,6 +272,7 @@ export function VijugaGame({
         startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
+        mistakes={mistakes}
         onHint={useHint}
         onGiveUp={reveal}
         puzzleTitle={theme}

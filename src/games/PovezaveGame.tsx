@@ -203,6 +203,7 @@ export function PovezaveGame({
         startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
+        mistakes={mistakes}
         onHint={useHint}
         onGiveUp={reveal}
         puzzleTitle={puzzleTitle ?? undefined}

@@ -214,6 +214,7 @@ export function CasovnicaGame({
         startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
+        mistakes={mistakes}
         onHint={useHint}
         onGiveUp={reveal}
         puzzleTitle={puzzleTitle ?? undefined}
