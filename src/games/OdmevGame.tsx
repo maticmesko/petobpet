@@ -397,8 +397,8 @@ export function OdmevGame({
                 ))}
               </ul>
             )}
-            <GameActionBar hint={nextSec ? `Naslednji odlomek traja ${formatSec(nextSec)}.` : "Zadnji poskus."}>
-              <div className="grid grid-cols-[1fr_auto] gap-2">
+            <GameActionBar hint={nextSec ? `Ne veš? Uporabi »Poslušaj daljši odlomek« (${formatSec(nextSec)}).` : "Zadnji poskus."}>
+              <div className="grid grid-cols-1 gap-2">
                 <button
                   onClick={submitGuess}
                   disabled={!selected}
@@ -409,11 +409,12 @@ export function OdmevGame({
                 </button>
                 <button
                   onClick={longerSnippet}
-                  className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card px-4 text-[13px] md:text-sm font-bold whitespace-nowrap"
+                  className="h-12 md:h-14 rounded-2xl border-[1.5px] border-foreground bg-card px-4 text-[13px] md:text-sm font-bold whitespace-nowrap"
                 >
-                  {nextSec ? `Daljši odlomek · ${formatSec(nextSec)}` : "Zaključi"}
+                  {nextSec ? `Poslušaj daljši odlomek · ${formatSec(nextSec)}` : "Zaključi"}
                 </button>
               </div>
+
             </GameActionBar>
           </div>
         )}
