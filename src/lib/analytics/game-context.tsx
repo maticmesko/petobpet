@@ -20,7 +20,19 @@ export function GameTrackingProvider({
   return <GameTrackingContext.Provider value={tracker}>{children}</GameTrackingContext.Provider>;
 }
 
+/** Če je sledilnik ustvarjen višje (npr. v poti igre), ga samo posreduj naprej. */
+export function GameTrackingValueProvider({
+  tracker,
+  children,
+}: {
+  tracker: GameTracker;
+  children: ReactNode;
+}) {
+  return <GameTrackingContext.Provider value={tracker}>{children}</GameTrackingContext.Provider>;
+}
+
 /** Vrne sledilnik ali null, če igra teče zunaj konteksta (npr. predogled). */
 export function useGameTracker(): GameTracker | null {
   return useContext(GameTrackingContext);
 }
+
