@@ -251,8 +251,15 @@ function HomePage() {
         hintsUsed: 0,
       };
     }
-    await doShare(buildShareText(date, dayPlays));
+    track("result_share_clicked", { source: "homepage", solved_count: solvedDaily });
+    try {
+      await doShare(buildShareText(date, dayPlays));
+      track("result_share_success", { source: "homepage" });
+    } catch {
+      track("result_share_failed", { source: "homepage" });
+    }
   }
+
 
   return (
     <main className="min-h-screen bg-background pb-24">
