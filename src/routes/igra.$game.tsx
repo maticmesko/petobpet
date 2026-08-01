@@ -203,6 +203,18 @@ function GamePage() {
 
   const [started, setStarted] = useState(false);
 
+  // Ogled uganke zabeležimo takoj, začetek pa ob zagonu igre.
+  const viewedRef = useRef(false);
+  useEffect(() => {
+    if (!bundle.data || viewedRef.current) return;
+    viewedRef.current = true;
+    tracker.trackView();
+  }, [bundle.data, tracker]);
+  useEffect(() => {
+    if (started) tracker.trackStart({ replay: replaying });
+  }, [started, replaying, tracker]);
+
+
   if (!bundle.data || !bundle.data.ready) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground text-sm">
