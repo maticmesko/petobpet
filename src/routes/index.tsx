@@ -339,10 +339,17 @@ function HomePage() {
           <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
         </div>
         <section className="divide-y divide-border">
-          {bonusGames().map((game) => (
-            <GameCard key={game.key} game={game} state={cardState(game.key)} hideMeta />
+          {bonusGames().map((game, i) => (
+            <GameCard
+              key={game.key}
+              game={game}
+              state={cardState(game.key)}
+              index={DAILY_GAME_KEYS.length + i}
+              hideMeta
+            />
           ))}
         </section>
+
 
 
       </div>
