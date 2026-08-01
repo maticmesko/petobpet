@@ -1462,10 +1462,429 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      v_clean_attempts: {
+        Row: {
+          active_duration_ms: number | null
+          analytics_day: string | null
+          anonymous_id: string | null
+          attempt_id: string | null
+          attempt_mode: string | null
+          completed_at: string | null
+          completion_position_in_daily_sequence: number | null
+          created_at: string | null
+          early_exit: boolean | null
+          edition_date: string | null
+          environment: string | null
+          exit_stage: string | null
+          game_key: string | null
+          hint_count: number | null
+          identity_key: string | null
+          is_daily: boolean | null
+          is_internal: boolean | null
+          last_activity_at: string | null
+          meaningful_action_count: number | null
+          measurement_quality: string | null
+          mistake_count: number | null
+          puzzle_id: string | null
+          puzzle_number: number | null
+          resumed_count: number | null
+          solution_used: boolean | null
+          source: string | null
+          source_session_id: string | null
+          started_at: string | null
+          status: string | null
+          updated_at: string | null
+          used_hint: boolean | null
+          user_id: string | null
+          wall_duration_ms: number | null
+        }
+        Insert: {
+          active_duration_ms?: number | null
+          analytics_day?: string | null
+          anonymous_id?: string | null
+          attempt_id?: string | null
+          attempt_mode?: string | null
+          completed_at?: string | null
+          completion_position_in_daily_sequence?: number | null
+          created_at?: string | null
+          early_exit?: boolean | null
+          edition_date?: string | null
+          environment?: string | null
+          exit_stage?: string | null
+          game_key?: string | null
+          hint_count?: number | null
+          identity_key?: string | null
+          is_daily?: boolean | null
+          is_internal?: boolean | null
+          last_activity_at?: string | null
+          meaningful_action_count?: number | null
+          measurement_quality?: string | null
+          mistake_count?: number | null
+          puzzle_id?: string | null
+          puzzle_number?: number | null
+          resumed_count?: number | null
+          solution_used?: boolean | null
+          source?: string | null
+          source_session_id?: string | null
+          started_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+          used_hint?: boolean | null
+          user_id?: string | null
+          wall_duration_ms?: number | null
+        }
+        Update: {
+          active_duration_ms?: number | null
+          analytics_day?: string | null
+          anonymous_id?: string | null
+          attempt_id?: string | null
+          attempt_mode?: string | null
+          completed_at?: string | null
+          completion_position_in_daily_sequence?: number | null
+          created_at?: string | null
+          early_exit?: boolean | null
+          edition_date?: string | null
+          environment?: string | null
+          exit_stage?: string | null
+          game_key?: string | null
+          hint_count?: number | null
+          identity_key?: string | null
+          is_daily?: boolean | null
+          is_internal?: boolean | null
+          last_activity_at?: string | null
+          meaningful_action_count?: number | null
+          measurement_quality?: string | null
+          mistake_count?: number | null
+          puzzle_id?: string | null
+          puzzle_number?: number | null
+          resumed_count?: number | null
+          solution_used?: boolean | null
+          source?: string | null
+          source_session_id?: string | null
+          started_at?: string | null
+          status?: string | null
+          updated_at?: string | null
+          used_hint?: boolean | null
+          user_id?: string | null
+          wall_duration_ms?: number | null
+        }
+        Relationships: []
+      }
+      v_clean_events: {
+        Row: {
+          analytics_day: string | null
+          anonymous_id: string | null
+          app_version: string | null
+          attempt_id: string | null
+          browser_family: string | null
+          consent_mode: string | null
+          device_category: string | null
+          edition_date: string | null
+          environment: string | null
+          event_id: string | null
+          event_name: string | null
+          event_schema_version: number | null
+          game_key: string | null
+          identity_key: string | null
+          is_daily: boolean | null
+          is_internal: boolean | null
+          landing_page: string | null
+          occurred_at_client: string | null
+          operating_system: string | null
+          page_path: string | null
+          page_title: string | null
+          properties: Json | null
+          puzzle_id: string | null
+          puzzle_number: number | null
+          received_at_server: string | null
+          referrer_domain: string | null
+          session_id: string | null
+          user_id: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          viewport_group: string | null
+        }
+        Insert: {
+          analytics_day?: string | null
+          anonymous_id?: string | null
+          app_version?: string | null
+          attempt_id?: string | null
+          browser_family?: string | null
+          consent_mode?: string | null
+          device_category?: string | null
+          edition_date?: string | null
+          environment?: string | null
+          event_id?: string | null
+          event_name?: string | null
+          event_schema_version?: number | null
+          game_key?: string | null
+          identity_key?: string | null
+          is_daily?: boolean | null
+          is_internal?: boolean | null
+          landing_page?: string | null
+          occurred_at_client?: string | null
+          operating_system?: string | null
+          page_path?: string | null
+          page_title?: string | null
+          properties?: Json | null
+          puzzle_id?: string | null
+          puzzle_number?: number | null
+          received_at_server?: string | null
+          referrer_domain?: string | null
+          session_id?: string | null
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          viewport_group?: string | null
+        }
+        Update: {
+          analytics_day?: string | null
+          anonymous_id?: string | null
+          app_version?: string | null
+          attempt_id?: string | null
+          browser_family?: string | null
+          consent_mode?: string | null
+          device_category?: string | null
+          edition_date?: string | null
+          environment?: string | null
+          event_id?: string | null
+          event_name?: string | null
+          event_schema_version?: number | null
+          game_key?: string | null
+          identity_key?: string | null
+          is_daily?: boolean | null
+          is_internal?: boolean | null
+          landing_page?: string | null
+          occurred_at_client?: string | null
+          operating_system?: string | null
+          page_path?: string | null
+          page_title?: string | null
+          properties?: Json | null
+          puzzle_id?: string | null
+          puzzle_number?: number | null
+          received_at_server?: string | null
+          referrer_domain?: string | null
+          session_id?: string | null
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          viewport_group?: string | null
+        }
+        Relationships: []
+      }
+      v_clean_sessions: {
+        Row: {
+          active_duration_ms: number | null
+          analytics_day: string | null
+          anonymous_id: string | null
+          browser_family: string | null
+          created_at: string | null
+          device_category: string | null
+          ended_at: string | null
+          environment: string | null
+          exit_page: string | null
+          game_completion_count: number | null
+          game_start_count: number | null
+          identity_key: string | null
+          is_engaged: boolean | null
+          is_internal: boolean | null
+          is_new_visitor: boolean | null
+          landing_page: string | null
+          last_activity_at: string | null
+          max_scroll_depth: number | null
+          meaningful_interaction_count: number | null
+          measurement_quality: string | null
+          operating_system: string | null
+          pageview_count: number | null
+          produced_5of5: boolean | null
+          referrer_domain: string | null
+          session_id: string | null
+          source: string | null
+          started_at: string | null
+          updated_at: string | null
+          user_id: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          viewport_group: string | null
+        }
+        Insert: {
+          active_duration_ms?: number | null
+          analytics_day?: string | null
+          anonymous_id?: string | null
+          browser_family?: string | null
+          created_at?: string | null
+          device_category?: string | null
+          ended_at?: string | null
+          environment?: string | null
+          exit_page?: string | null
+          game_completion_count?: number | null
+          game_start_count?: number | null
+          identity_key?: string | null
+          is_engaged?: boolean | null
+          is_internal?: boolean | null
+          is_new_visitor?: boolean | null
+          landing_page?: string | null
+          last_activity_at?: string | null
+          max_scroll_depth?: number | null
+          meaningful_interaction_count?: number | null
+          measurement_quality?: string | null
+          operating_system?: string | null
+          pageview_count?: number | null
+          produced_5of5?: boolean | null
+          referrer_domain?: string | null
+          session_id?: string | null
+          source?: string | null
+          started_at?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          viewport_group?: string | null
+        }
+        Update: {
+          active_duration_ms?: number | null
+          analytics_day?: string | null
+          anonymous_id?: string | null
+          browser_family?: string | null
+          created_at?: string | null
+          device_category?: string | null
+          ended_at?: string | null
+          environment?: string | null
+          exit_page?: string | null
+          game_completion_count?: number | null
+          game_start_count?: number | null
+          identity_key?: string | null
+          is_engaged?: boolean | null
+          is_internal?: boolean | null
+          is_new_visitor?: boolean | null
+          landing_page?: string | null
+          last_activity_at?: string | null
+          max_scroll_depth?: number | null
+          meaningful_interaction_count?: number | null
+          measurement_quality?: string | null
+          operating_system?: string | null
+          pageview_count?: number | null
+          produced_5of5?: boolean | null
+          referrer_domain?: string | null
+          session_id?: string | null
+          source?: string | null
+          started_at?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          viewport_group?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      analytics_card_performance: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          avg_position: number
+          completions: number
+          ctr: number
+          first_selected: number
+          game_key: string
+          impression_to_start: number
+          impressions: number
+          meaningful_starts: number
+          selections: number
+          unique_viewers: number
+        }[]
+      }
+      analytics_daily_five: { Args: { p_day: string }; Returns: Json }
+      analytics_daily_overview: { Args: { p_day: string }; Returns: Json }
+      analytics_data_quality: { Args: never; Returns: Json }
       analytics_day: { Args: { ts: string }; Returns: string }
+      analytics_funnel: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_game_window: {
+        Args: { p_from: string; p_game: string; p_to: string }
+        Returns: Json
+      }
+      analytics_homepage_daily: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          analytics_day: string
+          bounce_sessions: number
+          card_impressions: number
+          engaged_sessions: number
+          first_completions: number
+          five_of_five: number
+          game_selections: number
+          meaningful_starts: number
+          median_active_ms: number
+          new_visitors: number
+          pageviews: number
+          pwa_installs: number
+          pwa_prompts: number
+          returning_visitors: number
+          sessions: number
+          share_success: number
+          unique_visitors: number
+        }[]
+      }
+      analytics_realtime: { Args: never; Returns: Json }
+      analytics_retention: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          cohort_day: string
+          cohort_size: number
+          d1: number
+          d14: number
+          d2: number
+          d30: number
+          d7: number
+        }[]
+      }
+      analytics_routes: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          entrances: number
+          error_rate: number
+          exits: number
+          page_path: string
+          pageviews: number
+          technical_errors: number
+          unique_visitors: number
+        }[]
+      }
+      analytics_technical_health: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      analytics_traffic_sources: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          avg_completed: number
+          campaign: string
+          completions: number
+          five_of_five: number
+          game_starts: number
+          medium: string
+          referrer_domain: string
+          sessions: number
+          shares: number
+          source: string
+          visitors: number
+        }[]
+      }
       assign_puzzle_number: {
         Args: {
           p_game_type: string
