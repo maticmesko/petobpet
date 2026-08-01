@@ -22,6 +22,8 @@ import { BrandBars } from "@/components/BrandBars";
 import { supabase } from "@/integrations/supabase/client";
 import { FiveOfFiveCelebration, type BarOrigin } from "@/components/FiveOfFiveCelebration";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
+import { useScrollDepthTracking } from "@/lib/analytics/hooks";
+import { track } from "@/lib/analytics/client";
 import type { GameKey } from "@/lib/game-config";
 
 export const Route = createFileRoute("/")({
