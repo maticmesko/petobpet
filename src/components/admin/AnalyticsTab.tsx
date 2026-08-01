@@ -24,8 +24,7 @@ function fmt(v: unknown, digits = 0): string {
 function pct(v: unknown): string {
   const n = num(v);
   if (n === null) return "—";
-  const value = n <= 1 ? n * 100 : n;
-  return `${value.toLocaleString("sl-SI", { maximumFractionDigits: 1 })} %`;
+  return `${n.toLocaleString("sl-SI", { maximumFractionDigits: 1 })} %`;
 }
 function dur(ms: unknown): string {
   const n = num(ms);
@@ -90,10 +89,26 @@ export function AnalyticsTab() {
   const routes = (d?.routes ?? []) as Row[];
   const retention = (d?.retention ?? []) as Row[];
   const defs = (d?.metricDefinitions ?? []) as Row[];
+  const diag = (d?.diagnostics ?? null) as Row | null;
 
   const games = useMemo(() => {
-    const raw = (dailyFive?.["games"] ?? dailyFive?.["per_game"] ?? []) as Row[];
-    return Array.isArray(raw) ? raw : [];
+    const raw = (dailyFive?.["games"] ?? []) as Row[];
+    if (!Array.isArray(raw)) return [] as Row[];
+    return raw.map((g) => {
+      const t = (g["today"] ?? {}) as Row;
+      const b = (g["baseline_28d"] ?? {}) as Row;
+      return {
+        display_name: g["display_name"] ?? g["game_key"],
+        starts: t["starts"],
+        completions: t["completions"],
+        completion_rate: t["completion_rate"],
+        baseline_completion_rate: b["completion_rate"],
+        no_hint_rate: t["no_hint_share_of_completions"],
+        median_active_ms: t["median_active_ms"],
+        hint_usage_rate: t["hint_usage_rate"],
+        abandonment_rate: t["abandonment_rate"],
+      } as Row;
+    });
   }, [dailyFive]);
 
   return (
@@ -124,10 +139,18 @@ export function AnalyticsTab() {
           </select>
         </label>
         <div className="ml-auto text-xs text-muted-foreground">
-          {q.isFetching ? "Osvežujem…" : `Zdaj aktivnih: ${fmt(realtime?.["active_visitors"])}`}
+          {q.isFetching ? "Osvežujem…" : `Zdaj aktivnih: ${fmt(realtime?.["active_5m"])}`}
         </div>
       </div>
 
+      {diag && num(diag["events_counted"]) === 0 && num(diag["events_total"]) !== 0 && (
+        <div className="rounded-2xl border border-border bg-muted/50 p-4 text-xs">
+          <b>Za ta dan ni javno merjenega prometa.</b> Zabeleženih dogodkov:{" "}
+          {fmt(diag["events_total"])}, od tega internih (admin/test):{" "}
+          {fmt(diag["events_internal"])}. Interni promet je iz metrik izključen po
+          zasnovi — obisk iz admin brskalnika se nikoli ne šteje.
+        </div>
+      )}
       {q.isLoading && <div className="text-sm text-muted-foreground">Nalagam analitiko…</div>}
       {q.error && <div className="text-sm text-destructive">Napaka: {(q.error as Error).message}</div>}
 
@@ -138,10 +161,10 @@ export function AnalyticsTab() {
           <Kpi label="Seje" value={fmt(overview?.["sessions"])} />
           <Kpi label="Ogledi strani" value={fmt(overview?.["pageviews"])} />
           <Kpi label="Novi obiskovalci" value={fmt(overview?.["new_visitors"])} />
-          <Kpi label="Angažirane seje" value={fmt(overview?.["engaged_sessions"])} />
-          <Kpi label="Odboj" value={pct(overview?.["bounce_rate"])} />
-          <Kpi label="Mediana aktivnega časa" value={dur(overview?.["median_active_ms"])} />
-          <Kpi label="5/5 zaključkov" value={fmt(overview?.["five_of_five"])} />
+          <Kpi label="Aktivni reševalci" value={fmt(overview?.["active_solvers"])} />
+          <Kpi label="Zaključene igre" value={fmt(overview?.["game_completions"])} />
+          <Kpi label="Mediana aktivnega časa" value={dur(overview?.["median_total_active_ms"])} />
+          <Kpi label="5/5 zaključkov" value={fmt(overview?.["five_of_five_count"])} />
         </div>
         <Table
           rows={homepage}
@@ -166,14 +189,15 @@ export function AnalyticsTab() {
           <Table
             rows={games}
             columns={[
-              ["game_key", "Igra", (v) => String(v ?? "—")],
-              ["puzzle_number", "Št.", (v) => fmt(v)],
+              ["display_name", "Igra", (v) => String(v ?? "—")],
               ["starts", "Začetki", (v) => fmt(v)],
               ["completions", "Zaključki", (v) => fmt(v)],
               ["completion_rate", "Delež rešitev", (v) => pct(v)],
+              ["baseline_completion_rate", "28-dnevno povpr.", (v) => pct(v)],
               ["no_hint_rate", "Brez namiga", (v) => pct(v)],
-              ["median_solve_ms", "Mediana", (v) => dur(v)],
-              ["give_up_rate", "Predaje", (v) => pct(v)],
+              ["median_active_ms", "Mediana časa", (v) => dur(v)],
+              ["hint_usage_rate", "Namigi", (v) => pct(v)],
+              ["abandonment_rate", "Opuščeno", (v) => pct(v)],
             ]}
           />
         )}
@@ -182,10 +206,14 @@ export function AnalyticsTab() {
       {/* Lijak in kartice */}
       <Section title="Lijak in izbira iger">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Kpi label="Prikazi kartic" value={fmt(funnel?.["card_impressions"])} />
-          <Kpi label="Izbire" value={fmt(funnel?.["game_selections"])} />
-          <Kpi label="Začetki" value={fmt(funnel?.["meaningful_starts"])} />
-          <Kpi label="Zaključki" value={fmt(funnel?.["completions"])} />
+          <Kpi label="Ogledi naslovnice" value={fmt(funnel?.["homepage_viewed"])} />
+          <Kpi label="Videli kartico" value={fmt(funnel?.["card_seen"])} />
+          <Kpi label="Izbrali igro" value={fmt(funnel?.["game_selected"])} />
+          <Kpi label="Začeli igro" value={fmt(funnel?.["game_started"])} />
+          <Kpi label="1 zaključek" value={fmt(funnel?.["first_completion"])} />
+          <Kpi label="3 zaključki" value={fmt(funnel?.["three_completions"])} />
+          <Kpi label="5/5" value={fmt(funnel?.["five_of_five"])} />
+          <Kpi label="Delili" value={fmt(funnel?.["shared"])} />
         </div>
         <Table
           rows={cards}
@@ -247,14 +275,20 @@ export function AnalyticsTab() {
 
       <Section title="Tehnično zdravje in kakovost podatkov">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Kpi label="Tehnične napake" value={fmt(health?.["technical_errors"])} />
-          <Kpi label="Delež napak" value={pct(health?.["error_rate"])} />
-          <Kpi label="Neuspeli zvoki (Odmev)" value={fmt(health?.["audio_failures"])} />
-          <Kpi label="Dogodki brez seje" value={fmt(quality?.["events_without_session"])} />
-          <Kpi label="Poskusi brez uganke" value={fmt(quality?.["attempts_without_puzzle"])} />
-          <Kpi label="Osirotele seje" value={fmt(quality?.["orphan_sessions"])} />
-          <Kpi label="Interni promet" value={fmt(quality?.["internal_events"])} />
-          <Kpi label="Zadnji dogodek" value={String(quality?.["last_event_at"] ?? "—")} />
+          <Kpi label="Napake v vmesniku" value={fmt(health?.["frontend_errors"])} />
+          <Kpi label="Napake API" value={fmt(health?.["api_errors"])} />
+          <Kpi label="Napake baze" value={fmt(health?.["database_errors"])} />
+          <Kpi label="Zvok ni naložen" value={fmt(health?.["audio_load_failed"])} />
+          <Kpi label="Zvok se ni predvajal" value={fmt(health?.["audio_play_failed"])} />
+          <Kpi label="Neuspela delitev" value={fmt(health?.["share_failed"])} />
+          <Kpi label="Prizadeti igralci" value={fmt(health?.["affected_players"])} />
+          <Kpi label="Dvojni poskusi" value={fmt(quality?.["duplicate_canonical_attempts"])} />
+          <Kpi label="Zaključki brez začetka" value={fmt(quality?.["completions_without_start"])} />
+          <Kpi label="Dogodki brez ID uganke" value={fmt(quality?.["events_without_puzzle_id"])} />
+          <Kpi label="Nemogoči časi" value={fmt(quality?.["impossible_times"])} />
+          <Kpi label="Zastali poskusi" value={fmt(quality?.["stale_in_progress"])} />
+          <Kpi label="Interne vrstice" value={fmt(quality?.["internal_traffic_rows"])} />
+          <Kpi label="Stare vrstice 'flux'" value={fmt(quality?.["legacy_flux_rows"])} />
         </div>
       </Section>
 
