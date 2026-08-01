@@ -327,7 +327,7 @@ export function OdmevGame({
               <p className="text-center text-[13px] font-bold">Ne prepoznaš pesmi?</p>
               <button
                 onClick={longerSnippet}
-                className="mt-2 w-full h-14 md:h-16 rounded-2xl text-[15px] md:text-base font-bold text-white flex items-center justify-center gap-2 animate-pulse-once"
+                className="mt-2 w-full h-14 md:h-16 rounded-2xl text-[15px] md:text-base font-bold text-white flex items-center justify-center gap-2"
                 style={{ backgroundColor: "var(--foreground)" }}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
