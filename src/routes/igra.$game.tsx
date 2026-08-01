@@ -117,7 +117,16 @@ function GamePage() {
     if (input.solved) unlockCelebrationAudio();
     const durationMs = input.durationMs;
     const penaltyMs = input.hintsUsed * 30_000;
+    tracker.trackComplete({
+      solved: input.solved,
+      gave_up: input.gaveUp,
+      mistakes: input.mistakes,
+      hints_used: input.hintsUsed,
+      reported_duration_ms: durationMs,
+      penalty_ms: penaltyMs,
+    });
     if (replaying || alreadyDoneRef.current) {
+
       return {
         solved: input.solved,
         gaveUp: input.gaveUp,
