@@ -143,6 +143,9 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
   }
   :focus-visible {
     outline: 3px solid var(--color-foreground);
