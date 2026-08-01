@@ -86,27 +86,26 @@ export function InteractiveGameExplainer({
       role="dialog"
       aria-modal="true"
       aria-label={`Kako se igra ${game.name}`}
-      className="fixed inset-0 z-50 flex flex-col bg-background"
+      className="fixed inset-0 z-50 flex flex-col bg-muted/40"
+      style={{
+        backgroundImage:
+          "repeating-linear-gradient(45deg, color-mix(in oklch, var(--foreground) 4%, transparent) 0 8px, transparent 8px 16px)",
+      }}
     >
+      {/* Tutorial trak — jasno loči vajo od prave igre */}
+      <div
+        className="border-b-2 border-dashed border-foreground bg-background px-5 md:px-8 py-2 eyebrow flex items-baseline justify-between gap-3"
+      >
+        <span style={{ color }}>Tutorial · ni prava igra</span>
+        <button onClick={onClose} aria-label="Zapri navodila" className="text-muted-foreground hover:text-foreground">
+          Zapri ✕
+        </button>
+      </div>
+
       <div className="flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8 pt-5 pb-6">
-          <div className="flex items-baseline justify-between eyebrow">
-            <span
-              className="border px-2 py-0.5"
-              style={{ color, borderColor: "currentColor" }}
-            >
-              Vaja
-            </span>
-            <button
-              onClick={onClose}
-              aria-label="Zapri navodila"
-              className="text-muted-foreground hover:text-foreground"
-            >
-              Zapri ✕
-            </button>
-          </div>
-
-          <header className="mt-4 border-b border-foreground pb-4">
+          <div className="border-2 border-dashed border-foreground bg-background p-5 md:p-6">
+          <header className="border-b border-foreground pb-4">
             <div className="flex items-center gap-3">
               <GameIcon game={game.key} size={36} className="text-foreground shrink-0" />
               <h2 className="font-serif text-3xl md:text-4xl font-black tracking-tight leading-[0.95]">
@@ -135,12 +134,13 @@ export function InteractiveGameExplainer({
               </li>
             ))}
           </ol>
+          </div>
         </div>
 
       </div>
 
       <div
-        className="border-t border-foreground bg-background px-5 md:px-8 pt-4"
+        className="border-t-2 border-dashed border-foreground bg-background px-5 md:px-8 pt-4"
         style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
       >
         <div className="mx-auto w-full max-w-md md:max-w-2xl">
@@ -150,19 +150,11 @@ export function InteractiveGameExplainer({
           >
             {cta}
           </button>
-          {mode === "firstVisit" && (
-            <button
-              onClick={onStartGame}
-              className="mt-3 w-full text-center eyebrow text-muted-foreground hover:text-foreground"
-            >
-              Preskoči navodila
-            </button>
-          )}
-
         </div>
       </div>
     </div>
   );
+
 
   if (typeof document === "undefined") return null;
   return createPortal(node, document.body);
