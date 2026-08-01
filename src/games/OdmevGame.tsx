@@ -222,7 +222,7 @@ export function OdmevGame({
   }
 
 
-  async function submitGuess(pick?: ITunesTrack) {
+  async function submitGuess(pick?: ITunesResult) {
     const guess = pick ?? selected;
     if (!guess || done) return;
     markStreakAction("odmev");
