@@ -14,7 +14,8 @@ async function guardedAdmin() {
   return supabaseAdmin;
 }
 
-type Rpc = (name: string, args?: Record<string, unknown>) => Promise<unknown>;
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+type Rpc = (name: string, args?: Record<string, unknown>) => Promise<Json>;
 
 function rpcRunner(sb: Awaited<ReturnType<typeof guardedAdmin>>): Rpc {
   return async (name, args) => {
@@ -23,7 +24,7 @@ function rpcRunner(sb: Awaited<ReturnType<typeof guardedAdmin>>): Rpc {
       console.warn("[analytics]", name, error.message);
       return null;
     }
-    return data;
+    return (data ?? null) as Json;
   };
 }
 
@@ -102,16 +103,17 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
       technicalHealth,
       dataQuality,
       realtime,
-      metricDefinitions: metricDefs ?? [],
-      alerts: alerts ?? [],
-      feedback: feedback ?? [],
+      metricDefinitions: (metricDefs ?? []) as Json[],
+      alerts: (alerts ?? []) as Json[],
+      feedback: (feedback ?? []) as Json[],
     };
   });
 
 /** Samo sprotni promet — ločeno, ker se osvežuje pogosteje. */
 export const adminAnalyticsRealtime = createServerFn({ method: "GET" }).handler(async () => {
   const sb = await guardedAdmin();
-  return { realtime: await rpcRunner(sb)("analytics_realtime") };
+  const realtime = await rpcRunner(sb)("analytics_realtime");
+  return { realtime };
 });
 
 function toCsv(rows: Array<Record<string, unknown>>): string {
