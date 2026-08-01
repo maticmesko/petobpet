@@ -458,8 +458,9 @@ async function applyAttempt(sb: AdminClient, acc: AttemptAccumulator, receivedAt
     return;
   }
   if (!acc.started && !acc.completed) return; // brez začetka ne ustvarjamo poskusa
-  await table.upsert(payload as never, {
-    onConflict: "identity_key,game_key,edition_date",
-    ignoreDuplicates: false,
-  });
+  // Unikaten indeks je delen (samo attempt_mode='canonical'), zato upsert ne more
+  // sklepati konflikta — vstavimo navadno vrstico, obstoječe pa smo že posodobili.
+  const { error } = await table.insert(payload as never);
+  if (error) console.error("[track] attempt insert failed", error.message);
 }
+
