@@ -322,7 +322,28 @@ export function OdmevGame({
               Zvoka ni bilo mogoče predvajati. Tapni gumb še enkrat.
             </p>
           )}
+          {!done && (
+            <div className="mt-4 border-t border-dashed border-border pt-3">
+              <p className="text-center text-[13px] font-bold">Ne prepoznaš pesmi?</p>
+              <button
+                onClick={longerSnippet}
+                className="mt-2 w-full h-14 md:h-16 rounded-2xl text-[15px] md:text-base font-bold text-white flex items-center justify-center gap-2"
+                style={{ backgroundColor: "var(--foreground)" }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                  <path d="M13 5v14l9-7z" /><path d="M2 5v14l9-7z" />
+                </svg>
+                {nextSec ? `Poslušaj daljši odlomek · ${formatSec(nextSec)}` : "Zaključi igro"}
+              </button>
+              {nextSec && (
+                <p className="mt-2 text-center text-[11px] text-muted-foreground">
+                  Daljši odlomek porabi en poskus od {MAX_TRIES}.
+                </p>
+              )}
+            </div>
+          )}
         </div>
+
 
         <div className="flex justify-center gap-2">
           {progressCells.map((s, i) => (
@@ -376,8 +397,8 @@ export function OdmevGame({
                 ))}
               </ul>
             )}
-            <GameActionBar hint={nextSec ? `Naslednji odlomek traja ${formatSec(nextSec)}.` : "Zadnji poskus."}>
-              <div className="grid grid-cols-[1fr_auto] gap-2">
+            <GameActionBar hint={nextSec ? `Ne veš? Uporabi »Poslušaj daljši odlomek« (${formatSec(nextSec)}).` : "Zadnji poskus."}>
+              <div className="grid grid-cols-1 gap-2">
                 <button
                   onClick={submitGuess}
                   disabled={!selected}
@@ -388,11 +409,12 @@ export function OdmevGame({
                 </button>
                 <button
                   onClick={longerSnippet}
-                  className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card px-4 text-[13px] md:text-sm font-bold whitespace-nowrap"
+                  className="h-12 md:h-14 rounded-2xl border-[1.5px] border-foreground bg-card px-4 text-[13px] md:text-sm font-bold whitespace-nowrap"
                 >
-                  {nextSec ? `Daljši odlomek · ${formatSec(nextSec)}` : "Zaključi"}
+                  {nextSec ? `Poslušaj daljši odlomek · ${formatSec(nextSec)}` : "Zaključi"}
                 </button>
               </div>
+
             </GameActionBar>
           </div>
         )}
