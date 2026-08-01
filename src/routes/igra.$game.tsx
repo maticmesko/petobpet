@@ -73,6 +73,39 @@ function GamePage() {
   const [replaying, setReplaying] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
   const alreadyDoneRef = useRef(false);
+
+  /* --- analitika: identifikatorji trenutne uganke --- */
+  const bundleData = bundle.data as
+    | (Record<string, unknown> & { numbers?: Record<string, number> })
+    | undefined;
+  const puzzleNumber = bundleData?.numbers?.[gameKey] ?? null;
+  const puzzleId = (() => {
+    const pick = (v: unknown) =>
+      v && typeof v === "object" && "id" in (v as Record<string, unknown>)
+        ? String((v as { id: unknown }).id)
+        : null;
+    switch (gameKey) {
+      case "vijuga":
+        return pick(bundleData?.["wend"]);
+      case "planinka":
+        return pick(bundleData?.["zip"]);
+      case "flux":
+        return pick(bundleData?.["flux"]);
+      case "odmev":
+        return `odmev:${date}`;
+      default:
+        return `${gameKey}:${date}`;
+    }
+  })();
+
+  const tracker = useGameTracking({
+    gameKey,
+    editionDate: date,
+    puzzleId,
+    puzzleNumber,
+    isReplay: replaying,
+  });
+
   async function handleSubmit(input: {
     solved: boolean;
     mistakes: number;
