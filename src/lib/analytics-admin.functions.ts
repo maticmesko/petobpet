@@ -91,6 +91,22 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
       .select("*", { count: "exact", head: true })
       .eq("analytics_day" as never, day as never);
 
+    const { data: rawRows } = await sb
+      .from("analytics_events" as never)
+      .select("environment, is_internal, event_name")
+      .eq("analytics_day" as never, day as never)
+      .limit(5000);
+    const rawMap = new Map<string, { environment: string; is_internal: boolean; events: number }>();
+    for (const r of (rawRows ?? []) as unknown as Array<Record<string, unknown>>) {
+      const env = String(r["environment"] ?? "?");
+      const internal = r["is_internal"] === true;
+      const key = `${env}|${internal}`;
+      const cur = rawMap.get(key) ?? { environment: env, is_internal: internal, events: 0 };
+      cur.events += 1;
+      rawMap.set(key, cur);
+    }
+    const rawDiag = [...rawMap.values()].sort((a, b) => b.events - a.events);
+
     const { data: feedback } = await sb
       .from("puzzle_feedback" as never)
       .select("game_key, edition_date, difficulty_rating, enjoyment_rating, created_at")
@@ -120,6 +136,7 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
         events_total: allEvents ?? 0,
         events_internal: internalEvents ?? 0,
         events_counted: (allEvents ?? 0) - (internalEvents ?? 0),
+        raw: (rawDiag ?? []) as Json[],
       },
     };
   });

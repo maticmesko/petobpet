@@ -143,12 +143,22 @@ export function AnalyticsTab() {
         </div>
       </div>
 
-      {diag && num(diag["events_counted"]) === 0 && num(diag["events_total"]) !== 0 && (
-        <div className="rounded-2xl border border-border bg-muted/50 p-4 text-xs">
-          <b>Za ta dan ni javno merjenega prometa.</b> Zabeleženih dogodkov:{" "}
-          {fmt(diag["events_total"])}, od tega internih (admin/test):{" "}
-          {fmt(diag["events_internal"])}. Interni promet je iz metrik izključen po
-          zasnovi — obisk iz admin brskalnika se nikoli ne šteje.
+      {diag && num(diag["events_total"]) !== 0 && (
+        <div className="rounded-2xl border border-border bg-muted/50 p-4 text-xs leading-relaxed">
+          <b>Zajem dogodkov deluje.</b> Ta dan: {fmt(diag["events_total"])} dogodkov,
+          od tega internih (admin/test) {fmt(diag["events_internal"])}. Metrike spodaj
+          štejejo samo produkcijski, ne-interni promet — obiski iz admin brskalnika in
+          iz predogleda (staging) so izključeni po zasnovi.
+          {Array.isArray(diag["raw"]) && (diag["raw"] as Row[]).length > 0 && (
+            <span className="mt-1 block">
+              {(diag["raw"] as Row[])
+                .map(
+                  (r) =>
+                    `${String(r["environment"])}${r["is_internal"] ? " (interno)" : ""}: ${fmt(r["events"])}`,
+                )
+                .join(" · ")}
+            </span>
+          )}
         </div>
       )}
       {q.isLoading && <div className="text-sm text-muted-foreground">Nalagam analitiko…</div>}
