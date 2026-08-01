@@ -222,14 +222,16 @@ export function OdmevGame({
   }
 
 
-  async function submitGuess() {
-    if (!selected || done) return;
+  async function submitGuess(pick?: ITunesTrack) {
+    const guess = pick ?? selected;
+    if (!guess || done) return;
     markStreakAction("odmev");
     const correct = matches(
-      { title: selected.trackName, artist: selected.artistName },
+      { title: guess.trackName, artist: guess.artistName },
       { title: song.title, artist: song.artist },
     );
-    const newGuesses = [...guesses, { song: selected, correct }];
+    const newGuesses = [...guesses, { song: guess, correct }];
+
     setGuesses(newGuesses);
     setSelected(null);
     setQuery("");
