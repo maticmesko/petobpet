@@ -54,6 +54,8 @@ function HomePage() {
   const [ms, setMs] = useState<number | null>(null);
   const [labelIdx, setLabelIdx] = useState(0);
   const date = getPuzzleDate();
+  useScrollDepthTracking();
+
 
   useEffect(() => {
     const rec = getOrCreatePlayer();
