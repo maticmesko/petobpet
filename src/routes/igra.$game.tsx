@@ -333,21 +333,24 @@ function GamePage() {
   return (
     <DailyNoteGate date={date}>
       <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
-        <GameFlowProvider
-          value={{
-            date,
-            plays: dayPlays,
-            replay: () => {
-              setReplaying(true);
-              setReplayKey((k) => k + 1);
-            },
-          }}
-        >
-          {solvedBanner}
-          {started && <div key={replayKey}>{inner}</div>}
-          <GameExplainer game={game} onStart={() => setStarted(true)} />
-        </GameFlowProvider>
+        <GameTrackingValueProvider tracker={tracker}>
+          <GameFlowProvider
+            value={{
+              date,
+              plays: dayPlays,
+              replay: () => {
+                setReplaying(true);
+                setReplayKey((k) => k + 1);
+              },
+            }}
+          >
+            {solvedBanner}
+            {started && <div key={replayKey}>{inner}</div>}
+            <GameExplainer game={game} onStart={() => setStarted(true)} />
+          </GameFlowProvider>
+        </GameTrackingValueProvider>
       </PuzzleNumberProvider>
     </DailyNoteGate>
   );
+
 }
