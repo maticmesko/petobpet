@@ -2,6 +2,9 @@ import { Link } from "@tanstack/react-router";
 import type { GameMeta } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { pluralizePoints } from "@/lib/scoring";
+import { useCardImpression } from "@/lib/analytics/hooks";
+import { track } from "@/lib/analytics/client";
+import { countsTowardDailyGoal } from "@/lib/analytics/catalog";
 
 type State =
   | { kind: "todo" }
@@ -12,6 +15,7 @@ type State =
 export function GameCard({
   game,
   state,
+  index,
 }: {
   game: GameMeta;
   state: State;
@@ -19,6 +23,9 @@ export function GameCard({
   index?: number;
   hideMeta?: boolean;
 }) {
+  const position = (index ?? 0) + 1;
+  const isDaily = countsTowardDailyGoal(game.key);
+  const impressionRef = useCardImpression(game.key, { position, isDaily });
   const subline =
     state.kind === "done"
       ? `✓ ${pluralizePoints(state.score)}`
@@ -30,10 +37,19 @@ export function GameCard({
 
   return (
     <Link
+      ref={impressionRef as React.Ref<HTMLAnchorElement>}
+      onClick={() =>
+        track(
+          "game_selected",
+          { position, card_state: state.kind, card_is_daily: isDaily },
+          { gameKey: game.key },
+        )
+      }
       to="/igra/$game"
       params={{ game: game.key }}
       className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 py-3 md:py-4 active:opacity-70 transition-opacity"
     >
+
       <span
         aria-hidden
         className="self-center h-12 md:h-14 rounded-sm"
