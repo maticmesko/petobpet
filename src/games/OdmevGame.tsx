@@ -399,23 +399,10 @@ export function OdmevGame({
                 ))}
               </ul>
             )}
-            <GameActionBar hint={nextSec ? `Ne veš? Uporabi »Poslušaj daljši odlomek« (${formatSec(nextSec)}).` : "Zadnji poskus."}>
-              <div className="grid grid-cols-1 gap-2">
-                <button
-                  onClick={submitGuess}
-                  disabled={!selected}
-                  className="h-14 md:h-16 rounded-2xl text-[16px] md:text-lg font-bold text-white disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
-                  style={{ backgroundColor: selected ? color : undefined }}
-                >
-                  Ugani
-                </button>
-                <button
-                  onClick={longerSnippet}
-                  className="h-12 md:h-14 rounded-2xl border-[1.5px] border-foreground bg-card px-4 text-[13px] md:text-sm font-bold whitespace-nowrap"
-                >
-                  {nextSec ? `Poslušaj daljši odlomek · ${formatSec(nextSec)}` : "Zaključi"}
-                </button>
-              </div>
+            <p className="pt-1 text-center text-[12px] text-muted-foreground">
+              Tapni pesem na seznamu in ugibanje se takoj potrdi.
+            </p>
+
 
             </GameActionBar>
           </div>
