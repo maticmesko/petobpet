@@ -282,6 +282,7 @@ export function OdmevGame({
         startedAt={clock.startedAt}
         penaltyMs={0}
         hintsUsed={0}
+        mistakes={guesses.filter((g) => !g.correct).length}
         onGiveUp={reveal}
         puzzleTitle={song.category}
       >

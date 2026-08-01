@@ -22,6 +22,8 @@ import { BrandBars } from "@/components/BrandBars";
 import { supabase } from "@/integrations/supabase/client";
 import { FiveOfFiveCelebration, type BarOrigin } from "@/components/FiveOfFiveCelebration";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
+import { useScrollDepthTracking } from "@/lib/analytics/hooks";
+import { track } from "@/lib/analytics/client";
 import type { GameKey } from "@/lib/game-config";
 
 export const Route = createFileRoute("/")({
@@ -52,6 +54,8 @@ function HomePage() {
   const [ms, setMs] = useState<number | null>(null);
   const [labelIdx, setLabelIdx] = useState(0);
   const date = getPuzzleDate();
+  useScrollDepthTracking();
+
 
   useEffect(() => {
     const rec = getOrCreatePlayer();
@@ -247,8 +251,15 @@ function HomePage() {
         hintsUsed: 0,
       };
     }
-    await doShare(buildShareText(date, dayPlays));
+    track("result_share_clicked", { source: "homepage", solved_count: solvedDaily });
+    try {
+      await doShare(buildShareText(date, dayPlays));
+      track("result_share_success", { source: "homepage" });
+    } catch {
+      track("result_share_failed", { source: "homepage" });
+    }
   }
+
 
   return (
     <main className="min-h-screen bg-background pb-24">
@@ -303,10 +314,11 @@ function HomePage() {
         </div>
 
         <section className="divide-y divide-border">
-          {dailyGames().map((game) => (
-            <GameCard key={game.key} game={game} state={cardState(game.key)} />
+          {dailyGames().map((game, i) => (
+            <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} />
           ))}
         </section>
+
 
         {/* Countdown — centriran uredniški pas */}
         <section className="mt-6 md:mt-8 border-t border-b border-border py-5 text-center">
@@ -338,10 +350,17 @@ function HomePage() {
           <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
         </div>
         <section className="divide-y divide-border">
-          {bonusGames().map((game) => (
-            <GameCard key={game.key} game={game} state={cardState(game.key)} hideMeta />
+          {bonusGames().map((game, i) => (
+            <GameCard
+              key={game.key}
+              game={game}
+              state={cardState(game.key)}
+              index={DAILY_GAME_KEYS.length + i}
+              hideMeta
+            />
           ))}
         </section>
+
 
 
       </div>

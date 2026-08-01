@@ -7,6 +7,8 @@ import { GameIcon } from "@/components/icons/GameIcon";
 import { BrandBars } from "@/components/BrandBars";
 import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
 import { formatPuzzleNumber } from "@/lib/puzzle-number";
+import { useGameTracker } from "@/lib/analytics/game-context";
+import { track } from "@/lib/analytics/client";
 
 const HINT_COOLDOWN_MS = 10_000;
 
@@ -15,6 +17,7 @@ export function GameShell({
   startedAt,
   penaltyMs,
   hintsUsed,
+  mistakes,
   onHint,
   onGiveUp,
   hideTimer,
@@ -25,6 +28,8 @@ export function GameShell({
   startedAt: number;
   penaltyMs: number;
   hintsUsed: number;
+  /** Trenutno število napak — samo za analitiko, ne prikaže se. */
+  mistakes?: number;
   onHint?: () => void;
   onGiveUp?: () => void;
   hideTimer?: boolean;
@@ -36,6 +41,23 @@ export function GameShell({
   const [now, setNow] = useState(() => Date.now());
   const [hintPulse, setHintPulse] = useState(false);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
+  const tracker = useGameTracker();
+
+  // Sledenje namigom: sproži se ob dejanskem povečanju števca.
+  const lastHints = useRef(hintsUsed);
+  useEffect(() => {
+    if (hintsUsed > lastHints.current) tracker?.trackHint(hintsUsed);
+    lastHints.current = hintsUsed;
+  }, [hintsUsed, tracker]);
+
+  // Sledenje napakam: prav tako ob povečanju, brez vidne spremembe.
+  const lastMistakes = useRef(mistakes ?? 0);
+  useEffect(() => {
+    const m = mistakes ?? 0;
+    if (m > lastMistakes.current) tracker?.trackMistake({ mistake_index: m });
+    lastMistakes.current = m;
+  }, [mistakes, tracker]);
+
   useEffect(() => {
     if (cooldownUntil <= now) return;
     tick.current = setInterval(() => setNow(Date.now()), 250);
@@ -51,6 +73,7 @@ export function GameShell({
     setHintPulse(true);
     setTimeout(() => setHintPulse(false), 700);
   }
+
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-4">
@@ -72,11 +95,12 @@ export function GameShell({
               {cooling ? `Namig ${remaining}s` : "Namig"}
             </button>
             <button
-              onClick={() =>
+              onClick={() => {
+                track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
                 window.dispatchEvent(
                   new CustomEvent("top5:explainer-reopen", { detail: { game: game.key } }),
-                )
-              }
+                );
+              }}
               aria-label="Kako igrati"
               title="Kako igrati"
               className="eyebrow text-muted-foreground hover:text-foreground"
@@ -105,7 +129,14 @@ export function GameShell({
           )}
         </header>
 
-        <div className="mt-6 space-y-6 pb-6">{children}</div>
+        {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
+        <div
+          className="mt-6 space-y-6 pb-6"
+          onPointerDownCapture={() => tracker?.trackAction("interaction")}
+        >
+          {children}
+        </div>
+
         {hintsUsed > 0 && (
           <div className="mt-2 mb-4 text-center eyebrow text-muted-foreground">
             {hintsUsed} {hintsUsed === 1 ? "namig" : "namigov"} porabljenih

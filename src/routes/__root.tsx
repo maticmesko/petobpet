@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SplashScreen } from "@/components/SplashScreen";
 import { StreakToaster } from "@/components/StreakToaster";
+import { usePageviewTracking } from "@/lib/analytics/hooks";
 
 function NotFoundComponent() {
   return (
@@ -131,9 +132,11 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  usePageviewTracking();
   useEffect(() => {
     let cancelled = false;
     let sub: { data: { subscription: { unsubscribe: () => void } } } | null = null;
+
     // Dynamic import so the browser-only supabase client stays out of SSR-time module graph work.
     import("@/integrations/supabase/client").then(({ supabase }) => {
       if (cancelled) return;

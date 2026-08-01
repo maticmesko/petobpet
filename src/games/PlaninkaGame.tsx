@@ -208,6 +208,7 @@ export function PlaninkaGame({
         startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
+        mistakes={mistakes}
         onHint={useHint}
         onGiveUp={reveal}
         puzzleTitle={peakName}

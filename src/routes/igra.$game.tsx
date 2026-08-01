@@ -27,6 +27,8 @@ import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
 import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
 import { supabase } from "@/integrations/supabase/client";
 import { unlockCelebrationAudio } from "@/lib/celebrationAudio";
+import { useGameTracking } from "@/lib/analytics/hooks";
+import { GameTrackingValueProvider } from "@/lib/analytics/game-context";
 
 export const Route = createFileRoute("/igra/$game")({
   head: ({ params }) => {
@@ -71,6 +73,39 @@ function GamePage() {
   const [replaying, setReplaying] = useState(false);
   const [replayKey, setReplayKey] = useState(0);
   const alreadyDoneRef = useRef(false);
+
+  /* --- analitika: identifikatorji trenutne uganke --- */
+  const bundleData = bundle.data as
+    | (Record<string, unknown> & { numbers?: Record<string, number> })
+    | undefined;
+  const puzzleNumber = bundleData?.numbers?.[gameKey] ?? null;
+  const puzzleId = (() => {
+    const pick = (v: unknown) =>
+      v && typeof v === "object" && "id" in (v as Record<string, unknown>)
+        ? String((v as { id: unknown }).id)
+        : null;
+    switch (gameKey) {
+      case "vijuga":
+        return pick(bundleData?.["wend"]);
+      case "planinka":
+        return pick(bundleData?.["zip"]);
+      case "flux":
+        return pick(bundleData?.["flux"]);
+      case "odmev":
+        return `odmev:${date}`;
+      default:
+        return `${gameKey}:${date}`;
+    }
+  })();
+
+  const tracker = useGameTracking({
+    gameKey,
+    editionDate: date,
+    puzzleId,
+    puzzleNumber,
+    isReplay: replaying,
+  });
+
   async function handleSubmit(input: {
     solved: boolean;
     mistakes: number;
@@ -82,7 +117,16 @@ function GamePage() {
     if (input.solved) unlockCelebrationAudio();
     const durationMs = input.durationMs;
     const penaltyMs = input.hintsUsed * 30_000;
+    tracker.trackComplete({
+      solved: input.solved,
+      gave_up: input.gaveUp,
+      mistakes: input.mistakes,
+      hints_used: input.hintsUsed,
+      reported_duration_ms: durationMs,
+      penalty_ms: penaltyMs,
+    });
     if (replaying || alreadyDoneRef.current) {
+
       return {
         solved: input.solved,
         gaveUp: input.gaveUp,
@@ -158,6 +202,18 @@ function GamePage() {
   }
 
   const [started, setStarted] = useState(false);
+
+  // Ogled uganke zabeležimo takoj, začetek pa ob zagonu igre.
+  const viewedRef = useRef(false);
+  useEffect(() => {
+    if (!bundle.data || viewedRef.current) return;
+    viewedRef.current = true;
+    tracker.trackView();
+  }, [bundle.data, tracker]);
+  useEffect(() => {
+    if (started) tracker.trackStart({ replay: replaying });
+  }, [started, replaying, tracker]);
+
 
   if (!bundle.data || !bundle.data.ready) {
     return (
@@ -277,21 +333,24 @@ function GamePage() {
   return (
     <DailyNoteGate date={date}>
       <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
-        <GameFlowProvider
-          value={{
-            date,
-            plays: dayPlays,
-            replay: () => {
-              setReplaying(true);
-              setReplayKey((k) => k + 1);
-            },
-          }}
-        >
-          {solvedBanner}
-          {started && <div key={replayKey}>{inner}</div>}
-          <GameExplainer game={game} onStart={() => setStarted(true)} />
-        </GameFlowProvider>
+        <GameTrackingValueProvider tracker={tracker}>
+          <GameFlowProvider
+            value={{
+              date,
+              plays: dayPlays,
+              replay: () => {
+                setReplaying(true);
+                setReplayKey((k) => k + 1);
+              },
+            }}
+          >
+            {solvedBanner}
+            {started && <div key={replayKey}>{inner}</div>}
+            <GameExplainer game={game} onStart={() => setStarted(true)} />
+          </GameFlowProvider>
+        </GameTrackingValueProvider>
       </PuzzleNumberProvider>
     </DailyNoteGate>
   );
+
 }
