@@ -29,13 +29,13 @@ import type { GameKey } from "@/lib/game-config";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Top5 ob 5 - dnevne miselne uganke v slovenščini" },
+      { title: "Top5ob5" },
       {
         name: "description",
         content:
           "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
       },
-      { property: "og:title", content: "Top5 ob 5 - dnevne miselne uganke v slovenščini" },
+      { property: "og:title", content: "Top5ob5" },
       {
         property: "og:description",
         content:

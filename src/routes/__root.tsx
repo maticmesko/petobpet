@@ -77,14 +77,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" },
       { name: "theme-color", content: "#F9FAFB" },
-      { title: "Top5 ob 5 - dnevne miselne uganke v slovenščini" },
+      { title: "Top5ob5" },
       {
         name: "description",
         content:
           "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
       },
       { name: "author", content: "Top5 ob 5" },
-      { property: "og:title", content: "Top5 ob 5 - dnevne miselne uganke v slovenščini" },
+      { property: "og:title", content: "Top5ob5" },
       {
         property: "og:description",
         content:
@@ -92,7 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Top5 ob 5 - dnevne miselne uganke v slovenščini" },
+      { name: "twitter:title", content: "Top5ob5" },
       { name: "twitter:description", content: "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/v5SHAhm45QXcoAcXN3s1DDrPTzG2/social-images/social-1785617666667-social-image.webp" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/v5SHAhm45QXcoAcXN3s1DDrPTzG2/social-images/social-1785617666667-social-image.webp" },
@@ -106,6 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700;8..60,800;8..60,900&family=Libre+Franklin:wght@400;500;600;700;800&display=swap",
       },
+      { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
     ],
   }),
   shellComponent: RootShell,
