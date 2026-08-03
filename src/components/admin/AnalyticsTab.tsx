@@ -48,16 +48,18 @@ const EXPORTS: Array<{ kind: string; label: string }> = [
   { kind: "retencija", label: "Retencija" },
   { kind: "tehnicno", label: "Tehnično zdravje" },
   { kind: "kakovost", label: "Kakovost podatkov" },
+  { kind: "napake", label: "Dnevnik napak" },
 ];
 
 export function AnalyticsTab() {
   const today = getPuzzleDate();
   const [day, setDay] = useState(today);
   const [windowDays, setWindowDays] = useState(28);
+  const [includeInternal, setIncludeInternal] = useState(false);
 
   const q = useQuery({
-    queryKey: ["analytics-dash", day, windowDays],
-    queryFn: () => adminAnalyticsDashboard({ data: { date: day, windowDays } }),
+    queryKey: ["analytics-dash", day, windowDays, includeInternal],
+    queryFn: () => adminAnalyticsDashboard({ data: { date: day, windowDays, includeInternal } }),
     refetchInterval: 60_000,
   });
 
@@ -89,6 +91,7 @@ export function AnalyticsTab() {
   const routes = (d?.routes ?? []) as Row[];
   const retention = (d?.retention ?? []) as Row[];
   const defs = (d?.metricDefinitions ?? []) as Row[];
+  const errorLog = (d?.errorLog ?? []) as Row[];
   const diag = (d?.diagnostics ?? null) as Row | null;
 
   const games = useMemo(() => {
@@ -138,6 +141,15 @@ export function AnalyticsTab() {
             ))}
           </select>
         </label>
+        <label className="flex items-center gap-2 text-xs font-bold">
+          <input
+            type="checkbox"
+            checked={includeInternal}
+            onChange={(e) => setIncludeInternal(e.target.checked)}
+            className="h-4 w-4"
+          />
+          Vključi interni promet (admin/test)
+        </label>
         <div className="ml-auto text-xs text-muted-foreground">
           {q.isFetching ? "Osvežujem…" : `Zdaj aktivnih: ${fmt(realtime?.["active_5m"])}`}
         </div>
@@ -147,8 +159,9 @@ export function AnalyticsTab() {
         <div className="rounded-2xl border border-border bg-muted/50 p-4 text-xs leading-relaxed">
           <b>Zajem dogodkov deluje.</b> Ta dan: {fmt(diag["events_total"])} dogodkov,
           od tega internih (admin/test) {fmt(diag["events_internal"])}. Metrike spodaj
-          štejejo samo produkcijski, ne-interni promet — obiski iz admin brskalnika in
-          iz predogleda (staging) so izključeni po zasnovi.
+          {includeInternal
+            ? " Metrike spodaj štejejo tudi interni (admin/test) promet."
+            : " Metrike spodaj štejejo samo produkcijski, ne-interni promet — obiski iz admin brskalnika in iz predogleda (staging) so izključeni. Če je uganko danes reševal admin, vklopi kljukico zgoraj."}
           {Array.isArray(diag["raw"]) && (diag["raw"] as Row[]).length > 0 && (
             <span className="mt-1 block">
               {(diag["raw"] as Row[])
@@ -172,8 +185,11 @@ export function AnalyticsTab() {
           <Kpi label="Ogledi strani" value={fmt(overview?.["pageviews"])} />
           <Kpi label="Novi obiskovalci" value={fmt(overview?.["new_visitors"])} />
           <Kpi label="Aktivni reševalci" value={fmt(overview?.["active_solvers"])} />
-          <Kpi label="Zaključene igre" value={fmt(overview?.["game_completions"])} />
-          <Kpi label="Mediana aktivnega časa" value={dur(overview?.["median_total_active_ms"])} />
+          <Kpi label="Začete igre" value={fmt(overview?.["all_game_starts"])} />
+          <Kpi label="Zaključene igre" value={fmt(overview?.["all_game_completions"])} />
+          <Kpi label="Nedokončane (v teku)" value={fmt(overview?.["in_progress"])} />
+          <Kpi label="Mediana časa / igralca" value={dur(overview?.["median_total_active_ms"])} />
+          <Kpi label="Mediana seje" value={dur(overview?.["median_session_active_ms"])} />
           <Kpi label="5/5 zaključkov" value={fmt(overview?.["five_of_five_count"])} />
         </div>
         <Table
@@ -183,8 +199,10 @@ export function AnalyticsTab() {
             ["unique_visitors", "Obisk.", (v) => fmt(v)],
             ["sessions", "Seje", (v) => fmt(v)],
             ["engaged_sessions", "Angaž.", (v) => fmt(v)],
+            ["pageviews", "Ogledi", (v) => fmt(v)],
             ["meaningful_starts", "Začetki", (v) => fmt(v)],
-            ["first_completions", "Zaključki", (v) => fmt(v)],
+            ["completions", "Zaključki", (v) => fmt(v)],
+            ["solvers_with_completion", "Reševalci z zaklj.", (v) => fmt(v)],
             ["five_of_five", "5/5", (v) => fmt(v)],
             ["median_active_ms", "Med. čas", (v) => dur(v)],
           ]}
@@ -300,6 +318,53 @@ export function AnalyticsTab() {
           <Kpi label="Interne vrstice" value={fmt(quality?.["internal_traffic_rows"])} />
           <Kpi label="Stare vrstice 'flux'" value={fmt(quality?.["legacy_flux_rows"])} />
         </div>
+      </Section>
+
+      <Section title={`Dnevnik napak in težav (${errorLog.length})`}>
+        <p className="mb-2 text-xs text-muted-foreground">
+          Vse tehnične napake uporabnikov, zastali in opuščeni poskusi, nemogoči časi in zaključki brez
+          izmerjenega časa v izbranem oknu. Prikazan je tudi interni promet, da nič ne uide.
+        </p>
+        {errorLog.length === 0 ? (
+          <Empty />
+        ) : (
+          <div className="mt-1 max-h-[28rem] overflow-auto rounded-xl border border-border">
+            <table className="w-full text-[11px]">
+              <thead className="sticky top-0 bg-muted">
+                <tr className="text-left text-muted-foreground">
+                  {["Čas", "Vrsta", "Opis", "Igra", "Stran", "Igralec", "Naprava", "Podrobnosti"].map((h) => (
+                    <th key={h} className="whitespace-nowrap px-2 py-1 font-bold">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {errorLog.map((r, i) => (
+                  <tr key={i} className="border-t border-border align-top">
+                    <td className="whitespace-nowrap px-2 py-1 tabular-nums">
+                      {r["occurred_at"]
+                        ? new Date(String(r["occurred_at"])).toLocaleString("sl-SI", { timeZone: "Europe/Ljubljana" })
+                        : "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-2 py-1 font-bold">
+                      {String(r["kind"] ?? "—")}
+                      {r["is_internal"] ? " · interno" : ""}
+                    </td>
+                    <td className="px-2 py-1">{String(r["label"] ?? "—")}</td>
+                    <td className="whitespace-nowrap px-2 py-1">{String(r["game_key"] ?? "—")}</td>
+                    <td className="whitespace-nowrap px-2 py-1">{String(r["page_path"] ?? "—")}</td>
+                    <td className="whitespace-nowrap px-2 py-1">{String(r["identity_key"] ?? "—").slice(0, 18)}</td>
+                    <td className="whitespace-nowrap px-2 py-1">
+                      {[r["device_category"], r["browser_family"]].filter(Boolean).join(" / ") || "—"}
+                    </td>
+                    <td className="max-w-[22rem] px-2 py-1 font-mono text-[10px] text-muted-foreground">
+                      {r["detail"] ? JSON.stringify(r["detail"]).slice(0, 260) : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Section>
 
       {/* Izvoz */}
