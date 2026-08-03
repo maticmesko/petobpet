@@ -182,6 +182,7 @@ const EXPORT_KINDS = [
   "retencija",
   "tehnicno",
   "kakovost",
+  "napake",
 ] as const;
 
 /** Izvoz v CSV. Nemerjene vrednosti ostanejo prazne, nikoli 0. */
@@ -245,6 +246,9 @@ export const adminAnalyticsExport = createServerFn({ method: "POST" })
         unknown
       > | null;
       rows = row ? [row] : [];
+    } else if (kind === "napake") {
+      rows = ((await rpc("analytics_error_log", { p_from: from, p_to: to, p_include_internal: true, p_limit: 2000 })) ??
+        []) as Array<Record<string, unknown>>;
     } else if (kind === "kakovost") {
       const row = (await rpc("analytics_data_quality")) as Record<string, unknown> | null;
       rows = row ? [row] : [];
