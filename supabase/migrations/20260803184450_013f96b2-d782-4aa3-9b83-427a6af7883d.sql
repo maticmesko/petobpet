@@ -1,0 +1,21 @@
+REVOKE ALL ON FUNCTION public.analytics_game_window(text, date, date, boolean) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.analytics_daily_overview(date, boolean) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.analytics_homepage_daily(date, date, boolean) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.analytics_daily_five(date, boolean) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.analytics_card_performance(date, date, boolean) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.analytics_funnel(date, date, boolean) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.analytics_technical_health(date, date, boolean) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.analytics_routes(date, date, boolean) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.analytics_traffic_sources(date, date, boolean) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.analytics_error_log(date, date, boolean, integer) FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.analytics_game_window(text, date, date, boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.analytics_daily_overview(date, boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.analytics_homepage_daily(date, date, boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.analytics_daily_five(date, boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.analytics_card_performance(date, date, boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.analytics_funnel(date, date, boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.analytics_technical_health(date, date, boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.analytics_routes(date, date, boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.analytics_traffic_sources(date, date, boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.analytics_error_log(date, date, boolean, integer) TO service_role;
