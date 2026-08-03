@@ -36,8 +36,14 @@ function shiftDay(date: string, days: number): string {
 
 /** Vse plošče v enem klicu: obiskanost, analitika in statistika skupaj. */
 export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
-  .inputValidator((data: { date: string; windowDays?: number }) =>
-    z.object({ date: dateSchema, windowDays: z.number().int().min(1).max(180).optional() }).parse(data),
+  .inputValidator((data: { date: string; windowDays?: number; includeInternal?: boolean }) =>
+    z
+      .object({
+        date: dateSchema,
+        windowDays: z.number().int().min(1).max(180).optional(),
+        includeInternal: z.boolean().optional(),
+      })
+      .parse(data),
   )
   .handler(async ({ data }) => {
     const sb = await guardedAdmin();
@@ -45,6 +51,7 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
     const day = data.date;
     const windowDays = data.windowDays ?? 28;
     const from = shiftDay(day, -(windowDays - 1));
+    const inc = data.includeInternal === true;
 
     const [
       overview,
@@ -58,19 +65,22 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
       technicalHealth,
       dataQuality,
       realtime,
+      errorLog,
     ] = await Promise.all([
-      rpc("analytics_daily_overview", { p_day: day }),
-      rpc("analytics_daily_five", { p_day: day }),
-      rpc("analytics_homepage_daily", { p_from: from, p_to: day }),
-      rpc("analytics_card_performance", { p_from: from, p_to: day }),
-      rpc("analytics_funnel", { p_from: day, p_to: day }),
-      rpc("analytics_traffic_sources", { p_from: from, p_to: day }),
-      rpc("analytics_routes", { p_from: from, p_to: day }),
+      rpc("analytics_daily_overview", { p_day: day, p_include_internal: inc }),
+      rpc("analytics_daily_five", { p_day: day, p_include_internal: inc }),
+      rpc("analytics_homepage_daily", { p_from: from, p_to: day, p_include_internal: inc }),
+      rpc("analytics_card_performance", { p_from: from, p_to: day, p_include_internal: inc }),
+      rpc("analytics_funnel", { p_from: day, p_to: day, p_include_internal: inc }),
+      rpc("analytics_traffic_sources", { p_from: from, p_to: day, p_include_internal: inc }),
+      rpc("analytics_routes", { p_from: from, p_to: day, p_include_internal: inc }),
       rpc("analytics_retention", { p_from: shiftDay(day, -60), p_to: day }),
-      rpc("analytics_technical_health", { p_from: from, p_to: day }),
+      rpc("analytics_technical_health", { p_from: from, p_to: day, p_include_internal: inc }),
       rpc("analytics_data_quality"),
       rpc("analytics_realtime"),
+      rpc("analytics_error_log", { p_from: from, p_to: day, p_include_internal: true, p_limit: 300 }),
     ]);
+
 
     const { data: metricDefs } = await sb
       .from("metric_definitions" as never)
@@ -118,7 +128,10 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
       day,
       from,
       windowDays,
+      includeInternal: inc,
+      errorLog: (errorLog ?? []) as Json[],
       overview,
+
       dailyFive,
       homepageDaily: homepageDaily ?? [],
       cardPerformance: cardPerformance ?? [],
@@ -169,6 +182,7 @@ const EXPORT_KINDS = [
   "retencija",
   "tehnicno",
   "kakovost",
+  "napake",
 ] as const;
 
 /** Izvoz v CSV. Nemerjene vrednosti ostanejo prazne, nikoli 0. */
@@ -232,6 +246,9 @@ export const adminAnalyticsExport = createServerFn({ method: "POST" })
         unknown
       > | null;
       rows = row ? [row] : [];
+    } else if (kind === "napake") {
+      rows = ((await rpc("analytics_error_log", { p_from: from, p_to: to, p_include_internal: true, p_limit: 2000 })) ??
+        []) as Array<Record<string, unknown>>;
     } else if (kind === "kakovost") {
       const row = (await rpc("analytics_data_quality")) as Record<string, unknown> | null;
       rows = row ? [row] : [];

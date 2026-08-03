@@ -39,7 +39,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "analitika" | "urnik" | "eventi" | "arhiv";
+type Tab = "pregled" | "analitika" | "urnik" | "eventi" | "misli" | "arhiv";
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
@@ -62,10 +62,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
         </div>
         <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","analitika","urnik","eventi","arhiv"] as Tab[]).map((t) => (
+          {(["pregled","analitika","urnik","eventi","misli","arhiv"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 rounded-full px-3 py-2 capitalize ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {t === "pregled" ? "Pregled" : t === "analitika" ? "Analitika" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : "Arhiv"}
+              {t === "pregled" ? "Pregled" : t === "analitika" ? "Analitika" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : t === "misli" ? "Misli" : "Arhiv"}
             </button>
           ))}
         </nav>
@@ -74,6 +74,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {tab === "analitika" && <AnalyticsTab />}
           {tab === "urnik" && <TabUrnik />}
           {tab === "eventi" && <TabEventi />}
+          {tab === "misli" && <TabEditorialNotes />}
           {tab === "arhiv" && <TabArhiv />}
         </div>
       </div>
@@ -472,7 +473,6 @@ function TabEventi() {
         ))}
       </div>
       <EventTable table={table} />
-      <TabEditorialNotes />
     </div>
   );
 }
