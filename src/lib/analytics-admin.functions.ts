@@ -128,7 +128,10 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
       day,
       from,
       windowDays,
+      includeInternal: inc,
+      errorLog: (errorLog ?? []) as Json[],
       overview,
+
       dailyFive,
       homepageDaily: homepageDaily ?? [],
       cardPerformance: cardPerformance ?? [],
