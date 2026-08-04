@@ -114,7 +114,13 @@ export function GameShell({
         <header className="mt-5 border-t border-b border-foreground py-4">
           <div className="flex items-center gap-2 eyebrow" style={{ color }}>
             <GameIcon game={game.key} size={20} className="text-foreground" />
-            <span>{game.name}</span>
+            {puzzleTitle ? (
+              <span>{game.name}</span>
+            ) : (
+              <h1 className="m-0 p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
+                {game.name}
+              </h1>
+            )}
             <PuzzleNumberBadge />
           </div>
           {puzzleTitle && (
