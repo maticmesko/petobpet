@@ -6,10 +6,16 @@ export const Route = createFileRoute("/o-nas")({
       { title: "O Top5 ob 5 — dnevne miselne uganke" },
       { name: "description", content: "Kdo smo in zakaj Top5 ob 5. Uredniška zgodba za dnevne slovenske uganke." },
       { property: "og:title", content: "O Top5 ob 5" },
-      { property: "og:description", content: "Kdo smo in zakaj Top5 ob 5." },
+      {
+        property: "og:description",
+        content:
+          "Uredniška zgodba za Top5 ob 5 — pet dnevnih slovenskih ugank, enakih za vse igralce, vsak dan ob 5.00.",
+      },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://petobpet.lovable.app/o-nas" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://petobpet.lovable.app/o-nas" }],
   }),
   component: Page,
 });
