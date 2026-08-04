@@ -29,21 +29,23 @@ import type { GameKey } from "@/lib/game-config";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Top5ob5" },
+      { title: "Top5 ob 5 — pet dnevnih miselnih ugank" },
       {
         name: "description",
         content:
           "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
       },
-      { property: "og:title", content: "Top5ob5" },
+      { property: "og:title", content: "Top5 ob 5 — pet dnevnih miselnih ugank" },
       {
         property: "og:description",
         content:
           "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:url", content: "https://petobpet.lovable.app/" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://petobpet.lovable.app/" }],
   }),
   component: HomePage,
 });
