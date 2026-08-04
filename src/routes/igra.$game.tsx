@@ -36,12 +36,24 @@ export const Route = createFileRoute("/igra/$game")({
     return {
       meta: [
         { title: g ? `${g.name} — Top5 ob 5` : "Uganka — Top5 ob 5" },
-        { name: "description", content: g?.tagline ?? "Dnevna miselna uganka." },
-        { property: "og:title", content: g?.name ?? "Uganka" },
-        { property: "og:description", content: g?.tagline ?? "" },
+        {
+          name: "description",
+          content: g
+            ? `${g.name}: ${g.tagline} Nova uganka vsak dan ob 5.00 zjutraj na Top5 ob 5.`
+            : "Dnevna miselna uganka na Top5 ob 5 — nova vsak dan ob 5.00 zjutraj.",
+        },
+        { property: "og:title", content: g ? `${g.name} — Top5 ob 5` : "Uganka — Top5 ob 5" },
+        {
+          property: "og:description",
+          content: g
+            ? `${g.name}: ${g.tagline} Nova uganka vsak dan ob 5.00 zjutraj.`
+            : "Dnevna miselna uganka na Top5 ob 5.",
+        },
         { property: "og:type", content: "website" },
+        { property: "og:url", content: `https://petobpet.lovable.app/igra/${params.game}` },
         { name: "twitter:card", content: "summary" },
       ],
+      links: [{ rel: "canonical", href: `https://petobpet.lovable.app/igra/${params.game}` }],
     };
   },
   component: GamePage,
