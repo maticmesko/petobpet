@@ -6,12 +6,22 @@ export const Route = createFileRoute("/kako-igrati")({
   head: () => ({
     meta: [
       { title: "Kako igrati — Top5 ob 5" },
-      { name: "description", content: "Kratka navodila za vse igre na Top5 ob 5." },
+      {
+        name: "description",
+        content:
+          "Kratka navodila za vse igre Top5 ob 5: Povezave, Časovnica, Vijuga, Preklop, Planinka in Odmev — pravila, namigi in točkovanje.",
+      },
       { property: "og:title", content: "Kako igrati — Top5 ob 5" },
-      { property: "og:description", content: "Kratka navodila za vse igre." },
+      {
+        property: "og:description",
+        content:
+          "Pravila, namigi in točkovanje za vseh šest iger Top5 ob 5 — v nekaj stavkih na igro.",
+      },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://petobpet.lovable.app/kako-igrati" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://petobpet.lovable.app/kako-igrati" }],
   }),
   component: Page,
 });
