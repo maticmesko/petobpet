@@ -4,12 +4,22 @@ export const Route = createFileRoute("/zasebnost")({
   head: () => ({
     meta: [
       { title: "Zasebnost — Top5 ob 5" },
-      { name: "description", content: "Kako ravnamo s podatki igralcev na Top5 ob 5." },
+      {
+        name: "description",
+        content:
+          "Kako Top5 ob 5 ravna s podatki igralcev: anonimni identifikator brskalnika, shranjevanje rezultatov in kaj vidijo člani zasebnih Družb.",
+      },
       { property: "og:title", content: "Zasebnost — Top5 ob 5" },
-      { property: "og:description", content: "Kako ravnamo s podatki." },
+      {
+        property: "og:description",
+        content:
+          "Anonimni identifikator brskalnika, shranjeni rezultati in deljenje podatkov v zasebnih Družbah — na kratko in razumljivo.",
+      },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://petobpet.lovable.app/zasebnost" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://petobpet.lovable.app/zasebnost" }],
   }),
   component: Page,
 });

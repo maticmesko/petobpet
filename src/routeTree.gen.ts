@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZasebnostRouteImport } from './routes/zasebnost'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PrijavaRouteImport } from './routes/prijava'
 import { Route as PogojiRouteImport } from './routes/pogoji'
 import { Route as ONasRouteImport } from './routes/o-nas'
@@ -29,6 +30,11 @@ import { Route as AuthenticatedDruzbeIdRouteImport } from './routes/_authenticat
 const ZasebnostRoute = ZasebnostRouteImport.update({
   id: '/zasebnost',
   path: '/zasebnost',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrijavaRoute = PrijavaRouteImport.update({
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/o-nas': typeof ONasRoute
   '/pogoji': typeof PogojiRoute
   '/prijava': typeof PrijavaRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/zasebnost': typeof ZasebnostRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/o-nas': typeof ONasRoute
   '/pogoji': typeof PogojiRoute
   '/prijava': typeof PrijavaRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/zasebnost': typeof ZasebnostRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/o-nas': typeof ONasRoute
   '/pogoji': typeof PogojiRoute
   '/prijava': typeof PrijavaRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/zasebnost': typeof ZasebnostRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/o-nas'
     | '/pogoji'
     | '/prijava'
+    | '/sitemap.xml'
     | '/zasebnost'
     | '/druzba/$code'
     | '/igra/$game'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/o-nas'
     | '/pogoji'
     | '/prijava'
+    | '/sitemap.xml'
     | '/zasebnost'
     | '/druzba/$code'
     | '/igra/$game'
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/o-nas'
     | '/pogoji'
     | '/prijava'
+    | '/sitemap.xml'
     | '/zasebnost'
     | '/druzba/$code'
     | '/igra/$game'
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   ONasRoute: typeof ONasRoute
   PogojiRoute: typeof PogojiRoute
   PrijavaRoute: typeof PrijavaRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ZasebnostRoute: typeof ZasebnostRoute
   DruzbaCodeRoute: typeof DruzbaCodeRoute
   IgraGameRoute: typeof IgraGameRoute
@@ -235,6 +248,13 @@ declare module '@tanstack/react-router' {
       path: '/zasebnost'
       fullPath: '/zasebnost'
       preLoaderRoute: typeof ZasebnostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/prijava': {
@@ -379,6 +399,7 @@ const rootRouteChildren: RootRouteChildren = {
   ONasRoute: ONasRoute,
   PogojiRoute: PogojiRoute,
   PrijavaRoute: PrijavaRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ZasebnostRoute: ZasebnostRoute,
   DruzbaCodeRoute: DruzbaCodeRoute,
   IgraGameRoute: IgraGameRoute,
@@ -387,3 +408,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

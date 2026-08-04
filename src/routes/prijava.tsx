@@ -11,6 +11,7 @@ export const Route = createFileRoute("/prijava")({
       { property: "og:title", content: "Prijava — Top5 ob 5" },
       { property: "og:description", content: "Prijava za igranje v družbi s prijatelji ali sodelavci." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://petobpet.lovable.app/prijava" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],

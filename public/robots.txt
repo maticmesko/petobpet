@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /prijava
+Disallow: /druzba/
+Disallow: /druzbe
+Disallow: /api/
+
+Sitemap: https://petobpet.lovable.app/sitemap.xml

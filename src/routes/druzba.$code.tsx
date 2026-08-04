@@ -12,6 +12,7 @@ export const Route = createFileRoute("/druzba/$code")({
       { property: "og:title", content: `Pridruži se družbi ${params.code}` },
       { property: "og:description", content: "Zasebno tekmovanje v dnevnih ugankah Top5 ob 5." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: `https://petobpet.lovable.app/druzba/${params.code}` },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],

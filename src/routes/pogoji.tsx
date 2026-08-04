@@ -4,15 +4,27 @@ export const Route = createFileRoute("/pogoji")({
   head: () => ({
     meta: [
       { title: "Pogoji uporabe — Top5 ob 5" },
-      { name: "description", content: "Pogoji uporabe storitve Top5 ob 5." },
+      {
+        name: "description",
+        content:
+          "Pogoji uporabe brezplačne dnevne storitve Top5 ob 5: avtorske pravice do ugank in besedil, dovoljeno deljenje rezultatov ter razpoložljivost izdaje ob 5.00.",
+      },
       { property: "og:title", content: "Pogoji uporabe — Top5 ob 5" },
-      { property: "og:description", content: "Pogoji uporabe." },
+      {
+        property: "og:description",
+        content:
+          "Kako smeš uporabljati Top5 ob 5: avtorske pravice, deljenje rezultatov in razpoložljivost dnevne izdaje ob 5.00.",
+      },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://petobpet.lovable.app/pogoji" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://petobpet.lovable.app/pogoji" }],
   }),
   component: Page,
 });
+
+
 
 function Page() {
   return (
