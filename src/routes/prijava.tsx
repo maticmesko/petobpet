@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
+import { registerSignIn, requestAuthCode } from "@/lib/account-email.functions";
 
 export const Route = createFileRoute("/prijava")({
   head: () => ({
@@ -45,7 +46,11 @@ function PrijavaPage() {
     });
     const sub = supabase.auth.onAuthStateChange((event, session) => {
       if (cancelled) return;
-      if (event === "SIGNED_IN" && session) navigate({ to: safeNext(next), replace: true });
+      if (event === "SIGNED_IN" && session) {
+        // Zabeleži napravo; ob neznani napravi pošlje varnostno opozorilo (Resend).
+        void registerSignIn().catch(() => {});
+        navigate({ to: safeNext(next), replace: true });
+      }
     });
     return () => { cancelled = true; sub.data.subscription.unsubscribe(); };
   }, [navigate, next]);
@@ -88,11 +93,8 @@ function PrijavaPage() {
     setBusy(true);
     setErr(null);
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.trim(),
-        options: { shouldCreateUser: true, emailRedirectTo: window.location.origin },
-      });
-      if (error) throw error;
+      // Kodo pošljemo sami prek Resenda (branded potrditev registracije / prijava).
+      await requestAuthCode({ data: { email: email.trim() } });
       setStep("code");
       startCooldown(60);
     } catch (e) {

@@ -24,6 +24,8 @@ import { Route as IgraGameRouteImport } from './routes/igra.$game'
 import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
 import { Route as AuthenticatedDruzbeIndexRouteImport } from './routes/_authenticated/druzbe.index'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
+import { Route as ApiPublicOpomnikiRouteImport } from './routes/api/public/opomniki'
+import { Route as ApiPublicOdjavaRouteImport } from './routes/api/public/odjava'
 import { Route as AdminPreviewGameRouteImport } from './routes/admin.preview.$game'
 import { Route as AuthenticatedDruzbeIdRouteImport } from './routes/_authenticated/druzbe.$id'
 
@@ -102,6 +104,16 @@ const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
   path: '/api/public/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOpomnikiRoute = ApiPublicOpomnikiRouteImport.update({
+  id: '/api/public/opomniki',
+  path: '/api/public/opomniki',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOdjavaRoute = ApiPublicOdjavaRouteImport.update({
+  id: '/api/public/odjava',
+  path: '/api/public/odjava',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminPreviewGameRoute = AdminPreviewGameRouteImport.update({
   id: '/preview/$game',
   path: '/preview/$game',
@@ -128,6 +140,8 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
+  '/api/public/odjava': typeof ApiPublicOdjavaRoute
+  '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
   '/api/public/track': typeof ApiPublicTrackRoute
   '/druzbe/': typeof AuthenticatedDruzbeIndexRoute
 }
@@ -145,6 +159,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
+  '/api/public/odjava': typeof ApiPublicOdjavaRoute
+  '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
   '/api/public/track': typeof ApiPublicTrackRoute
   '/druzbe': typeof AuthenticatedDruzbeIndexRoute
 }
@@ -165,6 +181,8 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/_authenticated/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
+  '/api/public/odjava': typeof ApiPublicOdjavaRoute
+  '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
   '/api/public/track': typeof ApiPublicTrackRoute
   '/_authenticated/druzbe/': typeof AuthenticatedDruzbeIndexRoute
 }
@@ -185,6 +203,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/druzbe/$id'
     | '/admin/preview/$game'
+    | '/api/public/odjava'
+    | '/api/public/opomniki'
     | '/api/public/track'
     | '/druzbe/'
   fileRoutesByTo: FileRoutesByTo
@@ -202,6 +222,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/druzbe/$id'
     | '/admin/preview/$game'
+    | '/api/public/odjava'
+    | '/api/public/opomniki'
     | '/api/public/track'
     | '/druzbe'
   id:
@@ -221,6 +243,8 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/_authenticated/druzbe/$id'
     | '/admin/preview/$game'
+    | '/api/public/odjava'
+    | '/api/public/opomniki'
     | '/api/public/track'
     | '/_authenticated/druzbe/'
   fileRoutesById: FileRoutesById
@@ -238,6 +262,8 @@ export interface RootRouteChildren {
   ZasebnostRoute: typeof ZasebnostRoute
   DruzbaCodeRoute: typeof DruzbaCodeRoute
   IgraGameRoute: typeof IgraGameRoute
+  ApiPublicOdjavaRoute: typeof ApiPublicOdjavaRoute
+  ApiPublicOpomnikiRoute: typeof ApiPublicOpomnikiRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
 }
 
@@ -348,6 +374,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/opomniki': {
+      id: '/api/public/opomniki'
+      path: '/api/public/opomniki'
+      fullPath: '/api/public/opomniki'
+      preLoaderRoute: typeof ApiPublicOpomnikiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/odjava': {
+      id: '/api/public/odjava'
+      path: '/api/public/odjava'
+      fullPath: '/api/public/odjava'
+      preLoaderRoute: typeof ApiPublicOdjavaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/preview/$game': {
       id: '/admin/preview/$game'
       path: '/preview/$game'
@@ -403,6 +443,8 @@ const rootRouteChildren: RootRouteChildren = {
   ZasebnostRoute: ZasebnostRoute,
   DruzbaCodeRoute: DruzbaCodeRoute,
   IgraGameRoute: IgraGameRoute,
+  ApiPublicOdjavaRoute: ApiPublicOdjavaRoute,
+  ApiPublicOpomnikiRoute: ApiPublicOpomnikiRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
 }
 export const routeTree = rootRouteImport
