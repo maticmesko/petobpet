@@ -1079,3 +1079,41 @@ function TabArhiv() {
     </section>
   );
 }
+
+/* ============================ TEST E-POŠTE ============================ */
+function TestEmailCard() {
+  const [to, setTo] = useState("info@5ob5.si");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const send = useMutation({
+    mutationFn: () => adminSendTestEmail({ data: { to: to.trim() } }),
+    onSuccess: (r) => { setErr(null); setMsg(`Poslano ✓ (id: ${r.id ?? "—"})`); },
+    onError: (e: Error) => { setMsg(null); setErr(e.message); },
+  });
+  return (
+    <section className="rounded-2xl bg-card border border-border p-4">
+      <h2 className="font-bold">Test e-pošte (Resend)</h2>
+      <p className="text-xs text-muted-foreground mt-1">
+        Pošiljatelj: Top5ob5 &lt;noreply@5ob5.si&gt; · Odgovori na: info@5ob5.si
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <input
+          type="email"
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+          placeholder="tvoj@email.si"
+          className="flex-1 min-w-[220px] rounded-xl border border-border bg-background px-3 py-2 text-sm"
+        />
+        <button
+          onClick={() => send.mutate()}
+          disabled={send.isPending || !to.trim()}
+          className="rounded-xl bg-foreground text-background px-4 py-2 text-sm font-bold disabled:opacity-50"
+        >
+          {send.isPending ? "Pošiljam…" : "Pošlji test"}
+        </button>
+      </div>
+      {msg && <div className="mt-2 text-xs font-bold text-green-700">{msg}</div>}
+      {err && <div className="mt-2 text-xs font-bold text-red-600">{err}</div>}
+    </section>
+  );
+}
