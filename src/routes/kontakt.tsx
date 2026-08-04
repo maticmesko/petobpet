@@ -4,12 +4,22 @@ export const Route = createFileRoute("/kontakt")({
   head: () => ({
     meta: [
       { title: "Kontakt — Top5 ob 5" },
-      { name: "description", content: "Piši uredništvu Top5 ob 5." },
+      {
+        name: "description",
+        content:
+          "Piši uredništvu Top5 ob 5: predlogi za nove uganke, prijave napak v igrah, vprašanja o Družbah in ideje za izboljšave dnevne izdaje.",
+      },
       { property: "og:title", content: "Kontakt — Top5 ob 5" },
-      { property: "og:description", content: "Piši uredništvu." },
+      {
+        property: "og:description",
+        content:
+          "Predlogi, napake in ideje za nove uganke — uredništvo Top5 ob 5 odgovarja na pozdrav@top5ob5.si.",
+      },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://petobpet.lovable.app/kontakt" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://petobpet.lovable.app/kontakt" }],
   }),
   component: Page,
 });
