@@ -6,6 +6,7 @@ import {
   adminSendCampaign,
   adminSendReminders,
   adminSendTestEmail,
+  adminReminderCronUrl,
 } from "@/lib/admin.functions";
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -26,6 +27,7 @@ export default function EmailTab() {
   const [testTo, setTestTo] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>("vse");
+  const [cronUrl, setCronUrl] = useState<string | null>(null);
 
   const campaign = useMutation({
     mutationFn: (vars: { testTo: string | null }) =>
@@ -139,6 +141,27 @@ export default function EmailTab() {
         <p className="mt-1 text-xs text-muted-foreground">
           Prejmejo jih igralci s privolitvijo, ki danes še niso rešili vseh petih ugank. Vsak igralec največ enkrat na dan.
         </p>
+        <button
+          onClick={async () => {
+            try {
+              const r = await adminReminderCronUrl();
+              setCronUrl(r.url);
+            } catch (e) {
+              setMsg(e instanceof Error ? e.message : "Napaka.");
+            }
+          }}
+          className="mt-3 mr-2 rounded-full border border-foreground px-4 py-2 text-xs font-bold"
+        >
+          Pokaži URL za urnik
+        </button>
+        {cronUrl && (
+          <div className="mt-3 break-all rounded-xl border border-border bg-muted p-3 text-[11px] font-mono">
+            POST {cronUrl}
+            <div className="mt-1 font-sans text-muted-foreground">
+              Vpiši v zunanji urnik (npr. cron-job.org) za samodejno pošiljanje vsak dan.
+            </div>
+          </div>
+        )}
         <button
           onClick={() => { setMsg(null); reminders.mutate(); }}
           disabled={reminders.isPending}

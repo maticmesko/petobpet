@@ -1324,3 +1324,11 @@ export const adminEmailOverview = createServerFn({ method: "POST" }).handler(asy
   const [audience, log] = await Promise.all([emailAudienceStats(), recentEmailLog(150)]);
   return { audience, log };
 });
+
+/** Admin: URL za zunanji urnik (dnevni opomniki ob 8:00). Vsebuje skrivnost — samo za admina. */
+export const adminReminderCronUrl = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const secret = process.env.CRON_SECRET;
+  if (!secret) throw new Error("CRON_SECRET ni nastavljen");
+  return { url: `https://5ob5.si/api/public/opomniki?secret=${encodeURIComponent(secret)}`, method: "POST" as const };
+});
