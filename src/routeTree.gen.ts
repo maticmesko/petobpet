@@ -22,6 +22,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as IgraGameRouteImport } from './routes/igra.$game'
 import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
+import { Route as AuthenticatedNastavitveRouteImport } from './routes/_authenticated/nastavitve'
 import { Route as AuthenticatedDruzbeIndexRouteImport } from './routes/_authenticated/druzbe.index'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
 import { Route as ApiPublicOpomnikiRouteImport } from './routes/api/public/opomniki'
@@ -93,6 +94,11 @@ const DruzbaCodeRoute = DruzbaCodeRouteImport.update({
   path: '/druzba/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedNastavitveRoute = AuthenticatedNastavitveRouteImport.update({
+  id: '/nastavitve',
+  path: '/nastavitve',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDruzbeIndexRoute =
   AuthenticatedDruzbeIndexRouteImport.update({
     id: '/druzbe/',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/prijava': typeof PrijavaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/zasebnost': typeof ZasebnostRoute
+  '/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin/': typeof AdminIndexRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/prijava': typeof PrijavaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/zasebnost': typeof ZasebnostRoute
+  '/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin': typeof AdminIndexRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/prijava': typeof PrijavaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/zasebnost': typeof ZasebnostRoute
+  '/_authenticated/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
   '/admin/': typeof AdminIndexRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/prijava'
     | '/sitemap.xml'
     | '/zasebnost'
+    | '/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
     | '/admin/'
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/prijava'
     | '/sitemap.xml'
     | '/zasebnost'
+    | '/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
     | '/admin'
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/prijava'
     | '/sitemap.xml'
     | '/zasebnost'
+    | '/_authenticated/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
     | '/admin/'
@@ -360,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DruzbaCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/nastavitve': {
+      id: '/_authenticated/nastavitve'
+      path: '/nastavitve'
+      fullPath: '/nastavitve'
+      preLoaderRoute: typeof AuthenticatedNastavitveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/druzbe/': {
       id: '/_authenticated/druzbe/'
       path: '/druzbe'
@@ -406,11 +425,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedNastavitveRoute: typeof AuthenticatedNastavitveRoute
   AuthenticatedDruzbeIdRoute: typeof AuthenticatedDruzbeIdRoute
   AuthenticatedDruzbeIndexRoute: typeof AuthenticatedDruzbeIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedNastavitveRoute: AuthenticatedNastavitveRoute,
   AuthenticatedDruzbeIdRoute: AuthenticatedDruzbeIdRoute,
   AuthenticatedDruzbeIndexRoute: AuthenticatedDruzbeIndexRoute,
 }
