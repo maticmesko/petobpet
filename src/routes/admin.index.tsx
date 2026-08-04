@@ -9,7 +9,7 @@ import {
   adminAutoPlanAll,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
   adminGetDailySong, adminSetDailySong, adminDeleteDailySong,
-  adminListArchive, adminAuditSchedule,
+  adminListArchive, adminAuditSchedule, adminSendTestEmail,
   type EventRow,
 } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
@@ -117,6 +117,8 @@ function TabPregled() {
 
   return (
     <div className="space-y-5">
+      <TestEmailCard />
+
       {audit.data && audit.data.violations.length > 0 ? (
         <section className="rounded-2xl border-2 border-red-500 bg-red-50 text-red-900 p-4 text-sm">
           <div className="font-extrabold uppercase tracking-wide text-xs mb-2">
@@ -1074,6 +1076,44 @@ function TabArhiv() {
           </table>
         )}
       </div>
+    </section>
+  );
+}
+
+/* ============================ TEST E-POŠTE ============================ */
+function TestEmailCard() {
+  const [to, setTo] = useState("info@5ob5.si");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const send = useMutation({
+    mutationFn: () => adminSendTestEmail({ data: { to: to.trim() } }),
+    onSuccess: (r) => { setErr(null); setMsg(`Poslano ✓ (id: ${r.id ?? "—"})`); },
+    onError: (e: Error) => { setMsg(null); setErr(e.message); },
+  });
+  return (
+    <section className="rounded-2xl bg-card border border-border p-4">
+      <h2 className="font-bold">Test e-pošte (Resend)</h2>
+      <p className="text-xs text-muted-foreground mt-1">
+        Pošiljatelj: Top5ob5 &lt;noreply@5ob5.si&gt; · Odgovori na: info@5ob5.si
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <input
+          type="email"
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+          placeholder="tvoj@email.si"
+          className="flex-1 min-w-[220px] rounded-xl border border-border bg-background px-3 py-2 text-sm"
+        />
+        <button
+          onClick={() => send.mutate()}
+          disabled={send.isPending || !to.trim()}
+          className="rounded-xl bg-foreground text-background px-4 py-2 text-sm font-bold disabled:opacity-50"
+        >
+          {send.isPending ? "Pošiljam…" : "Pošlji test"}
+        </button>
+      </div>
+      {msg && <div className="mt-2 text-xs font-bold text-green-700">{msg}</div>}
+      {err && <div className="mt-2 text-xs font-bold text-red-600">{err}</div>}
     </section>
   );
 }

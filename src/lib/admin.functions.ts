@@ -1268,3 +1268,25 @@ export const adminUpdatePlaninkaDay = createServerFn({ method: "POST" })
     if (error) throw error;
     return { ok: true };
   });
+
+/* ============================ E-POŠTA (Resend) ============================ */
+/** Testno sporočilo prek povezave Resend Top5ob5. Samo admin. */
+export const adminSendTestEmail = createServerFn({ method: "POST" })
+  .inputValidator((data: { to: string }) =>
+    z.object({ to: z.string().email().max(200) }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { sendEmail } = await import("@/lib/email.server");
+    const result = await sendEmail({
+      to: data.to,
+      subject: "Top5ob5 – Resend deluje",
+      text: "Top5ob5 – Resend deluje. Testno sporočilo je bilo uspešno poslano prek strežniške povezave Resend.",
+      html: `<div style="font-family:Georgia,serif;padding:24px;color:#111">
+        <h1 style="font-size:22px;margin:0 0 12px">Top5ob5 – Resend deluje</h1>
+        <p style="font-size:15px;line-height:1.5;margin:0">Testno sporočilo je bilo uspešno poslano prek strežniške povezave Resend.</p>
+        <p style="font-size:12px;color:#666;margin-top:20px">Pošiljatelj: Top5ob5 &lt;noreply@5ob5.si&gt; · Odgovori: info@5ob5.si</p>
+      </div>`,
+    });
+    if (!result.ok) throw new Error(result.error);
+    return { ok: true, id: result.id };
+  });
