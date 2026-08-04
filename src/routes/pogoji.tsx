@@ -21,6 +21,10 @@ export const Route = createFileRoute("/pogoji")({
     ],
     links: [{ rel: "canonical", href: "https://petobpet.lovable.app/pogoji" }],
   }),
+  component: Page,
+});
+
+
 
 function Page() {
   return (
