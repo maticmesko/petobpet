@@ -117,6 +117,8 @@ function TabPregled() {
 
   return (
     <div className="space-y-5">
+      <TestEmailCard />
+
       {audit.data && audit.data.violations.length > 0 ? (
         <section className="rounded-2xl border-2 border-red-500 bg-red-50 text-red-900 p-4 text-sm">
           <div className="font-extrabold uppercase tracking-wide text-xs mb-2">
