@@ -1290,3 +1290,45 @@ export const adminSendTestEmail = createServerFn({ method: "POST" })
     if (!result.ok) throw new Error(result.error);
     return { ok: true, id: result.id };
   });
+
+/* --------------------------------- E-pošta --------------------------------- */
+
+/** Admin: pošlji marketinško obvestilo vsem s privolitvijo (ali testno enemu naslovu). */
+export const adminSendCampaign = createServerFn({ method: "POST" })
+  .inputValidator((data: { subject: string; body: string; testTo?: string | null }) =>
+    z
+      .object({
+        subject: z.string().trim().min(3).max(150),
+        body: z.string().trim().min(10).max(20000),
+        testTo: z.string().email().max(200).nullish(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { sendMarketingCampaign } = await import("@/lib/account-email.server");
+    return sendMarketingCampaign({ subject: data.subject, body: data.body, testTo: data.testTo ?? null });
+  });
+
+/** Admin: takoj pošlji dnevne opomnike. */
+export const adminSendReminders = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const { sendDailyReminders } = await import("@/lib/account-email.server");
+  return sendDailyReminders();
+});
+
+/** Admin: statistika naročnikov + dnevnik poslanih sporočil. */
+export const adminEmailOverview = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const { emailAudienceStats, recentEmailLog } = await import("@/lib/account-email.server");
+  const [audience, log] = await Promise.all([emailAudienceStats(), recentEmailLog(150)]);
+  return { audience, log };
+});
+
+/** Admin: URL za zunanji urnik (dnevni opomniki ob 8:00). Vsebuje skrivnost — samo za admina. */
+export const adminReminderCronUrl = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const secret = process.env.CRON_SECRET;
+  if (!secret) throw new Error("CRON_SECRET ni nastavljen");
+  return { url: `https://5ob5.si/api/public/opomniki?secret=${encodeURIComponent(secret)}`, method: "POST" as const };
+});

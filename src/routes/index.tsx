@@ -269,9 +269,16 @@ function HomePage() {
         {/* Top utility bar */}
         <div className="flex items-center justify-between eyebrow">
           <span className="text-muted-foreground">{formatDateSlovenianGenitiveUpper(date)}</span>
-          <Link to={signedIn ? "/druzbe" : "/prijava"} className="text-foreground">
-            {signedIn ? "Moje družbe →" : "Družbe →"}
-          </Link>
+          <span className="flex items-center gap-3">
+            {signedIn && (
+              <Link to="/nastavitve" className="text-muted-foreground">
+                Nastavitve
+              </Link>
+            )}
+            <Link to={signedIn ? "/druzbe" : "/prijava"} className="text-foreground">
+              {signedIn ? "Moje družbe →" : "Družbe →"}
+            </Link>
+          </span>
         </div>
 
         {/* Compact masthead — dve vrstici, serifno */}

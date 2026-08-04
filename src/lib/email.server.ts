@@ -15,7 +15,45 @@ export type SendEmailArgs = {
   html: string;
   text?: string;
   replyTo?: string;
+  /** Vrsta sporočila za dnevnik (npr. "registracija", "opomnik", "marketing"). */
+  kind?: string;
+  /** Povezan uporabnik, če obstaja. */
+  userId?: string | null;
+  /** Glave (npr. List-Unsubscribe). */
+  headers?: Record<string, string>;
 };
+
+/** Javni naslov aplikacije (za povezave v e-pošti). */
+export const SITE_URL = "https://5ob5.si";
+
+export function unsubscribeUrl(token: string, kind: "marketing" | "opomniki"): string {
+  return `${SITE_URL}/api/public/odjava?token=${encodeURIComponent(token)}&vrsta=${kind}`;
+}
+
+async function logEmail(entry: {
+  kind: string;
+  to: string;
+  userId?: string | null;
+  subject: string;
+  status: string;
+  providerId?: string | null;
+  error?: string | null;
+}) {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("email_log").insert({
+      kind: entry.kind,
+      to_email: entry.to,
+      user_id: entry.userId ?? null,
+      subject: entry.subject,
+      status: entry.status,
+      provider_id: entry.providerId ?? null,
+      error: entry.error ?? null,
+    });
+  } catch (e) {
+    console.error("[email] dnevnika ni bilo mogoče zapisati:", e instanceof Error ? e.message : String(e));
+  }
+}
 
 export type SendEmailResult = { ok: true; id: string | null } | { ok: false; error: string };
 
@@ -49,6 +87,7 @@ export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
         subject: args.subject,
         html: args.html,
         ...(args.text ? { text: args.text } : {}),
+        ...(args.headers ? { headers: args.headers } : {}),
       }),
     });
 
@@ -57,6 +96,14 @@ export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
       console.error(
         `[email] napaka pri pošiljanju [${response.status}] to=${recipients.join(",")} subject="${args.subject}" body=${body}`,
       );
+      await logEmail({
+        kind: args.kind ?? "splosno",
+        to: recipients.join(","),
+        userId: args.userId,
+        subject: args.subject,
+        status: "napaka",
+        error: `Resend [${response.status}]: ${body}`.slice(0, 900),
+      });
       return { ok: false, error: `Resend [${response.status}]: ${body}` };
     }
 
@@ -69,10 +116,26 @@ export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
     console.log(
       `[email] poslano ok id=${id ?? "—"} to=${recipients.join(",")} subject="${args.subject}" ms=${Date.now() - started}`,
     );
+    await logEmail({
+      kind: args.kind ?? "splosno",
+      to: recipients.join(","),
+      userId: args.userId,
+      subject: args.subject,
+      status: "poslano",
+      providerId: id,
+    });
     return { ok: true, id };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error(`[email] izjema pri pošiljanju to=${recipients.join(",")} subject="${args.subject}" err=${msg}`);
+    await logEmail({
+      kind: args.kind ?? "splosno",
+      to: recipients.join(","),
+      userId: args.userId,
+      subject: args.subject,
+      status: "napaka",
+      error: msg.slice(0, 900),
+    });
     return { ok: false, error: msg };
   }
 }

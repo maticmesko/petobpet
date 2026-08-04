@@ -287,6 +287,33 @@ export type Database = {
         }
         Relationships: []
       }
+      auth_known_devices: {
+        Row: {
+          device_hash: string
+          first_seen_at: string
+          id: string
+          last_seen_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          device_hash: string
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          device_hash?: string
+          first_seen_at?: string
+          id?: string
+          last_seen_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       casovnica_events: {
         Row: {
           created_at: string
@@ -506,6 +533,102 @@ export type Database = {
           tag?: string | null
           theme?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      email_campaigns: {
+        Row: {
+          body: string
+          failed_count: number
+          id: string
+          recipients_count: number
+          sent_at: string
+          subject: string
+        }
+        Insert: {
+          body: string
+          failed_count?: number
+          id?: string
+          recipients_count?: number
+          sent_at?: string
+          subject: string
+        }
+        Update: {
+          body?: string
+          failed_count?: number
+          id?: string
+          recipients_count?: number
+          sent_at?: string
+          subject?: string
+        }
+        Relationships: []
+      }
+      email_contacts: {
+        Row: {
+          created_at: string
+          email: string
+          last_reminder_sent_on: string | null
+          marketing_opt_in: boolean
+          reminders_opt_in: boolean
+          unsubscribe_token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          last_reminder_sent_on?: string | null
+          marketing_opt_in?: boolean
+          reminders_opt_in?: boolean
+          unsubscribe_token?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          last_reminder_sent_on?: string | null
+          marketing_opt_in?: boolean
+          reminders_opt_in?: boolean
+          unsubscribe_token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      email_log: {
+        Row: {
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          provider_id: string | null
+          status: string
+          subject: string | null
+          to_email: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          provider_id?: string | null
+          status: string
+          subject?: string | null
+          to_email: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          provider_id?: string | null
+          status?: string
+          subject?: string | null
+          to_email?: string
+          user_id?: string | null
         }
         Relationships: []
       }
