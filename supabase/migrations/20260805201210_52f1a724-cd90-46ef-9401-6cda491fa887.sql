@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "members join self" ON public.group_members;
