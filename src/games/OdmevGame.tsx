@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { markStreakAction } from "@/lib/streak-client";
 
@@ -66,6 +67,7 @@ export function OdmevGame({
   const [audioError, setAudioError] = useState(false);
   const [done, setDone] = useState(false);
   const [result, setResult] = useState<ResultInfo | null>(null);
+  const [burst, setBurst] = useState(false);
 
   // Zvok: <audio> je vedno na voljo (zanesljivo na iOS), WebAudio le kot izboljšava.
   const audioElRef = useRef<HTMLAudioElement | null>(null);
@@ -204,6 +206,7 @@ export function OdmevGame({
     const attempt = Math.min(stage + 1, MAX_TRIES);
     if (!once()) return;
     const r = await onSubmit({ solved, mistakes, hintsUsed: stage, gaveUp, durationMs });
+    if (solved) setBurst(true);
     setTimeout(
       () =>
         setResult({
@@ -216,7 +219,7 @@ export function OdmevGame({
           hideHintFacts: true,
           hideTimeFacts: true,
         }),
-      solved ? 1200 : 800,
+      solved ? SOLVE_BURST_MS : 400,
     );
   }
 
@@ -430,6 +433,7 @@ export function OdmevGame({
           </ul>
         )}
       </GameShell>
+      {burst && <SolveBurst color={`var(--${game.color})`} onDone={() => setBurst(false)} />}
       {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
     </>
   );

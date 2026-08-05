@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { markStreakAction } from "@/lib/streak-client";
 
@@ -49,6 +50,7 @@ export function VijugaGame({
   const [revealCounts, setRevealCounts] = useState<Record<number, number>>({});
   const [gameOver, setGameOver] = useState(false);
   const [result, setResult] = useState<ResultInfo | null>(null);
+  const [burst, setBurst] = useState(false);
 
   // words with flat-cell paths, cached
   const wordsFlat = useMemo(
@@ -132,7 +134,8 @@ export function VijugaGame({
         setGameOver(true);
         if (!once()) return;
         const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
-        setTimeout(() => setResult(r), 1800);
+        setBurst(true);
+        setTimeout(() => setResult(r), SOLVE_BURST_MS);
       }
     } else {
       setMistakes((m) => m + 1);
@@ -235,7 +238,8 @@ export function VijugaGame({
         setGameOver(true);
         if (!once()) return;
         const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs: clock.freeze() });
-        setTimeout(() => setResult(r), 1800);
+        setBurst(true);
+        setTimeout(() => setResult(r), SOLVE_BURST_MS);
       }
     } else {
       setRevealCounts({ ...revealCounts, [wi]: next });
@@ -409,6 +413,7 @@ export function VijugaGame({
           </button>
         </GameActionBar>
       </GameShell>
+      {burst && <SolveBurst color={`var(--${game.color})`} onDone={() => setBurst(false)} />}
       {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
     </>
   );

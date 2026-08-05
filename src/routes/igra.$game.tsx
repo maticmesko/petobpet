@@ -238,30 +238,33 @@ function GamePage() {
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
   const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
   alreadyDoneRef.current = alreadyDone;
-  const solvedBanner =
-    alreadyDone && !replaying ? (
-      <div className="mx-auto mt-3 w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
-        <div className="border-t border-b border-foreground py-3 flex items-baseline justify-between gap-4">
-          <div className="min-w-0">
-            <div className="eyebrow" style={{ color: `var(--${game.color})` }}>
-              {existingPlay!.solved ? "Rešeno" : "Razkrito"}
+  const solvedBanner = alreadyDone ? (
+    <div className="mx-auto mt-3 w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
+      <div className="border-t border-b border-foreground py-3 flex items-baseline justify-between gap-4">
+        <div className="min-w-0">
+          <div className="eyebrow" style={{ color: `var(--${game.color})` }}>
+            {existingPlay!.solved ? "Rešeno" : "Razkrito"}
+          </div>
+          {existingPlay!.solved && (
+            <div className="mt-0.5 font-serif font-bold text-base tabular-nums leading-tight">
+              {pluralizePoints(
+                computeScore({
+                  solved: true,
+                  durationMs: existingPlay!.duration_ms ?? 0,
+                  hintsUsed: existingPlay!.hints_used ?? 0,
+                }),
+              )}
             </div>
-            {existingPlay!.solved && (
-              <div className="mt-0.5 font-serif font-bold text-base tabular-nums leading-tight">
-                {pluralizePoints(
-                  computeScore({
-                    solved: true,
-                    durationMs: existingPlay!.duration_ms ?? 0,
-                    hintsUsed: existingPlay!.hints_used ?? 0,
-                  }),
-                )}
-              </div>
-            )}
+          )}
 
+          {replaying && (
             <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
               Rezultat je shranjen. Igraš za vajo.
             </div>
-          </div>
+          )}
+
+        </div>
+        {!replaying && (
           <button
             onClick={() => {
               setReplaying(true);
@@ -271,9 +274,11 @@ function GamePage() {
           >
             Igraj znova →
           </button>
-        </div>
+        )}
       </div>
-    ) : null;
+    </div>
+  ) : null;
+
 
   const b = bundle.data;
   let inner: React.ReactNode = null;

@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { markStreakAction } from "@/lib/streak-client";
 
@@ -30,6 +31,7 @@ export function CasovnicaGame({
   const [hintsUsed, setHints] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [result, setResult] = useState<ResultInfo | null>(null);
+  const [burst, setBurst] = useState(false);
 
   // deterministic shuffle so each day is the same
   const initialOrder = useMemo(() => {
@@ -160,7 +162,8 @@ export function CasovnicaGame({
       const durationMs = clock.freeze();
       if (once()) {
         const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs });
-        setTimeout(() => setResult(r), 1800);
+        setBurst(true);
+        setTimeout(() => setResult(r), SOLVE_BURST_MS);
       }
     } else {
       setMistakes((m) => m + 1);
@@ -312,6 +315,7 @@ export function CasovnicaGame({
 
         <style>{`@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}`}</style>
       </GameShell>
+      {burst && <SolveBurst color={`var(--${game.color})`} onDone={() => setBurst(false)} />}
       {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
     </>
   );

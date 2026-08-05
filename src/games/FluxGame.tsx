@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { toggle, isSolved, nextHint, solveLightsOut, type FluxBoard } from "@/lib/flux-solver";
 
@@ -35,6 +36,7 @@ export function FluxGame({
   const [hint, setHint] = useState<[number, number] | null>(null);
   const [done, setDone] = useState(false);
   const [result, setResult] = useState<ResultInfo | null>(null);
+  const [burst, setBurst] = useState(false);
 
   async function press(r: number, c: number) {
     if (done) return;
@@ -47,6 +49,7 @@ export function FluxGame({
       if (!once()) return;
       const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
       const usedPresses = presses + 1;
+      setBurst(true);
       setTimeout(
         () =>
           setResult({
@@ -57,7 +60,7 @@ export function FluxGame({
             },
             hideTimeFacts: true,
           }),
-        1600,
+        SOLVE_BURST_MS,
       );
     }
   }
@@ -142,6 +145,7 @@ export function FluxGame({
           </div>
         </div>
       </GameShell>
+      {burst && <SolveBurst color={color} onDone={() => setBurst(false)} />}
       {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
     </>
   );
