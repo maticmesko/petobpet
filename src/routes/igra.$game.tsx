@@ -258,9 +258,12 @@ function GamePage() {
               </div>
             )}
 
-            <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
-              Rezultat je shranjen. Igraš za vajo.
-            </div>
+            {replaying && (
+              <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
+                Rezultat je shranjen. Igraš za vajo.
+              </div>
+            )}
+
           </div>
           <button
             onClick={() => {
