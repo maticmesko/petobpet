@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
+import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { PEAK_CATALOG } from "@/lib/planinka-peaks";
 import { markStreakAction } from "@/lib/streak-client";
@@ -38,6 +39,7 @@ export function PlaninkaGame({
   const [showSolution, setShowSolution] = useState(false);
   const [revealedSteps, setRevealedSteps] = useState(0); // hint: reveal N cells of solution
   const [result, setResult] = useState<ResultInfo | null>(null);
+  const [burst, setBurst] = useState(false);
 
   const solutionFlat = useMemo(() => solution.map(([r, c]) => r * N + c), [solution, N]);
   const peakInfo = PEAK_CATALOG[peakName];
@@ -110,7 +112,8 @@ export function PlaninkaGame({
         setSolved(true);
         if (!once()) return;
         const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
-        setTimeout(() => setResult(withPeak(r)), 1800);
+        setBurst(true);
+        setTimeout(() => setResult(withPeak(r)), SOLVE_BURST_MS);
       } else {
         setMistakes((m) => m + 1);
       }
@@ -173,7 +176,8 @@ export function PlaninkaGame({
       setSolved(true);
       if (!once()) return;
       const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs: clock.freeze() });
-      setTimeout(() => setResult(withPeak(r)), 1800);
+      setBurst(true);
+        setTimeout(() => setResult(withPeak(r)), SOLVE_BURST_MS);
     }
   }
 
@@ -359,6 +363,7 @@ export function PlaninkaGame({
           </div>
         </GameActionBar>
       </GameShell>
+      {burst && <SolveBurst color={`var(--${game.color})`} onDone={() => setBurst(false)} />}
       {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
     </>
   );
