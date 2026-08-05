@@ -64,7 +64,9 @@ export const createGroup = createServerFn({ method: "POST" })
     throw new Error("Ne morem generirati unikatne kode.");
   });
 
-/** Auth: join a group by invite code. */
+/** Auth: join a group by invite code. The invite code is verified server-side and
+ *  the membership row is written with the admin client — clients cannot self-insert
+ *  memberships (no INSERT policy on group_members). */
 export const joinGroupByCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { code: string }) => z.object({ code: z.string().min(3).max(16) }).parse(data))
@@ -77,12 +79,13 @@ export const joinGroupByCode = createServerFn({ method: "POST" })
       .maybeSingle();
     if (gErr) throw gErr;
     if (!g) throw new Error("Neveljavna koda.");
-    const { error: insErr } = await context.supabase
+    const { error: insErr } = await supabaseAdmin
       .from("group_members")
       .insert({ group_id: g.id, user_id: context.userId, role: "member" });
     if (insErr && !/duplicate|unique/i.test(insErr.message)) throw insErr;
     return { groupId: g.id as string };
   });
+
 
 /** Auth: list groups the current user belongs to. */
 export const listMyGroups = createServerFn({ method: "GET" })
