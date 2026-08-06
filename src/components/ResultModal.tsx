@@ -107,6 +107,7 @@ export function ResultModal({
   onClose: () => void;
 }) {
   const flow = useGameFlow();
+  const puzzleNumberForSurvey = useCurrentPuzzleNumber();
   const navigate = useNavigate();
   const [shareMsg, setShareMsg] = useState<string | null>(null);
 
