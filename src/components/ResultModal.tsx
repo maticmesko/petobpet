@@ -11,6 +11,7 @@ import { useGameFlow, type DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
 import { computeScore, pluralizePoints } from "@/lib/scoring";
 import { StreakLine } from "@/components/StreakLine";
+import { PuzzleSurvey } from "@/components/PuzzleSurvey";
 
 
 function playSuccessSound() {
@@ -106,6 +107,7 @@ export function ResultModal({
   onClose: () => void;
 }) {
   const flow = useGameFlow();
+  const puzzleNumberForSurvey = useCurrentPuzzleNumber();
   const navigate = useNavigate();
   const [shareMsg, setShareMsg] = useState<string | null>(null);
 
@@ -287,6 +289,10 @@ export function ResultModal({
               </li>
             ))}
           </ul>
+        )}
+
+        {result.solved && !result.practice && (
+          <PuzzleSurvey game={game} date={flow.date} puzzleNumber={puzzleNumberForSurvey} />
         )}
 
         <div className="mt-6 space-y-3">

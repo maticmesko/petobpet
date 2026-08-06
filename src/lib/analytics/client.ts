@@ -110,6 +110,12 @@ function isInternal(): boolean {
   return false;
 }
 
+/** Interni (admin/testni) promet — za ločevanje v analitiki. */
+export function isInternalTraffic(): boolean {
+  if (typeof window === "undefined") return false;
+  return isInternal();
+}
+
 function deviceCategory(): string {
   const w = window.innerWidth;
   if (w < 768) return "mobile";
