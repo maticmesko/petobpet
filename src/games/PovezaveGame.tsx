@@ -150,7 +150,13 @@ export function PovezaveGame({
     setRevealed(nextRevealed);
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
-    setMessage({ text: `Ti dve sodita skupaj: ${fresh.join(" · ")}`, tone: "ok" });
+    setMessage({
+      text:
+        fresh.length > 1
+          ? `Ti dve sodita skupaj: ${fresh.join(" · ")}`
+          : `Sem sodi še: ${fresh.join(" · ")}`,
+      tone: "ok",
+    });
 
     // Ko so razkrite vse štiri, se skupina zaklene sama.
     const allRevealed = g.words.every((ww) => nextRevealed.includes(ww));
