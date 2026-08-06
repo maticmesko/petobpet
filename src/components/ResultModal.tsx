@@ -172,6 +172,13 @@ export function ResultModal({
     }
   }, [result.solved]);
 
+  // Anketa se pokaže v rezultatu — zaključna animacija dneva jo ne sme prekiniti.
+  const [surveyPending, setSurveyPending] = useState(false);
+  useEffect(() => {
+    if (!(result.solved && !result.practice)) return;
+    setSurveyPending(!!surveyPlan(game.key, flow.date));
+  }, [result.solved, result.practice, game.key, flow.date]);
+
   // Zaključna animacija dneva se sproži samo enkrat, ob pravem prehodu na 5/5.
   useEffect(() => {
     if (!(allDone && result.solved && !result.practice)) return;
@@ -187,11 +194,13 @@ export function ResultModal({
     } catch {
       /* ignore */
     }
+    if (surveyPending) return;
     const t = setTimeout(() => {
       navigate({ to: "/", state: { celebrateDailyComplete: true } as never });
     }, 850);
     return () => clearTimeout(t);
-  }, [allDone, result.solved, result.practice, flow.date, navigate]);
+  }, [allDone, result.solved, result.practice, flow.date, navigate, surveyPending]);
+
 
   async function doShare() {
     const res = await shareResult(buildShareText(flow.date, plays));
