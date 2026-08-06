@@ -40,8 +40,25 @@ export function GameShell({
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [hintPulse, setHintPulse] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const lastActivity = useRef(Date.now());
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
   const tracker = useGameTracker();
+
+  // Če igralec 15 s ne stori ničesar, nežno predlagamo namig.
+  useEffect(() => {
+    if (!onHint) return;
+    const id = setInterval(() => {
+      setNudge(Date.now() - lastActivity.current > IDLE_NUDGE_MS);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [onHint]);
+
+  function markActivity() {
+    lastActivity.current = Date.now();
+    setNudge(false);
+  }
+
 
   // Sledenje namigom: sproži se ob dejanskem povečanju števca.
   const lastHints = useRef(hintsUsed);
