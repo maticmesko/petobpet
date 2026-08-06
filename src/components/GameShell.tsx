@@ -86,12 +86,15 @@ export function GameShell({
   const cooling = remaining > 0;
   function triggerHint() {
     if (cooling || !onHint) return;
+    markActivity();
     onHint();
     setCooldownUntil(Date.now() + HINT_COOLDOWN_MS);
     setNow(Date.now());
     setHintPulse(true);
     setTimeout(() => setHintPulse(false), 700);
   }
+
+  const showNudge = nudge && !!onHint && !cooling;
 
   return (
     <main className="min-h-screen bg-background">
@@ -108,11 +111,12 @@ export function GameShell({
             <button
               onClick={triggerHint}
               disabled={!onHint || cooling}
-              className={`eyebrow text-muted-foreground hover:text-foreground transition-opacity ${hintPulse ? "underline underline-offset-4 decoration-foreground" : ""} disabled:opacity-40 disabled:cursor-not-allowed`}
+              className={`eyebrow transition-opacity ${showNudge ? "text-foreground border-b-2 border-foreground pulse" : "text-muted-foreground hover:text-foreground"} ${hintPulse ? "underline underline-offset-4 decoration-foreground" : ""} disabled:opacity-40 disabled:cursor-not-allowed`}
               title={!onHint ? "Ta igra nima namigov" : cooling ? `Počakaj ${remaining}s` : "Namig"}
             >
               {cooling ? `Namig ${remaining}s` : "Namig"}
             </button>
+
             <button
               onClick={() => {
                 track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
