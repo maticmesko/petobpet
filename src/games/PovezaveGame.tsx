@@ -141,13 +141,22 @@ export function PovezaveGame({
       .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
     const g = unsolved[0];
     if (!g) return;
-    const fresh = g.words.filter((ww) => !revealed.includes(ww)).slice(0, 2);
+    // Prvi namig za skupino razkrije dve besedi, vsak naslednji le eno dodatno.
+    const alreadyRevealed = g.words.filter((ww) => revealed.includes(ww)).length;
+    const take = alreadyRevealed === 0 ? 2 : 1;
+    const fresh = g.words.filter((ww) => !revealed.includes(ww)).slice(0, take);
     if (fresh.length === 0) return;
     const nextRevealed = [...revealed, ...fresh];
     setRevealed(nextRevealed);
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
-    setMessage({ text: `Ti dve sodita skupaj: ${fresh.join(" · ")}`, tone: "ok" });
+    setMessage({
+      text:
+        fresh.length > 1
+          ? `Ti dve sodita skupaj: ${fresh.join(" · ")}`
+          : `Sem sodi še: ${fresh.join(" · ")}`,
+      tone: "ok",
+    });
 
     // Ko so razkrite vse štiri, se skupina zaklene sama.
     const allRevealed = g.words.every((ww) => nextRevealed.includes(ww));
