@@ -11,6 +11,7 @@ import { useGameFlow, type DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
 import { computeScore, pluralizePoints } from "@/lib/scoring";
 import { StreakLine } from "@/components/StreakLine";
+import { PuzzleSurvey } from "@/components/PuzzleSurvey";
 
 
 function playSuccessSound() {
