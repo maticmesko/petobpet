@@ -12,6 +12,8 @@ import { buildShareText, shareResult } from "@/lib/share";
 import { computeScore, pluralizePoints } from "@/lib/scoring";
 import { StreakLine } from "@/components/StreakLine";
 import { PuzzleSurvey } from "@/components/PuzzleSurvey";
+import { surveyPlan } from "@/lib/analytics/survey";
+
 
 
 function playSuccessSound() {
