@@ -141,7 +141,10 @@ export function PovezaveGame({
       .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
     const g = unsolved[0];
     if (!g) return;
-    const fresh = g.words.filter((ww) => !revealed.includes(ww)).slice(0, 2);
+    // Prvi namig za skupino razkrije dve besedi, vsak naslednji le eno dodatno.
+    const alreadyRevealed = g.words.filter((ww) => revealed.includes(ww)).length;
+    const take = alreadyRevealed === 0 ? 2 : 1;
+    const fresh = g.words.filter((ww) => !revealed.includes(ww)).slice(0, take);
     if (fresh.length === 0) return;
     const nextRevealed = [...revealed, ...fresh];
     setRevealed(nextRevealed);
