@@ -2,7 +2,7 @@
  * Neobvezna anketa po uspešno rešeni uganki.
  * Ni modalno okno, ne blokira nadaljevanja, vsak odgovor se shrani takoj.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import {
   saveSurveyAnswer,
