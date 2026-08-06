@@ -11,6 +11,8 @@ import { useGameTracker } from "@/lib/analytics/game-context";
 import { track } from "@/lib/analytics/client";
 
 const HINT_COOLDOWN_MS = 10_000;
+const IDLE_NUDGE_MS = 15_000;
+
 
 export function GameShell({
   game,
