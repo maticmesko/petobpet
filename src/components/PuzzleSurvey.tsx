@@ -34,14 +34,28 @@ export function PuzzleSurvey({
   date,
   puzzleId,
   puzzleNumber,
+  onFinished,
 }: {
   game: GameMeta;
   date: string;
   puzzleId?: string | null;
   puzzleNumber?: number | null;
+  /** Sporoči, da anketa ne potrebuje več pozornosti (odgovorjena ali skrita). */
+  onFinished?: () => void;
 }) {
   const plan = useMemo(() => surveyPlan(game.key, date), [game.key, date]);
   const [step, setStep] = useState<Step>("first");
+
+  useEffect(() => {
+    if (!plan) onFinished?.();
+  }, [plan, onFinished]);
+
+  useEffect(() => {
+    if (step === "done") {
+      const t = setTimeout(() => onFinished?.(), 900);
+      return () => clearTimeout(t);
+    }
+  }, [step, onFinished]);
 
   if (!plan) return null;
 
@@ -62,6 +76,7 @@ export function PuzzleSurvey({
     void saveSurveyAnswer(ctx, { reason: value, done: true });
     setStep("done");
   }
+
 
   const difficultyBlock = (isFirst: boolean) => (
     <>
