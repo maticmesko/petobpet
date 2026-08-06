@@ -11,6 +11,8 @@ import { useGameTracker } from "@/lib/analytics/game-context";
 import { track } from "@/lib/analytics/client";
 
 const HINT_COOLDOWN_MS = 10_000;
+const IDLE_NUDGE_MS = 15_000;
+
 
 export function GameShell({
   game,
@@ -40,8 +42,25 @@ export function GameShell({
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [hintPulse, setHintPulse] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const lastActivity = useRef(Date.now());
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
   const tracker = useGameTracker();
+
+  // Če igralec 15 s ne stori ničesar, nežno predlagamo namig.
+  useEffect(() => {
+    if (!onHint) return;
+    const id = setInterval(() => {
+      setNudge(Date.now() - lastActivity.current > IDLE_NUDGE_MS);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [onHint]);
+
+  function markActivity() {
+    lastActivity.current = Date.now();
+    setNudge(false);
+  }
+
 
   // Sledenje namigom: sproži se ob dejanskem povečanju števca.
   const lastHints = useRef(hintsUsed);
@@ -67,12 +86,15 @@ export function GameShell({
   const cooling = remaining > 0;
   function triggerHint() {
     if (cooling || !onHint) return;
+    markActivity();
     onHint();
     setCooldownUntil(Date.now() + HINT_COOLDOWN_MS);
     setNow(Date.now());
     setHintPulse(true);
     setTimeout(() => setHintPulse(false), 700);
   }
+
+  const showNudge = nudge && !!onHint && !cooling;
 
   return (
     <main className="min-h-screen bg-background">
@@ -89,11 +111,12 @@ export function GameShell({
             <button
               onClick={triggerHint}
               disabled={!onHint || cooling}
-              className={`eyebrow text-muted-foreground hover:text-foreground transition-opacity ${hintPulse ? "underline underline-offset-4 decoration-foreground" : ""} disabled:opacity-40 disabled:cursor-not-allowed`}
+              className={`eyebrow transition-opacity ${showNudge ? "text-foreground border-b-2 border-foreground pulse" : "text-muted-foreground hover:text-foreground"} ${hintPulse ? "underline underline-offset-4 decoration-foreground" : ""} disabled:opacity-40 disabled:cursor-not-allowed`}
               title={!onHint ? "Ta igra nima namigov" : cooling ? `Počakaj ${remaining}s` : "Namig"}
             >
               {cooling ? `Namig ${remaining}s` : "Namig"}
             </button>
+
             <button
               onClick={() => {
                 track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
@@ -135,11 +158,29 @@ export function GameShell({
           )}
         </header>
 
+        {showNudge && (
+          <div
+            className="mt-3 flex items-center justify-between gap-3 border-[1.5px] border-foreground px-3 py-2 animate-fade-in"
+            role="status"
+          >
+            <span className="eyebrow normal-case text-muted-foreground">
+              Se je zataknilo? Namig ti odkrije naslednji korak.
+            </span>
+            <button onClick={triggerHint} className="eyebrow border-b border-foreground shrink-0">
+              Uporabi namig
+            </button>
+          </div>
+        )}
+
         {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
         <div
           className="mt-6 space-y-6 pb-6"
-          onPointerDownCapture={() => tracker?.trackAction("interaction")}
+          onPointerDownCapture={() => {
+            markActivity();
+            tracker?.trackAction("interaction");
+          }}
         >
+
           {children}
         </div>
 

@@ -12,6 +12,8 @@ import { buildShareText, shareResult } from "@/lib/share";
 import { computeScore, pluralizePoints } from "@/lib/scoring";
 import { StreakLine } from "@/components/StreakLine";
 import { PuzzleSurvey } from "@/components/PuzzleSurvey";
+import { surveyPlan } from "@/lib/analytics/survey";
+
 
 
 function playSuccessSound() {
@@ -172,6 +174,13 @@ export function ResultModal({
     }
   }, [result.solved]);
 
+  // Anketa se pokaže v rezultatu — zaključna animacija dneva jo ne sme prekiniti.
+  const [surveyPending, setSurveyPending] = useState(false);
+  useEffect(() => {
+    if (!(result.solved && !result.practice)) return;
+    setSurveyPending(!!surveyPlan(game.key, flow.date));
+  }, [result.solved, result.practice, game.key, flow.date]);
+
   // Zaključna animacija dneva se sproži samo enkrat, ob pravem prehodu na 5/5.
   useEffect(() => {
     if (!(allDone && result.solved && !result.practice)) return;
@@ -187,11 +196,13 @@ export function ResultModal({
     } catch {
       /* ignore */
     }
+    if (surveyPending) return;
     const t = setTimeout(() => {
       navigate({ to: "/", state: { celebrateDailyComplete: true } as never });
     }, 850);
     return () => clearTimeout(t);
-  }, [allDone, result.solved, result.practice, flow.date, navigate]);
+  }, [allDone, result.solved, result.practice, flow.date, navigate, surveyPending]);
+
 
   async function doShare() {
     const res = await shareResult(buildShareText(flow.date, plays));
@@ -292,7 +303,13 @@ export function ResultModal({
         )}
 
         {result.solved && !result.practice && (
-          <PuzzleSurvey game={game} date={flow.date} puzzleNumber={puzzleNumberForSurvey} />
+          <PuzzleSurvey
+            game={game}
+            date={flow.date}
+            puzzleNumber={puzzleNumberForSurvey}
+            onFinished={() => setSurveyPending(false)}
+          />
+
         )}
 
         <div className="mt-6 space-y-3">
