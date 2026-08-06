@@ -289,6 +289,10 @@ export function ResultModal({
           </ul>
         )}
 
+        {result.solved && !result.practice && (
+          <PuzzleSurvey game={game} date={flow.date} puzzleNumber={puzzleNumberForSurvey} />
+        )}
+
         <div className="mt-6 space-y-3">
           <button
             onClick={goNext}
