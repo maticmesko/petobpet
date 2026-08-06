@@ -158,11 +158,29 @@ export function GameShell({
           )}
         </header>
 
+        {showNudge && (
+          <div
+            className="mt-3 flex items-center justify-between gap-3 border-[1.5px] border-foreground px-3 py-2 animate-fade-in"
+            role="status"
+          >
+            <span className="eyebrow normal-case text-muted-foreground">
+              Se je zataknilo? Namig ti odkrije naslednji korak.
+            </span>
+            <button onClick={triggerHint} className="eyebrow border-b border-foreground shrink-0">
+              Uporabi namig
+            </button>
+          </div>
+        )}
+
         {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
         <div
           className="mt-6 space-y-6 pb-6"
-          onPointerDownCapture={() => tracker?.trackAction("interaction")}
+          onPointerDownCapture={() => {
+            markActivity();
+            tracker?.trackAction("interaction");
+          }}
         >
+
           {children}
         </div>
 
