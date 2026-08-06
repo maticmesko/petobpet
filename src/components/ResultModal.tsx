@@ -303,7 +303,13 @@ export function ResultModal({
         )}
 
         {result.solved && !result.practice && (
-          <PuzzleSurvey game={game} date={flow.date} puzzleNumber={puzzleNumberForSurvey} />
+          <PuzzleSurvey
+            game={game}
+            date={flow.date}
+            puzzleNumber={puzzleNumberForSurvey}
+            onFinished={() => setSurveyPending(false)}
+          />
+
         )}
 
         <div className="mt-6 space-y-3">
