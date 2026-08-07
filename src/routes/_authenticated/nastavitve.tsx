@@ -169,10 +169,11 @@ function NastavitvePage() {
               <p className="mt-2 text-sm">Vpiši kodo, ki smo jo poslali na {newEmail}.</p>
               <input
                 value={code}
-                onChange={(e) => setCode(e.target.value)}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 8))}
                 inputMode="numeric"
-                placeholder="123456"
-                className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-3 text-center text-xl font-bold tracking-[0.3em]"
+                maxLength={8}
+                placeholder="12345678"
+                className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-3 text-center text-xl font-bold tracking-[0.25em]"
               />
               <button
                 onClick={confirmChange}

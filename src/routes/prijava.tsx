@@ -188,7 +188,7 @@ function PrijavaPage() {
                   {busy ? "Pošiljam…" : "Pošlji enkratno kodo"}
                 </button>
                 <p className="text-center text-xs md:text-sm text-muted-foreground">
-                  Poslali ti bomo 6-mestno kodo. Brez gesla.
+                  Poslali ti bomo enkratno kodo. Brez gesla.
                 </p>
               </>
             ) : (
@@ -203,9 +203,10 @@ function PrijavaPage() {
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    placeholder="123456"
-                    className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-4 md:py-5 text-center tabular tracking-[0.5em] text-2xl md:text-3xl font-bold"
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                    placeholder="12345678"
+                    maxLength={8}
+                    className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-4 md:py-5 text-center tabular tracking-[0.35em] text-2xl md:text-3xl font-bold"
                   />
                 </label>
                 <button
