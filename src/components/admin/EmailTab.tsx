@@ -93,6 +93,9 @@ export default function EmailTab() {
         <div className="rounded-xl border border-foreground bg-muted px-4 py-3 text-sm font-semibold">{msg}</div>
       )}
 
+      <ContactsSection onMessage={setMsg} />
+
+
       {/* Marketinška obvestila */}
       <section className="rounded-2xl border border-border bg-card p-4">
         <h3 className="text-sm font-extrabold uppercase tracking-widest">Marketinško obvestilo</h3>
