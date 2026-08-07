@@ -430,3 +430,96 @@ export async function emailAudienceStats() {
   ]);
   return { total: total ?? 0, marketing: marketing ?? 0, reminders: reminders ?? 0 };
 }
+
+/* ------------------------- Admin: upravljanje kontaktov ------------------------- */
+
+export type AdminContactRow = {
+  user_id: string;
+  email: string;
+  marketing_opt_in: boolean;
+  reminders_opt_in: boolean;
+  last_reminder_sent_on: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Vsi kontakti v bazi (samo za admina). */
+export async function listEmailContacts(): Promise<AdminContactRow[]> {
+  const { data, error } = await supabaseAdmin
+    .from("email_contacts")
+    .select("user_id, email, marketing_opt_in, reminders_opt_in, last_reminder_sent_on, created_at, updated_at")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as AdminContactRow[];
+}
+
+/**
+ * Ročno doda kontakt na mailing listo. Ker email_contacts zahteva povezan račun,
+ * po potrebi ustvarimo (nepotrjen) uporabniški račun brez gesla.
+ */
+export async function addEmailContact(args: {
+  email: string;
+  marketing: boolean;
+  reminders: boolean;
+}): Promise<{ ok: true; created: boolean } | { ok: false; error: string }> {
+  const email = args.email.trim().toLowerCase();
+
+  const existing = await supabaseAdmin
+    .from("email_contacts")
+    .select("user_id")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (existing.data) {
+    const { error } = await supabaseAdmin
+      .from("email_contacts")
+      .update({ marketing_opt_in: args.marketing, reminders_opt_in: args.reminders })
+      .eq("user_id", existing.data.user_id);
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, created: false };
+  }
+
+  let userId: string | null = null;
+  const created = await supabaseAdmin.auth.admin.createUser({ email, email_confirm: false });
+  if (created.data?.user) {
+    userId = created.data.user.id;
+  } else {
+    // Račun morda že obstaja — poišči ga.
+    const list = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    userId = list.data?.users.find((u) => (u.email ?? "").toLowerCase() === email)?.id ?? null;
+    if (!userId) return { ok: false, error: created.error?.message ?? "Računa ni bilo mogoče ustvariti." };
+  }
+
+  const { error } = await supabaseAdmin.from("email_contacts").upsert(
+    {
+      user_id: userId,
+      email,
+      marketing_opt_in: args.marketing,
+      reminders_opt_in: args.reminders,
+    },
+    { onConflict: "user_id" },
+  );
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, created: true };
+}
+
+/** Posodobi privolitve kontakta. */
+export async function setEmailContactOptIns(args: {
+  userId: string;
+  marketing: boolean;
+  reminders: boolean;
+}) {
+  const { error } = await supabaseAdmin
+    .from("email_contacts")
+    .update({ marketing_opt_in: args.marketing, reminders_opt_in: args.reminders })
+    .eq("user_id", args.userId);
+  if (error) throw new Error(error.message);
+  return { ok: true as const };
+}
+
+/** Odstrani kontakt z mailing liste (račun ostane). */
+export async function deleteEmailContact(userId: string) {
+  const { error } = await supabaseAdmin.from("email_contacts").delete().eq("user_id", userId);
+  if (error) throw new Error(error.message);
+  return { ok: true as const };
+}
