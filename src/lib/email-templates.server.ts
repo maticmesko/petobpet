@@ -1,9 +1,34 @@
 /**
  * Strežniške predloge za vsa e-sporočila Top5ob5 (poslana prek Resenda).
- * Enoten uredniški (NYT-like) videz: serifni naslovi, veliko belega prostora.
+ * Enoten uredniški (NYT-like) videz: serifni naslovi, veliko belega prostora,
+ * v glavi logotip s serifno peterico in petimi barvnimi črtami (Peterček).
  */
 
 const SITE = "https://5ob5.si";
+
+/** Peterček — pet barv logotipa. */
+const BARS = ["#7C3AED", "#EA6B1F", "#EC4899", "#0EA5B7", "#15803D"];
+
+/** Logotip, sestavljen iz tabele — deluje v vseh odjemalcih (brez slik). */
+function logoHtml(): string {
+  const bars = BARS.map(
+    (c) =>
+      `<td style="padding:0 3px 0 0;"><div style="height:7px;border-radius:4px;background:${c};line-height:7px;font-size:0;">&nbsp;</div></td>`,
+  ).join("");
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+    <tr>
+      <td style="padding-right:12px;vertical-align:middle;">
+        <div style="width:46px;height:46px;border-radius:12px;background:#111111;color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:700;line-height:46px;text-align:center;">5</div>
+      </td>
+      <td style="vertical-align:middle;">
+        <div style="font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:700;letter-spacing:-.01em;color:#111111;">Top5 <span style="color:#8a8a8a;">ob</span> 5</div>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin-top:6px;width:128px;">
+          <tr>${bars}</tr>
+        </table>
+      </td>
+    </tr>
+  </table>`;
+}
 
 function layout(opts: {
   eyebrow: string;
@@ -14,25 +39,37 @@ function layout(opts: {
 }): string {
   return `<!doctype html>
 <html lang="sl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#ffffff;">
-  <div style="max-width:560px;margin:0 auto;padding:28px 22px;font-family:Georgia,'Times New Roman',serif;color:#111111;">
-    <div style="font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6b6b6b;border-bottom:1px solid #111;padding-bottom:10px;">
-      Top5 ob 5 &nbsp;·&nbsp; ${escapeHtml(opts.eyebrow)}
-    </div>
-    <h1 style="font-size:26px;line-height:1.15;margin:22px 0 14px;font-weight:900;">${escapeHtml(opts.title)}</h1>
-    <div style="font-size:16px;line-height:1.6;color:#222;">${opts.bodyHtml}</div>
-    ${
-      opts.cta
-        ? `<div style="margin:26px 0 6px;"><a href="${opts.cta.href}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;padding:14px 22px;border-radius:9999px;">${escapeHtml(opts.cta.label)}</a></div>`
-        : ""
-    }
-    <div style="margin-top:30px;border-top:1px solid #e3e0d8;padding-top:14px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.6;color:#8a8a8a;">
-      Top5ob5 · <a href="${SITE}" style="color:#8a8a8a;">5ob5.si</a> · odgovori na info@5ob5.si
-      ${opts.footerHtml ? `<br>${opts.footerHtml}` : ""}
-    </div>
-  </div>
+<body style="margin:0;padding:0;background:#F4F2EC;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F2EC;">
+    <tr><td align="center" style="padding:28px 14px 34px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #E6E2D8;border-radius:18px;overflow:hidden;">
+        <tr><td style="height:5px;font-size:0;line-height:0;padding:0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            ${BARS.map((c) => `<td style="background:${c};height:5px;font-size:0;line-height:0;">&nbsp;</td>`).join("")}
+          </tr></table>
+        </td></tr>
+        <tr><td style="padding:26px 26px 32px;font-family:Georgia,'Times New Roman',serif;color:#111111;">
+          ${logoHtml()}
+          <div style="font-family:Helvetica,Arial,sans-serif;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a8a8a;margin:22px 0 0;">${escapeHtml(opts.eyebrow)}</div>
+          <h1 style="font-size:27px;line-height:1.15;margin:8px 0 14px;font-weight:700;letter-spacing:-.015em;">${escapeHtml(opts.title)}</h1>
+          <div style="font-size:16px;line-height:1.65;color:#222;">${opts.bodyHtml}</div>
+          ${
+            opts.cta
+              ? `<div style="margin:26px 0 6px;"><a href="${opts.cta.href}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;padding:14px 26px;border-radius:9999px;">${escapeHtml(opts.cta.label)}</a></div>`
+              : ""
+          }
+          <div style="margin-top:30px;border-top:1px solid #E6E2D8;padding-top:14px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:#9a9a9a;">
+            <b style="color:#6b6b6b;">Top5 ob 5</b> · pet dnevnih miselnih iger, vsak dan ob 5.00<br>
+            <a href="${SITE}" style="color:#9a9a9a;">5ob5.si</a> · odgovori na info@5ob5.si
+            ${opts.footerHtml ? `<br>${opts.footerHtml}` : ""}
+          </div>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
 </body></html>`;
 }
+
 
 export function escapeHtml(s: string): string {
   return s
