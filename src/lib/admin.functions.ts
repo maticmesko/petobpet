@@ -1332,3 +1332,47 @@ export const adminReminderCronUrl = createServerFn({ method: "POST" }).handler(a
   if (!secret) throw new Error("CRON_SECRET ni nastavljen");
   return { url: `https://5ob5.si/api/public/opomniki?secret=${encodeURIComponent(secret)}`, method: "POST" as const };
 });
+
+/** Admin: seznam vseh kontaktov na mailing listi. */
+export const adminListContacts = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const { listEmailContacts } = await import("@/lib/account-email.server");
+  return { contacts: await listEmailContacts() };
+});
+
+/** Admin: ročno dodaj (ali posodobi) kontakt na mailing listi. */
+export const adminAddContact = createServerFn({ method: "POST" })
+  .inputValidator((data: { email: string; marketing: boolean; reminders: boolean }) =>
+    z
+      .object({
+        email: z.string().trim().email().max(200),
+        marketing: z.boolean(),
+        reminders: z.boolean(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { addEmailContact } = await import("@/lib/account-email.server");
+    return addEmailContact({ email: data.email, marketing: data.marketing, reminders: data.reminders });
+  });
+
+/** Admin: posodobi privolitve kontakta. */
+export const adminUpdateContact = createServerFn({ method: "POST" })
+  .inputValidator((data: { userId: string; marketing: boolean; reminders: boolean }) =>
+    z.object({ userId: z.string().uuid(), marketing: z.boolean(), reminders: z.boolean() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { setEmailContactOptIns } = await import("@/lib/account-email.server");
+    return setEmailContactOptIns(data);
+  });
+
+/** Admin: odstrani kontakt z mailing liste. */
+export const adminDeleteContact = createServerFn({ method: "POST" })
+  .inputValidator((data: { userId: string }) => z.object({ userId: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { deleteEmailContact } = await import("@/lib/account-email.server");
+    return deleteEmailContact(data.userId);
+  });
