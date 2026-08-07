@@ -81,7 +81,14 @@ export function escapeHtml(s: string): string {
 }
 
 function codeBlock(code: string): string {
-  return `<div style="margin:22px 0;font-family:Helvetica,Arial,sans-serif;font-size:34px;font-weight:800;letter-spacing:.22em;background:#FCFBF8;border:1.5px solid #111;border-radius:14px;padding:18px 10px;text-align:center;">${escapeHtml(code)}</div>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;border-collapse:separate;">
+    <tr><td style="background:#FCFBF8;border:1.5px solid #111;border-radius:14px;padding:20px 10px;text-align:center;">
+      <div style="font-family:Helvetica,Arial,sans-serif;font-size:34px;font-weight:800;letter-spacing:.22em;color:#111;">${escapeHtml(code)}</div>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="border-collapse:collapse;margin:14px auto 0;width:110px;"><tr>
+        ${BARS.map((c) => `<td style="padding:0 3px 0 0;"><div style="height:5px;border-radius:3px;background:${c};font-size:0;line-height:5px;">&nbsp;</div></td>`).join("")}
+      </tr></table>
+    </td></tr>
+  </table>`;
 }
 
 export type Rendered = { subject: string; html: string; text: string };
