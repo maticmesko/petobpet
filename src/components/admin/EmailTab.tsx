@@ -256,3 +256,203 @@ export default function EmailTab() {
     </div>
   );
 }
+
+/** Pregled, dodajanje in urejanje kontaktov na mailing listi. */
+function ContactsSection({ onMessage }: { onMessage: (m: string) => void }) {
+  const qc = useQueryClient();
+  const contacts = useQuery({ queryKey: ["admin-contacts"], queryFn: () => adminListContacts() });
+  const [open, setOpen] = useState(true);
+  const [q, setQ] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [newMarketing, setNewMarketing] = useState(true);
+  const [newReminders, setNewReminders] = useState(true);
+
+  function refresh() {
+    qc.invalidateQueries({ queryKey: ["admin-contacts"] });
+    qc.invalidateQueries({ queryKey: ["admin-email-overview"] });
+  }
+
+  const add = useMutation({
+    mutationFn: () =>
+      adminAddContact({ data: { email: newEmail.trim(), marketing: newMarketing, reminders: newReminders } }),
+    onSuccess: (r) => {
+      if (r.ok) {
+        onMessage(r.created ? "Kontakt dodan." : "Kontakt je že obstajal — privolitve posodobljene.");
+        setNewEmail("");
+        refresh();
+      } else {
+        onMessage(r.error);
+      }
+    },
+    onError: (e: unknown) => onMessage(e instanceof Error ? e.message : "Napaka pri dodajanju."),
+  });
+
+  const update = useMutation({
+    mutationFn: (v: { userId: string; marketing: boolean; reminders: boolean }) => adminUpdateContact({ data: v }),
+    onSuccess: refresh,
+    onError: (e: unknown) => onMessage(e instanceof Error ? e.message : "Napaka pri posodobitvi."),
+  });
+
+  const remove = useMutation({
+    mutationFn: (userId: string) => adminDeleteContact({ data: { userId } }),
+    onSuccess: () => {
+      onMessage("Kontakt odstranjen z mailing liste.");
+      refresh();
+    },
+    onError: (e: unknown) => onMessage(e instanceof Error ? e.message : "Napaka pri brisanju."),
+  });
+
+  const rows = contacts.data?.contacts ?? [];
+  const shown = q.trim() ? rows.filter((r) => r.email.toLowerCase().includes(q.trim().toLowerCase())) : rows;
+
+  function exportContactsCsv() {
+    const csvRows = [
+      ["email", "obvestila", "opomniki", "zadnji_opomnik", "dodan"],
+      ...shown.map((r) => [
+        r.email,
+        r.marketing_opt_in ? "da" : "ne",
+        r.reminders_opt_in ? "da" : "ne",
+        r.last_reminder_sent_on ?? "",
+        r.created_at,
+      ]),
+    ];
+    const csv = csvRows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `kontakti-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <section className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-extrabold uppercase tracking-widest">
+          Kontakti v bazi {rows.length ? `(${rows.length})` : ""}
+        </h3>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={exportContactsCsv}
+            className="rounded-full border border-foreground px-3 py-1.5 text-xs font-bold"
+          >
+            CSV
+          </button>
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className="rounded-full border border-foreground px-3 py-1.5 text-xs font-bold"
+          >
+            {open ? "Skrij" : "Pokaži"}
+          </button>
+        </div>
+      </div>
+
+      {/* Dodajanje kontakta */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <input
+          value={newEmail}
+          onChange={(e) => setNewEmail(e.target.value)}
+          placeholder="nov@kontakt.si"
+          className="min-w-[200px] flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm"
+        />
+        <label className="flex items-center gap-1.5 text-xs font-semibold">
+          <input type="checkbox" checked={newMarketing} onChange={(e) => setNewMarketing(e.target.checked)} />
+          obvestila
+        </label>
+        <label className="flex items-center gap-1.5 text-xs font-semibold">
+          <input type="checkbox" checked={newReminders} onChange={(e) => setNewReminders(e.target.checked)} />
+          opomniki
+        </label>
+        <button
+          onClick={() => add.mutate()}
+          disabled={add.isPending || !newEmail.trim()}
+          className="rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background disabled:opacity-40"
+        >
+          {add.isPending ? "Dodajam…" : "Dodaj kontakt"}
+        </button>
+      </div>
+
+      {open && (
+        <>
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Iskanje po e-naslovu…"
+            className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+          />
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="text-muted-foreground">
+                <tr>
+                  <th className="py-1 pr-3">E-naslov</th>
+                  <th className="py-1 pr-3">Obvestila</th>
+                  <th className="py-1 pr-3">Opomniki</th>
+                  <th className="py-1 pr-3">Zadnji opomnik</th>
+                  <th className="py-1 pr-3">Dodan</th>
+                  <th className="py-1" />
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r) => (
+                  <tr key={r.user_id} className="border-t border-border">
+                    <td className="py-1.5 pr-3 break-all">{r.email}</td>
+                    <td className="py-1.5 pr-3">
+                      <input
+                        type="checkbox"
+                        checked={r.marketing_opt_in}
+                        onChange={(e) =>
+                          update.mutate({
+                            userId: r.user_id,
+                            marketing: e.target.checked,
+                            reminders: r.reminders_opt_in,
+                          })
+                        }
+                      />
+                    </td>
+                    <td className="py-1.5 pr-3">
+                      <input
+                        type="checkbox"
+                        checked={r.reminders_opt_in}
+                        onChange={(e) =>
+                          update.mutate({
+                            userId: r.user_id,
+                            marketing: r.marketing_opt_in,
+                            reminders: e.target.checked,
+                          })
+                        }
+                      />
+                    </td>
+                    <td className="py-1.5 pr-3 whitespace-nowrap text-muted-foreground">
+                      {r.last_reminder_sent_on ?? "—"}
+                    </td>
+                    <td className="py-1.5 pr-3 whitespace-nowrap text-muted-foreground">
+                      {new Date(r.created_at).toLocaleDateString("sl-SI", { timeZone: "Europe/Ljubljana" })}
+                    </td>
+                    <td className="py-1.5 text-right">
+                      <button
+                        onClick={() => {
+                          if (!window.confirm(`Odstraniti ${r.email} z mailing liste?`)) return;
+                          remove.mutate(r.user_id);
+                        }}
+                        className="rounded-full border border-border px-2 py-1 text-[11px] font-bold text-destructive"
+                      >
+                        Odstrani
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {shown.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="py-4 text-center text-muted-foreground">
+                      {contacts.isLoading ? "Nalagam…" : "Ni kontaktov."}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
