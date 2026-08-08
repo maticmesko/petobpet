@@ -27,6 +27,7 @@ import { Route as AuthenticatedDruzbeIndexRouteImport } from './routes/_authenti
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
 import { Route as ApiPublicOpomnikiRouteImport } from './routes/api/public/opomniki'
 import { Route as ApiPublicOdjavaRouteImport } from './routes/api/public/odjava'
+import { Route as ApiPublicKampanjeRouteImport } from './routes/api/public/kampanje'
 import { Route as ApiPublicAnketaRouteImport } from './routes/api/public/anketa'
 import { Route as AdminPreviewGameRouteImport } from './routes/admin.preview.$game'
 import { Route as AuthenticatedDruzbeIdRouteImport } from './routes/_authenticated/druzbe.$id'
@@ -121,6 +122,11 @@ const ApiPublicOdjavaRoute = ApiPublicOdjavaRouteImport.update({
   path: '/api/public/odjava',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicKampanjeRoute = ApiPublicKampanjeRouteImport.update({
+  id: '/api/public/kampanje',
+  path: '/api/public/kampanje',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAnketaRoute = ApiPublicAnketaRouteImport.update({
   id: '/api/public/anketa',
   path: '/api/public/anketa',
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
   '/api/public/anketa': typeof ApiPublicAnketaRoute
+  '/api/public/kampanje': typeof ApiPublicKampanjeRoute
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
   '/api/public/track': typeof ApiPublicTrackRoute
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
   '/api/public/anketa': typeof ApiPublicAnketaRoute
+  '/api/public/kampanje': typeof ApiPublicKampanjeRoute
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
   '/api/public/track': typeof ApiPublicTrackRoute
@@ -199,6 +207,7 @@ export interface FileRoutesById {
   '/_authenticated/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
   '/api/public/anketa': typeof ApiPublicAnketaRoute
+  '/api/public/kampanje': typeof ApiPublicKampanjeRoute
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
   '/api/public/track': typeof ApiPublicTrackRoute
@@ -223,6 +232,7 @@ export interface FileRouteTypes {
     | '/druzbe/$id'
     | '/admin/preview/$game'
     | '/api/public/anketa'
+    | '/api/public/kampanje'
     | '/api/public/odjava'
     | '/api/public/opomniki'
     | '/api/public/track'
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
     | '/druzbe/$id'
     | '/admin/preview/$game'
     | '/api/public/anketa'
+    | '/api/public/kampanje'
     | '/api/public/odjava'
     | '/api/public/opomniki'
     | '/api/public/track'
@@ -267,6 +278,7 @@ export interface FileRouteTypes {
     | '/_authenticated/druzbe/$id'
     | '/admin/preview/$game'
     | '/api/public/anketa'
+    | '/api/public/kampanje'
     | '/api/public/odjava'
     | '/api/public/opomniki'
     | '/api/public/track'
@@ -287,6 +299,7 @@ export interface RootRouteChildren {
   DruzbaCodeRoute: typeof DruzbaCodeRoute
   IgraGameRoute: typeof IgraGameRoute
   ApiPublicAnketaRoute: typeof ApiPublicAnketaRoute
+  ApiPublicKampanjeRoute: typeof ApiPublicKampanjeRoute
   ApiPublicOdjavaRoute: typeof ApiPublicOdjavaRoute
   ApiPublicOpomnikiRoute: typeof ApiPublicOpomnikiRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
@@ -420,6 +433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOdjavaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/kampanje': {
+      id: '/api/public/kampanje'
+      path: '/api/public/kampanje'
+      fullPath: '/api/public/kampanje'
+      preLoaderRoute: typeof ApiPublicKampanjeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/anketa': {
       id: '/api/public/anketa'
       path: '/api/public/anketa'
@@ -485,6 +505,7 @@ const rootRouteChildren: RootRouteChildren = {
   DruzbaCodeRoute: DruzbaCodeRoute,
   IgraGameRoute: IgraGameRoute,
   ApiPublicAnketaRoute: ApiPublicAnketaRoute,
+  ApiPublicKampanjeRoute: ApiPublicKampanjeRoute,
   ApiPublicOdjavaRoute: ApiPublicOdjavaRoute,
   ApiPublicOpomnikiRoute: ApiPublicOpomnikiRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
@@ -492,13 +513,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
