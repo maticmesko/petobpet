@@ -1379,8 +1379,6 @@ export const adminDeleteContact = createServerFn({ method: "POST" })
 
 /* ------------------------- E-poštne kampanje (seznam, predogled, urnik) ------------------------- */
 
-const audienceEnum = z.enum(["marketing", "opomniki", "vsi"]);
-
 /** Admin: predogled sporočila + število prejemnikov po seznamih + zgodovina/urnik kampanj. */
 export const adminCampaignOverview = createServerFn({ method: "POST" }).handler(async () => {
   await requireAdmin();
@@ -1424,7 +1422,7 @@ export const adminSendCampaignNow = createServerFn({ method: "POST" })
       .object({
         subject: z.string().trim().min(3).max(150),
         body: z.string().trim().min(10).max(20000),
-        audience: audienceEnum,
+        audience: z.enum(["marketing", "opomniki", "vsi"]),
       })
       .parse(data),
   )
@@ -1441,7 +1439,7 @@ export const adminScheduleCampaign = createServerFn({ method: "POST" })
       .object({
         subject: z.string().trim().min(3).max(150),
         body: z.string().trim().min(10).max(20000),
-        audience: audienceEnum,
+        audience: z.enum(["marketing", "opomniki", "vsi"]),
         scheduledAt: z.string().datetime(),
       })
       .parse(data),
