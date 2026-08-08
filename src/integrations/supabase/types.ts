@@ -538,27 +538,42 @@ export type Database = {
       }
       email_campaigns: {
         Row: {
+          audience: string
           body: string
+          created_at: string
+          error: string | null
           failed_count: number
           id: string
           recipients_count: number
-          sent_at: string
+          scheduled_at: string | null
+          sent_at: string | null
+          status: string
           subject: string
         }
         Insert: {
+          audience?: string
           body: string
+          created_at?: string
+          error?: string | null
           failed_count?: number
           id?: string
           recipients_count?: number
-          sent_at?: string
+          scheduled_at?: string | null
+          sent_at?: string | null
+          status?: string
           subject: string
         }
         Update: {
+          audience?: string
           body?: string
+          created_at?: string
+          error?: string | null
           failed_count?: number
           id?: string
           recipients_count?: number
-          sent_at?: string
+          scheduled_at?: string | null
+          sent_at?: string | null
+          status?: string
           subject?: string
         }
         Relationships: []
