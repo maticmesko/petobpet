@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminEmailOverview,
-  adminSendCampaign,
   adminSendReminders,
   adminSendTestEmail,
   adminReminderCronUrl,
@@ -12,6 +11,7 @@ import {
   adminUpdateContact,
   adminDeleteContact,
 } from "@/lib/admin.functions";
+import CampaignSection from "@/components/admin/CampaignSection";
 
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -27,26 +27,10 @@ export default function EmailTab() {
   const qc = useQueryClient();
   const overview = useQuery({ queryKey: ["admin-email-overview"], queryFn: () => adminEmailOverview() });
 
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
   const [testTo, setTestTo] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>("vse");
   const [cronUrl, setCronUrl] = useState<string | null>(null);
-
-  const campaign = useMutation({
-    mutationFn: (vars: { testTo: string | null }) =>
-      adminSendCampaign({ data: { subject, body, testTo: vars.testTo } }),
-    onSuccess: (r) => {
-      setMsg(
-        r.test
-          ? `Testno sporočilo: ${r.sent ? "poslano" : "napaka"}.`
-          : `Poslano ${r.sent} prejemnikom${r.failed ? `, napak: ${r.failed}` : ""}.`,
-      );
-      qc.invalidateQueries({ queryKey: ["admin-email-overview"] });
-    },
-    onError: (e: unknown) => setMsg(e instanceof Error ? e.message : "Napaka pri pošiljanju."),
-  });
 
   const reminders = useMutation({
     mutationFn: () => adminSendReminders(),
@@ -96,52 +80,8 @@ export default function EmailTab() {
       <ContactsSection onMessage={setMsg} />
 
 
-      {/* Marketinška obvestila */}
-      <section className="rounded-2xl border border-border bg-card p-4">
-        <h3 className="text-sm font-extrabold uppercase tracking-widest">Marketinško obvestilo</h3>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Pošlje se samo igralcem s privolitvijo. Vsako sporočilo vsebuje povezavo za odjavo.
-        </p>
-        <input
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          placeholder="Zadeva"
-          className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-        />
-        <textarea
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder="Besedilo sporočila. Prazna vrstica pomeni nov odstavek."
-          rows={8}
-          className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
-        />
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <input
-            value={testTo}
-            onChange={(e) => setTestTo(e.target.value)}
-            placeholder="test@primer.si"
-            className="min-w-[200px] flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm"
-          />
-          <button
-            onClick={() => { setMsg(null); campaign.mutate({ testTo: testTo.trim() || null }); }}
-            disabled={campaign.isPending || !subject.trim() || !body.trim() || !testTo.trim()}
-            className="rounded-full border border-foreground px-4 py-2 text-xs font-bold disabled:opacity-40"
-          >
-            Pošlji test
-          </button>
-          <button
-            onClick={() => {
-              if (!window.confirm(`Poslati obvestilo vsem (${overview.data?.audience.marketing ?? 0} prejemnikov)?`)) return;
-              setMsg(null);
-              campaign.mutate({ testTo: null });
-            }}
-            disabled={campaign.isPending || !subject.trim() || !body.trim()}
-            className="rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background disabled:opacity-40"
-          >
-            {campaign.isPending ? "Pošiljam…" : "Pošlji vsem"}
-          </button>
-        </div>
-      </section>
+      {/* E-poštne kampanje */}
+      <CampaignSection onMessage={setMsg} />
 
       {/* Opomniki */}
       <section className="rounded-2xl border border-border bg-card p-4">

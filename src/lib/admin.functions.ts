@@ -1376,3 +1376,100 @@ export const adminDeleteContact = createServerFn({ method: "POST" })
     const { deleteEmailContact } = await import("@/lib/account-email.server");
     return deleteEmailContact(data.userId);
   });
+
+/* ------------------------- E-poštne kampanje (seznam, predogled, urnik) ------------------------- */
+
+/** Admin: predogled sporočila + število prejemnikov po seznamih + zgodovina/urnik kampanj. */
+export const adminCampaignOverview = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const { audienceCounts, listCampaigns } = await import("@/lib/campaigns.server");
+  const [counts, campaigns] = await Promise.all([audienceCounts(), listCampaigns(60)]);
+  return { counts, campaigns };
+});
+
+/** Admin: izriši predogled kampanje (HTML, kot ga vidi prejemnik). */
+export const adminPreviewCampaign = createServerFn({ method: "POST" })
+  .inputValidator((data: { subject: string; body: string }) =>
+    z.object({ subject: z.string().trim().min(1).max(150), body: z.string().trim().min(1).max(20000) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { renderCampaignPreview } = await import("@/lib/campaigns.server");
+    return renderCampaignPreview(data);
+  });
+
+/** Admin: testno sporočilo kampanje na en naslov. */
+export const adminTestCampaign = createServerFn({ method: "POST" })
+  .inputValidator((data: { subject: string; body: string; to: string }) =>
+    z
+      .object({
+        subject: z.string().trim().min(3).max(150),
+        body: z.string().trim().min(10).max(20000),
+        to: z.string().trim().email().max(200),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { sendCampaignTest } = await import("@/lib/campaigns.server");
+    return sendCampaignTest(data);
+  });
+
+/** Admin: pošlji kampanjo takoj izbranemu seznamu. */
+export const adminSendCampaignNow = createServerFn({ method: "POST" })
+  .inputValidator((data: { subject: string; body: string; audience: "marketing" | "opomniki" | "vsi" }) =>
+    z
+      .object({
+        subject: z.string().trim().min(3).max(150),
+        body: z.string().trim().min(10).max(20000),
+        audience: z.enum(["marketing", "opomniki", "vsi"]),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { sendCampaignNow } = await import("@/lib/campaigns.server");
+    return sendCampaignNow(data);
+  });
+
+/** Admin: načrtuj kampanjo na določen datum in uro (ISO). */
+export const adminScheduleCampaign = createServerFn({ method: "POST" })
+  .inputValidator((data: { subject: string; body: string; audience: "marketing" | "opomniki" | "vsi"; scheduledAt: string }) =>
+    z
+      .object({
+        subject: z.string().trim().min(3).max(150),
+        body: z.string().trim().min(10).max(20000),
+        audience: z.enum(["marketing", "opomniki", "vsi"]),
+        scheduledAt: z.string().datetime(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { scheduleCampaign } = await import("@/lib/campaigns.server");
+    return scheduleCampaign(data);
+  });
+
+/** Admin: prekliči načrtovano kampanjo. */
+export const adminCancelCampaign = createServerFn({ method: "POST" })
+  .inputValidator((data: { id: string }) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { cancelCampaign } = await import("@/lib/campaigns.server");
+    return cancelCampaign(data.id);
+  });
+
+/** Admin: takoj obdelaj načrtovane kampanje, ki so zapadle. */
+export const adminDispatchCampaigns = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const { dispatchDueCampaigns } = await import("@/lib/campaigns.server");
+  return dispatchDueCampaigns();
+});
+
+/** Admin: URL za zunanji urnik načrtovanih kampanj (npr. vsakih 15 minut). */
+export const adminCampaignCronUrl = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const secret = process.env.CRON_SECRET;
+  if (!secret) throw new Error("CRON_SECRET ni nastavljen");
+  return { url: `https://5ob5.si/api/public/kampanje?secret=${encodeURIComponent(secret)}`, method: "POST" as const };
+});
