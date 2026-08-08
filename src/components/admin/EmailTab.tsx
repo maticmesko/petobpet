@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminEmailOverview,
-  adminSendCampaign,
   adminSendReminders,
   adminSendTestEmail,
   adminReminderCronUrl,
@@ -12,6 +11,7 @@ import {
   adminUpdateContact,
   adminDeleteContact,
 } from "@/lib/admin.functions";
+import CampaignSection from "@/components/admin/CampaignSection";
 
 
 function Stat({ label, value }: { label: string; value: string | number }) {
@@ -27,26 +27,10 @@ export default function EmailTab() {
   const qc = useQueryClient();
   const overview = useQuery({ queryKey: ["admin-email-overview"], queryFn: () => adminEmailOverview() });
 
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
   const [testTo, setTestTo] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>("vse");
   const [cronUrl, setCronUrl] = useState<string | null>(null);
-
-  const campaign = useMutation({
-    mutationFn: (vars: { testTo: string | null }) =>
-      adminSendCampaign({ data: { subject, body, testTo: vars.testTo } }),
-    onSuccess: (r) => {
-      setMsg(
-        r.test
-          ? `Testno sporočilo: ${r.sent ? "poslano" : "napaka"}.`
-          : `Poslano ${r.sent} prejemnikom${r.failed ? `, napak: ${r.failed}` : ""}.`,
-      );
-      qc.invalidateQueries({ queryKey: ["admin-email-overview"] });
-    },
-    onError: (e: unknown) => setMsg(e instanceof Error ? e.message : "Napaka pri pošiljanju."),
-  });
 
   const reminders = useMutation({
     mutationFn: () => adminSendReminders(),
