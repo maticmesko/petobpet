@@ -246,7 +246,7 @@ export function ResultModal({
             !result.practice &&
             (result.solvedCount ?? 0) >= 10 &&
             typeof result.percentileFaster === "number" &&
-            result.percentileFaster > 0 && (
+            result.percentileFaster > 40 && (
               <div
                 className="mt-3 inline-flex items-center gap-2 border-[1.5px] border-foreground px-3 py-1.5 animate-fade-in"
                 style={{ animationDelay: "0.35s", animationFillMode: "both" }}
@@ -405,6 +405,12 @@ function metricBody(r: ResultInfo, key: string): string | undefined {
   return undefined;
 }
 
+/** Ali je bila igra rešena v nočnih urah (po 22.00 ali pred 5.00). */
+function isNightOwl(): boolean {
+  const h = new Date().getHours();
+  return h >= 22 || h < 5;
+}
+
 function buildFacts(r: ResultInfo, seed: string, key: string): Fact[] {
   const pinned: Fact[] = [];
   const pool: Fact[] = [];
@@ -433,45 +439,28 @@ function buildFacts(r: ResultInfo, seed: string, key: string): Fact[] {
     });
   }
 
+  const enough = (r.solvedCount ?? 0) >= 10;
 
-  const enough = (r.solvedCount ?? 0) >= 25;
-  if (enough && typeof r.rank === "number" && r.rank > 0) {
+  if (r.earlyBird) {
     pool.push({
-      icon: "🏅",
-      title: `${r.rank}. mesto danes`,
-      body: `Med ${r.solvedCount} rešitvami te uganke.`,
+      icon: "🐦",
+      title: "Zgodnja ptica",
+      body: "Med prvimi, ki so danes rešili to uganko.",
     });
   }
-  if (enough && typeof r.percentileFaster === "number" && r.percentileFaster > 0) {
+  if (isNightOwl()) {
+    pool.push({
+      icon: "🦉",
+      title: "Nočna ptica",
+      body: "Rešeno takrat, ko večina že spi.",
+    });
+  }
+  // Percentil pokažemo le, kadar je res pohvala (nad 40 %).
+  if (enough && typeof r.percentileFaster === "number" && r.percentileFaster > 40) {
     pool.push({
       icon: "⚡",
-      title: `Hitrejši od ${r.percentileFaster} % igralcev`,
+      title: `Rešil/a si hitreje od ${r.percentileFaster} % igralcev`,
       body: r.slowerCount ? `Prehitel/a si ${r.slowerCount} rešitev.` : undefined,
-    });
-  }
-  if (enough && typeof r.medianMs === "number" && r.medianMs > 0) {
-    const diff = r.medianMs - r.totalMs;
-    pool.push(
-      diff > 0
-        ? {
-            icon: "📊",
-            title: `${formatDuration(diff)} pod mediano`,
-            body: `Mediana danes: ${formatDuration(r.medianMs)}.`,
-          }
-        : {
-            icon: "📊",
-            title: `Mediana danes: ${formatDuration(r.medianMs)}`,
-            body: `Tvoj čas: ${formatDuration(r.totalMs)}.`,
-          },
-    );
-  }
-  if (enough && typeof r.fastestMs === "number" && r.fastestMs > 0) {
-    pool.push({
-      icon: "🚀",
-      title:
-        r.fastestMs === r.totalMs
-          ? "Najhitrejši čas dneva"
-          : `Najhitrejši danes: ${formatDuration(r.fastestMs)}`,
     });
   }
   if (r.usedNoHints && !r.hideHintFacts) {
@@ -481,18 +470,36 @@ function buildFacts(r: ResultInfo, seed: string, key: string): Fact[] {
       body:
         enough && typeof r.noHintsPct === "number" && r.noHintsPct > 0 && r.noHintsPct < 100
           ? `Le ${r.noHintsPct} % igralcev je rešilo brez pomoči.`
-          : undefined,
+          : "Rešeno povsem samostojno.",
     });
   }
-  if (r.hintsUsed >= 3 && !r.hideHintFacts) {
-    pool.push({ icon: "💡", title: `${r.hintsUsed} namigov` });
+  if (!r.hideTimeFacts && r.totalMs < 90_000) {
+    pool.push({ icon: "🔥", title: "Pod minuto in pol", body: "Hitra roka, jasna glava." });
   }
-  if (r.totalMs < 90_000 && !r.hideTimeFacts) {
-    pool.push({ icon: "🔥", title: "Pod minuto in pol" });
+  if (r.hintsUsed > 0 && !r.hideHintFacts) {
+    pool.push({
+      icon: "🎯",
+      title: "Namige si izkoristil/a pametno",
+      body: "Pomoč sprejeta, uganka rešena.",
+    });
   }
 
-  return [...pinned, ...seededShuffle(pool, seed)].slice(0, 3);
+  // Vedno imamo dovolj pozitivnih dejstev za štiri vrstice.
+  const fallback: Fact[] = [
+    { icon: "✅", title: "Uganka premagana", body: "Brez razkritja rešitve." },
+    { icon: "💪", title: "Vztrajnost se obrestuje", body: "Rešeno do konca, brez predaje." },
+    { icon: "📚", title: "Še ena v zbirki", body: "Nova uganka te čaka ob 5.00." },
+    { icon: "✨", title: "Možgani ogreti", body: "Odlična vaja za današnji dan." },
+  ];
+
+  const facts = [...pinned, ...seededShuffle(pool, seed)];
+  for (const f of seededShuffle(fallback, seed)) {
+    if (facts.length >= 4) break;
+    facts.push(f);
+  }
+  return facts.slice(0, 4);
 }
+
 
 function ReportIssueLink({ game, date }: { game: GameMeta; date: string }) {
   const n = useCurrentPuzzleNumber();
