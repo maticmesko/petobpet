@@ -27,12 +27,6 @@ export function FluxGame({
     for (let r = 0; r < size; r++) b.push(initial.slice(r * size, (r + 1) * size));
     return b;
   });
-  const optimum = useMemo(() => {
-    const b: FluxBoard = [];
-    for (let r = 0; r < size; r++) b.push(initial.slice(r * size, (r + 1) * size));
-    const sol = solveLightsOut(b);
-    return sol ? sol.filter((v) => v === 1).length : null;
-  }, [initial, size]);
   const [hint, setHint] = useState<[number, number] | null>(null);
   const [done, setDone] = useState(false);
   const [result, setResult] = useState<ResultInfo | null>(null);
