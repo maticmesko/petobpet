@@ -56,7 +56,6 @@ export function FluxGame({
             ...res,
             metric: {
               title: `${usedPresses} ${usedPresses === 1 ? "pritisk" : "pritiskov"}`,
-              body: optimum ? `Optimum je ${optimum}.` : undefined,
             },
             hideTimeFacts: true,
           }),
