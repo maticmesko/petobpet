@@ -7,8 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * čas odsotnosti, zato `Date.now() - startedAt` vedno vrne aktivni čas.
  * Po `freeze()` se čas zamrzne in se ne premika več.
  */
-export function useActiveClock() {
-  const [startedAt, setStartedAt] = useState(() => Date.now());
+export function useActiveClock(initialElapsedMs = 0) {
+  const [startedAt, setStartedAt] = useState(() => Date.now() - Math.max(0, initialElapsedMs));
+
   const startedAtRef = useRef(startedAt);
   const hiddenAtRef = useRef<number | null>(null);
   const frozenRef = useRef<number | null>(null);
