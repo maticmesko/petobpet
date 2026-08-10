@@ -298,7 +298,7 @@ function HomePage() {
         </header>
 
         {/* Section header */}
-        <div className="mt-4 md:mt-5 flex items-center justify-between border-b border-foreground pb-2">
+        <div className="mt-6 md:mt-5 flex items-center justify-between border-b border-foreground pb-2">
           <h2 className="eyebrow text-foreground">Današnje uganke</h2>
           <div className="flex flex-col items-end gap-1">
           <div className="flex items-center gap-3">
@@ -322,11 +322,12 @@ function HomePage() {
           </div>
         </div>
 
-        <section className="divide-y divide-border">
+        <section className="mt-1 divide-y divide-border">
           {dailyGames().map((game, i) => (
             <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} />
           ))}
         </section>
+
 
 
         {/* Countdown — centriran uredniški pas */}

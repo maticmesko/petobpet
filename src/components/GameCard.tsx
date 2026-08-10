@@ -47,16 +47,17 @@ export function GameCard({
       }
       to="/igra/$game"
       params={{ game: game.key }}
-      className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 py-3 md:py-4 active:opacity-70 transition-opacity"
+      className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 py-[18px] md:py-4 active:opacity-70 transition-opacity"
     >
 
       <span
         aria-hidden
-        className="self-center h-12 md:h-14 rounded-sm"
+        className="self-center h-14 md:h-14 rounded-sm"
         style={{ backgroundColor: `var(--${game.color})` }}
       />
-      <GameIcon game={game.key} size={36} className="text-foreground shrink-0 md:hidden" />
+      <GameIcon game={game.key} size={40} className="text-foreground shrink-0 md:hidden" />
       <GameIcon game={game.key} size={48} className="text-foreground shrink-0 hidden md:block" />
+
       <div className="min-w-0">
         <h3 className="font-serif text-xl md:text-2xl lg:text-3xl font-bold tracking-tight leading-tight truncate">
           {game.name}
