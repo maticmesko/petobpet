@@ -25,22 +25,32 @@ export function CasovnicaGame({
   items: Item[];
   onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
-  const clock = useActiveClock();
+  interface Saved {
+    order: number[];
+    locked: boolean[];
+    revealedYears: number[];
+    hintsUsed: number;
+    penaltyMs: number;
+    mistakes: number;
+    elapsedMs?: number;
+  }
+  const progress = useGameProgress<Saved>();
+  const saved = progress.initial;
+
+  const clock = useActiveClock(saved?.elapsedMs ?? 0);
   const once = useOnceGuard();
-  const [penaltyMs, setPenalty] = useState(0);
-  const [hintsUsed, setHints] = useState(0);
-  const [mistakes, setMistakes] = useState(0);
+  const [penaltyMs, setPenalty] = useState(saved?.penaltyMs ?? 0);
+  const [hintsUsed, setHints] = useState(saved?.hintsUsed ?? 0);
+  const [mistakes, setMistakes] = useState(saved?.mistakes ?? 0);
   const [result, setResult] = useState<ResultInfo | null>(null);
   const [burst, setBurst] = useState(false);
 
-  // deterministic shuffle so each day is the same
+  // Premešano za vsakega igralca posebej (stabilno znotraj izdaje).
   const initialOrder = useMemo(() => {
-    const idxs = items.map((_, i) => i);
-    const seed = items.map((i) => i.id).join("").length + 3;
-    for (let i = idxs.length - 1; i > 0; i--) {
-      const j = (i * seed + 11) % (i + 1);
-      [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
-    }
+    const idxs = seededShuffle(
+      items.map((_, i) => i),
+      playerSeed(`casovnica:${items.map((i) => i.id).join("|")}`),
+    );
     if (idxs.every((v, i) => v === i)) idxs.reverse();
     return idxs;
   }, [items]);
@@ -50,8 +60,12 @@ export function CasovnicaGame({
     [items],
   );
 
-  const [order, setOrder] = useState<number[]>(initialOrder);
-  const [locked, setLocked] = useState<boolean[]>(() => items.map(() => false));
+  const [order, setOrder] = useState<number[]>(
+    saved?.order?.length === items.length ? saved.order : initialOrder,
+  );
+  const [locked, setLocked] = useState<boolean[]>(() =>
+    saved?.locked?.length === items.length ? saved.locked : items.map(() => false),
+  );
   const [justChecked, setJustChecked] = useState(false);
   const [shake, setShake] = useState(false);
   const [solved, setSolved] = useState(false);
@@ -62,7 +76,13 @@ export function CasovnicaGame({
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [hintNote, setHintNote] = useState<string | null>(null);
-  const [revealedYears, setRevealedYears] = useState<number[]>([]);
+  const [revealedYears, setRevealedYears] = useState<number[]>(saved?.revealedYears ?? []);
+
+  useProgressAutosave<Omit<Saved, "elapsedMs">>(
+    progress,
+    solved ? null : { order, locked, revealedYears, hintsUsed, penaltyMs, mistakes },
+    clock.elapsed,
+  );
 
   useEffect(() => {
     if (cooldownUntil <= Date.now()) return;
@@ -70,6 +90,7 @@ export function CasovnicaGame({
     return () => clearInterval(t);
   }, [cooldownUntil]);
   const cooldownLeft = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
+
 
   const orderRef = useRef(order);
   const lockedRef = useRef(locked);
