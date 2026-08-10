@@ -41,20 +41,32 @@ export function PovezaveGame({
   puzzleTitle?: string | null;
   onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
-  const clock = useActiveClock();
+  interface Saved {
+    tiles: string[];
+    solvedIds: string[];
+    revealed: string[];
+    hintsUsed: number;
+    penaltyMs: number;
+    mistakes: number;
+    elapsedMs?: number;
+  }
+  const progress = useGameProgress<Saved>();
+  const saved = progress.initial;
+
+  const clock = useActiveClock(saved?.elapsedMs ?? 0);
   const once = useOnceGuard();
-  const [penaltyMs, setPenalty] = useState(0);
-  const [hintsUsed, setHints] = useState(0);
-  const [mistakes, setMistakes] = useState(0);
+  const [penaltyMs, setPenalty] = useState(saved?.penaltyMs ?? 0);
+  const [hintsUsed, setHints] = useState(saved?.hintsUsed ?? 0);
+  const [mistakes, setMistakes] = useState(saved?.mistakes ?? 0);
   const [selected, setSelected] = useState<string[]>([]);
-  const [solvedIds, setSolvedIds] = useState<string[]>([]);
-  const [tiles, setTiles] = useState<string[]>([]);
+  const [solvedIds, setSolvedIds] = useState<string[]>(saved?.solvedIds ?? []);
+  const [tiles, setTiles] = useState<string[]>(saved?.tiles ?? []);
   const [message, setMessage] = useState<{ text: string; tone: "warn" | "bad" | "ok" } | null>(null);
   const [shake, setShake] = useState(false);
   const [popId, setPopId] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
   const [gameOver, setGameOver] = useState(false);
-  const [revealed, setRevealed] = useState<string[]>([]); // hint-revealed words
+  const [revealed, setRevealed] = useState<string[]>(saved?.revealed ?? []); // hint-revealed words
   const [result, setResult] = useState<ResultInfo | null>(null);
   const [burst, setBurst] = useState(false);
 
@@ -64,16 +76,20 @@ export function PovezaveGame({
     return m;
   }, [groups]);
 
-  // stable shuffle per day
+  // Premešano posebej za vsakega igralca (stabilno, dokler traja izdaja).
   useEffect(() => {
+    if (saved?.tiles?.length) return;
     const all = groups.flatMap((g) => g.words);
-    const seed = groups.map((g) => g.id).join("").length + 7;
-    for (let i = all.length - 1; i > 0; i--) {
-      const j = (i * seed + 13) % (i + 1);
-      [all[i], all[j]] = [all[j], all[i]];
-    }
-    setTiles(all);
+    setTiles(seededShuffle(all, playerSeed(`povezave:${groups.map((g) => g.id).join("|")}`)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [groups]);
+
+  useProgressAutosave<Omit<Saved, "elapsedMs">>(
+    progress,
+    gameOver ? null : { tiles, solvedIds, revealed, hintsUsed, penaltyMs, mistakes },
+    clock.elapsed,
+  );
+
 
   function toggle(w: string) {
     if (locked || gameOver) return;
