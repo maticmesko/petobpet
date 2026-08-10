@@ -5,7 +5,14 @@ import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
+import {
+  useGameProgress,
+  useProgressAutosave,
+  playerSeed,
+  seededShuffle,
+} from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
+
 
 interface Item {
   id: string;
