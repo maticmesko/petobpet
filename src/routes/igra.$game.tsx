@@ -72,12 +72,14 @@ function GamePage() {
   const qc = useQueryClient();
 
   useEffect(() => {
+    pruneOldProgress(date);
     const rec = getOrCreatePlayer();
     setPlayerId(rec.id);
     ensurePlayer({ data: { playerId: rec.id } })
       .then(() => startPlay({ data: { playerId: rec.id, date, game: gameKey } }))
       .catch(() => {});
   }, [gameKey, date]);
+
 
   const bundle = useQuery({
     queryKey: ["daily", date, playerId],
