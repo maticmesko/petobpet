@@ -5,6 +5,10 @@ import { GameActionBar } from "@/components/GameActionBar";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
+import {
+  useGameProgress,
+  useProgressAutosave,
+} from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
 
 type PairCell = [number, number];
@@ -39,18 +43,37 @@ export function VijugaGame({
   );
   const SIZE = ROWS * COLS;
 
-  const clock = useActiveClock();
+  interface Saved {
+    found: number[];
+    revealCounts: Record<number, number>;
+    hintsUsed: number;
+    penaltyMs: number;
+    mistakes: number;
+    elapsedMs?: number;
+  }
+  const progress = useGameProgress<Saved>();
+  const saved = progress.initial;
+
+  const clock = useActiveClock(saved?.elapsedMs ?? 0);
   const once = useOnceGuard();
-  const [penaltyMs, setPenalty] = useState(0);
-  const [hintsUsed, setHints] = useState(0);
-  const [mistakes, setMistakes] = useState(0);
-  const [found, setFound] = useState<number[]>([]); // indices into words
+  const [penaltyMs, setPenalty] = useState(saved?.penaltyMs ?? 0);
+  const [hintsUsed, setHints] = useState(saved?.hintsUsed ?? 0);
+  const [mistakes, setMistakes] = useState(saved?.mistakes ?? 0);
+  const [found, setFound] = useState<number[]>(saved?.found ?? []); // indices into words
   const [drag, setDrag] = useState<number[]>([]);   // path of flat cell indices
   const [flash, setFlash] = useState<"ok" | "bad" | null>(null);
-  const [revealCounts, setRevealCounts] = useState<Record<number, number>>({});
+  const [revealCounts, setRevealCounts] = useState<Record<number, number>>(
+    saved?.revealCounts ?? {},
+  );
   const [gameOver, setGameOver] = useState(false);
   const [result, setResult] = useState<ResultInfo | null>(null);
   const [burst, setBurst] = useState(false);
+
+  useProgressAutosave<Omit<Saved, "elapsedMs">>(
+    progress,
+    gameOver ? null : { found, revealCounts, hintsUsed, penaltyMs, mistakes },
+    clock.elapsed,
+  );
 
   // words with flat-cell paths, cached
   const wordsFlat = useMemo(
@@ -132,6 +155,7 @@ export function VijugaGame({
       setDrag([]);
       if (nextFound.length === wordsFlat.length) {
         setGameOver(true);
+        progress.clear();
         if (!once()) return;
         const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
         setBurst(true);
@@ -236,6 +260,7 @@ export function VijugaGame({
       setFound(nextFound);
       if (nextFound.length === wordsFlat.length) {
         setGameOver(true);
+        progress.clear();
         if (!once()) return;
         const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs: clock.freeze() });
         setBurst(true);
@@ -250,6 +275,7 @@ export function VijugaGame({
     if (gameOver) return;
     setFound(wordsFlat.map((_, i) => i));
     setGameOver(true);
+        progress.clear();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
     setResult(r);

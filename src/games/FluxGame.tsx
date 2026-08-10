@@ -4,6 +4,10 @@ import { GameShell } from "@/components/GameShell";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
+import {
+  useGameProgress,
+  useProgressAutosave,
+} from "@/lib/game-progress";
 import { toggle, isSolved, nextHint, solveLightsOut, type FluxBoard } from "@/lib/flux-solver";
 
 export function FluxGame({
@@ -17,12 +21,23 @@ export function FluxGame({
   initial: boolean[];
   onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
-  const clock = useActiveClock();
+  interface Saved {
+    board: FluxBoard;
+    presses: number;
+    hintsUsed: number;
+    penaltyMs: number;
+    elapsedMs?: number;
+  }
+  const progress = useGameProgress<Saved>();
+  const saved = progress.initial;
+
+  const clock = useActiveClock(saved?.elapsedMs ?? 0);
   const once = useOnceGuard();
-  const [penaltyMs, setPenalty] = useState(0);
-  const [hintsUsed, setHints] = useState(0);
-  const [presses, setPresses] = useState(0);
+  const [penaltyMs, setPenalty] = useState(saved?.penaltyMs ?? 0);
+  const [hintsUsed, setHints] = useState(saved?.hintsUsed ?? 0);
+  const [presses, setPresses] = useState(saved?.presses ?? 0);
   const [board, setBoard] = useState<FluxBoard>(() => {
+    if (saved?.board?.length === size) return saved.board;
     const b: FluxBoard = [];
     for (let r = 0; r < size; r++) b.push(initial.slice(r * size, (r + 1) * size));
     return b;
@@ -32,6 +47,12 @@ export function FluxGame({
   const [result, setResult] = useState<ResultInfo | null>(null);
   const [burst, setBurst] = useState(false);
 
+  useProgressAutosave<Omit<Saved, "elapsedMs">>(
+    progress,
+    done ? null : { board, presses, hintsUsed, penaltyMs },
+    clock.elapsed,
+  );
+
   async function press(r: number, c: number) {
     if (done) return;
     const next = toggle(board, r, c);
@@ -40,6 +61,7 @@ export function FluxGame({
     setHint(null);
     if (isSolved(next)) {
       setDone(true);
+      progress.clear();
       if (!once()) return;
       const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
       const usedPresses = presses + 1;
@@ -78,6 +100,7 @@ export function FluxGame({
       setBoard(b);
     }
     setDone(true);
+      progress.clear();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes: 0, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
     setResult(r);

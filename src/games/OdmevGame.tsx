@@ -4,6 +4,7 @@ import { GameShell } from "@/components/GameShell";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
+import { useGameProgress, useProgressAutosave } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
 
 /** Odlomki po poskusih — vsak naslednji je daljši. */
@@ -55,10 +56,20 @@ export function OdmevGame({
   song: Song;
   onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
-  const clock = useActiveClock();
+  interface Saved {
+    stage: number;
+    guesses: Array<{ song: ITunesResult; correct: boolean }>;
+    elapsedMs?: number;
+  }
+  const progress = useGameProgress<Saved>();
+  const saved = progress.initial;
+
+  const clock = useActiveClock(saved?.elapsedMs ?? 0);
   const once = useOnceGuard();
-  const [stage, setStage] = useState(0);
-  const [guesses, setGuesses] = useState<Array<{ song: ITunesResult; correct: boolean }>>([]);
+  const [stage, setStage] = useState(saved?.stage ?? 0);
+  const [guesses, setGuesses] = useState<Array<{ song: ITunesResult; correct: boolean }>>(
+    saved?.guesses ?? [],
+  );
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ITunesResult[]>([]);
   const [selected, setSelected] = useState<ITunesResult | null>(null);
@@ -68,6 +79,12 @@ export function OdmevGame({
   const [done, setDone] = useState(false);
   const [result, setResult] = useState<ResultInfo | null>(null);
   const [burst, setBurst] = useState(false);
+
+  useProgressAutosave<Omit<Saved, "elapsedMs">>(
+    progress,
+    done ? null : { stage, guesses },
+    clock.elapsed,
+  );
 
   // Zvok: <audio> je vedno na voljo (zanesljivo na iOS), WebAudio le kot izboljšava.
   const audioElRef = useRef<HTMLAudioElement | null>(null);
@@ -201,6 +218,7 @@ export function OdmevGame({
   async function finish(solved: boolean, gaveUp: boolean, mistakes: number) {
     stopAll();
     setDone(true);
+    progress.clear();
     const durationMs = clock.freeze();
     const snippet = STAGES[Math.min(stage, MAX_TRIES - 1)];
     const attempt = Math.min(stage + 1, MAX_TRIES);

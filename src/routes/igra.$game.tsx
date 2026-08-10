@@ -22,6 +22,8 @@ import type { ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
 import { DailyNoteGate } from "@/components/DailyNoteGate";
 import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
+import { GameProgressProvider, pruneOldProgress } from "@/lib/game-progress";
+
 import { computeScore, pluralizePoints } from "@/lib/scoring";
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
 import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
@@ -70,12 +72,14 @@ function GamePage() {
   const qc = useQueryClient();
 
   useEffect(() => {
+    pruneOldProgress(date);
     const rec = getOrCreatePlayer();
     setPlayerId(rec.id);
     ensurePlayer({ data: { playerId: rec.id } })
       .then(() => startPlay({ data: { playerId: rec.id, date, game: gameKey } }))
       .catch(() => {});
   }, [gameKey, date]);
+
 
   const bundle = useQuery({
     queryKey: ["daily", date, playerId],
@@ -351,21 +355,26 @@ function GamePage() {
     <DailyNoteGate date={date}>
       <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
         <GameTrackingValueProvider tracker={tracker}>
-          <GameFlowProvider
-            value={{
-              date,
-              plays: dayPlays,
-              replay: () => {
-                setReplaying(true);
-                setReplayKey((k) => k + 1);
-              },
-            }}
+          <GameProgressProvider
+            value={{ gameKey, date, enabled: !replaying && !alreadyDone }}
           >
-            {solvedBanner}
-            {started && <div key={replayKey}>{inner}</div>}
-            <GameExplainer game={game} onStart={() => setStarted(true)} />
-          </GameFlowProvider>
+            <GameFlowProvider
+              value={{
+                date,
+                plays: dayPlays,
+                replay: () => {
+                  setReplaying(true);
+                  setReplayKey((k) => k + 1);
+                },
+              }}
+            >
+              {solvedBanner}
+              {started && <div key={replayKey}>{inner}</div>}
+              <GameExplainer game={game} onStart={() => setStarted(true)} />
+            </GameFlowProvider>
+          </GameProgressProvider>
         </GameTrackingValueProvider>
+
       </PuzzleNumberProvider>
     </DailyNoteGate>
   );
