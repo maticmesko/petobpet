@@ -186,6 +186,7 @@ export function CasovnicaGame({
     setDirty(false);
     if (!anyWrong) {
       setSolved(true);
+      progress.clear();
       setShowYears(true);
       const durationMs = clock.freeze();
       if (once()) {
@@ -226,6 +227,7 @@ export function CasovnicaGame({
     setOrder(correctOrder);
     setLocked(correctOrder.map(() => true));
     setSolved(true);
+      progress.clear();
     setShowYears(true);
     const durationMs = clock.freeze();
     if (!once()) return;
