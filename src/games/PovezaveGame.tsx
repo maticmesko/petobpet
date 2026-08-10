@@ -130,6 +130,7 @@ export function PovezaveGame({
       setLocked(false);
       if (nextSolved.length === groups.length) {
         setGameOver(true);
+        progress.clear();
         const durationMs = clock.freeze();
         if (once()) {
           const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs });
@@ -196,6 +197,7 @@ export function PovezaveGame({
       setLocked(false);
       if (nextSolved.length === groups.length) {
         setGameOver(true);
+        progress.clear();
         const durationMs = clock.freeze();
         if (once()) {
           const res = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs });
@@ -212,6 +214,7 @@ export function PovezaveGame({
     setSolvedIds([...solvedIds, ...rest.map((g) => g.id)]);
     setTiles([]);
     setGameOver(true);
+        progress.clear();
     const durationMs = clock.freeze();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs });
