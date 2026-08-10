@@ -106,15 +106,46 @@ export function useGameProgress<T>(): GameProgress<T> {
   return { enabled, initial, save, saveRaw, clear };
 }
 
-/** Samodejno shrani posnetek stanja ob vsaki spremembi. */
-export function useProgressAutosave<T>(prog: GameProgress<T>, snapshot: T | null) {
+/**
+ * Samodejno shrani posnetek stanja ob vsaki spremembi in periodično,
+ * da se ohrani tudi izmerjeni aktivni čas.
+ */
+export function useProgressAutosave<T extends object>(
+  prog: GameProgress<T & { elapsedMs?: number }>,
+  snapshot: T | null,
+  elapsed?: () => number,
+) {
   const json = snapshot === null ? null : JSON.stringify(snapshot);
-  const ref = useRef(prog);
-  ref.current = prog;
+  const ref = useRef({ prog, snapshot, elapsed });
+  ref.current = { prog, snapshot, elapsed };
+
+  const write = useCallback(() => {
+    const { prog: p, snapshot: s, elapsed: e } = ref.current;
+    if (!s) return;
+    p.saveRaw(JSON.stringify(e ? { ...s, elapsedMs: e() } : s));
+  }, []);
+
   useEffect(() => {
-    if (json !== null) ref.current.saveRaw(json);
-  }, [json]);
+    if (json === null) return;
+    write();
+  }, [json, write]);
+
+  useEffect(() => {
+    if (json === null) return;
+    const t = setInterval(write, 5000);
+    const onHide = () => {
+      if (document.visibilityState === "hidden") write();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onHide);
+      write();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [json === null, write]);
 }
+
 
 /* ------------------------------------------------------------------ */
 /* Premešanje, ki je unikatno za vsakega igralca, a stabilno v času.   */
