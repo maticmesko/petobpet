@@ -417,7 +417,7 @@ export function VijugaGame({
                 <div
                   key={i}
                   data-vcell={i}
-                  className="absolute grid place-items-center rounded-lg border font-extrabold"
+                  className="absolute grid place-items-center rounded-lg border font-serif font-bold"
                   style={{
                     left: c * STEP,
                     top: r * STEP,
