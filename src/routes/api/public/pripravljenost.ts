@@ -36,10 +36,13 @@ export const Route = createFileRoute("/api/public/pripravljenost")({
         let authorized = !!secret && !!provided && safeEqual(provided, secret);
         if (!authorized && dbToken) {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const { data } = await supabaseAdmin.rpc("cron_token_valid" as never, {
-            p_key: "readiness_token",
-            p_token: dbToken,
-          } as never);
+          const { data } = await supabaseAdmin.rpc(
+            "cron_token_valid" as never,
+            {
+              p_key: "readiness_token",
+              p_token: dbToken,
+            } as never,
+          );
           authorized = data === true;
         }
         if (!authorized) {
@@ -67,7 +70,6 @@ export const Route = createFileRoute("/api/public/pripravljenost")({
         return new Response(JSON.stringify(result), {
           headers: { "content-type": "application/json" },
         });
-
       },
     },
   },

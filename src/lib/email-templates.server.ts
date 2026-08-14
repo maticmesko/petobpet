@@ -70,7 +70,6 @@ function layout(opts: {
 </body></html>`;
 }
 
-
 export function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
@@ -232,7 +231,9 @@ export function readinessAlertEmail(opts: {
         `<tr>
           <td style="padding:8px 10px;border-bottom:1px solid #E6E2D8;font-family:Georgia,serif;font-size:15px;">${escapeHtml(r.label)}</td>
           <td style="padding:8px 10px;border-bottom:1px solid #E6E2D8;font-family:Helvetica,Arial,sans-serif;font-size:12.5px;">${badge(r)}${
-            r.note ? `<div style="color:#8a8a8a;font-size:11.5px;margin-top:2px;">${escapeHtml(r.note)}</div>` : ""
+            r.note
+              ? `<div style="color:#8a8a8a;font-size:11.5px;margin-top:2px;">${escapeHtml(r.note)}</div>`
+              : ""
           }</td>
         </tr>`,
     )

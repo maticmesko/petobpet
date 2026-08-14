@@ -179,7 +179,10 @@ async function repairOdmev(sb: any, date: string, allowSteal: boolean): Promise<
  * SOS popravilo dneva: manjkajoče uganke nadomesti s starimi/neuporabljenimi.
  * Vrne stanje po popravilu.
  */
-export async function repairDay(date: string, opts?: { allowSteal?: boolean }): Promise<DayReadiness> {
+export async function repairDay(
+  date: string,
+  opts?: { allowSteal?: boolean },
+): Promise<DayReadiness> {
   const allowSteal = opts?.allowSteal !== false;
   const before = await evaluateDay(date);
   if (before.ready) return before;
@@ -213,12 +216,12 @@ export async function repairDay(date: string, opts?: { allowSteal?: boolean }): 
     if (error) console.error("[SOS] daily_puzzles:", error.message);
   }
 
-
   const after = await evaluateDay(date);
   return {
     ...after,
     games: after.games.map((s) => {
-      if (s.ok && repaired.has(s.game)) return { ...s, source: "sos" as const, note: "SOS nadomestilo" };
+      if (s.ok && repaired.has(s.game))
+        return { ...s, source: "sos" as const, note: "SOS nadomestilo" };
       if (!s.ok && failed.has(s.game)) return { ...s, note: failed.get(s.game)! };
       return s;
     }),
@@ -241,7 +244,12 @@ export async function sendReadinessAlert(state: DayReadiness, opts?: { repaired:
     date: state.date,
     dateLabel: formatDateGenitive(state.date),
     ready: state.ready,
-    rows: state.games.map((g) => ({ label: LABELS[g.game], source: g.source, ok: g.ok, note: g.note })),
+    rows: state.games.map((g) => ({
+      label: LABELS[g.game],
+      source: g.source,
+      ok: g.ok,
+      note: g.note,
+    })),
     repaired: !!opts?.repaired,
   });
   for (const to of adminRecipients()) {
