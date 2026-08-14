@@ -20,6 +20,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as KrizankaVariantRouteImport } from './routes/krizanka.$variant'
 import { Route as IgraGameRouteImport } from './routes/igra.$game'
 import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
 import { Route as AuthenticatedNastavitveRouteImport } from './routes/_authenticated/nastavitve'
@@ -86,6 +87,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
+} as any)
+const KrizankaVariantRoute = KrizankaVariantRouteImport.update({
+  id: '/krizanka/$variant',
+  path: '/krizanka/$variant',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const IgraGameRoute = IgraGameRouteImport.update({
   id: '/igra/$game',
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
+  '/krizanka/$variant': typeof KrizankaVariantRoute
   '/admin/': typeof AdminIndexRoute
   '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
+  '/krizanka/$variant': typeof KrizankaVariantRoute
   '/admin': typeof AdminIndexRoute
   '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
@@ -211,6 +219,7 @@ export interface FileRoutesById {
   '/_authenticated/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
+  '/krizanka/$variant': typeof KrizankaVariantRoute
   '/admin/': typeof AdminIndexRoute
   '/_authenticated/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
   '/admin/preview/$game': typeof AdminPreviewGameRoute
@@ -237,6 +246,7 @@ export interface FileRouteTypes {
     | '/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
+    | '/krizanka/$variant'
     | '/admin/'
     | '/druzbe/$id'
     | '/admin/preview/$game'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
+    | '/krizanka/$variant'
     | '/admin'
     | '/druzbe/$id'
     | '/admin/preview/$game'
@@ -285,6 +296,7 @@ export interface FileRouteTypes {
     | '/_authenticated/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
+    | '/krizanka/$variant'
     | '/admin/'
     | '/_authenticated/druzbe/$id'
     | '/admin/preview/$game'
@@ -310,6 +322,7 @@ export interface RootRouteChildren {
   ZasebnostRoute: typeof ZasebnostRoute
   DruzbaCodeRoute: typeof DruzbaCodeRoute
   IgraGameRoute: typeof IgraGameRoute
+  KrizankaVariantRoute: typeof KrizankaVariantRoute
   ApiPublicAnketaRoute: typeof ApiPublicAnketaRoute
   ApiPublicKampanjeRoute: typeof ApiPublicKampanjeRoute
   ApiPublicOdjavaRoute: typeof ApiPublicOdjavaRoute
@@ -396,6 +409,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/krizanka/$variant': {
+      id: '/krizanka/$variant'
+      path: '/krizanka/$variant'
+      fullPath: '/krizanka/$variant'
+      preLoaderRoute: typeof KrizankaVariantRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/igra/$game': {
       id: '/igra/$game'
@@ -524,6 +544,7 @@ const rootRouteChildren: RootRouteChildren = {
   ZasebnostRoute: ZasebnostRoute,
   DruzbaCodeRoute: DruzbaCodeRoute,
   IgraGameRoute: IgraGameRoute,
+  KrizankaVariantRoute: KrizankaVariantRoute,
   ApiPublicAnketaRoute: ApiPublicAnketaRoute,
   ApiPublicKampanjeRoute: ApiPublicKampanjeRoute,
   ApiPublicOdjavaRoute: ApiPublicOdjavaRoute,
