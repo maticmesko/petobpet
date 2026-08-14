@@ -21,10 +21,23 @@ function useHardwareKeyboard() {
     const apply = () => setHw(mq.matches);
     apply();
     mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
+    // Hibridi (Surface, iPad s tipkovnico): ob prvi pravi tipki skrij narisano
+    // tipkovnico, ob prvem dotiku pa jo vrni.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.length === 1 || e.key === "Backspace" || e.key === "Tab") setHw(true);
+    };
+    const onTouch = () => setHw(false);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    return () => {
+      mq.removeEventListener("change", apply);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchstart", onTouch);
+    };
   }, []);
   return hw;
 }
+
 
 /** Skupna ovojnica v slogu Top5 ob 5: utility vrstica, uredniška glava, tipkovnica. */
 export function CrosswordShell({

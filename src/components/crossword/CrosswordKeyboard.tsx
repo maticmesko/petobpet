@@ -11,6 +11,7 @@ export function CrosswordKeyboard({
 }) {
   return (
     <div className="rule-top bg-background px-1 pt-2 pb-safe select-none">
+      <div className="mx-auto w-full max-w-md">
       {QWERTZ_ROWS.map((row, ri) => (
         <div key={ri} className="mb-1.5 flex justify-center gap-1">
           {row.map((ch) => (
@@ -19,7 +20,7 @@ export function CrosswordKeyboard({
               type="button"
               disabled={disabled}
               onClick={() => onLetter(ch)}
-              className="h-11 flex-1 max-w-[3rem] border-[1.5px] border-foreground bg-card font-serif font-bold text-lg leading-none active:bg-muted disabled:opacity-40"
+              className="h-11 flex-1 max-w-[3rem] border-[1.5px] border-foreground bg-card font-sans font-extrabold text-lg leading-none active:bg-muted disabled:opacity-40"
             >
               {ch}
             </button>
@@ -36,6 +37,7 @@ export function CrosswordKeyboard({
           )}
         </div>
       ))}
+      </div>
     </div>
   );
 }

@@ -194,7 +194,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
                   key={k}
                   type="button"
                   onClick={() => !moved.current && state.pickCell(r, c)}
-                  className={`flex items-center justify-center font-serif font-bold uppercase text-lg leading-none focus-visible:outline-none ${wrong ? "text-destructive" : ""}`}
+                  className={`flex items-center justify-center font-sans font-extrabold uppercase text-lg leading-none focus-visible:outline-none ${wrong ? "text-destructive" : ""}`}
                   style={{
                     height: CS,
                     backgroundColor: active
