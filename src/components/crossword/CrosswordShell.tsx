@@ -89,7 +89,7 @@ export function CrosswordShell({
   return (
     <main className="flex min-h-[100dvh] flex-col bg-background">
       <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8 pt-4">
-        <div className="flex items-baseline justify-between gap-3 font-sans text-[13px] text-muted-foreground">
+        <div className="flex items-baseline justify-between gap-3 eyebrow text-muted-foreground">
           <Link to="/" className="hover:text-foreground">
             ← Domov
           </Link>
@@ -110,8 +110,8 @@ export function CrosswordShell({
 
         {compact && <h1 className="sr-only">{meta.name}</h1>}
         {!compact && (
-          <header className="mt-4 border-t border-border pt-3">
-            <h1 className="font-serif text-2xl leading-tight">{meta.name}</h1>
+          <header className="mt-4 rule-top pt-3">
+            <h1 className="game-title">{meta.name}</h1>
           </header>
         )}
         <div className="mt-3 h-[2px] w-full bg-border">
@@ -125,16 +125,16 @@ export function CrosswordShell({
       <div className="flex-1 min-h-0 flex flex-col">{children}</div>
 
       <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8">
-        <div className="flex items-center gap-3 border-t border-border py-3">
+        <div className="flex items-center gap-3 rule-top py-3">
           <button
             onClick={() => state.stepWord(-1)}
             aria-label="Prejšnje geslo"
-            className="h-11 w-11 shrink-0 rounded-[3px] border border-border text-muted-foreground active:bg-muted"
+            className="h-11 w-11 shrink-0 border border-foreground text-muted-foreground active:bg-muted"
           >
             ◀
           </button>
           <div className="min-w-0 flex-1">
-            <div className="font-sans text-[12px] text-muted-foreground">
+            <div className="eyebrow normal-case tracking-normal text-muted-foreground">
               {clue
                 ? `${clue.num ? `${clue.num}. ` : ""}${clue.dir === "H" ? "▶" : "▼"} ${clue.len} črk`
                 : "Začnite"}
@@ -146,7 +146,7 @@ export function CrosswordShell({
           <button
             onClick={() => state.stepWord(1)}
             aria-label="Naslednje geslo"
-            className="h-11 w-11 shrink-0 rounded-[3px] border border-border text-muted-foreground active:bg-muted"
+            className="h-11 w-11 shrink-0 border border-foreground text-muted-foreground active:bg-muted"
           >
             ▶
           </button>
@@ -161,7 +161,7 @@ export function CrosswordShell({
         />
       )}
       {hwKeyboard && (
-        <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8 pb-6 pt-2 font-sans text-[12px] text-muted-foreground">
+        <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8 pb-6 pt-2 eyebrow normal-case tracking-normal text-muted-foreground">
           Tipkajte s tipkovnico · Tab za naslednje geslo · ⌫ za popravek
         </div>
       )}

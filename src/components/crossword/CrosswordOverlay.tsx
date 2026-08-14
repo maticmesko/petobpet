@@ -33,7 +33,7 @@ export function CrosswordHelp({ onClose }: { onClose: () => void }) {
   ];
   return (
     <CrosswordOverlay onClose={onClose}>
-      <div className="font-sans text-[13px] text-muted-foreground">Kako igrati</div>
+      <div className="eyebrow text-muted-foreground">Kako igrati</div>
       <ol className="mt-4 space-y-4">
         {steps.map((s, i) => (
           <li key={i} className="flex gap-3">
@@ -46,7 +46,7 @@ export function CrosswordHelp({ onClose }: { onClose: () => void }) {
       </ol>
       <button
         onClick={onClose}
-        className="mt-6 w-full rounded-[3px] border border-foreground bg-foreground py-3 font-sans text-sm text-background"
+        className="mt-6 w-full border border-foreground bg-foreground py-3 eyebrow text-background"
       >
         Začnimo
       </button>
