@@ -15,11 +15,14 @@ export function CrosswordShell({
   state,
   children,
   onHelp,
+  compact = false,
 }: {
   meta: CrosswordMeta;
   state: CrosswordState;
   children: ReactNode;
   onHelp: () => void;
+  /** Skandinavka: brez velikega naslova, da je več prostora za mrežo. */
+  compact?: boolean;
 }) {
   const color = `var(--${meta.color})`;
   const pct = Math.round((state.filledCount / state.totalCount) * 100);
@@ -42,26 +45,22 @@ export function CrosswordShell({
               Namig · {state.hintsLeft}
             </button>
             <button onClick={onHelp} className="eyebrow text-muted-foreground hover:text-foreground">
-              Kako igrati
+              Pomoč
             </button>
           </div>
         </div>
 
-        <header className="mt-5 border-t border-b border-foreground py-4">
-          <div className="flex items-center gap-2 eyebrow" style={{ color }}>
-            <span>Križanka</span>
-            <span className="text-muted-foreground tabular-nums">
-              · {meta.cols}×{meta.rows}
-            </span>
-          </div>
-          <h1 className="mt-2 game-title">{meta.name}</h1>
-          <div className="mt-3 h-[3px] w-full bg-border">
-            <div
-              className="h-full transition-[width] duration-300"
-              style={{ width: `${pct}%`, backgroundColor: color }}
-            />
-          </div>
-        </header>
+        {!compact && (
+          <header className="mt-4 border-t border-foreground pt-3">
+            <h1 className="game-title">{meta.name}</h1>
+          </header>
+        )}
+        <div className="mt-3 h-[3px] w-full bg-border">
+          <div
+            className="h-full transition-[width] duration-300"
+            style={{ width: `${pct}%`, backgroundColor: color }}
+          />
+        </div>
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col">{children}</div>
@@ -78,11 +77,11 @@ export function CrosswordShell({
           <div className="min-w-0 flex-1">
             <div className="eyebrow" style={{ color }}>
               {clue
-                ? `${clue.num ? `${clue.num}. ` : ""}${clue.dir === "H" ? "Vodoravno" : "Navpično"} · ${clue.len} črk`
+                ? `${clue.num ? `${clue.num}. ` : ""}${clue.dir === "H" ? "▶" : "▼"} ${clue.len}`
                 : "Začnite"}
             </div>
             <div className="mt-0.5 font-serif text-lg leading-snug">
-              {clue ? clue.clue : "Dotaknite se mreže ali pritisnite ▶"}
+              {clue ? clue.clue : "Dotaknite se mreže"}
             </div>
           </div>
           <button
