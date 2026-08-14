@@ -45,6 +45,11 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
       return;
     }
     const e = g.entries[curKey];
+    // Geslo je izpolnjeno — pokaži celotno križanko.
+    if (e.cells.every(([r, c]) => state.grid[r]?.[c])) {
+      fitAll();
+      return;
+    }
     const rs = Math.min(...e.cells.map(([r]) => r));
     const cs = Math.min(...e.cells.map(([, c]) => c));
     const re = Math.max(...e.cells.map(([r]) => r));
@@ -57,7 +62,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
     const w = (ce - c0 + 1) * (CS + GAP);
     const h = (re - r0 + 1) * (CS + GAP);
     focus(x, y, w, h, 2.2);
-  }, [curKey, g, focus, fitAll]);
+  }, [curKey, g, focus, fitAll, state.grid]);
 
   // Po rešitvi nazaj na celotno križanko.
   useEffect(() => {
