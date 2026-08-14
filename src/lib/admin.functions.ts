@@ -1054,8 +1054,47 @@ export const adminListArchive = createServerFn({ method: "POST" })
       title: string | null; theme: string | null;
       first_published_at: string | null; created_at: string; updated_at: string;
     };
-    return { rows: ((rows ?? []) as unknown) as ArchiveRow[], total: count ?? 0 };
+    const list = ((rows ?? []) as unknown) as ArchiveRow[];
+
+    // Fallback: derive missing title/theme straight from each game's source record.
+    const missing = list.filter((r) => !r.title && !r.theme);
+    if (missing.length > 0) {
+      const byGame = new Map<string, string[]>();
+      for (const r of missing) {
+        const arr = byGame.get(r.game_type) ?? [];
+        arr.push(r.puzzle_id);
+        byGame.set(r.game_type, arr);
+      }
+      const SRC: Record<string, { table: string; key: string; title: string; theme: string }> = {
+        povezave: { table: "povezave_events", key: "id", title: "name", theme: "name" },
+        casovnica: { table: "casovnica_events", key: "id", title: "theme", theme: "theme" },
+        vijuga: { table: "vijuga_events", key: "id", title: "theme", theme: "theme" },
+        planinka: { table: "planinka_events", key: "id", title: "name", theme: "peak" },
+        odmev: { table: "daily_song", key: "itunes_track_id", title: "title", theme: "artist" },
+      };
+      for (const [game, ids] of byGame) {
+        const src = SRC[game];
+        if (!src) continue;
+        const { data: srcRows } = await sb
+          .from(src.table as "praise_lines")
+          .select(`${src.key}, ${src.title}, ${src.theme}` as never)
+          .in(src.key as never, ids as never);
+        const map = new Map<string, Record<string, unknown>>();
+        for (const s of ((srcRows ?? []) as unknown as Array<Record<string, unknown>>)) {
+          map.set(String(s[src.key]), s);
+        }
+        for (const r of list) {
+          if (r.game_type !== game || r.title || r.theme) continue;
+          const s = map.get(String(r.puzzle_id));
+          if (!s) continue;
+          r.title = (s[src.title] as string | null) ?? null;
+          r.theme = (s[src.theme] as string | null) ?? null;
+        }
+      }
+    }
+    return { rows: list, total: count ?? 0 };
   });
+
 
 export const adminGetDailySong = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
