@@ -31,14 +31,11 @@ export function CrosswordShell({
   state,
   children,
   onHelp,
-  compact = false,
 }: {
   meta: CrosswordMeta;
   state: CrosswordState;
   children: ReactNode;
   onHelp: () => void;
-  /** Skandinavka: brez velikega naslova, da je več prostora za mrežo. */
-  compact?: boolean;
 }) {
   const color = `var(--${meta.color})`;
   const pct = Math.round((state.filledCount / state.totalCount) * 100);
@@ -88,32 +85,42 @@ export function CrosswordShell({
 
   return (
     <main className="flex min-h-[100dvh] flex-col bg-background">
-      <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8 pt-4">
-        <div className="flex items-baseline justify-between gap-3 eyebrow text-muted-foreground">
-          <Link to="/" className="hover:text-foreground">
-            ← Domov
-          </Link>
-          <div className="flex items-baseline gap-4">
-            <span className="tabular-nums">{fmt(state.elapsedMs)}</span>
+      <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-4">
+        {/* Utility bar — enaka kot pri glavnih petih igrah */}
+        <div className="flex items-baseline justify-between gap-3 eyebrow">
+          <div className="flex items-baseline gap-3">
+            <Link to="/" className="text-muted-foreground hover:text-foreground">
+              ← Domov
+            </Link>
+          </div>
+          <div className="flex items-baseline gap-3">
+            <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
             <button
               onClick={state.useHint}
               disabled={!state.cur || state.hintsLeft === 0 || state.done}
-              className="hover:text-foreground disabled:opacity-40"
+              className="eyebrow text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+              title="Namig"
             >
-              Namig · {state.hintsLeft}
+              Namig
             </button>
-            <button onClick={onHelp} className="hover:text-foreground">
-              Pomoč
+            <button
+              onClick={onHelp}
+              aria-label="Kako igrati"
+              title="Kako igrati"
+              className="eyebrow text-muted-foreground hover:text-foreground"
+            >
+              Kako igrati
             </button>
           </div>
         </div>
 
-        {compact && <h1 className="sr-only">{meta.name}</h1>}
-        {!compact && (
-          <header className="mt-4 rule-top pt-3">
-            <h1 className="game-title">{meta.name}</h1>
-          </header>
-        )}
+        <header className="mt-5 border-t border-b border-foreground py-4">
+          <div className="flex items-center gap-2 eyebrow" style={{ color }}>
+            <span>Križanka</span>
+          </div>
+          <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>
+        </header>
+
         <div className="mt-3 h-[2px] w-full bg-border">
           <div
             className="h-full transition-[width] duration-300"
@@ -122,9 +129,10 @@ export function CrosswordShell({
         </div>
       </div>
 
+
       <div className="flex-1 min-h-0 flex flex-col">{children}</div>
 
-      <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8">
+      <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
         <div className="flex items-center gap-3 rule-top py-3">
           <button
             onClick={() => state.stepWord(-1)}
@@ -161,7 +169,7 @@ export function CrosswordShell({
         />
       )}
       {hwKeyboard && (
-        <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8 pb-6 pt-2 eyebrow normal-case tracking-normal text-muted-foreground">
+        <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pb-6 pt-2 eyebrow normal-case tracking-normal text-muted-foreground">
           Tipkajte s tipkovnico · Tab za naslednje geslo · ⌫ za popravek
         </div>
       )}
