@@ -70,10 +70,10 @@ function CrosswordPage() {
 
       {state.done && !closedResult && (
         <CrosswordOverlay onClose={() => setClosedResult(true)}>
-          <div className="eyebrow" style={{ color: `var(--${meta.color})` }}>
+          <div className="font-sans text-[13px]" style={{ color: `var(--${meta.color})` }}>
             {meta.name}
           </div>
-          <h2 className="mt-1 game-title">Bravo!</h2>
+          <h2 className="mt-1 font-serif text-2xl leading-tight">Bravo!</h2>
           <p className="mt-3 font-serif text-base">
             Rešeno v {fmtTime(state.elapsedMs)}
             {state.hintsUsed > 0
@@ -83,13 +83,13 @@ function CrosswordPage() {
           </p>
           <button
             onClick={() => setClosedResult(true)}
-            className="mt-6 w-full border-[1.5px] border-foreground bg-foreground py-3 eyebrow text-background"
+            className="mt-6 w-full rounded-[3px] border border-foreground bg-foreground py-3 font-sans text-sm text-background"
           >
             Zapri
           </button>
           <Link
             to="/"
-            className="mt-2 block w-full border-[1.5px] border-foreground py-3 text-center eyebrow"
+            className="mt-2 block w-full rounded-[3px] border border-border py-3 text-center font-sans text-sm"
           >
             Domov
           </Link>
@@ -98,23 +98,23 @@ function CrosswordPage() {
 
       {state.showWrong && (
         <CrosswordOverlay onClose={state.dismissWrong}>
-          <div className="eyebrow" style={{ color: `var(--${meta.color})` }}>
+          <div className="font-sans text-[13px]" style={{ color: `var(--${meta.color})` }}>
             Skoraj
           </div>
-          <h2 className="mt-1 game-title">Še malo</h2>
+          <h2 className="mt-1 font-serif text-2xl leading-tight">Še malo</h2>
           <p className="mt-3 font-serif text-base">
             {wrongWords === 1 ? "Ena beseda še ni pravilna." : `${wrongWords} besed še ni pravilnih.`}{" "}
             Napačne črke so označene rdeče.
           </p>
           <button
             onClick={state.dismissWrong}
-            className="mt-6 w-full border-[1.5px] border-foreground bg-foreground py-3 eyebrow text-background"
+            className="mt-6 w-full rounded-[3px] border border-foreground bg-foreground py-3 font-sans text-sm text-background"
           >
             Popravim
           </button>
           <button
             onClick={state.reveal}
-            className="mt-2 w-full border-[1.5px] border-foreground py-3 eyebrow"
+            className="mt-2 w-full rounded-[3px] border border-border py-3 font-sans text-sm"
           >
             Pokaži rešitev
           </button>
