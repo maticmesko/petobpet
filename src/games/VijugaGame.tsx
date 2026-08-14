@@ -206,6 +206,39 @@ export function VijugaGame({
     return r * COLS + c;
   };
 
+  /**
+   * Smerno izbiranje polj: namesto "najbližjega polja pod prstom" pogledamo,
+   * KAM se je prst premaknil od zadnjega polja. Kot poteze zaokrožimo na
+   * najbližjo od 8 smeri, zato palec, ki med diagonalno potezo zaide na
+   * sosednjo vodoravno/navpično črko, ne pokvari sledi. Novo polje dodamo šele,
+   * ko prst zapusti varno cono okoli zadnjega polja.
+   */
+  const dirTargetFromPoint = (x: number, y: number): number | null => {
+    const p = dragRef.current;
+    if (p.length === 0) return cellFromPoint(x, y);
+    const el = boardRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const scale = rect.width / BOARD_W || 1;
+    const bx = (x - rect.left) / scale;
+    const by = (y - rect.top) / scale;
+    const last = p[p.length - 1];
+    const [lx, ly] = [(last % COLS) * STEP + CELL / 2, Math.floor(last / COLS) * STEP + CELL / 2];
+    const dx = bx - lx, dy = by - ly;
+    const dist = Math.hypot(dx, dy);
+    // Varna cona: dokler je prst blizu središča zadnje črke, ne izbiramo naprej.
+    if (dist < CELL * 0.62) return null;
+    // Če je prst daleč stran (hitra poteza), se zanesemo na dejansko polje.
+    if (dist > STEP * 1.6) return cellFromPoint(x, y);
+    const oct = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) & 7;
+    const [odc, odr] = [
+      [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1],
+    ][oct];
+    const r = Math.floor(last / COLS) + odr, c = (last % COLS) + odc;
+    if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return null;
+    return r * COLS + c;
+  };
+
   useEffect(() => {
     function onMove(e: PointerEvent) {
       if (!drawingRef.current || gameOver) return;
@@ -213,9 +246,10 @@ export function VijugaGame({
         const [sx, sy] = startPtRef.current;
         if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) movedRef.current = true;
       }
-      const cell = cellFromPoint(e.clientX, e.clientY);
+      const cell = dirTargetFromPoint(e.clientX, e.clientY);
       if (cell !== null) extend(cell);
     }
+
     function onUp() {
       if (!drawingRef.current) return;
       drawingRef.current = false;

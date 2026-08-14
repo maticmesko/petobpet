@@ -13,6 +13,7 @@ import {
 import { markStreakAction } from "@/lib/streak-client";
 
 interface Checkpoint { r: number; c: number; n: number }
+type Wall = [number, number, number, number];
 
 /** Planinka — draw a single Hamiltonian path from checkpoint 1 through numbered huts to summit. */
 export function PlaninkaGame({
@@ -21,6 +22,8 @@ export function PlaninkaGame({
   points,
   solution,
   peakName,
+  blocked = [],
+  walls = [],
   onSubmit,
 }: {
   game: GameMeta;
@@ -28,10 +31,25 @@ export function PlaninkaGame({
   points: Checkpoint[];
   solution: Array<[number, number]>;
   peakName: string;
+  blocked?: Array<[number, number]>;
+  walls?: Wall[];
   onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
 }) {
   const N = size;
   const SIZE = N * N;
+  /** Zaprta polja (skale) — pot jih ne obišče. */
+  const blockedSet = useMemo(() => new Set(blocked.map(([r, c]) => r * N + c)), [blocked, N]);
+  /** Bariere med sosednjimi polji — pot jih ne sme prekoračiti. */
+  const wallSet = useMemo(() => {
+    const s = new Set<string>();
+    for (const [r1, c1, r2, c2] of walls) {
+      const a = r1 * N + c1, b = r2 * N + c2;
+      s.add(a < b ? `${a}-${b}` : `${b}-${a}`);
+    }
+    return s;
+  }, [walls, N]);
+  /** Število polj, ki jih je treba obiskati. */
+  const TOTAL = SIZE - blockedSet.size;
 
   interface Saved {
     path: number[];
@@ -95,7 +113,9 @@ export function PlaninkaGame({
   const adjacent = (a: number, b: number) => {
     const [r1, c1] = [Math.floor(a / N), a % N];
     const [r2, c2] = [Math.floor(b / N), b % N];
-    return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+    if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return false;
+    const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+    return !wallSet.has(key);
   };
 
   const nextCheckpointFor = (p: number[]) => {
@@ -107,6 +127,7 @@ export function PlaninkaGame({
   const tryExtend = useCallback(async (cell: number) => {
     if (solvedRef.current || showSolution) return;
     const p = pathRef.current;
+    if (blockedSet.has(cell)) return;
     if (p.length === 0) {
       if (checkArr[cell] === 1) setPath([cell]);
       return;
@@ -128,7 +149,7 @@ export function PlaninkaGame({
     const np = [...p, cell];
     setPath(np);
     if (np.length >= 2) markStreakAction("planinka");
-    if (np.length === SIZE) {
+    if (np.length === TOTAL) {
       if (checkArr[np[np.length - 1]] === maxChk) {
         setSolved(true);
         progress.clear();
@@ -140,7 +161,7 @@ export function PlaninkaGame({
         setMistakes((m) => m + 1);
       }
     }
-  }, [checkArr, showSolution, SIZE, maxChk, mistakes, hintsUsed, onSubmit]);
+  }, [checkArr, showSolution, TOTAL, maxChk, mistakes, hintsUsed, onSubmit, blockedSet, wallSet]);
 
   // Najbližje polje glede na koordinate na plošči — večja toleranca olajša vlečenje.
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -156,7 +177,9 @@ export function PlaninkaGame({
     if (r < 0 || c < 0 || r >= N || c >= N) return null;
     const dist = Math.hypot(bx - (c * STEP + CELL / 2), by - (r * STEP + CELL / 2));
     if (dist > CELL * 0.9) return null;
-    return r * N + c;
+    const cell = r * N + c;
+    if (blockedSet.has(cell)) return null;
+    return cell;
   };
 
   useEffect(() => {
@@ -188,13 +211,13 @@ export function PlaninkaGame({
     if (solved) return;
     // Prvi namig razkrije dve polji (da je vidna tudi črta med njima),
     // vsak naslednji pa le eno dodatno.
-    const next = Math.min(revealedSteps === 0 ? 2 : revealedSteps + 1, SIZE);
+    const next = Math.min(revealedSteps === 0 ? 2 : revealedSteps + 1, TOTAL);
     setRevealedSteps(next);
     // Lock the path in to the revealed prefix
     setPath(solutionFlat.slice(0, next));
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
-    if (next === SIZE) {
+    if (next >= TOTAL) {
       setSolved(true);
         progress.clear();
       if (!once()) return;
@@ -245,10 +268,10 @@ export function PlaninkaGame({
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full transition-all"
-              style={{ width: `${(path.length / SIZE) * 100}%`, backgroundColor: color }}
+              style={{ width: `${(path.length / TOTAL) * 100}%`, backgroundColor: color }}
             />
           </div>
-          <span className="tabular">{path.length}/{SIZE} polj</span>
+          <span className="tabular">{path.length}/{TOTAL} polj</span>
         </div>
 
         <div className="mt-3 flex justify-center">
@@ -330,11 +353,33 @@ export function PlaninkaGame({
                   </g>
                 );
               })}
+
+              {/* Bariere — pregrade med sosednjimi polji. */}
+              {walls.map(([r1, c1, r2, c2], i) => {
+                const horiz = r1 === r2; // sosednja stolpca → navpična pregrada
+                const rr = Math.min(r1, r2), cc = Math.min(c1, c2);
+                const thick = Math.max(4, GAP + 2);
+                const x = horiz ? cc * STEP + CELL + GAP / 2 - thick / 2 : cc * STEP + CELL * 0.06;
+                const y = horiz ? rr * STEP + CELL * 0.06 : rr * STEP + CELL + GAP / 2 - thick / 2;
+                return (
+                  <rect
+                    key={`w-${i}`}
+                    x={x}
+                    y={y}
+                    width={horiz ? thick : CELL * 0.88}
+                    height={horiz ? CELL * 0.88 : thick}
+                    rx={thick / 2}
+                    fill="var(--foreground)"
+                    opacity="0.85"
+                  />
+                );
+              })}
             </svg>
             {Array.from({ length: SIZE }, (_, i) => {
               const r = Math.floor(i / N), c = i % N;
               const onPath = path.includes(i);
               const isRev = revealedSet.has(i) && !onPath;
+              const isBlocked = blockedSet.has(i);
               return (
                 <div
                   key={i}
@@ -345,18 +390,29 @@ export function PlaninkaGame({
                     top: r * STEP,
                     width: CELL,
                     height: CELL,
-                    background: onPath
+                    display: "grid",
+                    placeItems: "center",
+                    fontSize: CELL * 0.42,
+                    lineHeight: 1,
+                    background: isBlocked
+                      ? "color-mix(in oklab, var(--foreground) 14%, var(--muted))"
+                      : onPath
                       ? `color-mix(in oklab, ${color} 12%, var(--card))`
                       : isRev
                       ? `color-mix(in oklab, ${color} 20%, var(--card))`
                       : "var(--card)",
-                    borderColor: onPath ? color : "var(--border)",
+                    borderColor: isBlocked ? "color-mix(in oklab, var(--foreground) 35%, transparent)" : onPath ? color : "var(--border)",
                     borderRadius: "var(--r-cell)",
                     zIndex: 2,
                   }}
-                />
+                >
+                  {isBlocked && (
+                    <span className="pointer-events-none opacity-70" aria-hidden>⛰</span>
+                  )}
+                </div>
               );
             })}
+
           </div>
         </div>
 

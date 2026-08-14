@@ -41,6 +41,8 @@ export function PlaninkaEditor({
       size: 7,
       checkpoints: [],
       solution: [],
+      blocked: [],
+      walls: [],
     });
   };
 
@@ -52,8 +54,8 @@ export function PlaninkaEditor({
           <button onClick={onCancel} className="text-xs text-muted-foreground">Zapri</button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Mreža in markacija za Planinko se vsak dan avtomatsko generirata iz datuma. Tu urediš samo
-          ime vrha in težavnost.
+          Mreža, skale in bariere se vsak dan avtomatsko generirajo iz datuma (največ 7×7). Tu urediš
+          samo ime vrha in težavnost. Za popolnoma ročno mrežo uporabi bulk uvoz JSON.
         </p>
 
         <div>
@@ -96,7 +98,9 @@ export function PlaninkaEditor({
             ))}
           </div>
           <p className="mt-1 text-[10px] text-muted-foreground">
-            1 = manjše mreže (5–6) s 4–5 postojankami · 3 = srednje (7–8) s 6–9 · 5 = velike (9–10) z do 14 postojankami. Točna velikost se dnevno spreminja.
+            Mreža je vedno največ 7×7 (mobilna berljivost). Težavnost dvigujeta število skal
+            (zaprtih polj) in barier med polji: 1 = 5×5, brez skal · 3 = 6×6, 2–4 skale in 3–6 barier ·
+            5 = 7×7, 4–7 skal in 8–13 barier. Točne vrednosti se dnevno spreminjajo.
           </p>
         </div>
 
