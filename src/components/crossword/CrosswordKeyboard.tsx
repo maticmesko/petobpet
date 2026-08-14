@@ -19,7 +19,7 @@ export function CrosswordKeyboard({
               type="button"
               disabled={disabled}
               onClick={() => onLetter(ch)}
-              className="h-11 flex-1 max-w-[3rem] border-[1.5px] border-foreground bg-card font-serif text-lg leading-none active:bg-muted disabled:opacity-40"
+              className="h-11 flex-1 max-w-[3rem] border-[1.5px] border-foreground bg-card font-sans font-extrabold text-lg leading-none active:bg-muted disabled:opacity-40"
             >
               {ch}
             </button>

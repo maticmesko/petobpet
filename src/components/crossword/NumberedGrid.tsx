@@ -27,7 +27,7 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
                 disabled={block}
                 onClick={() => state.pickCell(r, c)}
                 aria-label={`Polje ${r + 1}, ${c + 1}`}
-                className={`relative flex aspect-square items-center justify-center font-serif leading-none ${
+                className={`relative flex aspect-square items-center justify-center font-sans font-extrabold uppercase leading-none ${
                   block ? "bg-foreground/85" : wrong ? "text-destructive" : ""
                 }`}
                 style={
