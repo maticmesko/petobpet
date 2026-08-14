@@ -371,6 +371,34 @@ function HomePage() {
           ))}
         </section>
 
+        <section className="divide-y divide-border">
+          {(["mini", "midi", "skandi"] as const).map((v) => {
+            const cw = CROSSWORDS[v];
+            return (
+              <Link
+                key={v}
+                to="/krizanka/$variant"
+                params={{ variant: v }}
+                className="grid grid-cols-[3px_1fr_auto] items-center gap-4 py-[18px] md:py-4 active:opacity-70 transition-opacity"
+              >
+                <span
+                  aria-hidden
+                  className="self-center h-14 rounded-sm"
+                  style={{ backgroundColor: `var(--${cw.color})` }}
+                />
+                <span className="min-w-0">
+                  <span className="block font-serif text-xl font-bold leading-tight">
+                    {cw.name}
+                  </span>
+                  <span className="mt-0.5 block text-sm text-muted-foreground">{cw.shortHow}</span>
+                </span>
+                <span className="eyebrow text-muted-foreground">→</span>
+              </Link>
+            );
+          })}
+        </section>
+
+
 
 
       </div>
