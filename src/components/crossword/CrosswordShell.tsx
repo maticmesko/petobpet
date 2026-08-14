@@ -100,7 +100,7 @@ export function CrosswordShell({
               onClick={state.useHint}
               disabled={!state.cur || state.hintsLeft === 0 || state.done}
               className="eyebrow text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-              title="Namig"
+              title={state.hintsLeft === 0 ? "Namigi porabljeni" : "Namig"}
             >
               Namig
             </button>
@@ -139,9 +139,9 @@ export function CrosswordShell({
           <button
             onClick={() => state.stepWord(-1)}
             aria-label="Prejšnje geslo"
-            className="h-11 w-11 shrink-0 border border-foreground text-muted-foreground active:bg-muted"
+            className="h-11 w-11 shrink-0 border-[1.5px] border-foreground font-serif text-2xl leading-none text-muted-foreground active:bg-muted"
           >
-            ◀
+            ‹
           </button>
           <div className="min-w-0 flex-1">
             <div className="eyebrow normal-case tracking-normal text-muted-foreground">
@@ -156,9 +156,9 @@ export function CrosswordShell({
           <button
             onClick={() => state.stepWord(1)}
             aria-label="Naslednje geslo"
-            className="h-11 w-11 shrink-0 border border-foreground text-muted-foreground active:bg-muted"
+            className="h-11 w-11 shrink-0 border-[1.5px] border-foreground font-serif text-2xl leading-none text-muted-foreground active:bg-muted"
           >
-            ▶
+            ›
           </button>
         </div>
       </div>
@@ -170,6 +170,12 @@ export function CrosswordShell({
           disabled={state.done}
         />
       )}
+      {state.hintsUsed > 0 && (
+        <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pb-1 text-center eyebrow text-muted-foreground">
+          {state.hintsUsed} {state.hintsUsed === 1 ? "namig" : "namigov"} porabljenih
+        </div>
+      )}
+
       {hwKeyboard && (
         <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pb-6 pt-2 eyebrow normal-case tracking-normal text-muted-foreground">
           Tipkajte s tipkovnico · Tab za naslednje geslo · ⌫ za popravek

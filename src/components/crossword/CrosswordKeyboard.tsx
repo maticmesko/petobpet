@@ -19,7 +19,7 @@ export function CrosswordKeyboard({
               type="button"
               disabled={disabled}
               onClick={() => onLetter(ch)}
-              className="h-11 flex-1 max-w-[3rem] border border-foreground bg-card font-serif text-lg leading-none active:bg-muted disabled:opacity-40"
+              className="h-11 flex-1 max-w-[3rem] border-[1.5px] border-foreground bg-card font-serif text-lg leading-none active:bg-muted disabled:opacity-40"
             >
               {ch}
             </button>
@@ -29,7 +29,7 @@ export function CrosswordKeyboard({
               type="button"
               disabled={disabled}
               onClick={onDelete}
-              className="h-11 flex-[2.6] max-w-[9rem] border border-foreground bg-muted eyebrow normal-case tracking-normal text-muted-foreground active:opacity-70 disabled:opacity-40"
+              className="h-11 flex-[2.6] max-w-[9rem] border-[1.5px] border-foreground bg-muted eyebrow normal-case tracking-normal text-muted-foreground active:opacity-70 disabled:opacity-40"
             >
               ⌫ Zbriši
             </button>
