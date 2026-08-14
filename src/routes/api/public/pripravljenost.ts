@@ -36,12 +36,27 @@ export const Route = createFileRoute("/api/public/pripravljenost")({
           console.warn("[pripravljenost] neveljaven cron secret");
           return new Response("Unauthorized", { status: 401 });
         }
+        // pg_cron teče v UTC, zato je nastavljen dvakrat (22:00 in 23:00 UTC).
+        // Izvedemo le, ko je v Ljubljani res polnoč (ali ob ?force=1).
+        const localHour = Number(
+          new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Europe/Ljubljana",
+            hour: "2-digit",
+            hour12: false,
+          }).format(new Date()),
+        );
+        if (localHour % 24 !== 0 && url.searchParams.get("force") !== "1") {
+          return new Response(JSON.stringify({ skipped: true, localHour }), {
+            headers: { "content-type": "application/json" },
+          });
+        }
         const date = url.searchParams.get("datum") ?? upcomingEditionDate();
         const { runReadinessCheck } = await import("@/lib/readiness.server");
         const result = await runReadinessCheck(date);
         return new Response(JSON.stringify(result), {
           headers: { "content-type": "application/json" },
         });
+
       },
     },
   },
