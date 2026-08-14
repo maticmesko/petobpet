@@ -7,7 +7,7 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
   return (
     <div className="flex flex-1 items-center justify-center px-5 py-4">
       <div
-        className="grid w-full border border-foreground bg-border gap-[1px]"
+        className="grid w-full border-[1.5px] border-foreground bg-border gap-[1px]"
         style={{
           gridTemplateColumns: `repeat(${g.cols}, minmax(0, 1fr))`,
           maxWidth: `min(100%, ${g.cols * 3.4}rem)`,
