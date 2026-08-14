@@ -82,7 +82,7 @@ function GroupDashboard() {
 
   return (
     <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-6">
+      <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-6">
         <div className="flex items-center justify-between eyebrow text-muted-foreground">
           <Link to="/druzbe" className="hover:text-foreground">← Moje družbe</Link>
           <span>{formatDateGenitive(date)}</span>

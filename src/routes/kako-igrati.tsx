@@ -30,7 +30,7 @@ function Page() {
   const games = GAMES;
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-md md:max-w-2xl px-5 md:px-8 pt-4 pb-16">
+      <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-2xl px-5 md:px-8 pt-4 pb-16">
         <Link to="/" className="eyebrow text-muted-foreground hover:text-foreground">
           ← Domov
         </Link>

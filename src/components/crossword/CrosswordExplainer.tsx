@@ -78,7 +78,7 @@ export function CrosswordExplainer({
       </div>
 
       <div className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8 pt-5 pb-6">
+        <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-2xl px-5 md:px-8 pt-5 pb-6">
           <div className="border-2 border-dashed border-foreground bg-background p-5 md:p-6">
             <header className="border-b border-foreground pb-4">
               <div className="flex items-center gap-3">
@@ -116,7 +116,7 @@ export function CrosswordExplainer({
         className="border-t-2 border-dashed border-foreground bg-background px-5 md:px-8 pt-4"
         style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
       >
-        <div className="mx-auto w-full max-w-md md:max-w-2xl">
+        <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-2xl">
           <button
             onClick={onClose}
             className="w-full border-2 border-foreground bg-foreground text-background py-3 eyebrow"

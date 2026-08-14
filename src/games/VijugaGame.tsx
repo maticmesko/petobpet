@@ -10,6 +10,7 @@ import {
   useProgressAutosave,
 } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
+import { useBoardScale } from "@/lib/use-board-scale";
 
 type PairCell = [number, number];
 interface WordDef { word: string; path: PairCell[] }
@@ -315,9 +316,12 @@ export function VijugaGame({
     setResult(r);
   }
 
-  // layout — responsive
+  // layout — responsive (na tablicah/računalnikih večja plošča)
   const MAX_DIM = Math.max(ROWS, COLS);
-  const CELL = MAX_DIM <= 5 ? 58 : MAX_DIM === 6 ? 50 : MAX_DIM === 7 ? 44 : 38;
+  const boardScale = useBoardScale();
+  const CELL = Math.round(
+    (MAX_DIM <= 5 ? 58 : MAX_DIM === 6 ? 50 : MAX_DIM === 7 ? 44 : 38) * boardScale,
+  );
   const GAP = 4;
   const STEP = CELL + GAP;
   const BOARD_W = COLS * CELL + (COLS - 1) * GAP;

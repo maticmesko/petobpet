@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cellKey } from "@/lib/crossword/engine";
+import { useBoardScale } from "@/lib/use-board-scale";
 import type { CrosswordState } from "@/lib/crossword/use-crossword";
 
-const CS = 42;
 const GAP = 1;
 
 /** Skandinavka: v mreži samo puščice, besedilo namiga je v spodnji vrstici. */
 export function SkandiGrid({ state, color }: { state: CrosswordState; color: string }) {
   const { g } = state;
+  const bs = useBoardScale();
+  const CS = 42;
   const stageRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ s: 1, tx: 0, ty: 0 });
   const drag = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
@@ -37,7 +39,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
     [],
   );
 
-  const fitAll = useCallback(() => focus(0, 0, gw, gh, 1.5), [focus, gw, gh]);
+  const fitAll = useCallback(() => focus(0, 0, gw, gh, 1.5 * bs), [focus, gw, gh, bs]);
 
   // Na začetku (in ko ni izbranega gesla) prikaži celotno križanko.
   const curKey = state.cur ? state.cur.i : -1;

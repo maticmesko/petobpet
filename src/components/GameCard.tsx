@@ -47,23 +47,23 @@ export function GameCard({
       }
       to="/igra/$game"
       params={{ game: game.key }}
-      className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 py-[18px] md:py-4 active:opacity-70 transition-opacity"
+      className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 sm:gap-5 py-[18px] sm:py-6 md:py-6 active:opacity-70 transition-opacity"
     >
 
       <span
         aria-hidden
-        className="self-center h-14 md:h-14 rounded-sm"
+        className="self-center h-14 sm:h-16 rounded-sm"
         style={{ backgroundColor: `var(--${game.color})` }}
       />
-      <GameIcon game={game.key} size={40} className="text-foreground shrink-0 md:hidden" />
-      <GameIcon game={game.key} size={48} className="text-foreground shrink-0 hidden md:block" />
+      <GameIcon game={game.key} size={40} className="text-foreground shrink-0 sm:hidden" />
+      <GameIcon game={game.key} size={52} className="text-foreground shrink-0 hidden sm:block" />
 
       <div className="min-w-0">
-        <h3 className="font-serif text-xl md:text-2xl lg:text-3xl font-bold tracking-tight leading-tight truncate">
+        <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight leading-tight truncate">
           {game.name}
         </h3>
         <p
-          className={`mt-0.5 text-[13px] md:text-sm text-muted-foreground leading-snug truncate ${
+          className={`mt-0.5 text-[13px] sm:text-[15px] text-muted-foreground leading-snug truncate ${
             state.kind === "done" ? "tabular" : ""
           }`}
         >
@@ -72,7 +72,7 @@ export function GameCard({
       </div>
       <span
         aria-hidden
-        className="self-center text-2xl text-muted-foreground shrink-0 leading-none"
+        className="self-center text-2xl sm:text-3xl text-muted-foreground shrink-0 leading-none"
       >
         ›
       </span>

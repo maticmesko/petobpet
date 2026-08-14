@@ -1,16 +1,18 @@
 import { cellKey } from "@/lib/crossword/engine";
+import { useBoardScale } from "@/lib/use-board-scale";
 import type { CrosswordState } from "@/lib/crossword/use-crossword";
 
 /** Klasična oštevilčena mreža (mini, midi) — vedno v celoti na zaslonu. */
 export function NumberedGrid({ state, color }: { state: CrosswordState; color: string }) {
   const { g } = state;
+  const scale = useBoardScale();
   return (
     <div className="flex flex-1 items-center justify-center px-5 py-4">
       <div
         className="grid w-full border-[1.5px] border-foreground bg-border gap-[1px]"
         style={{
           gridTemplateColumns: `repeat(${g.cols}, minmax(0, 1fr))`,
-          maxWidth: `min(100%, ${g.cols * 3.4}rem)`,
+          maxWidth: `min(100%, ${g.cols * 3.4 * (scale > 1 ? scale * 1.2 : 1)}rem, ${g.cols * (58 / g.rows)}vh)`,
         }}
       >
         {g.pat.map((row, r) =>
@@ -40,13 +42,13 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
                             ? `var(--${color}-soft)`
                             : "var(--color-card)",
                         color: active ? "#fff" : undefined,
-                        fontSize: "clamp(1rem, 5.2vw, 1.6rem)",
+                        fontSize: `clamp(1rem, 5.2vw, ${1.6 * scale}rem)`,
                       }
                 }
               >
                 {!block && g.nums[k] !== undefined && (
                   <span
-                    className="absolute left-[3px] top-[1px] font-sans text-[9px] leading-none opacity-55"
+                    className="absolute left-[3px] top-[1px] font-sans text-[9px] sm:text-[11px] leading-none opacity-55"
                     style={{ color: active ? "#fff" : undefined }}
                   >
                     {g.nums[k]}
