@@ -347,7 +347,7 @@ export function OdmevGame({
           )}
           {!done && (
             <div className="mt-4 border-t border-dashed border-border pt-3">
-              <p className="text-center text-[13px] font-bold">Ne prepoznaš pesmi?</p>
+              <p className="text-center text-[13px] sm:text-[15px] font-bold">Ne prepoznaš pesmi?</p>
               <button
                 onClick={longerSnippet}
                 className="mt-2 w-full h-14 md:h-16 rounded-2xl text-[15px] md:text-base font-bold text-white flex items-center justify-center gap-2"
@@ -395,7 +395,7 @@ export function OdmevGame({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Naslov ali izvajalec pesmi"
-              className="w-full border border-border bg-background px-4 py-3 text-[15px]"
+              className="w-full border border-border bg-background px-4 py-3 text-[15px] sm:text-[17px]"
               style={{ borderRadius: "var(--r-input)" }}
             />
             {searching && <div className="text-xs text-muted-foreground">Iščem…</div>}
@@ -412,7 +412,7 @@ export function OdmevGame({
                     >
                       {r.artworkUrl100 && <img src={r.artworkUrl100} alt="" className="h-10 w-10 rounded object-cover" />}
                       <div className="flex-1 min-w-0">
-                        <div className="truncate text-sm font-bold">{r.trackName}</div>
+                        <div className="truncate text-sm sm:text-base font-bold">{r.trackName}</div>
                         <div className="truncate text-xs text-muted-foreground">{r.artistName}</div>
                       </div>
                     </button>
