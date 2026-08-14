@@ -24,6 +24,7 @@ import { PlaninkaEditor } from "@/components/admin/PlaninkaEditor";
 import { UniversalImporter } from "@/components/admin/UniversalImporter";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import EmailTab from "@/components/admin/EmailTab";
+import { OptionalGamesTab } from "@/components/admin/OptionalGamesTab";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
