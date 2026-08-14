@@ -1,36 +1,82 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cellKey } from "@/lib/crossword/engine";
 import type { CrosswordState } from "@/lib/crossword/use-crossword";
 
 const CS = 42;
-const GAP = 1.5;
+const GAP = 1;
 
-/** Skandinavka: namigi v mreži, puščica pove smer. Mreža se povečuje in vleče. */
+/** Skandinavka: v mreži samo puščice, besedilo namiga je v spodnji vrstici. */
 export function SkandiGrid({ state, color }: { state: CrosswordState; color: string }) {
   const { g } = state;
   const stageRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ s: 1, tx: 0, ty: 0 });
   const drag = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
+  const moved = useRef(false);
+  const gridRef = useRef(state.grid);
+  gridRef.current = state.grid;
 
   const gw = g.cols * CS + (g.cols - 1) * GAP;
   const gh = g.rows * CS + (g.rows - 1) * GAP;
 
+  /** Umeri pogled na dani pravokotnik v mrežnih koordinatah (px pri s=1). */
+  const focus = useCallback(
+    (x: number, y: number, w: number, h: number, maxScale: number) => {
+      const el = stageRef.current;
+      if (!el) return;
+      const pad = 12;
+      const s = Math.max(
+        0.3,
+        Math.min((el.clientWidth - pad * 2) / w, (el.clientHeight - pad * 2) / h, maxScale),
+      );
+      setView({
+        s,
+        tx: (el.clientWidth - w * s) / 2 - x * s,
+        ty: (el.clientHeight - h * s) / 2 - y * s,
+      });
+    },
+    [],
+  );
+
+  const fitAll = useCallback(() => focus(0, 0, gw, gh, 1.5), [focus, gw, gh]);
+
+  // Na začetku (in ko ni izbranega gesla) prikaži celotno križanko.
+  const curKey = state.cur ? state.cur.i : -1;
   useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const fit = Math.min((el.clientWidth - 8) / gw, (el.clientHeight - 8) / gh, 1.6);
-    setView({
-      s: fit,
-      tx: (el.clientWidth - gw * fit) / 2,
-      ty: (el.clientHeight - gh * fit) / 2,
-    });
-  }, [gw, gh]);
+    if (curKey < 0) {
+      fitAll();
+      return;
+    }
+    const e = g.entries[curKey];
+    // Geslo je izpolnjeno — pokaži celotno križanko.
+    if (e.cells.every(([r, c]) => gridRef.current[r]?.[c])) {
+      fitAll();
+      return;
+    }
+    const rs = Math.min(...e.cells.map(([r]) => r));
+    const cs = Math.min(...e.cells.map(([, c]) => c));
+    const re = Math.max(...e.cells.map(([r]) => r));
+    const ce = Math.max(...e.cells.map(([, c]) => c));
+    // Vključi tudi polje z namigom (puščico) pred geslom.
+    const r0 = e.dir === "V" ? Math.max(0, rs - 1) : rs;
+    const c0 = e.dir === "H" ? Math.max(0, cs - 1) : cs;
+    const x = c0 * (CS + GAP);
+    const y = r0 * (CS + GAP);
+    const w = (ce - c0 + 1) * (CS + GAP);
+    const h = (re - r0 + 1) * (CS + GAP);
+    focus(x, y, w, h, 1.9);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [curKey, g, focus, fitAll]);
+
+  // Po rešitvi nazaj na celotno križanko.
+  useEffect(() => {
+    if (state.done) fitAll();
+  }, [state.done, fitAll]);
 
   function zoom(f: number) {
     const el = stageRef.current;
     if (!el) return;
     setView((v) => {
-      const ns = Math.max(0.5, Math.min(2.6, v.s * f));
+      const ns = Math.max(0.3, Math.min(2.6, v.s * f));
       const cx = el.clientWidth / 2;
       const cy = el.clientHeight / 2;
       return {
@@ -44,13 +90,15 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
   return (
     <div
       ref={stageRef}
-      className="relative flex-1 min-h-[40vh] overflow-hidden touch-none"
+      className="relative flex-1 min-h-[46vh] overflow-hidden touch-none"
       onPointerDown={(e) => {
+        moved.current = false;
         drag.current = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty };
       }}
       onPointerMove={(e) => {
         const d = drag.current;
         if (!d || !(e.buttons || e.pointerType === "touch")) return;
+        if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 6) moved.current = true;
         setView((v) => ({
           ...v,
           tx: d.tx + (e.clientX - d.x),
@@ -65,25 +113,28 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
         <button
           onClick={() => zoom(1.3)}
           aria-label="Povečaj"
-          className="h-11 w-11 border-[1.5px] border-foreground bg-card text-xl leading-none"
+          className="h-10 w-10 border-[1.5px] border-foreground bg-card text-lg leading-none"
         >
           +
         </button>
         <button
-          onClick={() => zoom(1 / 1.3)}
-          aria-label="Pomanjšaj"
-          className="h-11 w-11 border-[1.5px] border-foreground bg-card text-xl leading-none"
+          onClick={fitAll}
+          aria-label="Cela križanka"
+          className="h-10 w-10 border-[1.5px] border-foreground bg-card text-base leading-none"
         >
-          −
+          ⤢
         </button>
       </div>
 
       <div
         className="absolute left-0 top-0 origin-top-left"
-        style={{ transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.s})` }}
+        style={{
+          transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.s})`,
+          transition: drag.current ? "none" : "transform 320ms ease",
+        }}
       >
         <div
-          className="grid border-[2.5px] border-foreground bg-foreground"
+          className="grid border-2 border-foreground bg-foreground"
           style={{
             gridTemplateColumns: `repeat(${g.cols}, ${CS}px)`,
             gap: `${GAP}px`,
@@ -98,17 +149,19 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
                   return (
                     <div
                       key={k}
-                      className="flex items-center justify-center bg-foreground font-serif text-base font-bold text-background"
-                      style={{ height: CS }}
-                    >
-                      {r === 0 && c === 0 ? "5" : ""}
-                    </div>
+                      className="bg-muted"
+                      style={{
+                        height: CS,
+                        backgroundImage:
+                          "repeating-linear-gradient(45deg, var(--color-border) 0 2px, transparent 2px 6px)",
+                      }}
+                    />
                   );
                 }
                 return (
                   <div
                     key={k}
-                    className="flex flex-col justify-center gap-[1px] bg-muted px-[2px] py-[1px] text-[7.5px] font-bold leading-[1.05]"
+                    className="flex flex-col items-center justify-center gap-[2px] bg-muted"
                     style={{ height: CS }}
                   >
                     {(["H", "V"] as const).map((dir) => {
@@ -120,12 +173,13 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
                         <button
                           key={dir}
                           type="button"
-                          onClick={() => state.goto(e.i, 0)}
-                          className="block w-full truncate text-left uppercase"
-                          style={{ color: isCur ? `var(--${color})` : undefined }}
+                          onClick={() => !moved.current && state.goto(e.i, 0)}
+                          aria-label={e.clue}
                           title={e.clue}
+                          className="block text-[13px] leading-none"
+                          style={{ color: isCur ? `var(--${color})` : "var(--color-foreground)" }}
                         >
-                          {dir === "H" ? "▶" : "▼"} {e.clue}
+                          {dir === "H" ? "▶" : "▼"}
                         </button>
                       );
                     })}
@@ -139,7 +193,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
                 <button
                   key={k}
                   type="button"
-                  onClick={() => state.pickCell(r, c)}
+                  onClick={() => !moved.current && state.pickCell(r, c)}
                   className={`flex items-center justify-center font-serif text-lg font-bold leading-none ${wrong ? "text-destructive" : ""}`}
                   style={{
                     height: CS,
