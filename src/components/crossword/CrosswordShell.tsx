@@ -50,6 +50,7 @@ export function CrosswordShell({
           </div>
         </div>
 
+        {compact && <h1 className="sr-only">{meta.name}</h1>}
         {!compact && (
           <header className="mt-4 border-t border-foreground pt-3">
             <h1 className="game-title">{meta.name}</h1>

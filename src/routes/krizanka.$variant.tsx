@@ -53,7 +53,12 @@ function CrosswordPage() {
 
   return (
     <>
-      <CrosswordShell meta={meta} state={state} onHelp={() => setHelp(true)}>
+      <CrosswordShell
+        meta={meta}
+        state={state}
+        onHelp={() => setHelp(true)}
+        compact={variant === "skandi"}
+      >
         {variant === "skandi" ? (
           <SkandiGrid state={state} color={meta.color} />
         ) : (
