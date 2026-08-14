@@ -27,15 +27,26 @@ export const Route = createFileRoute("/api/public/pripravljenost")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const secret = process.env["CRON_SECRET"];
-        if (!secret) return new Response("CRON_SECRET ni nastavljen", { status: 500 });
         const url = new URL(request.url);
+        const secret = process.env["CRON_SECRET"] ?? "";
         const provided =
           request.headers.get("x-cron-secret") ?? url.searchParams.get("secret") ?? "";
-        if (!safeEqual(provided, secret)) {
-          console.warn("[pripravljenost] neveljaven cron secret");
+        const dbToken = request.headers.get("x-cron-token") ?? "";
+
+        let authorized = !!secret && !!provided && safeEqual(provided, secret);
+        if (!authorized && dbToken) {
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data } = await supabaseAdmin.rpc("cron_token_valid" as never, {
+            p_key: "readiness_token",
+            p_token: dbToken,
+          } as never);
+          authorized = data === true;
+        }
+        if (!authorized) {
+          console.warn("[pripravljenost] neveljaven cron žeton");
           return new Response("Unauthorized", { status: 401 });
         }
+
         // pg_cron teče v UTC, zato je nastavljen dvakrat (22:00 in 23:00 UTC).
         // Izvedemo le, ko je v Ljubljani res polnoč (ali ob ?force=1).
         const localHour = Number(
