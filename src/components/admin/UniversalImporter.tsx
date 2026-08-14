@@ -58,11 +58,18 @@ function detectAndNormalize(raw: unknown): DetectedEvent | { error: string } {
       n: Number(p.n), r: Number(p.r), c: Number(p.c),
     }));
     const solution = (r.solution as Array<[number, number]>).map(([a, b]) => [Number(a), Number(b)] as [number, number]);
+    const blockedSrc = Array.isArray(r.blocked) ? r.blocked : Array.isArray(r.rocks) ? r.rocks : [];
+    const blocked = (blockedSrc as Array<[number, number]>).map(([a, b]) => [Number(a), Number(b)] as [number, number]);
+    const wallsSrc = Array.isArray(r.walls) ? r.walls : Array.isArray(r.barriers) ? r.barriers : [];
+    const walls = (wallsSrc as Array<[number, number, number, number]>).map((w) =>
+      [Number(w[0]), Number(w[1]), Number(w[2]), Number(w[3])] as [number, number, number, number],
+    );
+    const difficulty = Number(r.difficulty ?? 3);
     return {
       table: "planinka_events",
       game: "planinka",
-      row: { name: String(r.name ?? peak), size, peak, checkpoints, solution },
-      label: `Planinka · ${peak} (${size}×${size}, ${checkpoints.length} kontrolnih točk)`,
+      row: { name: String(r.name ?? peak), size, peak, difficulty, checkpoints, solution, blocked, walls },
+      label: `Planinka · ${peak} (${size}×${size}, ${checkpoints.length} postojank, ${blocked.length} skal, ${walls.length} barier)`,
       assignDate,
     };
   }
@@ -222,7 +229,8 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
       <div>
         <h2 className="font-bold">Hitri uvoz uganke</h2>
         <p className="text-xs text-muted-foreground mt-1">
-          Naloži <code>.json</code> fajle. Če je vklopljeno samodejno dodeljevanje, se vsak event dodeli prvemu prostemu prihajajočemu dnevu za svojo igro. Če JSON vsebuje <code>date</code>, se dodeli točno temu datumu.
+          Naloži <code>.json</code> fajle. Primer za Planinko (z skalami in barierami):{" "}
+          <a href="/primeri/planinka-primer.json" download className="underline font-bold">planinka-primer.json</a>. Če je vklopljeno samodejno dodeljevanje, se vsak event dodeli prvemu prostemu prihajajočemu dnevu za svojo igro. Če JSON vsebuje <code>date</code>, se dodeli točno temu datumu.
         </p>
       </div>
 

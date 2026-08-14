@@ -94,11 +94,35 @@ export const getDailyBundle = createServerFn({ method: "POST" })
 
     const wend = { theme: vijSrc.theme, grid: vijSrc.grid, words: vijSrc.words };
 
-    const planData = planEv.data as unknown as { peak?: string; difficulty?: number } | null;
-    const zip = generatePlaninka(data.date, {
-      peak: planData?.peak,
-      difficulty: planData?.difficulty,
-    });
+    const planData = planEv.data as unknown as {
+      peak?: string;
+      difficulty?: number;
+      size?: number;
+      checkpoints?: Array<{ r: number; c: number; n: number }>;
+      solution?: Array<[number, number]>;
+      blocked?: Array<[number, number]>;
+      walls?: Array<[number, number, number, number]>;
+    } | null;
+    // Ročno naložena (bulk uvožena) Planinka ima svojo mrežo — uporabi njo.
+    const hasManualBoard =
+      !!planData &&
+      Array.isArray(planData.solution) && planData.solution.length > 3 &&
+      Array.isArray(planData.checkpoints) && planData.checkpoints.length >= 2 &&
+      !!planData.size;
+    const zip = hasManualBoard
+      ? {
+          size: Number(planData!.size),
+          points: planData!.checkpoints!,
+          solution: planData!.solution!,
+          blocked: planData!.blocked ?? [],
+          walls: planData!.walls ?? [],
+          peak_name: planData!.peak || "Vrh",
+        }
+      : generatePlaninka(data.date, {
+          peak: planData?.peak,
+          difficulty: planData?.difficulty,
+        });
+
 
 
     // Zdaj je dan vedno pripravljen (FLUX+Planinka generirano, ostalo default fallback).

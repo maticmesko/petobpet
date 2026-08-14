@@ -861,6 +861,7 @@ export type Database = {
       }
       planinka_events: {
         Row: {
+          blocked: Json
           checkpoints: Json
           created_at: string
           difficulty: number
@@ -870,8 +871,10 @@ export type Database = {
           size: number
           solution: Json
           updated_at: string
+          walls: Json
         }
         Insert: {
+          blocked?: Json
           checkpoints: Json
           created_at?: string
           difficulty?: number
@@ -881,8 +884,10 @@ export type Database = {
           size: number
           solution: Json
           updated_at?: string
+          walls?: Json
         }
         Update: {
+          blocked?: Json
           checkpoints?: Json
           created_at?: string
           difficulty?: number
@@ -892,6 +897,7 @@ export type Database = {
           size?: number
           solution?: Json
           updated_at?: string
+          walls?: Json
         }
         Relationships: []
       }

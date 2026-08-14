@@ -326,6 +326,8 @@ function GamePage() {
           points={b.zip.points as { r: number; c: number; n: number }[]}
           solution={b.zip.solution as [number, number][]}
           peakName={b.zip.peak_name}
+          blocked={(b.zip.blocked ?? []) as [number, number][]}
+          walls={(b.zip.walls ?? []) as [number, number, number, number][]}
           onSubmit={handleSubmit}
         />
       ) : null;
