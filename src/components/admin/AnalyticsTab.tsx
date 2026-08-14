@@ -287,13 +287,15 @@ export function AnalyticsTab() {
 
       <Section title="Spletne strani (od kod pride promet)">
         <p className="mb-1 text-xs text-muted-foreground">
-          Domena, na kateri je igralec dejansko igral (5ob5.si, petobpet.lovable.app, predogled …).
+          Domena, na kateri je igralec dejansko igral. Za starejše meritve brez zapisane domene sklepamo iz okolja
+          (produkcija = 5ob5.si, predogled = Lovable).
         </p>
         <Table
-          rows={siteHosts}
+          rows={siteHosts.map((r) => ({ ...r, site_label: siteLabel(r) }))}
           columns={[
-            ["site_host", "Domena", (v) => String(v ?? "—")],
+            ["site_label", "Domena", (v) => String(v ?? "—")],
             ["environment", "Okolje", (v) => String(v ?? "—")],
+
             ["visitors", "Obisk.", (v) => fmt(v)],
             ["sessions", "Seje", (v) => fmt(v)],
             ["pageviews", "Ogledi", (v) => fmt(v)],
