@@ -41,8 +41,45 @@ function fmtTime(ms: number) {
 function CrosswordPage() {
   const { variant } = Route.useParams();
   if (!isCrosswordVariant(variant)) throw notFound();
+  const date = getPuzzleDate();
+
+  const q = useQuery({
+    queryKey: ["crossword", variant, date],
+    queryFn: () => getCrossword({ data: { variant, date } }),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  if (q.isLoading) {
+    return (
+      <main className="min-h-screen flex items-center justify-center">
+        <span className="eyebrow text-muted-foreground">Nalagam križanko…</span>
+      </main>
+    );
+  }
+
+  if (q.data?.hidden) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
+        <h1 className="font-serif text-3xl font-black">Danes ni na voljo</h1>
+        <p className="text-muted-foreground">Ta križanka trenutno ni objavljena.</p>
+        <Link to="/" className="border-2 border-foreground px-5 py-2 eyebrow">
+          Nazaj domov →
+        </Link>
+      </main>
+    );
+  }
+
+  return <CrosswordGame variant={variant} puzzle={q.data?.puzzle ?? DEFAULT_CROSSWORDS[variant]} />;
+}
+
+function CrosswordGame({
+  variant,
+  puzzle,
+}: {
+  variant: "mini" | "midi" | "skandi";
+  puzzle: CrosswordPuzzle;
+}) {
   const meta = CROSSWORDS[variant];
-  const puzzle = DEFAULT_CROSSWORDS[variant];
 
   const [help, setHelp] = useState(false);
   const [closedResult, setClosedResult] = useState(false);
