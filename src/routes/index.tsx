@@ -357,12 +357,14 @@ function HomePage() {
         </section>
 
         {/* Poskusi tudi — občasne uganke */}
-        <div className="mt-8 flex items-baseline justify-between border-b border-foreground pb-2">
-          <h2 className="eyebrow text-foreground">Poskusi tudi</h2>
-          <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
-        </div>
+        {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (
+          <div className="mt-8 flex items-baseline justify-between border-b border-foreground pb-2">
+            <h2 className="eyebrow text-foreground">Poskusi tudi</h2>
+            <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
+          </div>
+        )}
         <section className="divide-y divide-border">
-          {bonusGames().map((game, i) => (
+          {visibleBonus.map((game, i) => (
             <GameCard
               key={game.key}
               game={game}
@@ -374,7 +376,7 @@ function HomePage() {
         </section>
 
         <section className="divide-y divide-border">
-          {(["mini", "midi", "skandi"] as const).map((v) => {
+          {visibleCrosswords.map((v) => {
             const cw = CROSSWORDS[v];
             return (
               <Link
