@@ -113,14 +113,14 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
         <button
           onClick={() => zoom(1.3)}
           aria-label="Povečaj"
-          className="h-10 w-10 rounded-[3px] border border-border bg-card text-lg leading-none text-muted-foreground"
+          className="h-10 w-10 border border-foreground bg-card text-lg leading-none text-muted-foreground"
         >
           +
         </button>
         <button
           onClick={fitAll}
           aria-label="Cela križanka"
-          className="h-10 w-10 rounded-[3px] border border-border bg-card text-base leading-none text-muted-foreground"
+          className="h-10 w-10 border border-foreground bg-card text-base leading-none text-muted-foreground"
         >
           ⤢
         </button>
