@@ -12,6 +12,8 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
   const [view, setView] = useState({ s: 1, tx: 0, ty: 0 });
   const drag = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
   const moved = useRef(false);
+  const gridRef = useRef(state.grid);
+  gridRef.current = state.grid;
 
   const gw = g.cols * CS + (g.cols - 1) * GAP;
   const gh = g.rows * CS + (g.rows - 1) * GAP;
@@ -46,7 +48,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
     }
     const e = g.entries[curKey];
     // Geslo je izpolnjeno — pokaži celotno križanko.
-    if (e.cells.every(([r, c]) => state.grid[r]?.[c])) {
+    if (e.cells.every(([r, c]) => gridRef.current[r]?.[c])) {
       fitAll();
       return;
     }
@@ -62,7 +64,8 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
     const w = (ce - c0 + 1) * (CS + GAP);
     const h = (re - r0 + 1) * (CS + GAP);
     focus(x, y, w, h, 2.2);
-  }, [curKey, g, focus, fitAll, state.grid]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [curKey, g, focus, fitAll]);
 
   // Po rešitvi nazaj na celotno križanko.
   useEffect(() => {
