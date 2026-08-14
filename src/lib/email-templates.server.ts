@@ -210,3 +210,56 @@ export function reminderEmail(opts: {
     text: `${hi} Današnji Top5ob5 te čaka (${opts.remaining} ugank). ${SITE}\n\nOdjava: ${opts.unsubscribeUrl}`,
   };
 }
+
+/** Interno opozorilo adminu o pripravljenosti ugank za naslednjo objavo. */
+export function readinessAlertEmail(opts: {
+  date: string;
+  dateLabel: string;
+  ready: boolean;
+  repaired: boolean;
+  rows: Array<{ label: string; source: "urejeno" | "sos" | "manjka"; ok: boolean; note?: string }>;
+}): Rendered {
+  const badge = (r: { source: string; ok: boolean }) =>
+    r.source === "urejeno"
+      ? `<span style="color:#15803D;font-weight:700;">pripravljeno</span>`
+      : r.source === "sos"
+        ? `<span style="color:#EA6B1F;font-weight:700;">SOS nadomestilo</span>`
+        : `<span style="color:#B91C1C;font-weight:700;">MANJKA</span>`;
+
+  const rowsHtml = opts.rows
+    .map(
+      (r) =>
+        `<tr>
+          <td style="padding:8px 10px;border-bottom:1px solid #E6E2D8;font-family:Georgia,serif;font-size:15px;">${escapeHtml(r.label)}</td>
+          <td style="padding:8px 10px;border-bottom:1px solid #E6E2D8;font-family:Helvetica,Arial,sans-serif;font-size:12.5px;">${badge(r)}${
+            r.note ? `<div style="color:#8a8a8a;font-size:11.5px;margin-top:2px;">${escapeHtml(r.note)}</div>` : ""
+          }</td>
+        </tr>`,
+    )
+    .join("");
+
+  const title = opts.ready
+    ? opts.repaired
+      ? "Uganke rešene z SOS nadomestili"
+      : "Uganke so pripravljene"
+    : "POZOR: uganke niso pripravljene";
+
+  return {
+    subject: opts.ready
+      ? `SOS: dan ${opts.date} rešen z nadomestili`
+      : `NUJNO: uganke za ${opts.date} niso pripravljene`,
+    html: layout({
+      eyebrow: "Interno · pripravljenost objave",
+      title,
+      bodyHtml: `<p style="margin:0 0 14px;">Objava <b>${escapeHtml(opts.dateLabel)}</b> ob 5.00 (${escapeHtml(opts.date)}).</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-top:1px solid #E6E2D8;margin:8px 0 16px;">${rowsHtml}</table>
+        <p style="margin:0;font-size:14px;color:#555;">${
+          opts.ready
+            ? "Igralci bodo videli poln komplet, a preveri nadomestila v adminu."
+            : "Vsaj ena uganka ni na voljo niti kot nadomestilo — takoj naloži vsebino v adminu."
+        }</p>`,
+      cta: { label: "Odpri admin", href: `${SITE}/admin` },
+    }),
+    text: `Objava ${opts.date}: ${opts.rows.map((r) => `${r.label}=${r.source}`).join(", ")}. ${SITE}/admin`,
+  };
+}
