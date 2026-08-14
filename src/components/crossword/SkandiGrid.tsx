@@ -128,7 +128,10 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
 
       <div
         className="absolute left-0 top-0 origin-top-left"
-        style={{ transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.s})` }}
+        style={{
+          transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.s})`,
+          transition: drag.current ? "none" : "transform 320ms ease",
+        }}
       >
         <div
           className="grid border-2 border-foreground bg-foreground"
