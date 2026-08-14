@@ -14,6 +14,7 @@ import { computeScore, pluralizePoints } from "@/lib/scoring";
 
 import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
 import { CROSSWORDS } from "@/lib/crossword/config";
+import { getOptionalVisibility } from "@/lib/bonus.functions";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
