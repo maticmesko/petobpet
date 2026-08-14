@@ -120,9 +120,9 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
         <button
           onClick={fitAll}
           aria-label="Cela križanka"
-          className="h-10 w-10 border-[1.5px] border-foreground bg-card text-xs leading-none eyebrow"
+          className="h-10 w-10 border-[1.5px] border-foreground bg-card text-base leading-none"
         >
-          CELA
+          ⤢
         </button>
       </div>
 
