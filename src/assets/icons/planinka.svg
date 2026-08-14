@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
+  <rect x="1.25" y="1.25" width="41.5" height="41.5" rx="10" fill="white" stroke="currentColor" stroke-width="2.5"/>
+  <path d="M7 32 L 17 18 L 23 25 L 29 14 L 37 32 Z" fill="white" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M10 32 C 15 30, 19 27, 22 23 S 27 16, 29 14" stroke="var(--planinka)" stroke-width="2.75" stroke-linecap="round" fill="none"/>
+</svg>

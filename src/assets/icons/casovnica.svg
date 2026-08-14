@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
+  <rect x="1.25" y="1.25" width="41.5" height="41.5" rx="10" fill="white" stroke="currentColor" stroke-width="2.5"/>
+  <line x1="8" y1="22" x2="36" y2="22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="10" cy="22" r="2.75" fill="white" stroke="currentColor" stroke-width="2.5"/>
+  <circle cx="17" cy="22" r="2.75" fill="white" stroke="currentColor" stroke-width="2.5"/>
+  <circle cx="24" cy="22" r="3.75" fill="var(--casovnica)" stroke="currentColor" stroke-width="2.5"/>
+  <circle cx="31" cy="22" r="2.75" fill="white" stroke="currentColor" stroke-width="2.5"/>
+  <circle cx="38" cy="22" r="2.75" fill="white" stroke="currentColor" stroke-width="2.5"/>
+</svg>
