@@ -45,12 +45,34 @@ export const getDailyBundle = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     assertNotFuture(data.date);
     const sb = await admin();
-    const { data: daily, error } = await sb
+    const { data: dailyRow, error } = await sb
       .from("daily_puzzles")
       .select("*")
       .eq("puzzle_date", data.date)
       .maybeSingle();
     if (error) throw error;
+
+    // SOS: če za dan manjka katera uganka, jo takoj nadomesti s staro/neuporabljeno.
+    let daily = dailyRow;
+    const needsRepair =
+      !daily ||
+      (["povezave_event_id", "casovnica_event_id", "vijuga_event_id", "planinka_event_id"] as const).some(
+        (k) => !(daily as unknown as Record<string, unknown>)[k],
+      );
+    if (needsRepair && data.date <= getPuzzleDate()) {
+      try {
+        const { repairDay } = await import("./readiness.server");
+        await repairDay(data.date);
+        const { data: again } = await sb
+          .from("daily_puzzles")
+          .select("*")
+          .eq("puzzle_date", data.date)
+          .maybeSingle();
+        if (again) daily = again;
+      } catch (e) {
+        console.error("[SOS] popravilo dneva ni uspelo:", e instanceof Error ? e.message : String(e));
+      }
+    }
 
     // FLUX is always generated. Planinka can be event-based or generated fallback.
     const flux = generateFlux(data.date);
@@ -59,6 +81,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
     const casId = (daily?.casovnica_event_id as string | null) ?? null;
     const vijId = (daily?.vijuga_event_id as string | null) ?? null;
     const planId = ((daily as unknown as { planinka_event_id?: string | null })?.planinka_event_id) ?? null;
+
 
     const [povEv, casEv, vijEv, planEv, quote, songRow] = await Promise.all([
       povId ? sb.from("povezave_events").select("*").eq("id", povId).maybeSingle() : Promise.resolve({ data: null }),
