@@ -148,32 +148,33 @@ export function CrosswordShell({
       <div className="flex-1 min-h-0 flex flex-col">{children}</div>
 
       <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
-        <div className="flex items-center gap-3 rule-top py-3">
+        <div className="flex items-center gap-2 rule-top py-3">
           <button
             onClick={() => state.stepWord(-1)}
             aria-label="Prejšnje geslo"
-            className="h-11 w-11 shrink-0 border-[1.5px] border-foreground text-2xl leading-none text-muted-foreground active:bg-muted"
+            className="h-10 w-8 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
           >
             ‹
           </button>
-          <div className="min-w-0 flex-1">
-            <div className="eyebrow normal-case tracking-normal text-muted-foreground">
+          <div className="min-w-0 flex-1 text-center">
+            <div className="eyebrow text-muted-foreground">
               {clue
-                ? `${clue.num ? `${clue.num}. ` : ""}${clue.dir === "H" ? "▶" : "▼"} ${clue.len} črk`
-                : "Začnite"}
+                ? `${clue.num ? `${clue.num} · ` : ""}${clue.dir === "H" ? "Vodoravno" : "Navpično"} · ${clue.len} črk`
+                : "Geslo"}
             </div>
-            <div className="mt-0.5 text-[15px] leading-snug">
+            <div className="mt-1 font-serif text-[17px] md:text-lg leading-snug">
               {clue ? clue.clue : hwKeyboard ? "Kliknite v mrežo in tipkajte" : "Dotaknite se mreže"}
             </div>
           </div>
           <button
             onClick={() => state.stepWord(1)}
             aria-label="Naslednje geslo"
-            className="h-11 w-11 shrink-0 border-[1.5px] border-foreground text-2xl leading-none text-muted-foreground active:bg-muted"
+            className="h-10 w-8 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
           >
             ›
           </button>
         </div>
+
       </div>
 
       {!hwKeyboard && (
