@@ -4,6 +4,7 @@ import { CrosswordKeyboard } from "./CrosswordKeyboard";
 import { QWERTZ_ROWS } from "@/lib/crossword/engine";
 import type { CrosswordState } from "@/lib/crossword/use-crossword";
 import type { CrosswordMeta } from "@/lib/crossword/config";
+import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
@@ -116,6 +117,7 @@ export function CrosswordShell({
 
         <header className="mt-5 border-t border-b border-foreground py-4">
           <div className="flex items-center gap-2 eyebrow" style={{ color }}>
+            <CrosswordIcon variant={meta.variant} size={20} className="text-foreground" />
             <span>Križanka</span>
           </div>
           <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>

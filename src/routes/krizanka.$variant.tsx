@@ -7,6 +7,7 @@ import { CrosswordShell } from "@/components/crossword/CrosswordShell";
 import { NumberedGrid } from "@/components/crossword/NumberedGrid";
 import { SkandiGrid } from "@/components/crossword/SkandiGrid";
 import { CrosswordHelp, CrosswordOverlay } from "@/components/crossword/CrosswordOverlay";
+import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 
 export const Route = createFileRoute("/krizanka/$variant")({
   head: ({ params }) => {
@@ -69,10 +70,13 @@ function CrosswordPage() {
 
       {state.done && !closedResult && (
         <CrosswordOverlay onClose={() => setClosedResult(true)}>
-          <div className="eyebrow" style={{ color: `var(--${meta.color})` }}>
-            {meta.name}
+          <div className="flex items-center gap-3">
+            <CrosswordIcon variant={meta.variant} size={44} className="text-foreground shrink-0" />
+            <div className="eyebrow" style={{ color: `var(--${meta.color})` }}>
+              {meta.name}
+            </div>
           </div>
-          <h2 className="mt-1 game-title">Bravo!</h2>
+          <h2 className="mt-2 game-title">Bravo!</h2>
           <p className="mt-3 font-serif text-base">
             Rešeno v {fmtTime(state.elapsedMs)}
             {state.hintsUsed > 0

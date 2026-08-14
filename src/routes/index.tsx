@@ -16,6 +16,7 @@ import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/l
 import { CROSSWORDS } from "@/lib/crossword/config";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
+import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { StreakLabel } from "@/components/StreakLabel";
 import { linkStreakAccount } from "@/lib/streak.functions";
 import { EditorialFooter } from "@/components/EditorialFooter";
@@ -380,12 +381,18 @@ function HomePage() {
                 key={v}
                 to="/krizanka/$variant"
                 params={{ variant: v }}
-                className="grid grid-cols-[3px_1fr_auto] items-center gap-4 py-[18px] md:py-4 active:opacity-70 transition-opacity"
+                className="grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 py-[18px] md:py-4 active:opacity-70 transition-opacity"
               >
                 <span
                   aria-hidden
                   className="self-center h-14 rounded-sm"
                   style={{ backgroundColor: `var(--${cw.color})` }}
+                />
+                <CrosswordIcon variant={v} size={40} className="text-foreground shrink-0 md:hidden" />
+                <CrosswordIcon
+                  variant={v}
+                  size={48}
+                  className="text-foreground shrink-0 hidden md:block"
                 />
                 <span className="min-w-0">
                   <span className="block font-serif text-xl font-bold leading-tight">
