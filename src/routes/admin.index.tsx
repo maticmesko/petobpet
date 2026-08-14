@@ -40,7 +40,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "analitika" | "urnik" | "eventi" | "misli" | "epošta" | "arhiv";
+type Tab = "pregled" | "analitika" | "urnik" | "eventi" | "neobvezne" | "misli" | "epošta" | "arhiv";
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
