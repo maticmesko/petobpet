@@ -252,7 +252,7 @@ export function CasovnicaGame({
         onGiveUp={reveal}
         puzzleTitle={puzzleTitle ?? undefined}
       >
-        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">▲ najstarejše</div>
+        <div className="text-[10px] sm:text-[12px] font-bold uppercase tracking-widest text-muted-foreground">▲ najstarejše</div>
         <div className="mt-1 space-y-1.5 touch-none select-none">
           {order.map((itemIdx, pos) => {
             const item = items[itemIdx];
@@ -275,7 +275,7 @@ export function CasovnicaGame({
                 }}
               >
                 <div
-                  className="grid size-7 shrink-0 place-items-center text-xs font-extrabold tabular-nums"
+                  className="grid size-7 sm:size-9 shrink-0 place-items-center text-xs sm:text-[15px] font-extrabold tabular-nums"
                   style={{
                     backgroundColor: isLocked ? color : "transparent",
                     color: isLocked ? "white" : "var(--muted-foreground)",
@@ -285,7 +285,7 @@ export function CasovnicaGame({
                   {isLocked ? "✓" : pos + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[13px] font-semibold leading-tight">{item.label}</div>
+                  <div className="text-[13px] sm:text-[16px] font-semibold leading-tight">{item.label}</div>
                   {(showYears || revealedYears.includes(itemIdx)) && (
                     <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
                       <span
@@ -297,7 +297,7 @@ export function CasovnicaGame({
                     </div>
                   )}
                   {showYears && item.fact && (
-                    <div className="mt-1 text-[11px] leading-snug text-muted-foreground">{item.fact}</div>
+                    <div className="mt-1 text-[11px] sm:text-[13px] leading-snug text-muted-foreground">{item.fact}</div>
                   )}
                 </div>
                 {!solved && !isLocked && (
@@ -318,7 +318,7 @@ export function CasovnicaGame({
             );
           })}
         </div>
-        <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">▼ najnovejše</div>
+        <div className="mt-1 text-[10px] sm:text-[12px] font-bold uppercase tracking-widest text-muted-foreground">▼ najnovejše</div>
 
         <GameActionBar
           hint={

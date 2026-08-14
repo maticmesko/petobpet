@@ -243,7 +243,7 @@ function GamePage() {
   const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
   alreadyDoneRef.current = alreadyDone;
   const solvedBanner = alreadyDone ? (
-    <div className="mx-auto mt-3 w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
+    <div className="mx-auto mt-3 w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
       <div className="border-t border-b border-foreground py-3 flex items-baseline justify-between gap-4">
         <div className="min-w-0">
           <div className="eyebrow" style={{ color: `var(--${game.color})` }}>

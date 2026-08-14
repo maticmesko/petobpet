@@ -99,7 +99,7 @@ export function CrosswordShell({
 
   return (
     <main className="flex min-h-[100dvh] flex-col bg-background">
-      <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-4">
+      <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4">
         {/* Utility bar — enaka kot pri glavnih petih igrah */}
         <div className="flex items-baseline justify-between gap-3 eyebrow">
           <div className="flex items-baseline gap-3">
@@ -147,7 +147,7 @@ export function CrosswordShell({
 
       <div className="flex-1 min-h-0 flex flex-col">{children}</div>
 
-      <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
+      <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
         <div className="flex items-center gap-2 rule-top py-3">
           <button
             onClick={() => state.stepWord(-1)}
@@ -185,13 +185,13 @@ export function CrosswordShell({
         />
       )}
       {state.hintsUsed > 0 && (
-        <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pb-1 text-center eyebrow text-muted-foreground">
+        <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-1 text-center eyebrow text-muted-foreground">
           {state.hintsUsed} {state.hintsUsed === 1 ? "namig" : "namigov"} porabljenih
         </div>
       )}
 
       {hwKeyboard && (
-        <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pb-6 pt-2 eyebrow normal-case tracking-normal text-muted-foreground">
+        <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-6 pt-2 eyebrow normal-case tracking-normal text-muted-foreground">
           Tipkajte s tipkovnico · Tab za naslednje geslo · ⌫ za popravek
         </div>
       )}

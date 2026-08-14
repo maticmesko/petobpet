@@ -50,7 +50,7 @@ function DruzbePage() {
 
   return (
     <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-md px-5 pt-6">
+      <div className="mx-auto max-w-md sm:max-w-xl px-5 sm:px-8 pt-6">
         <div className="flex items-center justify-between eyebrow text-muted-foreground">
           <Link to="/" className="hover:text-foreground">← Domov</Link>
           <button onClick={signOut} className="hover:text-foreground">Odjava</button>

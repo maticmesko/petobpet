@@ -220,7 +220,7 @@ export function ResultModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 animate-fade-in">
-      <div className="w-full max-w-md rounded-none border-2 border-foreground shadow-none bg-background p-6 animate-scale-in relative">
+      <div className="w-full max-w-md sm:max-w-lg rounded-none border-2 border-foreground shadow-none bg-background p-6 animate-scale-in relative">
         <div className="text-center border-t border-b border-foreground py-4">
           <div className="flex justify-center animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
             <GameIcon game={game.key} size={64} className="text-foreground" />

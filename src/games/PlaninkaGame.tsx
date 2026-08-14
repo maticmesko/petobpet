@@ -6,6 +6,7 @@ import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { PEAK_CATALOG } from "@/lib/planinka-peaks";
+import { useBoardScale } from "@/lib/use-board-scale";
 import {
   useGameProgress,
   useProgressAutosave,
@@ -239,7 +240,10 @@ export function PlaninkaGame({
   }
 
   // layout
-  const CELL = N <= 5 ? 55 : N === 6 ? 48 : N === 7 ? 42 : N === 8 ? 38 : N === 9 ? 34 : 30;
+  const boardScale = useBoardScale();
+  const CELL = Math.round(
+    (N <= 5 ? 55 : N === 6 ? 48 : N === 7 ? 42 : N === 8 ? 38 : N === 9 ? 34 : 30) * boardScale,
+  );
   const GAP = 4;
   const STEP = CELL + GAP;
   const BOARD = N * CELL + (N - 1) * GAP;

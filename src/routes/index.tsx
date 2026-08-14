@@ -267,7 +267,7 @@ function HomePage() {
 
   return (
     <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-4 md:pt-6">
+      <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4 md:pt-6">
         {/* Top utility bar */}
         <div className="flex items-center justify-between eyebrow">
           <span className="text-muted-foreground">{formatDateSlovenianGenitiveUpper(date)}</span>
@@ -381,28 +381,28 @@ function HomePage() {
                 key={v}
                 to="/krizanka/$variant"
                 params={{ variant: v }}
-                className="grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 py-[18px] md:py-4 active:opacity-70 transition-opacity"
+                className="grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 sm:gap-5 py-[18px] sm:py-6 active:opacity-70 transition-opacity"
               >
                 <span
                   aria-hidden
-                  className="self-center h-14 rounded-sm"
+                  className="self-center h-14 sm:h-16 rounded-sm"
                   style={{ backgroundColor: `var(--${cw.color})` }}
                 />
-                <CrosswordIcon variant={v} size={40} className="text-foreground shrink-0 md:hidden" />
+                <CrosswordIcon variant={v} size={40} className="text-foreground shrink-0 sm:hidden" />
                 <CrosswordIcon
                   variant={v}
-                  size={48}
-                  className="text-foreground shrink-0 hidden md:block"
+                  size={52}
+                  className="text-foreground shrink-0 hidden sm:block"
                 />
                 <span className="min-w-0">
-                  <span className="block font-serif text-xl font-bold leading-tight">
+                  <span className="block font-serif text-xl sm:text-2xl font-bold leading-tight">
                     {cw.name}
                   </span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">{cw.shortHow}</span>
+                  <span className="mt-0.5 block text-sm sm:text-[15px] text-muted-foreground">{cw.shortHow}</span>
                 </span>
                 <span
                   aria-hidden
-                  className="self-center text-2xl text-muted-foreground shrink-0 leading-none"
+                  className="self-center text-2xl sm:text-3xl text-muted-foreground shrink-0 leading-none"
                 >
                   ›
                 </span>

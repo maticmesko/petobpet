@@ -16,7 +16,7 @@ export function CrosswordOverlay({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-none border-2 border-foreground bg-background p-6 animate-scale-in"
+        className="w-full max-w-md sm:max-w-lg rounded-none border-2 border-foreground bg-background p-6 animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         {children}

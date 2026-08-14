@@ -124,7 +124,7 @@ function PrijavaPage() {
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-md md:max-w-xl lg:max-w-2xl px-5 md:px-8 pt-8">
+      <div className="mx-auto max-w-md sm:max-w-xl md:max-w-xl lg:max-w-2xl px-5 md:px-8 pt-8">
         <Link to="/" className="eyebrow text-muted-foreground hover:text-foreground">← Domov</Link>
         <header className="mt-6 border-t border-b border-foreground py-6 text-center">
           <div className="eyebrow text-muted-foreground">Prijava</div>

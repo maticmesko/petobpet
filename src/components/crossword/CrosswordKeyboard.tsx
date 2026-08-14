@@ -11,7 +11,7 @@ export function CrosswordKeyboard({
 }) {
   return (
     <div className="rule-top bg-background px-1 pt-2 pb-safe select-none">
-      <div className="mx-auto w-full max-w-md">
+      <div className="mx-auto w-full max-w-md sm:max-w-lg">
       {QWERTZ_ROWS.map((row, ri) => (
         <div key={ri} className="mb-1.5 flex justify-center gap-1">
           {row.map((ch) => (

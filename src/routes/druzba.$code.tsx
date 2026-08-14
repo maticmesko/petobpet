@@ -45,7 +45,7 @@ function InvitePage() {
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-md px-5 pt-8">
+      <div className="mx-auto max-w-md sm:max-w-xl px-5 sm:px-8 pt-8">
         <Link to="/" className="eyebrow text-muted-foreground hover:text-foreground">← Domov</Link>
         <header className="mt-6 border-t border-b border-foreground py-6 text-center">
           <div className="eyebrow text-muted-foreground">Povabilo v družbo</div>

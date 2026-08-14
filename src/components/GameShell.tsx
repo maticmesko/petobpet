@@ -98,7 +98,7 @@ export function GameShell({
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pt-4">
+      <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4">
         {/* Utility bar */}
         <div className="flex items-baseline justify-between gap-3 eyebrow">
           <div className="flex items-baseline gap-3">
