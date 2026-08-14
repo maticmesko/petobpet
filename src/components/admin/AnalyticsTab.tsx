@@ -287,13 +287,15 @@ export function AnalyticsTab() {
 
       <Section title="Spletne strani (od kod pride promet)">
         <p className="mb-1 text-xs text-muted-foreground">
-          Domena, na kateri je igralec dejansko igral (5ob5.si, petobpet.lovable.app, predogled …).
+          Domena, na kateri je igralec dejansko igral. Za starejše meritve brez zapisane domene sklepamo iz okolja
+          (produkcija = 5ob5.si, predogled = Lovable).
         </p>
         <Table
-          rows={siteHosts}
+          rows={siteHosts.map((r) => ({ ...r, site_label: siteLabel(r) }))}
           columns={[
-            ["site_host", "Domena", (v) => String(v ?? "—")],
+            ["site_label", "Domena", (v) => String(v ?? "—")],
             ["environment", "Okolje", (v) => String(v ?? "—")],
+
             ["visitors", "Obisk.", (v) => fmt(v)],
             ["sessions", "Seje", (v) => fmt(v)],
             ["pageviews", "Ogledi", (v) => fmt(v)],
@@ -406,9 +408,30 @@ function Kpi({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Berljiva oznaka domene; za starejše meritve brez site_host sklepamo iz okolja. */
+function siteLabel(row: Row): string {
+  const raw = row["site_host"];
+  const host = typeof raw === "string" ? raw.trim().toLowerCase().replace(/^www\./, "") : "";
+  const env = String(row["environment"] ?? "").toLowerCase();
+  if (host && host !== "neznano" && host !== "(neznano)" && host !== "-") {
+    if (host === "5ob5.si") return "5ob5.si";
+    if (host.includes("id-preview") || host.includes("lovableproject") || host.includes("-dev.")) {
+      return "Lovable predogled";
+    }
+    if (host.includes("lovable.app")) return "Lovable (petobpet.lovable.app)";
+    if (host === "localhost" || host === "127.0.0.1") return "Lokalno";
+    return host;
+  }
+  if (env === "production") return "5ob5.si";
+  if (env === "staging") return "Lovable predogled";
+  if (env === "development") return "Lokalno";
+  return "—";
+}
+
 function Empty() {
   return <div className="text-xs text-muted-foreground">Ni izmerjenih podatkov za to obdobje.</div>;
 }
+
 
 function Table({
   rows,
