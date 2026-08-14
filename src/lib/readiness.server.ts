@@ -95,7 +95,11 @@ export async function evaluateDay(date: string): Promise<DayReadiness> {
 }
 
 /** Poišči nadomestno uganko: najprej še neuporabljeno, sicer najstarejšo uporabljeno. */
-async function pickReplacementEvent(sb: any, game: Exclude<GameKey, "odmev">): Promise<string | null> {
+async function pickReplacementEvent(
+  sb: any,
+  game: Exclude<GameKey, "odmev">,
+  allowSteal: boolean,
+): Promise<string | null> {
   const col = EVENT_COL[game];
   const { data: usedRows } = await sb
     .from("daily_puzzles")
@@ -119,6 +123,8 @@ async function pickReplacementEvent(sb: any, game: Exclude<GameKey, "odmev">): P
 
   const unused = rows.find((id) => !used.has(id));
   if (unused) return unused;
+  // Brez "kraje" pri drugih dnevih (npr. za pretekle datume) ne gremo naprej.
+  if (!allowSteal) return null;
 
   // Vse je že bilo v uporabi — vzemi tisto, ki je bila uporabljena najdlje nazaj,
   // in jo sprosti pri starem dnevu (unikatni indeksi dovolijo eno uporabo).
@@ -141,7 +147,7 @@ async function pickReplacementEvent(sb: any, game: Exclude<GameKey, "odmev">): P
 }
 
 /** SOS: prekopiraj staro pesem na dani datum (in jo sprosti pri starem dnevu). */
-async function repairOdmev(sb: any, date: string): Promise<boolean> {
+async function repairOdmev(sb: any, date: string, allowSteal: boolean): Promise<boolean> {
   const { data: rows } = await sb
     .from("daily_song")
     .select("*")
@@ -150,6 +156,7 @@ async function repairOdmev(sb: any, date: string): Promise<boolean> {
     .limit(1);
   const src = ((rows ?? []) as any[])[0];
   if (!src) return false;
+  if (!allowSteal) return false;
   // Unikatni indeks na itunes_track_id — staro objavo sprostimo.
   await sb.from("daily_song").delete().eq("puzzle_date", src.puzzle_date);
   const { error } = await sb.from("daily_song").upsert(
@@ -172,7 +179,8 @@ async function repairOdmev(sb: any, date: string): Promise<boolean> {
  * SOS popravilo dneva: manjkajoče uganke nadomesti s starimi/neuporabljenimi.
  * Vrne stanje po popravilu.
  */
-export async function repairDay(date: string): Promise<DayReadiness> {
+export async function repairDay(date: string, opts?: { allowSteal?: boolean }): Promise<DayReadiness> {
+  const allowSteal = opts?.allowSteal !== false;
   const before = await evaluateDay(date);
   if (before.ready) return before;
 
@@ -184,12 +192,12 @@ export async function repairDay(date: string): Promise<DayReadiness> {
   for (const s of before.games) {
     if (s.ok) continue;
     if (s.game === "odmev") {
-      const ok = await repairOdmev(sb, date);
+      const ok = await repairOdmev(sb, date, allowSteal);
       if (ok) repaired.add("odmev");
       else failed.set("odmev", "v bazi ni nobene pesmi za nadomestitev");
       continue;
     }
-    const id = await pickReplacementEvent(sb, s.game as Exclude<GameKey, "odmev">);
+    const id = await pickReplacementEvent(sb, s.game as Exclude<GameKey, "odmev">, allowSteal);
     if (id) {
       patch[EVENT_COL[s.game as Exclude<GameKey, "odmev">]] = id;
       repaired.add(s.game);

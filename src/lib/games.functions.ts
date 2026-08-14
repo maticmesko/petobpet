@@ -62,7 +62,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
     if (needsRepair && data.date <= getPuzzleDate()) {
       try {
         const { repairDay } = await import("./readiness.server");
-        await repairDay(data.date);
+        await repairDay(data.date, { allowSteal: data.date === getPuzzleDate() });
         const { data: again } = await sb
           .from("daily_puzzles")
           .select("*")
