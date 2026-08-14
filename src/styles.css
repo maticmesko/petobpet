@@ -89,6 +89,12 @@
   --planinka-soft: #E3F2E8;
   --flux: #334155;          /* neutral graphite (bonus) */
   --flux-soft: #E5E9EF;
+  --mini: #B84A16;          /* burnt orange (krizanke) */
+  --mini-soft: #FBDCC5;
+  --midi: #1A4E7A;          /* deep blue */
+  --midi-soft: #D9E6F1;
+  --skandi: #6D28D9;        /* royal purple */
+  --skandi-soft: #E9E1FB;
 
   /* Unified radii */
   --r-cell: 8px;
