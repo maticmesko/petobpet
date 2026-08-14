@@ -400,7 +400,13 @@ function HomePage() {
                   </span>
                   <span className="mt-0.5 block text-sm text-muted-foreground">{cw.shortHow}</span>
                 </span>
-                <span className="eyebrow text-muted-foreground">→</span>
+                <span
+                  aria-hidden
+                  className="self-center text-2xl text-muted-foreground shrink-0 leading-none"
+                >
+                  ›
+                </span>
+
               </Link>
             );
           })}
