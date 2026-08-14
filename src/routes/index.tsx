@@ -118,6 +118,18 @@ function HomePage() {
     editorName = (bundle.data as unknown as { editorName?: string | null }).editorName ?? null;
   }
 
+  const optional = useQuery({
+    queryKey: ["optional-visibility", date],
+    queryFn: () => getOptionalVisibility({ data: { date } }),
+    staleTime: 5 * 60 * 1000,
+  });
+  const isOptionalVisible = (key: string) => optional.data?.visible[key] !== false;
+  const visibleBonus = bonusGames().filter((g) => isOptionalVisible(g.key));
+  const visibleCrosswords = (["mini", "midi", "skandi"] as const).filter((v) =>
+    isOptionalVisible(v),
+  );
+
+
   function cardState(key: string): React.ComponentProps<typeof GameCard>["state"] {
     const p = plays.get(key);
     if (!p) return { kind: "todo" };
