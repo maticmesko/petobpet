@@ -374,6 +374,51 @@ export type Database = {
         }
         Relationships: []
       }
+      crossword_puzzles: {
+        Row: {
+          cols: number
+          created_at: string
+          entries: Json
+          id: string
+          pattern: Json
+          publication_date: string | null
+          rows: number
+          slug: string | null
+          solution: Json
+          title: string
+          updated_at: string
+          variant: string
+        }
+        Insert: {
+          cols: number
+          created_at?: string
+          entries: Json
+          id?: string
+          pattern: Json
+          publication_date?: string | null
+          rows: number
+          slug?: string | null
+          solution: Json
+          title?: string
+          updated_at?: string
+          variant: string
+        }
+        Update: {
+          cols?: number
+          created_at?: string
+          entries?: Json
+          id?: string
+          pattern?: Json
+          publication_date?: string | null
+          rows?: number
+          slug?: string | null
+          solution?: Json
+          title?: string
+          updated_at?: string
+          variant?: string
+        }
+        Relationships: []
+      }
       daily_puzzles: {
         Row: {
           casovnica_event_id: string | null
@@ -856,6 +901,33 @@ export type Database = {
           timezone?: string
           update_frequency_sl?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      optional_game_settings: {
+        Row: {
+          created_at: string
+          dates: string[]
+          game_key: string
+          is_visible: boolean
+          updated_at: string
+          weekdays: number[]
+        }
+        Insert: {
+          created_at?: string
+          dates?: string[]
+          game_key: string
+          is_visible?: boolean
+          updated_at?: string
+          weekdays?: number[]
+        }
+        Update: {
+          created_at?: string
+          dates?: string[]
+          game_key?: string
+          is_visible?: boolean
+          updated_at?: string
+          weekdays?: number[]
         }
         Relationships: []
       }
