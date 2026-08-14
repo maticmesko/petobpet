@@ -14,6 +14,7 @@ import { computeScore, pluralizePoints } from "@/lib/scoring";
 
 import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
 import { CROSSWORDS } from "@/lib/crossword/config";
+import { getOptionalVisibility } from "@/lib/bonus.functions";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
@@ -117,6 +118,18 @@ function HomePage() {
     }
     editorName = (bundle.data as unknown as { editorName?: string | null }).editorName ?? null;
   }
+
+  const optional = useQuery({
+    queryKey: ["optional-visibility", date],
+    queryFn: () => getOptionalVisibility({ data: { date } }),
+    staleTime: 5 * 60 * 1000,
+  });
+  const isOptionalVisible = (key: string) => optional.data?.visible[key] !== false;
+  const visibleBonus = bonusGames().filter((g) => isOptionalVisible(g.key));
+  const visibleCrosswords = (["mini", "midi", "skandi"] as const).filter((v) =>
+    isOptionalVisible(v),
+  );
+
 
   function cardState(key: string): React.ComponentProps<typeof GameCard>["state"] {
     const p = plays.get(key);
@@ -357,12 +370,14 @@ function HomePage() {
         </section>
 
         {/* Poskusi tudi — občasne uganke */}
-        <div className="mt-8 flex items-baseline justify-between border-b border-foreground pb-2">
-          <h2 className="eyebrow text-foreground">Poskusi tudi</h2>
-          <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
-        </div>
+        {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (
+          <div className="mt-8 flex items-baseline justify-between border-b border-foreground pb-2">
+            <h2 className="eyebrow text-foreground">Poskusi tudi</h2>
+            <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
+          </div>
+        )}
         <section className="divide-y divide-border">
-          {bonusGames().map((game, i) => (
+          {visibleBonus.map((game, i) => (
             <GameCard
               key={game.key}
               game={game}
@@ -374,7 +389,7 @@ function HomePage() {
         </section>
 
         <section className="divide-y divide-border">
-          {(["mini", "midi", "skandi"] as const).map((v) => {
+          {visibleCrosswords.map((v) => {
             const cw = CROSSWORDS[v];
             return (
               <Link

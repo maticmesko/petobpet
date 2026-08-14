@@ -24,6 +24,7 @@ import { PlaninkaEditor } from "@/components/admin/PlaninkaEditor";
 import { UniversalImporter } from "@/components/admin/UniversalImporter";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import EmailTab from "@/components/admin/EmailTab";
+import { OptionalGamesTab } from "@/components/admin/OptionalGamesTab";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -40,7 +41,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "analitika" | "urnik" | "eventi" | "misli" | "epošta" | "arhiv";
+type Tab = "pregled" | "analitika" | "urnik" | "eventi" | "neobvezne" | "misli" | "epošta" | "arhiv";
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
@@ -63,10 +64,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
         </div>
         <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","analitika","urnik","eventi","misli","epošta","arhiv"] as Tab[]).map((t) => (
+          {(["pregled","analitika","urnik","eventi","neobvezne","misli","epošta","arhiv"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 rounded-full px-3 py-2 capitalize ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {t === "pregled" ? "Pregled" : t === "analitika" ? "Analitika" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : t === "misli" ? "Misli" : t === "epošta" ? "E-pošta" : "Arhiv"}
+              {t === "pregled" ? "Pregled" : t === "analitika" ? "Analitika" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : t === "neobvezne" ? "Neobvezne" : t === "misli" ? "Misli" : t === "epošta" ? "E-pošta" : "Arhiv"}
             </button>
           ))}
         </nav>
@@ -75,6 +76,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {tab === "analitika" && <AnalyticsTab />}
           {tab === "urnik" && <TabUrnik />}
           {tab === "eventi" && <TabEventi />}
+          {tab === "neobvezne" && <OptionalGamesTab />}
           {tab === "misli" && <TabEditorialNotes />}
           {tab === "epošta" && <EmailTab />}
           {tab === "arhiv" && <TabArhiv />}
