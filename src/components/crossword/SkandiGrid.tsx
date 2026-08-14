@@ -63,7 +63,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
     const y = r0 * (CS + GAP);
     const w = (ce - c0 + 1) * (CS + GAP);
     const h = (re - r0 + 1) * (CS + GAP);
-    focus(x, y, w, h, 2.2);
+    focus(x, y, w, h, 1.9);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [curKey, g, focus, fitAll]);
 
