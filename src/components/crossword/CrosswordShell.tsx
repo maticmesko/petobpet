@@ -31,14 +31,11 @@ export function CrosswordShell({
   state,
   children,
   onHelp,
-  compact = false,
 }: {
   meta: CrosswordMeta;
   state: CrosswordState;
   children: ReactNode;
   onHelp: () => void;
-  /** Skandinavka: brez velikega naslova, da je več prostora za mrežo. */
-  compact?: boolean;
 }) {
   const color = `var(--${meta.color})`;
   const pct = Math.round((state.filledCount / state.totalCount) * 100);
@@ -135,7 +132,7 @@ export function CrosswordShell({
 
       <div className="flex-1 min-h-0 flex flex-col">{children}</div>
 
-      <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8">
+      <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8">
         <div className="flex items-center gap-3 rule-top py-3">
           <button
             onClick={() => state.stepWord(-1)}
@@ -172,7 +169,7 @@ export function CrosswordShell({
         />
       )}
       {hwKeyboard && (
-        <div className="mx-auto w-full max-w-md md:max-w-2xl px-5 md:px-8 pb-6 pt-2 eyebrow normal-case tracking-normal text-muted-foreground">
+        <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-5 md:px-8 pb-6 pt-2 eyebrow normal-case tracking-normal text-muted-foreground">
           Tipkajte s tipkovnico · Tab za naslednje geslo · ⌫ za popravek
         </div>
       )}
