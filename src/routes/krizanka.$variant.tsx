@@ -1,5 +1,9 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { getPuzzleDate } from "@/lib/time";
+import { getCrossword } from "@/lib/bonus.functions";
+import type { CrosswordPuzzle } from "@/lib/crossword/types";
 import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
 import { DEFAULT_CROSSWORDS } from "@/lib/crossword/puzzles";
 import { useCrossword } from "@/lib/crossword/use-crossword";
