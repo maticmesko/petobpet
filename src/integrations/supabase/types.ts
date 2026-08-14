@@ -2424,6 +2424,10 @@ export type Database = {
         }[]
       }
       canonical_game_key: { Args: { p_key: string }; Returns: string }
+      cron_token_valid: {
+        Args: { p_key: string; p_token: string }
+        Returns: boolean
+      }
       streak_qualify: {
         Args: {
           p_edition: string
