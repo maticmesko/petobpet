@@ -120,7 +120,8 @@ async function pickReplacementEvent(sb: any, game: Exclude<GameKey, "odmev">): P
   const unused = rows.find((id) => !used.has(id));
   if (unused) return unused;
 
-  // Vse je že bilo v uporabi — vzemi tisto, ki je bila uporabljena najdlje nazaj.
+  // Vse je že bilo v uporabi — vzemi tisto, ki je bila uporabljena najdlje nazaj,
+  // in jo sprosti pri starem dnevu (unikatni indeksi dovolijo eno uporabo).
   let best: string | null = null;
   let bestDate = "9999-12-31";
   for (const id of rows) {
@@ -130,10 +131,16 @@ async function pickReplacementEvent(sb: any, game: Exclude<GameKey, "odmev">): P
       best = id;
     }
   }
+  if (best) {
+    await sb
+      .from("daily_puzzles")
+      .update({ [col]: null })
+      .eq(col, best);
+  }
   return best;
 }
 
-/** SOS: prekopiraj najstarejšo/naključno staro pesem na dani datum. */
+/** SOS: prekopiraj staro pesem na dani datum (in jo sprosti pri starem dnevu). */
 async function repairOdmev(sb: any, date: string): Promise<boolean> {
   const { data: rows } = await sb
     .from("daily_song")
@@ -143,6 +150,8 @@ async function repairOdmev(sb: any, date: string): Promise<boolean> {
     .limit(1);
   const src = ((rows ?? []) as any[])[0];
   if (!src) return false;
+  // Unikatni indeks na itunes_track_id — staro objavo sprostimo.
+  await sb.from("daily_song").delete().eq("puzzle_date", src.puzzle_date);
   const { error } = await sb.from("daily_song").upsert(
     {
       puzzle_date: date,
@@ -155,6 +164,7 @@ async function repairOdmev(sb: any, date: string): Promise<boolean> {
     },
     { onConflict: "puzzle_date" },
   );
+  if (error) console.error("[SOS] odmev:", error.message);
   return !error;
 }
 
@@ -189,10 +199,12 @@ export async function repairDay(date: string): Promise<DayReadiness> {
   }
 
   if (Object.keys(patch).length > 0) {
-    await sb
+    const { error } = await sb
       .from("daily_puzzles")
       .upsert({ puzzle_date: date, ...patch }, { onConflict: "puzzle_date" });
+    if (error) console.error("[SOS] daily_puzzles:", error.message);
   }
+
 
   const after = await evaluateDay(date);
   return {
