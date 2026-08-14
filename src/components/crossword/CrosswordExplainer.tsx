@@ -84,7 +84,7 @@ export function CrosswordExplainer({
               <div className="flex items-center gap-3">
                 <CrosswordIcon variant={meta.variant} size={36} className="text-foreground shrink-0" />
                 <h2 className="font-serif text-3xl md:text-4xl font-black tracking-tight leading-[0.95]">
-                  Kako igrati {meta.name}?
+                  Kako igrati: {meta.name}
                 </h2>
               </div>
               <p className="mt-3 text-sm leading-snug text-muted-foreground">{meta.tagline}</p>
