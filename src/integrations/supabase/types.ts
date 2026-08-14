@@ -97,6 +97,7 @@ export type Database = {
           received_at_server: string
           referrer_domain: string | null
           session_id: string | null
+          site_host: string | null
           user_id: string | null
           utm_campaign: string | null
           utm_content: string | null
@@ -132,6 +133,7 @@ export type Database = {
           received_at_server?: string
           referrer_domain?: string | null
           session_id?: string | null
+          site_host?: string | null
           user_id?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
@@ -167,6 +169,7 @@ export type Database = {
           received_at_server?: string
           referrer_domain?: string | null
           session_id?: string | null
+          site_host?: string | null
           user_id?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
@@ -203,6 +206,7 @@ export type Database = {
           produced_5of5: boolean
           referrer_domain: string | null
           session_id: string
+          site_host: string | null
           source: string
           started_at: string
           updated_at: string
@@ -239,6 +243,7 @@ export type Database = {
           produced_5of5?: boolean
           referrer_domain?: string | null
           session_id: string
+          site_host?: string | null
           source?: string
           started_at?: string
           updated_at?: string
@@ -275,6 +280,7 @@ export type Database = {
           produced_5of5?: boolean
           referrer_domain?: string | null
           session_id?: string
+          site_host?: string | null
           source?: string
           started_at?: string
           updated_at?: string
@@ -2362,6 +2368,19 @@ export type Database = {
           pageviews: number
           technical_errors: number
           unique_visitors: number
+        }[]
+      }
+      analytics_site_hosts: {
+        Args: { p_from: string; p_include_internal?: boolean; p_to: string }
+        Returns: {
+          completions: number
+          environment: string
+          five_of_five: number
+          game_starts: number
+          pageviews: number
+          sessions: number
+          site_host: string
+          visitors: number
         }[]
       }
       analytics_technical_health: {

@@ -45,7 +45,6 @@ const EXPORTS: Array<{ kind: string; label: string }> = [
   { kind: "igre", label: "Igre (okno)" },
   { kind: "viri", label: "Viri prometa" },
   { kind: "poti", label: "Poti / strani" },
-  { kind: "retencija", label: "Retencija" },
   { kind: "tehnicno", label: "Tehnično zdravje" },
   { kind: "kakovost", label: "Kakovost podatkov" },
   { kind: "napake", label: "Dnevnik napak" },
@@ -89,8 +88,7 @@ export function AnalyticsTab() {
   const cards = (d?.cardPerformance ?? []) as Row[];
   const sources = (d?.sources ?? []) as Row[];
   const routes = (d?.routes ?? []) as Row[];
-  const retention = (d?.retention ?? []) as Row[];
-  const defs = (d?.metricDefinitions ?? []) as Row[];
+  const siteHosts = (d?.siteHosts ?? []) as Row[];
   const errorLog = (d?.errorLog ?? []) as Row[];
   const diag = (d?.diagnostics ?? null) as Row | null;
 
@@ -287,16 +285,21 @@ export function AnalyticsTab() {
         />
       </Section>
 
-      <Section title="Retencija (kohorte)">
+      <Section title="Spletne strani (od kod pride promet)">
+        <p className="mb-1 text-xs text-muted-foreground">
+          Domena, na kateri je igralec dejansko igral (5ob5.si, petobpet.lovable.app, predogled …).
+        </p>
         <Table
-          rows={retention}
+          rows={siteHosts}
           columns={[
-            ["cohort_day", "Kohorta", (v) => String(v ?? "—")],
-            ["cohort_size", "Velikost", (v) => fmt(v)],
-            ["d1", "D1", (v) => fmt(v)],
-            ["d7", "D7", (v) => fmt(v)],
-            ["d14", "D14", (v) => fmt(v)],
-            ["d30", "D30", (v) => fmt(v)],
+            ["site_host", "Domena", (v) => String(v ?? "—")],
+            ["environment", "Okolje", (v) => String(v ?? "—")],
+            ["visitors", "Obisk.", (v) => fmt(v)],
+            ["sessions", "Seje", (v) => fmt(v)],
+            ["pageviews", "Ogledi", (v) => fmt(v)],
+            ["game_starts", "Začetki", (v) => fmt(v)],
+            ["completions", "Zaključki", (v) => fmt(v)],
+            ["five_of_five", "5/5", (v) => fmt(v)],
           ]}
         />
       </Section>
@@ -306,17 +309,12 @@ export function AnalyticsTab() {
           <Kpi label="Napake v vmesniku" value={fmt(health?.["frontend_errors"])} />
           <Kpi label="Napake API" value={fmt(health?.["api_errors"])} />
           <Kpi label="Napake baze" value={fmt(health?.["database_errors"])} />
-          <Kpi label="Zvok ni naložen" value={fmt(health?.["audio_load_failed"])} />
-          <Kpi label="Zvok se ni predvajal" value={fmt(health?.["audio_play_failed"])} />
           <Kpi label="Neuspela delitev" value={fmt(health?.["share_failed"])} />
           <Kpi label="Prizadeti igralci" value={fmt(health?.["affected_players"])} />
           <Kpi label="Dvojni poskusi" value={fmt(quality?.["duplicate_canonical_attempts"])} />
           <Kpi label="Zaključki brez začetka" value={fmt(quality?.["completions_without_start"])} />
-          <Kpi label="Dogodki brez ID uganke" value={fmt(quality?.["events_without_puzzle_id"])} />
           <Kpi label="Nemogoči časi" value={fmt(quality?.["impossible_times"])} />
           <Kpi label="Zastali poskusi" value={fmt(quality?.["stale_in_progress"])} />
-          <Kpi label="Interne vrstice" value={fmt(quality?.["internal_traffic_rows"])} />
-          <Kpi label="Stare vrstice 'flux'" value={fmt(quality?.["legacy_flux_rows"])} />
         </div>
       </Section>
 
@@ -386,18 +384,6 @@ export function AnalyticsTab() {
         </p>
       </Section>
 
-      {defs.length > 0 && (
-        <Section title="Definicije metrik">
-          <ul className="space-y-2 text-xs">
-            {defs.map((m, i) => (
-              <li key={i} className="rounded-xl border border-border p-3">
-                <div className="font-bold">{String(m["label_sl"] ?? m["metric_key"])}</div>
-                <div className="text-muted-foreground">{String(m["definition_sl"] ?? "")}</div>
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
     </div>
   );
 }

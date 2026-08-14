@@ -50,6 +50,7 @@ const envelopeSchema = z.object({
     .optional()
     .default({}),
   environment: z.enum(["production", "staging", "development"]).default("production"),
+  siteHost: z.string().max(120).nullable().optional(),
   appVersion: z.string().max(40).optional().nullable(),
   deviceCategory: z.string().max(20).optional().nullable(),
   operatingSystem: z.string().max(20).optional().nullable(),
@@ -226,6 +227,7 @@ export const Route = createFileRoute("/api/public/track")({
             attempt_id: e.attemptId ?? null,
             is_daily: canonical ? countsTowardDailyGoal(canonical) : null,
             environment: envelope.environment,
+            site_host: envelope.siteHost ?? null,
             app_version: envelope.appVersion ?? null,
             device_category: envelope.deviceCategory ?? null,
             operating_system: envelope.operatingSystem ?? null,
@@ -269,6 +271,7 @@ export const Route = createFileRoute("/api/public/track")({
             browser_family: envelope.browserFamily ?? null,
             viewport_group: envelope.viewportGroup ?? null,
             environment: envelope.environment,
+            site_host: envelope.siteHost ?? null,
             is_internal: envelope.isInternal,
             active_duration_ms: s.activeMs ?? null,
             pageview_count: s.pageviews ?? 0,

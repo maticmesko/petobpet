@@ -277,6 +277,7 @@ function envelope(events: QueuedEvent[]) {
     referrerDomain: s.referrerDomain,
     utm: s.utm,
     environment: environment(),
+    siteHost: window.location.hostname,
     appVersion: APP_VERSION,
     deviceCategory: deviceCategory(),
     operatingSystem: operatingSystem(),
