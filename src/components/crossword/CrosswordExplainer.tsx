@@ -10,7 +10,7 @@ const RULES: Record<string, string[]> = {
   ],
   midi: [
     "Tapni polje, spodaj se izpiše namig.",
-    "S puščicama ◀ ▶ preskočiš na drugo geslo.",
+    "S puščicama ‹ › preskočiš na drugo geslo.",
   ],
   skandi: [
     "V mreži so samo puščice — celoten namig je spodaj.",

@@ -139,7 +139,7 @@ export function CrosswordShell({
           <button
             onClick={() => state.stepWord(-1)}
             aria-label="Prejšnje geslo"
-            className="h-11 w-11 shrink-0 border-[1.5px] border-foreground font-serif text-2xl leading-none text-muted-foreground active:bg-muted"
+            className="h-11 w-11 shrink-0 border-[1.5px] border-foreground text-2xl leading-none text-muted-foreground active:bg-muted"
           >
             ‹
           </button>
@@ -149,14 +149,14 @@ export function CrosswordShell({
                 ? `${clue.num ? `${clue.num}. ` : ""}${clue.dir === "H" ? "▶" : "▼"} ${clue.len} črk`
                 : "Začnite"}
             </div>
-            <div className="mt-0.5 font-serif text-lg leading-snug">
+            <div className="mt-0.5 text-[15px] leading-snug">
               {clue ? clue.clue : hwKeyboard ? "Kliknite v mrežo in tipkajte" : "Dotaknite se mreže"}
             </div>
           </div>
           <button
             onClick={() => state.stepWord(1)}
             aria-label="Naslednje geslo"
-            className="h-11 w-11 shrink-0 border-[1.5px] border-foreground font-serif text-2xl leading-none text-muted-foreground active:bg-muted"
+            className="h-11 w-11 shrink-0 border-[1.5px] border-foreground text-2xl leading-none text-muted-foreground active:bg-muted"
           >
             ›
           </button>
