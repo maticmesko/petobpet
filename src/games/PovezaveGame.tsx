@@ -284,7 +284,7 @@ export function PovezaveGame({
                 <button
                   key={w}
                   onClick={() => toggle(w)}
-                  className={`grid aspect-[3/2] place-items-center px-1 text-center font-extrabold uppercase leading-tight transition-transform ${
+                  className={`grid aspect-[3/2] place-items-center px-1 text-center font-serif font-bold uppercase leading-tight transition-transform ${
                     isSel ? "scale-95" : ""
                   } ${isSel && shake ? "animate-[shk_0.5s_ease]" : ""}`}
                   style={{
