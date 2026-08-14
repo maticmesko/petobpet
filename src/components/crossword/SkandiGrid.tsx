@@ -113,14 +113,14 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
         <button
           onClick={() => zoom(1.3)}
           aria-label="Povečaj"
-          className="h-10 w-10 border-[1.5px] border-foreground bg-card text-lg leading-none"
+          className="h-10 w-10 rounded-[3px] border border-border bg-card text-lg leading-none text-muted-foreground"
         >
           +
         </button>
         <button
           onClick={fitAll}
           aria-label="Cela križanka"
-          className="h-10 w-10 border-[1.5px] border-foreground bg-card text-base leading-none"
+          className="h-10 w-10 rounded-[3px] border border-border bg-card text-base leading-none text-muted-foreground"
         >
           ⤢
         </button>
@@ -134,7 +134,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
         }}
       >
         <div
-          className="grid border-2 border-foreground bg-foreground"
+          className="grid border border-foreground bg-border"
           style={{
             gridTemplateColumns: `repeat(${g.cols}, ${CS}px)`,
             gap: `${GAP}px`,
@@ -177,7 +177,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
                           aria-label={e.clue}
                           title={e.clue}
                           className="block text-[13px] leading-none"
-                          style={{ color: isCur ? `var(--${color})` : "var(--color-foreground)" }}
+                          style={{ color: isCur ? `var(--${color})` : "var(--color-muted-foreground)" }}
                         >
                           {dir === "H" ? "▶" : "▼"}
                         </button>
@@ -194,7 +194,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
                   key={k}
                   type="button"
                   onClick={() => !moved.current && state.pickCell(r, c)}
-                  className={`flex items-center justify-center font-serif text-lg font-bold leading-none ${wrong ? "text-destructive" : ""}`}
+                  className={`flex items-center justify-center font-serif text-lg leading-none ${wrong ? "text-destructive" : ""}`}
                   style={{
                     height: CS,
                     backgroundColor: active

@@ -7,7 +7,7 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
   return (
     <div className="flex flex-1 items-center justify-center px-5 py-4">
       <div
-        className="grid w-full border-[2.5px] border-foreground bg-foreground gap-[1.5px]"
+        className="grid w-full border border-foreground bg-border gap-[1px]"
         style={{
           gridTemplateColumns: `repeat(${g.cols}, minmax(0, 1fr))`,
           maxWidth: `min(100%, ${g.cols * 3.4}rem)`,
@@ -27,8 +27,8 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
                 disabled={block}
                 onClick={() => state.pickCell(r, c)}
                 aria-label={`Polje ${r + 1}, ${c + 1}`}
-                className={`relative flex aspect-square items-center justify-center font-serif font-bold leading-none ${
-                  block ? "bg-foreground" : wrong ? "text-destructive" : ""
+                className={`relative flex aspect-square items-center justify-center font-serif leading-none ${
+                  block ? "bg-foreground/85" : wrong ? "text-destructive" : ""
                 }`}
                 style={
                   block
@@ -46,7 +46,7 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
               >
                 {!block && g.nums[k] !== undefined && (
                   <span
-                    className="absolute left-[3px] top-[1px] font-sans text-[9px] font-bold leading-none opacity-70"
+                    className="absolute left-[3px] top-[1px] font-sans text-[9px] leading-none opacity-55"
                     style={{ color: active ? "#fff" : undefined }}
                   >
                     {g.nums[k]}
