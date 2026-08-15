@@ -239,6 +239,7 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       artwork_url: string | null;
       itunes_track_id: number | null;
       category: string;
+      clip_start_ms: number | null;
     } | null;
     const odmev = song
       ? {
@@ -248,8 +249,10 @@ export const getDailyBundle = createServerFn({ method: "POST" })
           artworkUrl: song.artwork_url,
           itunesId: song.itunes_track_id,
           category: song.category,
+          clipStartMs: song.clip_start_ms ?? 0,
         }
       : null;
+
 
     // Assigned archive numbers for today's real (non-default) puzzles.
     const numbers: {
