@@ -27,6 +27,7 @@ import EmailTab from "@/components/admin/EmailTab";
 import { OptionalGamesTab } from "@/components/admin/OptionalGamesTab";
 import { FluxMonthPlanner } from "@/components/admin/FluxMonthPlanner";
 import { CrosswordPlanner } from "@/components/admin/CrosswordPlanner";
+import { DailyVisualsSection } from "@/components/admin/DailyVisualsSection";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -762,6 +763,7 @@ function TabEditorialNotes() {
 
   return (
     <div className="space-y-4">
+      <DailyVisualsSection />
       <section className="rounded-2xl bg-card border border-border p-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
