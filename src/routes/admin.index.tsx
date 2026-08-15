@@ -25,6 +25,8 @@ import { UniversalImporter } from "@/components/admin/UniversalImporter";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import EmailTab from "@/components/admin/EmailTab";
 import { OptionalGamesTab } from "@/components/admin/OptionalGamesTab";
+import { FluxMonthPlanner } from "@/components/admin/FluxMonthPlanner";
+import { CrosswordPlanner } from "@/components/admin/CrosswordPlanner";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -73,15 +75,19 @@ function SubTabs<T extends string>({ value, onChange, options }: { value: T; onC
 }
 
 function TabUganke() {
-  const [sub, setSub] = useState<"eventi" | "neobvezne" | "arhiv">("eventi");
+  const [sub, setSub] = useState<"eventi" | "preklop" | "krizanke" | "neobvezne" | "arhiv">("eventi");
   return (
     <div className="space-y-4">
       <SubTabs value={sub} onChange={setSub} options={[
         { id: "eventi", label: "Uvoz & eventi" },
-        { id: "neobvezne", label: "Neobvezne & križanke" },
+        { id: "preklop", label: "Preklop" },
+        { id: "krizanke", label: "Križanke" },
+        { id: "neobvezne", label: "Vidnost & uvoz" },
         { id: "arhiv", label: "Arhiv" },
       ]} />
       {sub === "eventi" && <TabEventi />}
+      {sub === "preklop" && <FluxMonthPlanner />}
+      {sub === "krizanke" && <CrosswordPlanner />}
       {sub === "neobvezne" && <OptionalGamesTab />}
       {sub === "arhiv" && <TabArhiv />}
     </div>
@@ -1049,8 +1055,13 @@ function OdmevSongPicker({ date }: { date: string }) {
 }
 
 /* ============================ ARHIV ============================ */
-const ARCHIVE_GAMES = ["povezave", "casovnica", "vijuga", "planinka", "odmev"] as const;
+const ARCHIVE_GAMES = ["povezave", "casovnica", "vijuga", "planinka", "odmev", "flux", "mini", "midi", "skandi"] as const;
 type ArchiveGameFilter = (typeof ARCHIVE_GAMES)[number];
+
+const ARCHIVE_LABEL: Record<string, string> = {
+  povezave: "Povezave", casovnica: "Časovnica", vijuga: "Vijuga", planinka: "Planinka",
+  odmev: "Odmev", flux: "Preklop", mini: "Mini križanka", midi: "Midi križanka", skandi: "Skandinavka",
+};
 
 function formatArchiveNum(n: number): string {
   const s = String(n);
@@ -1086,7 +1097,7 @@ function TabArhiv() {
           >
             <option value="vse">Vse igre</option>
             {ARCHIVE_GAMES.map((g) => (
-              <option key={g} value={g}>{g}</option>
+              <option key={g} value={g}>{ARCHIVE_LABEL[g] ?? g}</option>
             ))}
           </select>
           <input
@@ -1118,7 +1129,7 @@ function TabArhiv() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="border-t border-border">
-                  <td className="px-3 py-2 capitalize">{r.game_type}</td>
+                  <td className="px-3 py-2">{ARCHIVE_LABEL[r.game_type] ?? r.game_type}</td>
                   <td className="px-3 py-2 font-mono tabular-nums">{formatArchiveNum(r.puzzle_number)}</td>
                   <td className="px-3 py-2 tabular-nums">{r.publication_date ?? "—"}</td>
                   <td className="px-3 py-2">{r.status}</td>

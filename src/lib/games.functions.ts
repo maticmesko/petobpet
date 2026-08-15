@@ -93,8 +93,21 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       }
     }
 
-    // FLUX is always generated. Planinka can be event-based or generated fallback.
-    const flux = generateFlux(data.date);
+    // Preklop: uporabi načrtovano ploščo (če je v koledarju), sicer generiraj.
+    const fluxBoardId =
+      (daily as unknown as { flux_board_id?: string | null })?.flux_board_id ?? null;
+    let flux: { size: number; initial: boolean[] } = generateFlux(data.date);
+    if (fluxBoardId) {
+      const { data: fb } = await sb
+        .from("flux_boards" as "povezave_events")
+        .select("size, initial")
+        .eq("id", fluxBoardId)
+        .maybeSingle();
+      const row = fb as unknown as { size?: number; initial?: boolean[] } | null;
+      if (row?.size && Array.isArray(row.initial) && row.initial.length === row.size * row.size) {
+        flux = { size: row.size, initial: row.initial };
+      }
+    }
 
     const povId = (daily?.povezave_event_id as string | null) ?? null;
     const casId = (daily?.casovnica_event_id as string | null) ?? null;
