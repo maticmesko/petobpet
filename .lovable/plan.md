@@ -1,70 +1,44 @@
-## Enforce: en event = največ en dan v koledarju
+# Preklop planer, planiranje križank in popoln arhiv
 
-Trenutno stanje (preverjeno v `src/lib/admin.functions.ts`):
-- `adminAutoAssignEvent` in `adminAutoPlanAll` že preverjata `usedIds`, tako da se pri avtomatskem načrtovanju en event ne uporabi dvakrat.
-- `adminSetDailyEvent` (ročno) NE preverja, ali je isti `eventId` že dodeljen na drugem dnevu — to je odprta luknja.
-- `adminCopyRange` prekopira cel `daily_puzzles` zapis (skupaj z vsemi `*_event_id`) na več datumov — trenutno lahko podvoji vse igre naenkrat.
-- Nikjer ni DB-nivojske zaščite (ni unique indeksa), zato ni "hard guarantee".
+## 1. Preklop — mesečni planer (kot Planinka)
 
-Cilj: **noben event (povezave/časovnica/vijuga/planinka/odmev) se ne sme pojaviti na več kot enem datumu**, ne glede na pot vnosa. Če se že zgodi, sistem javi napako in samodejno pospravi stanje.
+Nov razdelek pod **Uganke** z enakim vmesnikom kot Planinka planer:
 
-### 1. DB migracija — trda garancija na nivoju baze
+- izbira meseca, privzeta težavnost (1–5) ali "mešano po dnevu tedna",
+- gumba "Generiraj manjkajoče" in "Prepiši cel mesec",
+- seznam dni: za vsak dan vidiš dodeljeno uganko in lahko spremeniš težavnost; mreža se ob spremembi znova zgenerira.
 
-Za vsako od 4 event-kolon v `daily_puzzles` ustvari **unique partial index** (dovoli `NULL`, forsira uniqueness ko je vrednost prisotna):
+Težavnost določa velikost mreže in število potrebnih pritiskov:
 
-```
-CREATE UNIQUE INDEX daily_puzzles_povezave_uniq  ON public.daily_puzzles (povezave_event_id)  WHERE povezave_event_id  IS NOT NULL;
-CREATE UNIQUE INDEX daily_puzzles_casovnica_uniq ON public.daily_puzzles (casovnica_event_id) WHERE casovnica_event_id IS NOT NULL;
-CREATE UNIQUE INDEX daily_puzzles_vijuga_uniq    ON public.daily_puzzles (vijuga_event_id)    WHERE vijuga_event_id    IS NOT NULL;
-CREATE UNIQUE INDEX daily_puzzles_planinka_uniq  ON public.daily_puzzles (planinka_event_id)  WHERE planinka_event_id  IS NOT NULL;
-```
+| Težavnost | Mreža | Pritiski |
+|---|---|---|
+| 1 | 4×4 | 4–6 |
+| 2 | 5×5 | 6–9 |
+| 3 | 6×6 | 9–13 |
+| 4 | 8×8 | 13–18 |
+| 5 | 10×10 | 18–26 |
 
-Pred index-i najprej pretečeni **detektor + auto-cleanup**: za vsak event, ki nastopa na več `puzzle_date`, obdrži najzgodnejši datum (ali današnji/prihodnji, če obstaja tak z manjšim številom drugih dodeljenih iger) in v drugih vrsticah postavi tisto kolono na `NULL`. Rezultat migracije javi koliko duplikatov je počistil in za katere event ID-je.
+Uganke se shranijo v obstoječo tabelo `flux_boards` (že ima stolpec za težavnost) in dodelijo dnevu v koledarju. Igra Preklop bo odslej najprej uporabila načrtovano uganko za ta dan; če je ni, ostane današnji samodejni 4×4 vzorec kot rezerva. Vsaka ustvarjena uganka dobi zaporedno arhivsko številko.
 
-Odmev (`daily_song` po `itunes_track_id`): dodaj enak unique partial index na `itunes_track_id`, in počisti duplikate (obdrži najzgodnejši datum).
+## 2. Križanke — planiranje kot pri obveznih igrah
 
-### 2. Server-fn preveritve (mehka plast + jasen error)
+- Vsaka križanka (Mini, Midi, Skandinavka) dobi **zaporedno številko** po vrsti (ločeni števci za vsako vrsto).
+- Nov razdelek "Križanke — planer": mesečni pregled po dnevih za izbrano vrsto — vidiš, katera križanka je objavljena kateri dan, njeno številko in status (osnutek / načrtovano / objavljeno).
+- Dodeljevanje in premikanje datuma objave neposredno v planerju; sprostitev datuma vrne križanko v zalogo.
+- **Urejanje vsake križanke**: naslov, datum objave, mreža (črna polja in črke) ter namigi za vsak vnos, s preverjanjem skladnosti (dolžine besed, ujemanje z mrežo) pred shranjevanjem. Poleg vizualnega urejanja ostane možnost popravka prek JSON za hitre posege.
+- Predogled križanke (kot pri ostalih igrah) iz planerja.
 
-V `src/lib/admin.functions.ts`:
+## 3. Arhiv — vse igre
 
-- **`adminSetDailyEvent`**: pred `update`/`insert` naredi `SELECT puzzle_date FROM daily_puzzles WHERE <col> = eventId`. Če najde drug datum:
-  - Če je datum enak ciljnemu → no-op (že tam).
-  - Sicer: v isti transakciji/postopku prej **`UPDATE daily_puzzles SET <col> = NULL WHERE puzzle_date = <staryDatum>`** (auto-premakni), nato dodeli na nov datum. V odgovoru vrni `{ moved: true, from: staryDatum }`, admin UI naj to pokaže kot info toast ("Uganka premaknjena z 12. 3. → 20. 3.").
-- **`adminAutoAssignEvent`**: enako — pred insertom preveri, ali eventId že obstaja drugje; če da, ne dodeli in vrni error `EVENT_ALREADY_SCHEDULED` z datumom.
-- **`adminAutoPlanAll`**: `usedIds` set naj se inicializira iz **cele** `puzzle_archive_entries` (status `scheduled`/`published`) + trenutnih `daily_puzzles` vrednosti, ne le iz vrnjenega niza `daily`.
-- **`adminCopyRange`**: NE sme kopirati event ID-jev, ker so unikatni. Spremeni tako, da kopira samo `quote_id`/`editor_name` (ali doda opozorilo in preskoči event kolone). Če user vseeno zahteva event kopiranje, vrni `ERROR: puzzle events cannot be reused across dates`.
-- **`adminSetDailySong`**: enak self-check nad `daily_song` po `itunes_track_id`.
+- Filtri v Arhivu se razširijo na **vse igre v sistemu**: Povezave, Časovnica, Vijuga, Odmev, Planinka, **Preklop**, **Mini**, **Midi**, **Skandinavka**.
+- Za vse te vrste se prikažejo zaporedna številka, naslov/tema, datum objave in status.
+- Obstoječe križanke in Preklop uganke, ki še niso v arhivu, dobijo številke ob prvi uvrstitvi (enkraten dodelilni prehod ob migraciji).
 
-Vsi ti server fn vrnejo strukturiran error `{ code: "DUPLICATE_EVENT", eventId, existingDate }` ki ga admin UI prikaže kot rdeč toast: *"Napaka: uganka je že dodeljena datumu 15. 3. 2026."*
+## Tehnične podrobnosti
 
-### 3. Runtime integrity check + admin alert
-
-Nova server fn `adminAuditSchedule()`:
-- Preveri za vsak game type, ali obstaja event ID, ki se pojavi >1×.
-- Vrne seznam kršitev.
-- Pokliče se avtomatsko ob nalaganju `/admin` in `/admin/arhiv`.
-- Če najde karkoli, admin UI pokaže rdeč banner na vrhu z gumbom "Popravi (obdrži najzgodnejši datum)".
-
-DB unique index dela migracijo bulletproof za naprej; ta audit je še ena varovalka + vidnost za starejše podatke.
-
-### 4. Frontend: admin UI
-
-- V `CalendarGrid.tsx` / editorju datuma: pri ročni izbiri eventa iz seznama (če obstaja tak dropdown) prikaži poleg imena "· že: DD. MM." kadar je event že razporejen — user takoj vidi.
-- Toast/error handling: prikaži `moved` info in `DUPLICATE_EVENT` error smiselno.
-
-### 5. Validacija (po deploy-u)
-
-1. Migracija javi število počiščenih duplikatov (mora biti majhno ali 0).
-2. Poskus ročne dvojne dodelitve → event se premakne, star datum ostane brez tiste igre; UI pokaže obvestilo.
-3. Ponovni klic auto-plan-all → nič novega ne dodeli za že razporejene event ID-je.
-4. Manual INSERT v `daily_puzzles` z že uporabljenim event ID → DB zavrne (unique index).
-5. `adminAuditSchedule` na čistem stanju vrne `[]`.
-
-### Tehnične spremembe
-
-- **Nova migracija**: cleanup duplikatov + 4 unique partial indexi na `daily_puzzles` + 1 na `daily_song.itunes_track_id`.
-- **`src/lib/admin.functions.ts`**: dopolnjen `adminSetDailyEvent`, `adminAutoAssignEvent`, `adminAutoPlanAll`, `adminSetDailySong`, `adminCopyRange`; nova `adminAuditSchedule`.
-- **`src/routes/admin.index.tsx` / `admin.arhiv.tsx`**: kliče `adminAuditSchedule` in kaže banner + toast handling.
-- **`src/components/admin/CalendarGrid.tsx`** (če ima event dropdown UI element — sicer preskočimo): namig "že razporejeno na …".
-
-Brez sprememb v gameplayu, RLS, arhivskih tabelah ali javnem branju.
+- **Migracija:** razširitev funkcije `assign_puzzle_number` na tipe `flux`, `mini`, `midi`, `skandi` (CHECK omejitev v `puzzle_archive_entries` jih že dovoljuje); dodani števci v `puzzle_number_counters`; retroaktivna dodelitev številk obstoječim vrsticam `crossword_puzzles` in `flux_boards`; sprožilec `updated_at` ostane nespremenjen.
+- **Nove strežniške funkcije** v `src/lib/admin.functions.ts`: `adminFluxMonth`, `adminGenerateFluxMonth`, `adminUpdateFluxDay`, ter `adminCrosswordMonth`, `adminSetCrosswordDate` (obstoja v `bonus.server.ts` — dopolni se z arhivom), `adminGetCrossword`, `adminSaveCrossword`.
+- **Generator:** `generateFluxBoard(seed, difficulty)` v `src/lib/generators.ts` (obstoječi `generateFlux` ostane rezerva); rešljivost zagotovljena z naključnimi pritiski iz izhodišča.
+- **Branje uganke:** `getDailyBundle` v `src/lib/games.functions.ts` prebere `daily_puzzles.flux_board_id`, sicer generira. `FluxGame` že podpira poljubno velikost mreže; preverimo prikaz pri 10×10 na mobilnem (mreža se skalira).
+- **Nove komponente:** `src/components/admin/FluxMonthPlanner.tsx`, `src/components/admin/CrosswordPlanner.tsx`, `src/components/admin/CrosswordEditor.tsx`; vključene v zavihek Uganke (`Neobvezne & križanke` oz. `Uvoz & eventi`).
+- **Arhiv:** razširitev `ArchiveGame` tipa in `adminListArchive` (vključno z izvorom naslova/teme za `crossword_puzzles` in `flux_boards`) ter oznak v `src/lib/puzzle-number.ts`.
