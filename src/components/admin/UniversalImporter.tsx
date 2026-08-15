@@ -171,10 +171,11 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [detected, setDetected] = useState<DetectedEvent[]>([]);
+  const [crosswords, setCrosswords] = useState<DetectedCrossword[]>([]);
   const [autoAssign, setAutoAssign] = useState(true);
 
   const importMut = useMutation({
-    mutationFn: async (items: DetectedEvent[]) => {
+    mutationFn: async ({ items, cross }: { items: DetectedEvent[]; cross: DetectedCrossword[] }) => {
       const byTable: Record<EvTable, DetectedEvent[]> = {
         povezave_events: [], casovnica_events: [], vijuga_events: [], planinka_events: [],
       };
@@ -199,33 +200,50 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
           }
         }
       }
-      return { results, assignments };
+      let crossInserted = 0;
+      const crossErrors: string[] = [];
+      if (cross.length) {
+        const res = await adminImportCrosswords({ data: { json: JSON.stringify(cross.map((c) => c.raw)) } });
+        crossInserted = res.inserted;
+        crossErrors.push(...res.errors);
+      }
+      return { results, assignments, crossInserted, crossErrors };
     },
-    onSuccess: ({ results, assignments }) => {
-      const summary = results.map((r) => `${r.table.replace("_events", "")}: ${r.count}`).join(", ");
+    onSuccess: ({ results, assignments, crossInserted, crossErrors }) => {
+      const parts = results.map((r) => `${r.table.replace("_events", "")}: ${r.count}`);
+      if (crossInserted) parts.push(`križanke: ${crossInserted}`);
       const assignMsg = assignments.length ? ` · dodeljeno: ${assignments.join(", ")}` : "";
-      setMsg(`Uvoženo — ${summary}${assignMsg}`);
-      setDetected([]); setText("");
+      setMsg(`Uvoženo — ${parts.join(", ")}${assignMsg}`);
+      if (crossErrors.length) setErr(`Križanke — napake: ${crossErrors.join(" | ")}`);
+      setDetected([]); setCrosswords([]); setText("");
       onImported();
     },
     onError: (e: Error) => setErr(e.message),
   });
 
+  const classify = (arr: unknown[], errors: string[]) => {
+    const events: DetectedEvent[] = [];
+    const cross: DetectedCrossword[] = [];
+    arr.forEach((item, i) => {
+      const cw = detectCrossword(item);
+      if (cw) { cross.push(cw); return; }
+      const r = detectAndNormalize(item);
+      if ("error" in r) errors.push(`#${i + 1}: ${r.error}`);
+      else events.push(r);
+    });
+    return { events, cross };
+  };
+
   const parse = (source: string) => {
-    setErr(null); setMsg(null); setDetected([]);
+    setErr(null); setMsg(null); setDetected([]); setCrosswords([]);
     try {
       const parsed = JSON.parse(source);
       const arr = Array.isArray(parsed) ? parsed : [parsed];
-      const results: DetectedEvent[] = [];
       const errors: string[] = [];
-      arr.forEach((item, i) => {
-        const r = detectAndNormalize(item);
-        if ("error" in r) errors.push(`#${i + 1}: ${r.error}`);
-        else results.push(r);
-      });
-      if (errors.length && results.length === 0) { setErr(errors.join("\n")); return; }
+      const { events, cross } = classify(arr, errors);
+      if (errors.length && events.length === 0 && cross.length === 0) { setErr(errors.join("\n")); return; }
       if (errors.length) setErr(`Preskočeno ${errors.length}: ${errors.join("; ")}`);
-      setDetected(results);
+      setDetected(events); setCrosswords(cross);
     } catch (e) {
       setErr(`Napačen JSON: ${String(e)}`);
     }
@@ -233,7 +251,7 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    setErr(null); setMsg(null); setDetected([]);
+    setErr(null); setMsg(null); setDetected([]); setCrosswords([]);
     const all: unknown[] = [];
     const errors: string[] = [];
     for (const f of Array.from(files)) {
@@ -247,16 +265,12 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
       }
     }
     if (all.length === 0) { setErr(errors.join("\n") || "Ni podatkov."); return; }
-    const results: DetectedEvent[] = [];
-    all.forEach((item, i) => {
-      const r = detectAndNormalize(item);
-      if ("error" in r) errors.push(`#${i + 1}: ${r.error}`);
-      else results.push(r);
-    });
-    if (results.length === 0) { setErr(errors.join("\n") || "Ni prepoznanih eventov."); return; }
+    const { events, cross } = classify(all, errors);
+    if (events.length === 0 && cross.length === 0) { setErr(errors.join("\n") || "Ni prepoznanih ugank."); return; }
     if (errors.length) setErr(`Preskočeno: ${errors.join("; ")}`);
-    setDetected(results);
+    setDetected(events); setCrosswords(cross);
   };
+
 
   return (
     <section className="rounded-2xl bg-card border border-border p-4 space-y-3">
