@@ -3,6 +3,7 @@ import { X, Share, Plus } from "lucide-react";
 import {
   canShowInstallPrompt,
   dismissInstall,
+  getInstallPreview,
   isIos,
   markInstalled,
   recordActiveDay,
@@ -20,9 +21,16 @@ type BeforeInstallPromptEvent = Event & {
 export function InstallPrompt() {
   const [open, setOpen] = useState(false);
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
-  const ios = isIos();
+  const preview = getInstallPreview();
+  const ios = preview ? preview === "ios" : isIos();
 
   useEffect(() => {
+    // Preview način: takoj pokaži prompt, ne glede na aktivne dni.
+    if (preview) {
+      setOpen(true);
+      return;
+    }
+
     recordActiveDay();
 
     const onBeforeInstall = (e: Event) => {
@@ -51,12 +59,12 @@ export function InstallPrompt() {
       window.removeEventListener("appinstalled", onInstalled);
       if (t) clearTimeout(t);
     };
-  }, []);
+  }, [preview]);
 
   if (!open) return null;
 
   const close = () => {
-    dismissInstall();
+    if (!preview) dismissInstall();
     setOpen(false);
   };
 
@@ -66,9 +74,9 @@ export function InstallPrompt() {
       await deferred.prompt();
       const choice = await deferred.userChoice;
       if (choice.outcome === "accepted") markInstalled();
-      else dismissInstall();
+      else if (!preview) dismissInstall();
     } catch {
-      dismissInstall();
+      if (!preview) dismissInstall();
     }
     setOpen(false);
   };
@@ -82,8 +90,13 @@ export function InstallPrompt() {
       <div className="mx-auto max-w-md border-2 border-foreground bg-background p-4 shadow-[6px_6px_0_0_var(--foreground)]">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-sans text-[0.65rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+            <p className="flex items-center gap-2 font-sans text-[0.65rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
               Top5ob5
+              {preview && (
+                <span className="rounded bg-primary px-1.5 py-0.5 text-[0.55rem] font-black text-primary-foreground">
+                  PREVIEW
+                </span>
+              )}
             </p>
             <h2 className="mt-1 font-serif text-xl font-black leading-tight">
               Dodaj Top5ob5 na začetni zaslon
