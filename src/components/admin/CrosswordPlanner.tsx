@@ -25,9 +25,9 @@ function formatNum(n: number) {
 }
 
 /** Planer križank z isto infrastrukturo kot obvezne igre: zaporedne številke, urnik, urejanje. */
-export function CrosswordPlanner() {
+export function CrosswordPlanner({ variant: fixedVariant }: { variant?: Variant } = {}) {
   const qc = useQueryClient();
-  const [variant, setVariant] = useState<Variant>("mini");
+  const [variant, setVariant] = useState<Variant>(fixedVariant ?? "mini");
   const [month, setMonth] = useState(() => monthKey(new Date()));
   const [editing, setEditing] = useState<string | null>(null);
 
@@ -68,7 +68,7 @@ export function CrosswordPlanner() {
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
-        <label className="text-xs">
+        <label className={`text-xs ${fixedVariant ? "hidden" : ""}`}>
           <div className="mb-1 font-bold uppercase tracking-wide text-muted-foreground">Vrsta</div>
           <select value={variant} onChange={(e) => setVariant(e.target.value as Variant)}
             className="rounded border border-border bg-background px-2 py-1.5 text-sm">

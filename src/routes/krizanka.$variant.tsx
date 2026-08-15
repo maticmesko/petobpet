@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getPuzzleDate } from "@/lib/time";
 import { getCrossword } from "@/lib/bonus.functions";
 import type { CrosswordPuzzle } from "@/lib/crossword/types";
@@ -13,6 +13,7 @@ import { SkandiGrid } from "@/components/crossword/SkandiGrid";
 import { CrosswordOverlay } from "@/components/crossword/CrosswordOverlay";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import { useGameTracking } from "@/lib/analytics/hooks";
 
 export const Route = createFileRoute("/krizanka/$variant")({
   head: ({ params }) => {
@@ -73,14 +74,16 @@ function CrosswordPage() {
     );
   }
 
-  return <CrosswordGame variant={variant} puzzle={q.data?.puzzle ?? DEFAULT_CROSSWORDS[variant]} />;
+  return <CrosswordGame variant={variant} date={date} puzzle={q.data?.puzzle ?? DEFAULT_CROSSWORDS[variant]} />;
 }
 
 function CrosswordGame({
   variant,
+  date,
   puzzle,
 }: {
   variant: "mini" | "midi" | "skandi";
+  date: string;
   puzzle: CrosswordPuzzle;
 }) {
   const meta = CROSSWORDS[variant];
@@ -88,6 +91,41 @@ function CrosswordGame({
   const [help, setHelp] = useState(false);
   const [closedResult, setClosedResult] = useState(false);
   const state = useCrossword(puzzle, { hints: meta.hints });
+
+  // Merjenje enako kot pri obveznih igrah (začetek, namigi, zaključek).
+  const { trackView, trackStart, trackHint, trackComplete } = useGameTracking({
+    gameKey: variant,
+    editionDate: date,
+    puzzleId: puzzle.id ?? null,
+  });
+  const seenHints = useRef(0);
+  const completed = useRef(false);
+
+  useEffect(() => {
+    trackView();
+  }, [trackView]);
+
+  useEffect(() => {
+    if (state.filledCount > 0) trackStart({ grid: `${meta.cols}x${meta.rows}` });
+  }, [state.filledCount, trackStart, meta.cols, meta.rows]);
+
+  useEffect(() => {
+    if (state.hintsUsed > seenHints.current) {
+      seenHints.current = state.hintsUsed;
+      trackHint(state.hintsUsed);
+    }
+  }, [state.hintsUsed, trackHint]);
+
+  useEffect(() => {
+    if (state.done && !completed.current) {
+      completed.current = true;
+      trackComplete({
+        hint_count: state.hintsUsed,
+        used_hint: state.hintsUsed > 0,
+        elapsed_ms: state.elapsedMs,
+      });
+    }
+  }, [state.done, state.hintsUsed, state.elapsedMs, trackComplete]);
 
   const wrongWords = state.showWrong
     ? state.g.entries.filter((e) => e.cells.some(([r, c]) => state.grid[r][c] !== state.g.sol[r][c]))

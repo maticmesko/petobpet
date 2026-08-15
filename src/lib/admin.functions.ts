@@ -133,39 +133,57 @@ async function assignArchiveNumber(args: {
 }
 
 /* ============================ OVERVIEW ============================ */
+/** Vse igre v sistemu — peterček, Preklop in križanke. */
+export const OVERVIEW_GAMES = [
+  "povezave", "casovnica", "vijuga", "odmev", "planinka",
+  "preklop", "mini", "midi", "skandi",
+] as const;
+
 export const adminOverview = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { data: plays } = await sb
-      .from("plays")
-      .select("game, solved, duration_ms, penalty_ms, hints_used, mistakes, gave_up, player_id")
-      .eq("puzzle_date", data.date);
-    const rows = plays ?? [];
+    // Merilna tabela poskusov pokriva vse igre (tudi Preklop in križanke).
+    const { data: attempts } = await sb
+      .from("puzzle_attempts")
+      .select("game_key, status, active_duration_ms, hint_count, mistake_count, solution_used, identity_key")
+      .eq("analytics_day", data.date)
+      .limit(20000);
+    const rows = (attempts ?? []) as Array<{
+      game_key: string; status: string; active_duration_ms: number | null;
+      hint_count: number | null; mistake_count: number | null;
+      solution_used: boolean | null; identity_key: string;
+    }>;
     const perGame: Record<string, {
       total: number; solved: number; gaveUp: number;
-      medianMs: number; avgHints: number; avgMistakes: number;
+      medianMs: number; avgHints: number; avgMistakes: number; measured: boolean;
     }> = {};
-    const players = new Set(rows.map((r) => r.player_id));
-    for (const g of ["povezave","casovnica","vijuga","flux","planinka"]) {
-      const gr = rows.filter((r) => r.game === g);
-      const solved = gr.filter((r) => r.solved);
-      const times = solved.map((r) => (r.duration_ms ?? 0) + (r.penalty_ms ?? 0)).sort((a,b) => a-b);
+    const players = new Set(rows.map((r) => r.identity_key));
+    for (const g of OVERVIEW_GAMES) {
+      const gr = rows.filter((r) => r.game_key === g);
+      const solved = gr.filter((r) => r.status === "completed");
+      const times = solved
+        .map((r) => r.active_duration_ms ?? 0)
+        .filter((t) => t > 0)
+        .sort((a, b) => a - b);
       const median = times.length ? times[Math.floor(times.length / 2)] : 0;
-      const hints = gr.reduce((a,r) => a + (r.hints_used ?? 0), 0);
-      const mist = gr.reduce((a,r) => a + (r.mistakes ?? 0), 0);
+      const hints = gr.reduce((a, r) => a + (r.hint_count ?? 0), 0);
+      const mist = gr.reduce((a, r) => a + (r.mistake_count ?? 0), 0);
       perGame[g] = {
-        total: gr.length, solved: solved.length,
-        gaveUp: gr.filter((r) => r.gave_up).length,
+        total: gr.length,
+        solved: solved.length,
+        gaveUp: gr.filter((r) => r.solution_used).length,
         medianMs: median,
         avgHints: gr.length ? hints / gr.length : 0,
         avgMistakes: gr.length ? mist / gr.length : 0,
+        measured: gr.length > 0,
       };
     }
     const { count: totalPlayers } = await sb.from("players").select("*", { count: "exact", head: true });
     return { dailyPlayers: players.size, totalPlayers: totalPlayers ?? 0, perGame };
   });
+
 
 export const adminCoverage = createServerFn({ method: "GET" }).handler(async () => {
   await requireAdmin();
@@ -175,7 +193,7 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
   const todayStr = today.toISOString().slice(0,10);
   const { data: rows } = await sb
     .from("daily_puzzles")
-    .select("puzzle_date, quote_id, povezave_event_id, casovnica_event_id, vijuga_event_id, planinka_event_id")
+    .select("puzzle_date, quote_id, povezave_event_id, casovnica_event_id, vijuga_event_id, planinka_event_id, flux_board_id")
     .gte("puzzle_date", todayStr)
     .order("puzzle_date", { ascending: true });
   const list = rows ?? [];
@@ -282,7 +300,51 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
     scheduledAllDates.push(ds);
   }
   const withQuote = list.filter((r) => r.quote_id).length;
-  const { count: quotesCount } = await sb.from("praise_lines").select("*", { count: "exact", head: true });
+  // Pozitivne misli živijo v editorial_notes (praise_lines je stara zaloga).
+  const { count: quotesCount } = await sb
+    .from("editorial_notes" as "praise_lines")
+    .select("*", { count: "exact", head: true });
+
+  /* ---- Neobvezne igre: Preklop + križanke ---- */
+  const [fluxAll, cwAll] = await Promise.all([
+    sb.from("flux_boards" as "povezave_events").select("id"),
+    sb.from("crossword_puzzles" as "povezave_events").select("id, variant, publication_date"),
+  ]);
+  const fluxTotal = (fluxAll.data ?? []).length;
+  const fluxUsedIds = new Set<string>();
+  let fluxUntil: string | null = null;
+  let fluxDays = 0;
+  for (const r of list) {
+    const v = (r as Record<string, unknown>).flux_board_id as string | null | undefined;
+    if (v) { fluxUsedIds.add(v); fluxDays++; fluxUntil = r.puzzle_date as string; }
+  }
+  const optional: Array<{
+    game: string; total: number; used: number; unused: number;
+    scheduledUntil: string | null; scheduledDays: number; generative: boolean;
+  }> = [{
+    game: "preklop",
+    total: fluxTotal,
+    used: fluxUsedIds.size,
+    unused: Math.max(0, fluxTotal - fluxUsedIds.size),
+    scheduledUntil: fluxUntil,
+    scheduledDays: fluxDays,
+    generative: true,
+  }];
+  const cwRows = ((cwAll.data ?? []) as unknown) as Array<{ id: string; variant: string; publication_date: string | null }>;
+  for (const variant of ["mini", "midi", "skandi"]) {
+    const mine = cwRows.filter((r) => r.variant === variant);
+    const future = mine.filter((r) => r.publication_date && (r.publication_date as string) >= todayStr);
+    const dates = future.map((r) => r.publication_date as string).sort();
+    optional.push({
+      game: variant,
+      total: mine.length,
+      used: mine.filter((r) => Boolean(r.publication_date)).length,
+      unused: mine.filter((r) => !r.publication_date).length,
+      scheduledUntil: dates.length ? dates[dates.length - 1] : null,
+      scheduledDays: dates.length,
+      generative: false,
+    });
+  }
 
   return {
     todayStr,
@@ -293,6 +355,7 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
     withQuote,
     quotesTotal: quotesCount ?? 0,
     games,
+    optional,
   };
 });
 
@@ -390,7 +453,89 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
     else break;
   }
 
-  return { ok: true, result, completeUntil };
+  /* ---- Neobvezne igre: križanke iz zaloge + manjkajoči dnevi Preklopa ---- */
+  const optionalResult: Record<string, { assigned: number; lastDate: string | null }> = {
+    preklop: { assigned: 0, lastDate: null },
+    mini: { assigned: 0, lastDate: null },
+    midi: { assigned: 0, lastDate: null },
+    skandi: { assigned: 0, lastDate: null },
+  };
+
+  const { data: cwRows } = await sb
+    .from("crossword_puzzles" as "povezave_events")
+    .select("id, variant, title, publication_date, created_at")
+    .order("created_at", { ascending: true });
+  const cwAll = ((cwRows ?? []) as unknown) as Array<{
+    id: string; variant: string; title: string | null; publication_date: string | null; created_at: string;
+  }>;
+  for (const variant of ["mini", "midi", "skandi"] as const) {
+    const mine = cwAll.filter((r) => r.variant === variant);
+    const taken = new Set(mine.map((r) => r.publication_date).filter(Boolean) as string[]);
+    const queue = mine.filter((r) => !r.publication_date);
+    let offset = 0;
+    for (const item of queue) {
+      let date: string | null = null;
+      for (let i = offset; i < 3650; i++) {
+        const ds = new Date(today.getTime() + i * 86400000).toISOString().slice(0, 10);
+        if (!taken.has(ds)) { date = ds; offset = i + 1; break; }
+      }
+      if (!date) break;
+      const { error } = await sb
+        .from("crossword_puzzles" as "povezave_events")
+        .update({ publication_date: date } as never)
+        .eq("id", item.id);
+      if (error) throw error;
+      taken.add(date);
+      await assignArchiveNumber({
+        game: variant,
+        puzzleId: item.id,
+        date,
+        title: item.title ?? undefined,
+      });
+      optionalResult[variant].assigned++;
+      optionalResult[variant].lastDate = date;
+    }
+  }
+
+  // Preklop: dopolni manjkajoče dneve za naslednjih 30 dni.
+  {
+    const { generateFluxBoard } = await import("./generators");
+    const byWeekday = [2, 2, 3, 3, 4, 4, 3];
+    for (let i = 0; i < 30; i++) {
+      const date = new Date(today.getTime() + i * 86400000).toISOString().slice(0, 10);
+      const row = byDate.get(date);
+      if (row && row.flux_board_id) continue;
+      const dow = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+      const board = generateFluxBoard(date, byWeekday[dow]);
+      const { data: ins, error: insErr } = await sb
+        .from("flux_boards" as "povezave_events")
+        .insert({ size: board.size, initial: board.initial, difficulty: board.difficulty } as never)
+        .select("id")
+        .maybeSingle();
+      if (insErr) throw insErr;
+      const boardId = (ins as { id: string } | null)?.id;
+      if (!boardId) continue;
+      if (row) {
+        const { error } = await sb.from("daily_puzzles")
+          .update({ flux_board_id: boardId } as never).eq("puzzle_date", date);
+        if (error) throw error;
+        row.flux_board_id = boardId;
+      } else {
+        const insertRow: Record<string, unknown> = { puzzle_date: date, flux_board_id: boardId };
+        const { error } = await sb.from("daily_puzzles").insert(insertRow as never);
+        if (error) throw error;
+        byDate.set(date, insertRow);
+      }
+      await assignArchiveNumber({
+        game: "flux", puzzleId: boardId, date,
+        title: `Preklop ${board.size}×${board.size}`, theme: `težavnost ${board.difficulty}`,
+      });
+      optionalResult.preklop.assigned++;
+      optionalResult.preklop.lastDate = date;
+    }
+  }
+
+  return { ok: true, result, optionalResult, completeUntil };
 });
 
 /* ============================ CALENDAR ============================ */
@@ -404,7 +549,7 @@ export const adminListCalendar = createServerFn({ method: "POST" })
     const to = new Date(data.from + "T00:00:00");
     to.setDate(to.getDate() + data.days);
     const toStr = to.toISOString().slice(0, 10);
-    const [rows, songs] = await Promise.all([
+    const [rows, songs, crosswords] = await Promise.all([
       sb.from("daily_puzzles").select("*")
         .gte("puzzle_date", data.from)
         .order("puzzle_date", { ascending: true })
@@ -412,14 +557,31 @@ export const adminListCalendar = createServerFn({ method: "POST" })
       sb.from("daily_song" as "praise_lines").select("puzzle_date")
         .gte("puzzle_date" as never, data.from)
         .lt("puzzle_date" as never, toStr),
+      sb.from("crossword_puzzles" as "povezave_events").select("variant, publication_date")
+        .gte("publication_date" as never, data.from)
+        .lt("publication_date" as never, toStr),
     ]);
     const songDates = new Set(
       (((songs.data ?? []) as unknown) as Array<{ puzzle_date: string }>).map((r) => r.puzzle_date),
     );
-    return (rows.data ?? []).map((r) => ({
-      ...r,
-      has_odmev: songDates.has(r.puzzle_date as string),
-    }));
+    const cwByDate = new Map<string, Set<string>>();
+    for (const r of (((crosswords.data ?? []) as unknown) as Array<{ variant: string; publication_date: string | null }>)) {
+      if (!r.publication_date) continue;
+      const set = cwByDate.get(r.publication_date) ?? new Set<string>();
+      set.add(r.variant);
+      cwByDate.set(r.publication_date, set);
+    }
+    return (rows.data ?? []).map((r) => {
+      const date = r.puzzle_date as string;
+      const cw = cwByDate.get(date);
+      return {
+        ...r,
+        has_odmev: songDates.has(date),
+        has_mini: Boolean(cw?.has("mini")),
+        has_midi: Boolean(cw?.has("midi")),
+        has_skandi: Boolean(cw?.has("skandi")),
+      };
+    });
   });
 
 /** For admin editing/preview — loads scheduled events plus generated flux/planinka. */
@@ -1645,6 +1807,55 @@ export const adminGenerateFluxMonth = createServerFn({ method: "POST" })
       created++;
     }
     return { ok: true, created, skipped };
+  });
+
+/** Sprememba težavnosti Planinke za izbrani datum — event se posodobi ali ustvari. */
+export const adminSetPlaninkaDayDifficulty = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string; difficulty: number }) =>
+    z.object({ date: dateSchema, difficulty: z.number().int().min(1).max(5) }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const { PEAK_CATALOG } = await import("@/lib/planinka-peaks");
+    const peaks = Object.keys(PEAK_CATALOG).sort();
+
+    const { data: row } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date, planinka_event_id")
+      .eq("puzzle_date", data.date)
+      .maybeSingle();
+    const eventId = (row as unknown as { planinka_event_id?: string | null } | null)?.planinka_event_id ?? null;
+
+    if (eventId) {
+      const { error } = await sb
+        .from("planinka_events" as "povezave_events")
+        .update({ difficulty: data.difficulty } as never)
+        .eq("id", eventId);
+      if (error) throw error;
+      return { ok: true, eventId };
+    }
+
+    const day = Number(data.date.slice(8, 10));
+    const peak = peaks[(day * 7) % peaks.length];
+    const { data: ins, error: insErr } = await sb
+      .from("planinka_events" as "povezave_events")
+      .insert({ peak, name: peak, difficulty: data.difficulty, size: 7, checkpoints: [], solution: [] } as never)
+      .select("id")
+      .maybeSingle();
+    if (insErr) throw insErr;
+    const newId = (ins as { id: string } | null)?.id;
+    if (!newId) throw new Error("Planinke ni bilo mogoče ustvariti.");
+    if (row) {
+      const { error } = await sb.from("daily_puzzles")
+        .update({ planinka_event_id: newId } as never).eq("puzzle_date", data.date);
+      if (error) throw error;
+    } else {
+      const { error } = await sb.from("daily_puzzles")
+        .insert({ puzzle_date: data.date, planinka_event_id: newId } as never);
+      if (error) throw error;
+    }
+    await assignArchiveNumber({ game: "planinka", puzzleId: newId, date: data.date, title: peak });
+    return { ok: true, eventId: newId };
   });
 
 /** Sprememba težavnosti enega dneva — plošča se ponovno generira. */

@@ -15,7 +15,10 @@ export type CanonicalGameKey =
   | "vijuga"
   | "odmev"
   | "planinka"
-  | "preklop";
+  | "preklop"
+  | "mini"
+  | "midi"
+  | "skandi";
 
 export interface CatalogEntry {
   gameKey: CanonicalGameKey;
@@ -35,6 +38,9 @@ export const GAME_CATALOG: CatalogEntry[] = [
   { gameKey: "odmev", displayName: "Odmev", isActive: true, isDaily: true, countsTowardDailyGoal: true, dailyOrder: 4, legacyAliases: [], brandColor: "odmev" },
   { gameKey: "planinka", displayName: "Planinka", isActive: true, isDaily: true, countsTowardDailyGoal: true, dailyOrder: 5, legacyAliases: [], brandColor: "planinka" },
   { gameKey: "preklop", displayName: "Preklop", isActive: true, isDaily: false, countsTowardDailyGoal: false, dailyOrder: null, legacyAliases: ["flux"], brandColor: "flux" },
+  { gameKey: "mini", displayName: "Mini križanka", isActive: true, isDaily: false, countsTowardDailyGoal: false, dailyOrder: null, legacyAliases: [], brandColor: "mini" },
+  { gameKey: "midi", displayName: "Midi križanka", isActive: true, isDaily: false, countsTowardDailyGoal: false, dailyOrder: null, legacyAliases: [], brandColor: "midi" },
+  { gameKey: "skandi", displayName: "Velika skandinavka", isActive: true, isDaily: false, countsTowardDailyGoal: false, dailyOrder: null, legacyAliases: ["velika-skandinavka"], brandColor: "skandi" },
 ];
 
 /** Natanko pet dnevnih iger, v fiksnem vrstnem redu. */

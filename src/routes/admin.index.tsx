@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import {
   adminLogout,
   adminOverview, adminCoverage, adminListCalendar,
-  adminGetDaily, adminSetDailyEvent, adminSetDailyEditor, adminDeleteDaily, adminCopySchedule,
+  adminGetDaily, adminSetDailyEvent, adminSetDailyEditor, adminDeleteDaily,
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
   adminAutoPlanAll,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
   adminGetDailySong, adminSetDailySong, adminDeleteDailySong, adminSetSongClipStart,
   adminListArchive, adminAuditSchedule, adminSendTestEmail,
+  adminSetPlaninkaDayDifficulty, adminUpdateFluxDay, adminFluxMonth, adminPlaninkaMonth,
   type EventRow,
 } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
@@ -24,9 +25,10 @@ import { PlaninkaEditor } from "@/components/admin/PlaninkaEditor";
 import { UniversalImporter } from "@/components/admin/UniversalImporter";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import EmailTab from "@/components/admin/EmailTab";
-import { OptionalGamesTab } from "@/components/admin/OptionalGamesTab";
+import { OptionalVisibilityCard, CrosswordImportSection } from "@/components/admin/OptionalGamesTab";
 import { FluxMonthPlanner } from "@/components/admin/FluxMonthPlanner";
 import { CrosswordPlanner } from "@/components/admin/CrosswordPlanner";
+import { adminCrosswordMonth, adminListCrosswords, adminSetCrosswordDate } from "@/lib/bonus.functions";
 import { DailyVisualsSection } from "@/components/admin/DailyVisualsSection";
 import { SongClipPicker } from "@/components/admin/SongClipPicker";
 
@@ -78,20 +80,14 @@ function SubTabs<T extends string>({ value, onChange, options }: { value: T; onC
 }
 
 function TabUganke() {
-  const [sub, setSub] = useState<"eventi" | "preklop" | "krizanke" | "neobvezne" | "arhiv">("eventi");
+  const [sub, setSub] = useState<"eventi" | "arhiv">("eventi");
   return (
     <div className="space-y-4">
       <SubTabs value={sub} onChange={setSub} options={[
         { id: "eventi", label: "Uvoz & eventi" },
-        { id: "preklop", label: "Preklop" },
-        { id: "krizanke", label: "Križanke" },
-        { id: "neobvezne", label: "Vidnost & uvoz" },
         { id: "arhiv", label: "Arhiv" },
       ]} />
       {sub === "eventi" && <TabEventi />}
-      {sub === "preklop" && <FluxMonthPlanner />}
-      {sub === "krizanke" && <CrosswordPlanner />}
-      {sub === "neobvezne" && <OptionalGamesTab />}
       {sub === "arhiv" && <TabArhiv />}
     </div>
   );
@@ -144,6 +140,20 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 }
 
 
+const ALL_GAME_LABEL: Record<string, string> = {
+  povezave: "Povezave",
+  casovnica: "Časovnica",
+  vijuga: "Vijuga",
+  odmev: "Odmev",
+  planinka: "Planinka",
+  preklop: "Preklop",
+  flux: "Preklop",
+  mini: "Mini križanka",
+  midi: "Midi križanka",
+  skandi: "Velika skandinavka",
+};
+const OPTIONAL_GAMES: string[] = ["preklop", "flux", "mini", "midi", "skandi"];
+
 /* ============================ PREGLED ============================ */
 function TabPregled() {
   const today = getPuzzleDate();
@@ -158,9 +168,9 @@ function TabPregled() {
     onSuccess: (r) => {
       qc.invalidateQueries({ queryKey: ["admin-coverage"] });
       qc.invalidateQueries({ queryKey: ["admin-calendar"] });
-      const parts = (Object.entries(r.result) as Array<[string, { assigned: number; lastDate: string | null }]>)
+      const parts = ([...Object.entries(r.result), ...Object.entries(r.optionalResult ?? {})] as Array<[string, { assigned: number; lastDate: string | null }]>)
         .filter(([, v]) => v.assigned > 0)
-        .map(([g, v]) => `${g}: +${v.assigned} (do ${v.lastDate ?? "—"})`);
+        .map(([g, v]) => `${ALL_GAME_LABEL[g] ?? g}: +${v.assigned} (do ${v.lastDate ?? "—"})`);
       alert(
         parts.length
           ? `Avtomatsko planirano:\n${parts.join("\n")}\n\nVse kompletno do: ${r.completeUntil ?? "—"}`
@@ -170,9 +180,7 @@ function TabPregled() {
     onError: (e: Error) => alert(e.message),
   });
 
-  const GAME_LABEL: Record<string, string> = {
-    povezave: "Povezave", casovnica: "Časovnica", vijuga: "Vijuga", planinka: "Planinka", odmev: "Odmev",
-  };
+  const GAME_LABEL = ALL_GAME_LABEL;
 
   const lowThreshold = 5;
   const anyLow = coverage.data?.games.some((g) => !g.generative && g.unused < lowThreshold) ?? false;
@@ -219,7 +227,7 @@ function TabPregled() {
               <Stat label="Kompletno pokrito do" value={coverage.data.completeUntil ?? "—"} tone={coverage.data.completeUntil ? "ok" : "warn"} />
               <Stat label="Zaporedni polni dnevi" value={String(coverage.data.consecutiveFromToday)} />
               <Stat label="Zadnji polni dan" value={coverage.data.lastScheduled ?? "—"} />
-              <Stat label="Misli v bazi (min. 365)" value={`${coverage.data.quotesTotal}`} tone={coverage.data.quotesTotal >= 365 ? "ok" : "warn"} />
+              <Stat label="Misli v bazi (min. 365)" value={`${coverage.data.quotesTotal} / 365`} tone={coverage.data.quotesTotal >= 365 ? "ok" : "warn"} />
             </div>
 
             <div className="mt-4 grid gap-2 md:grid-cols-2">
@@ -245,6 +253,31 @@ function TabPregled() {
               })}
             </div>
 
+            {coverage.data.optional && (
+              <div className="mt-5">
+                <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                  Neobvezne igre (ne štejejo v peterček)
+                </div>
+                <div className="mt-2 grid gap-2 md:grid-cols-2">
+                  {coverage.data.optional.map((g) => (
+                    <div key={g.game} className="rounded-xl border border-border bg-muted/30 p-3">
+                      <div className="flex items-center justify-between">
+                        <div className="font-bold">{ALL_GAME_LABEL[g.game] ?? g.game}</div>
+                        {g.generative && <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">auto-gen</span>}
+                      </div>
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        {g.total} v bazi · {g.used} uporabljenih · <b className="text-foreground">{g.unused} prostih</b>
+                      </div>
+                      <div className="mt-1 text-xs">Planirano do: <b>{g.scheduledUntil ?? "—"}</b> ({g.scheduledDays} dni)</div>
+                      {!g.generative && g.total === 0 && (
+                        <div className="mt-1 text-xs font-bold text-amber-800">⚠ Ni naloženih ugank.</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {anyLow && (
               <div className="mt-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs p-2">
                 Nekatere baze se bližajo koncu. Naloži nove uganke pod zavihkom <b>Uganke</b>.
@@ -269,17 +302,23 @@ function TabPregled() {
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground text-left">
-                  <tr><th className="py-2">Igra</th><th>Poskusi</th><th>Rešeno</th><th>Odnehalo</th><th>Median</th><th>~namigi</th></tr>
+                  <tr><th className="py-2">Igra</th><th>Poskusi</th><th>Rešeno</th><th>Rešitev</th><th>Median</th><th>~namigi</th></tr>
                 </thead>
                 <tbody>
                   {Object.entries(overview.data.perGame).map(([g, s]) => (
-                    <tr key={g} className="border-t border-border">
-                      <td className="py-2 font-bold capitalize">{g}</td>
-                      <td>{s.total}</td>
-                      <td className="text-emerald-600 font-bold">{s.solved}</td>
-                      <td className="text-red-600">{s.gaveUp}</td>
-                      <td>{formatDuration(s.medianMs)}</td>
-                      <td>{s.avgHints.toFixed(2)}</td>
+                    <tr key={g} className={`border-t border-border ${OPTIONAL_GAMES.includes(g) ? "text-muted-foreground" : ""}`}>
+                      <td className="py-2 font-bold">{ALL_GAME_LABEL[g] ?? g}</td>
+                      {s.measured ? (
+                        <>
+                          <td>{s.total}</td>
+                          <td className="text-emerald-600 font-bold">{s.solved}</td>
+                          <td className="text-red-600">{s.gaveUp}</td>
+                          <td>{formatDuration(s.medianMs)}</td>
+                          <td>{s.avgHints.toFixed(2)}</td>
+                        </>
+                      ) : (
+                        <td colSpan={5} className="text-xs italic">ni merjeno</td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -320,6 +359,19 @@ function TabUrnik() {
     },
   });
   const daily = useQuery({ queryKey: ["admin-daily", date], queryFn: () => adminGetDaily({ data: { date } }) });
+  const month = date.slice(0, 7);
+  const planMonth = useQuery({ queryKey: ["planinka-month", month], queryFn: () => adminPlaninkaMonth({ data: { month } }) });
+  const fluxMonth = useQuery({ queryKey: ["flux-month", month], queryFn: () => adminFluxMonth({ data: { month } }) });
+
+  /** DANES ali že objavljeno — vsak poseg zahteva izrecno potrditev. */
+  const isLive = date <= today;
+  const guard = () =>
+    !isLive ||
+    confirm(
+      `⚠ OPOZORILO: uganka za ${date} je ŽE OBJAVLJENA.\n\n` +
+      "Sprememba bo takoj vplivala na igralce, ki že rešujejo — nekaterim se lahko izgubi napredek.\n\n" +
+      "Nadaljujem samo, če je res nujno?",
+    );
 
   const povEvents = useQuery({ queryKey: ["ev","povezave_events"], queryFn: () => adminListEvents({ data: { table: "povezave_events" } }) });
   const casEvents = useQuery({ queryKey: ["ev","casovnica_events"], queryFn: () => adminListEvents({ data: { table: "casovnica_events" } }) });
@@ -330,6 +382,17 @@ function TabUrnik() {
     qc.invalidateQueries({ queryKey: ["admin-calendar"] });
     qc.invalidateQueries({ queryKey: ["admin-coverage"] });
   };
+
+  const setPlaninkaDiff = useMutation({
+    mutationFn: (difficulty: number) => adminSetPlaninkaDayDifficulty({ data: { date, difficulty } }),
+    onSuccess: () => { invalidateAll(); qc.invalidateQueries({ queryKey: ["planinka-month"] }); },
+    onError: (e: Error) => alert(e.message),
+  });
+  const setFluxDiff = useMutation({
+    mutationFn: (difficulty: number) => adminUpdateFluxDay({ data: { date, difficulty } }),
+    onSuccess: () => { invalidateAll(); qc.invalidateQueries({ queryKey: ["flux-month"] }); },
+    onError: (e: Error) => alert(e.message),
+  });
 
   const setEvent = useMutation({
     mutationFn: (v: { game: "povezave"|"casovnica"|"vijuga"; eventId: string | null }) =>
@@ -347,18 +410,6 @@ function TabUrnik() {
   const del = useMutation({
     mutationFn: () => adminDeleteDaily({ data: { date } }),
     onSuccess: invalidateAll,
-  });
-  const copyWeek = useMutation({
-    mutationFn: () => {
-      const base = new Date(date + "T00:00:00");
-      const targets = Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(base); d.setDate(base.getDate() + i + 1);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      });
-      return adminCopySchedule({ data: { from: date, toDates: targets } });
-    },
-    onSuccess: (r) => { invalidateAll(); alert(`Kopirano: ${r.copied} dni, preskočeno: ${r.skipped}.`); },
-    onError: (e: Error) => alert(e.message),
   });
 
   const d = daily.data;
@@ -388,12 +439,6 @@ function TabUrnik() {
         />
         <div className="mt-2 flex justify-between text-xs">
           <button onClick={() => { setCursor(today); setDate(today); }} className="text-muted-foreground underline">Danes</button>
-          <button
-            onClick={() => { if (confirm(`Kopiram razpored ${date} v naslednjih 7 dni?`)) copyWeek.mutate(); }}
-            disabled={!d?.exists || copyWeek.isPending}
-            className="text-primary font-bold underline disabled:opacity-40">
-            📋 Kopiraj v naslednjih 7 dni
-          </button>
         </div>
       </div>
 
@@ -402,6 +447,11 @@ function TabUrnik() {
           <div>
             <div className="font-bold">{formatDateSlovenian(date)} <span className="text-muted-foreground text-xs">({date})</span></div>
             <div className="text-xs text-muted-foreground">{d?.exists ? "Zapis obstaja" : "Ta dan še nima zapisa"}</div>
+            {isLive && (
+              <div className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">
+                ⚠ {date === today ? "Danes objavljeno" : "Že objavljeno"} — urejaj samo v nujnih primerih
+              </div>
+            )}
           </div>
           <div className="flex gap-2">
             {d?.exists && (
@@ -424,26 +474,49 @@ function TabUrnik() {
         <EditorRow label="Povezave — izberi event">
           <SinglePicker value={currentPov}
             options={(povEvents.data ?? []).map((e) => ({ id: e.id, label: e.name ?? "(brez imena)" }))}
-            onChange={(id) => setEvent.mutate({ game: "povezave", eventId: id })} allowNull />
+            onChange={(id) => { if (guard()) setEvent.mutate({ game: "povezave", eventId: id }); }} allowNull />
         </EditorRow>
         <EditorRow label="Časovnica — izberi event">
           <SinglePicker value={currentCas}
             options={(casEvents.data ?? []).map((e) => ({ id: e.id, label: `${e.icon ?? "📅"} ${e.theme ?? "(brez teme)"}` }))}
-            onChange={(id) => setEvent.mutate({ game: "casovnica", eventId: id })} allowNull />
+            onChange={(id) => { if (guard()) setEvent.mutate({ game: "casovnica", eventId: id }); }} allowNull />
         </EditorRow>
         <EditorRow label="Vijuga — izberi event">
           <SinglePicker value={currentVij}
             options={(vijEvents.data ?? []).map((e) => ({ id: e.id, label: `${e.icon ?? "〰️"} ${e.theme ?? "(brez teme)"} · ${(e.grid ?? []).length} vrstic` }))}
-            onChange={(id) => setEvent.mutate({ game: "vijuga", eventId: id })} allowNull />
+            onChange={(id) => { if (guard()) setEvent.mutate({ game: "vijuga", eventId: id }); }} allowNull />
         </EditorRow>
 
         <EditorRow label="Odmev — poišči pesem dneva">
           <OdmevSongPicker date={date} />
         </EditorRow>
 
-        <div className="rounded-lg bg-muted/50 border border-dashed border-border p-3 text-xs text-muted-foreground">
-          <b>Planinka</b> se generira avtomatsko iz datuma — vedno rešljiva. <b>Preklop</b> je občasna uganka, dostopna pod "Poskusi tudi".
-        </div>
+        <EditorRow label="Planinka — težavnost dneva">
+          <DifficultyPicker
+            value={planMonth.data?.find((x) => x.date === date)?.difficulty ?? null}
+            onChange={(v) => { if (guard()) setPlaninkaDiff.mutate(v); }}
+            note={planMonth.data?.find((x) => x.date === date)?.peak ?? undefined}
+          />
+        </EditorRow>
+
+        <EditorRow label="Preklop — težavnost dneva (neobvezna igra)">
+          <DifficultyPicker
+            value={fluxMonth.data?.find((x) => x.date === date)?.difficulty ?? null}
+            onChange={(v) => { if (guard()) setFluxDiff.mutate(v); }}
+            note={(() => {
+              const f = fluxMonth.data?.find((x) => x.date === date);
+              return f?.size ? `mreža ${f.size}×${f.size}` : undefined;
+            })()}
+          />
+        </EditorRow>
+
+        <EditorRow label="Križanke (neobvezne) — dodeli iz zaloge">
+          <div className="space-y-2">
+            {(["mini", "midi", "skandi"] as const).map((v) => (
+              <CrosswordDayPicker key={v} variant={v} date={date} guard={guard} />
+            ))}
+          </div>
+        </EditorRow>
 
         <EditorRow label="Danes pripravil (urednik dneva)">
           <input
@@ -455,6 +528,71 @@ function TabUrnik() {
           />
         </EditorRow>
       </section>
+    </div>
+  );
+}
+
+function DifficultyPicker({ value, onChange, note }: {
+  value: number | null;
+  onChange: (v: number) => void;
+  note?: string;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button key={n} onClick={() => onChange(n)}
+          className={`rounded-full border px-3 py-1 text-xs font-bold ${value === n ? "bg-foreground text-background border-foreground" : "border-border text-muted-foreground"}`}>
+          {n}
+        </button>
+      ))}
+      <span className="ml-2 text-xs text-muted-foreground">{value ? (note ?? "") : "ni dodeljeno — izberi težavnost"}</span>
+    </div>
+  );
+}
+
+function CrosswordDayPicker({ variant, date, guard }: {
+  variant: "mini" | "midi" | "skandi";
+  date: string;
+  guard: () => boolean;
+}) {
+  const qc = useQueryClient();
+  const month = date.slice(0, 7);
+  const days = useQuery({
+    queryKey: ["crossword-month", variant, month],
+    queryFn: () => adminCrosswordMonth({ data: { variant, month } }),
+  });
+  const pool = useQuery({
+    queryKey: ["crosswords", variant],
+    queryFn: () => adminListCrosswords({ data: { variant } }),
+  });
+  const setDate = useMutation({
+    mutationFn: (v: { id: string; date: string | null }) => adminSetCrosswordDate({ data: v }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["crossword-month"] });
+      qc.invalidateQueries({ queryKey: ["crosswords"] });
+      qc.invalidateQueries({ queryKey: ["admin-calendar"] });
+    },
+    onError: (e: Error) => alert(e.message),
+  });
+  const row = days.data?.days?.find((r) => r.date === date);
+  const free = (pool.data?.items ?? []).filter((p) => !p.publicationDate);
+  const label = { mini: "Mini", midi: "Midi", skandi: "Skandi" }[variant];
+  return (
+    <div className="flex items-center gap-2">
+      <span className="w-16 shrink-0 text-xs font-bold">{label}</span>
+      {row?.id ? (
+        <>
+          <span className="flex-1 min-w-0 truncate text-xs">{row.title}</span>
+          <button onClick={() => { if (guard()) setDate.mutate({ id: row.id!, date: null }); }}
+            className="text-xs text-red-600 underline">odstrani</button>
+        </>
+      ) : (
+        <select value="" onChange={(e) => { if (e.target.value && guard()) setDate.mutate({ id: e.target.value, date }); }}
+          className="flex-1 rounded border border-border bg-background px-2 py-1 text-xs">
+          <option value="">— brez / dodeli iz zaloge ({free.length}) —</option>
+          {free.map((p) => <option key={p.id} value={p.id}>{p.title} ({p.rows}×{p.cols})</option>)}
+        </select>
+      )}
     </div>
   );
 }
@@ -493,17 +631,26 @@ const EV_LABEL: Record<EvTable, string> = {
 };
 
 
+type EvTab = EvTable | "flux" | "mini" | "midi" | "skandi";
+const EV_TAB_LABEL: Record<EvTab, string> = {
+  ...EV_LABEL,
+  flux: "Preklop",
+  mini: "Mini",
+  midi: "Midi",
+  skandi: "Velika skandinavka",
+};
+
 function TabEventi() {
   const qc = useQueryClient();
-  const [table, setTable] = useState<EvTable>("povezave_events");
+  const [table, setTable] = useState<EvTab>("povezave_events");
   const autoPlan = useMutation({
     mutationFn: () => adminAutoPlanAll(),
     onSuccess: (r) => {
       qc.invalidateQueries({ queryKey: ["admin-coverage"] });
       qc.invalidateQueries({ queryKey: ["admin-calendar"] });
-      const parts = (Object.entries(r.result) as Array<[string, { assigned: number; lastDate: string | null }]>)
+      const parts = ([...Object.entries(r.result), ...Object.entries(r.optionalResult ?? {})] as Array<[string, { assigned: number; lastDate: string | null }]>)
         .filter(([, v]) => v.assigned > 0)
-        .map(([g, v]) => `${g}: +${v.assigned} (do ${v.lastDate ?? "—"})`);
+        .map(([g, v]) => `${ALL_GAME_LABEL[g] ?? g}: +${v.assigned} (do ${v.lastDate ?? "—"})`);
       alert(
         parts.length
           ? `Avtomatsko planirano:\n${parts.join("\n")}\n\nVse kompletno do: ${r.completeUntil ?? "—"}`
@@ -529,14 +676,27 @@ function TabEventi() {
         </button>
       </div>
       <div className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1 text-xs font-bold">
-        {(Object.keys(EV_LABEL) as EvTable[]).map((k) => (
+        {(Object.keys(EV_TAB_LABEL) as EvTab[]).map((k) => (
           <button key={k} onClick={() => setTable(k)}
             className={`whitespace-nowrap rounded-full px-3 py-2 ${table===k ? "bg-card shadow" : "text-muted-foreground"}`}>
-            {EV_LABEL[k]}
+            {EV_TAB_LABEL[k]}
           </button>
         ))}
       </div>
-      <EventTable table={table} />
+      {table === "flux" ? (
+        <div className="space-y-4">
+          <OptionalVisibilityCard gameKey="flux" />
+          <FluxMonthPlanner />
+        </div>
+      ) : table === "mini" || table === "midi" || table === "skandi" ? (
+        <div className="space-y-4">
+          <OptionalVisibilityCard key={table} gameKey={table} />
+          <CrosswordPlanner key={`p-${table}`} variant={table} />
+          <CrosswordImportSection key={`i-${table}`} lockVariant={table} />
+        </div>
+      ) : (
+        <EventTable table={table} />
+      )}
     </div>
   );
 }
