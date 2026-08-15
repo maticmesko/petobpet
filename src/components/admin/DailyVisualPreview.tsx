@@ -52,39 +52,40 @@ export function DailyVisualPreview({
 
         <div className="mt-2 relative overflow-hidden rounded-[28px] border border-white/20 bg-background aspect-[9/16]">
           <div
-            className="absolute inset-0 flex items-center justify-center px-6 select-none"
+            className="absolute inset-0 select-none"
             style={{ opacity: visible ? 1 : 0, transition: "opacity 700ms ease-out" }}
           >
-            <div className="mx-auto w-full text-center">
-              {occasion && (
-                <div className="eyebrow text-muted-foreground tracking-widest uppercase text-[11px]">
-                  {occasion}
-                </div>
-              )}
-              <img
-                src={url}
-                alt={alt ?? "Slika dneva"}
-                className="mt-5 mx-auto max-h-[52vh] w-auto max-w-full object-contain"
-                style={{
-                  opacity: visible ? (settled ? 0.82 : 1) : 0,
-                  transform: visible ? "scale(1)" : "scale(0.985)",
-                  transition: "opacity 2200ms ease-out 150ms, transform 2600ms ease-out 150ms",
-                }}
-              />
-              {caption && (
-                <p
-                  className="mt-4 font-serif text-base italic text-muted-foreground"
-                  style={{ opacity: visible ? 0.9 : 0, transition: "opacity 1600ms ease-out 600ms" }}
-                >
-                  {caption}
-                </p>
-              )}
+            <img
+              src={url}
+              alt={alt ?? "Slika dneva"}
+              className="w-full h-full object-contain"
+              style={{
+                opacity: visible ? (settled ? 0.82 : 1) : 0,
+                transform: visible ? "scale(1)" : "scale(1.02)",
+                transition: "opacity 2200ms ease-out 150ms, transform 2600ms ease-out 150ms",
+              }}
+            />
+            {occasion && (
               <div
-                className="mt-8 eyebrow text-muted-foreground"
-                style={{ opacity: visible ? 0.6 : 0, transition: "opacity 1200ms ease-out 1400ms" }}
+                className="absolute top-5 left-0 right-0 text-center eyebrow text-foreground/80 tracking-widest uppercase text-[10px]"
+                style={{ opacity: visible ? 1 : 0, transition: "opacity 1200ms ease-out 400ms" }}
               >
-                Dotakni se za nadaljevanje →
+                {occasion}
               </div>
+            )}
+            {caption && (
+              <p
+                className="absolute bottom-12 left-0 right-0 px-6 text-center font-serif text-sm italic text-foreground/90"
+                style={{ opacity: visible ? 0.95 : 0, transition: "opacity 1600ms ease-out 600ms" }}
+              >
+                {caption}
+              </p>
+            )}
+            <div
+              className="absolute bottom-4 left-0 right-0 text-center eyebrow text-foreground/60 text-[10px]"
+              style={{ opacity: visible ? 0.7 : 0, transition: "opacity 1200ms ease-out 1400ms" }}
+            >
+              Dotakni se za nadaljevanje →
             </div>
           </div>
         </div>
