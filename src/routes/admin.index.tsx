@@ -8,7 +8,7 @@ import {
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
   adminAutoPlanAll,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
-  adminGetDailySong, adminSetDailySong, adminDeleteDailySong,
+  adminGetDailySong, adminSetDailySong, adminDeleteDailySong, adminSetSongClipStart,
   adminListArchive, adminAuditSchedule, adminSendTestEmail,
   type EventRow,
 } from "@/lib/admin.functions";
