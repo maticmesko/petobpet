@@ -148,6 +148,8 @@ export function OdmevGame({
     setPlaying(false);
   }, []);
 
+  const clipStart = Math.max(0, (song.clipStartMs ?? 0) / 1000);
+
   const play = useCallback((seconds: number) => {
     stopAll();
     setAudioError(false);
@@ -160,11 +162,12 @@ export function OdmevGame({
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.connect(ctx.destination);
-      const dur = Math.min(seconds, buf.duration);
+      const offset = Math.min(clipStart, Math.max(0, buf.duration - 0.5));
+      const dur = Math.min(seconds, Math.max(0.1, buf.duration - offset));
       sourceRef.current = src;
       src.onended = () => setPlaying(false);
       try {
-        src.start(0, 0, dur);
+        src.start(0, offset, dur);
       } catch {
         setAudioError(true);
         setPlaying(false);
@@ -179,9 +182,10 @@ export function OdmevGame({
 
     const a = audioElRef.current;
     if (!a) { setPlaying(false); setAudioError(true); return; }
-    try { a.currentTime = 0; } catch { /* ignore */ }
+    try { a.currentTime = clipStart; } catch { /* ignore */ }
     a.play()
       .then(() => {
+        try { if (Math.abs(a.currentTime - clipStart) > 0.3) a.currentTime = clipStart; } catch { /* ignore */ }
         stopTimerRef.current = window.setTimeout(() => {
           a.pause();
           setPlaying(false);
@@ -191,7 +195,8 @@ export function OdmevGame({
         setPlaying(false);
         setAudioError(true);
       });
-  }, [stopAll]);
+  }, [stopAll, clipStart]);
+
 
   // Iskanje po iTunes z zamikom.
   useEffect(() => {
