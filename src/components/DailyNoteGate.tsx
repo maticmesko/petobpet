@@ -71,10 +71,7 @@ export function DailyNoteGate({
   }
 
   if (dismissed === null) return null;
-  // Med nalaganjem slike/misli ne prikaži igre prezgodaj v napačnem stanju.
-  if (dismissed || (visual.isFetched && !content && (visual.data || note.isFetched)))
-    return <>{children}</>;
-  if (!content) return <>{children}</>;
+  if (dismissed || !content) return <>{children}</>;
 
   const settleOpacity = settled ? 0.82 : 1;
 
