@@ -41,7 +41,15 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "analitika" | "urnik" | "eventi" | "neobvezne" | "misli" | "epošta" | "arhiv";
+type Tab = "pregled" | "urnik" | "uganke" | "analitika" | "komunikacija";
+
+const TAB_LABEL: Record<Tab, string> = {
+  pregled: "Pregled",
+  urnik: "Koledar",
+  uganke: "Uganke",
+  analitika: "Analitika",
+  komunikacija: "Komunikacija",
+};
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
@@ -49,6 +57,49 @@ function AdminIndexPage() {
     window.localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
     navigate({ to: "/admin" });
   })} />;
+}
+
+function SubTabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: Array<{ id: T; label: string }> }) {
+  return (
+    <div className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1 text-xs font-bold">
+      {options.map((o) => (
+        <button key={o.id} onClick={() => onChange(o.id)}
+          className={`whitespace-nowrap rounded-full px-3 py-2 ${value === o.id ? "bg-card shadow" : "text-muted-foreground"}`}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TabUganke() {
+  const [sub, setSub] = useState<"eventi" | "neobvezne" | "arhiv">("eventi");
+  return (
+    <div className="space-y-4">
+      <SubTabs value={sub} onChange={setSub} options={[
+        { id: "eventi", label: "Uvoz & eventi" },
+        { id: "neobvezne", label: "Neobvezne & križanke" },
+        { id: "arhiv", label: "Arhiv" },
+      ]} />
+      {sub === "eventi" && <TabEventi />}
+      {sub === "neobvezne" && <OptionalGamesTab />}
+      {sub === "arhiv" && <TabArhiv />}
+    </div>
+  );
+}
+
+function TabKomunikacija() {
+  const [sub, setSub] = useState<"epošta" | "misli">("epošta");
+  return (
+    <div className="space-y-4">
+      <SubTabs value={sub} onChange={setSub} options={[
+        { id: "epošta", label: "E-pošta" },
+        { id: "misli", label: "Pozitivne misli" },
+      ]} />
+      {sub === "epošta" && <EmailTab />}
+      {sub === "misli" && <TabEditorialNotes />}
+    </div>
+  );
 }
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
@@ -64,27 +115,25 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
         </div>
         <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","analitika","urnik","eventi","neobvezne","misli","epošta","arhiv"] as Tab[]).map((t) => (
+          {(["pregled","urnik","uganke","analitika","komunikacija"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
-              className={`flex-1 rounded-full px-3 py-2 capitalize ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {t === "pregled" ? "Pregled" : t === "analitika" ? "Analitika" : t === "urnik" ? "Koledar" : t === "eventi" ? "Eventi" : t === "neobvezne" ? "Neobvezne" : t === "misli" ? "Misli" : t === "epošta" ? "E-pošta" : "Arhiv"}
+              className={`flex-1 rounded-full px-3 py-2 ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
+              {TAB_LABEL[t]}
             </button>
           ))}
         </nav>
         <div className="mt-5">
           {tab === "pregled" && <TabPregled />}
-          {tab === "analitika" && <AnalyticsTab />}
           {tab === "urnik" && <TabUrnik />}
-          {tab === "eventi" && <TabEventi />}
-          {tab === "neobvezne" && <OptionalGamesTab />}
-          {tab === "misli" && <TabEditorialNotes />}
-          {tab === "epošta" && <EmailTab />}
-          {tab === "arhiv" && <TabArhiv />}
+          {tab === "uganke" && <TabUganke />}
+          {tab === "analitika" && <AnalyticsTab />}
+          {tab === "komunikacija" && <TabKomunikacija />}
         </div>
       </div>
     </main>
   );
 }
+
 
 /* ============================ PREGLED ============================ */
 function TabPregled() {
