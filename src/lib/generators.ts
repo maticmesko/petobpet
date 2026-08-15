@@ -245,3 +245,41 @@ export function generatePlaninka(
   return { size: N, points, solution, blocked, walls, peak_name };
 }
 
+
+/* ─── PREKLOP (FLUX) — načrtovane uganke po težavnosti ─────────────────────── */
+// Težavnost 1..5 določa velikost mreže in število potez, potrebnih za rešitev.
+export const FLUX_DIFFICULTY: Record<number, { size: number; presses: [number, number] }> = {
+  1: { size: 4, presses: [4, 6] },
+  2: { size: 5, presses: [6, 9] },
+  3: { size: 6, presses: [9, 13] },
+  4: { size: 8, presses: [13, 18] },
+  5: { size: 10, presses: [18, 26] },
+};
+
+/** Deterministična, vedno rešljiva Preklop uganka za dano težavnost in seme. */
+export function generateFluxBoard(
+  seed: string,
+  difficulty: number,
+): { size: number; initial: boolean[]; difficulty: number } {
+  const d = FLUX_DIFFICULTY[difficulty] ? difficulty : 3;
+  const { size, presses } = FLUX_DIFFICULTY[d];
+  const rand = mulberry32(hashSeed(`flux2:${seed}:${d}`));
+  const board = Array.from({ length: size * size }, () => true);
+  const toggle = (r: number, c: number) => {
+    const flip = (rr: number, cc: number) => {
+      if (rr >= 0 && rr < size && cc >= 0 && cc < size) board[rr * size + cc] = !board[rr * size + cc];
+    };
+    flip(r, c); flip(r - 1, c); flip(r + 1, c); flip(r, c - 1); flip(r, c + 1);
+  };
+  const k = presses[0] + Math.floor(rand() * (presses[1] - presses[0] + 1));
+  const used = new Set<number>();
+  let guard = 0;
+  while (used.size < k && guard++ < 500) {
+    const cell = Math.floor(rand() * size * size);
+    if (used.has(cell)) continue;
+    used.add(cell);
+    toggle(Math.floor(cell / size), cell % size);
+  }
+  if (board.every(Boolean)) toggle(0, 0);
+  return { size, initial: board, difficulty: d };
+}

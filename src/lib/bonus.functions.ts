@@ -121,3 +121,68 @@ export const adminSetCrosswordDate = createServerFn({ method: "POST" })
     const { setCrosswordDate } = await import("./bonus.server");
     return setCrosswordDate(data.id, data.date);
   });
+
+/* ============================ KRIŽANKE — PLANER & UREJANJE ============================ */
+
+/** Admin: mesečni pregled dodeljenih križank za eno vrsto. */
+export const adminCrosswordMonth = createServerFn({ method: "POST" })
+  .inputValidator((data: { variant: string; month: string }) =>
+    z.object({ variant: variantSchema, month: z.string().regex(/^\d{4}-\d{2}$/) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const { requireAdmin } = await import("./admin-auth.server");
+    await requireAdmin();
+    const { crosswordMonth } = await import("./bonus.server");
+    return { days: await crosswordMonth(data.variant, data.month) };
+  });
+
+/** Admin: cela križanka za urejanje. */
+export const adminGetCrossword = createServerFn({ method: "POST" })
+  .inputValidator((data: { id: string }) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data }) => {
+    const { requireAdmin } = await import("./admin-auth.server");
+    await requireAdmin();
+    const { getCrossword: load } = await import("./bonus.server");
+    return { puzzle: await load(data.id) };
+  });
+
+/** Admin: shrani urejeno križanko. */
+export const adminSaveCrossword = createServerFn({ method: "POST" })
+  .inputValidator((data: {
+    id: string;
+    title?: string;
+    pattern?: string[];
+    solution?: string[];
+    entries?: Array<{ dir: string; r: number; c: number; len: number; w: string; clue: string; num?: number }>;
+    publicationDate?: string | null;
+  }) =>
+    z.object({
+      id: z.string().uuid(),
+      title: z.string().trim().min(1).max(120).optional(),
+      pattern: z.array(z.string()).min(1).max(30).optional(),
+      solution: z.array(z.string()).min(1).max(30).optional(),
+      entries: z.array(z.object({
+        dir: z.enum(["H", "V"]),
+        r: z.number().int().min(0).max(40),
+        c: z.number().int().min(0).max(40),
+        len: z.number().int().min(2).max(40),
+        w: z.string().trim().min(2).max(40),
+        clue: z.string().trim().min(1).max(300),
+        num: z.number().int().min(1).max(200).optional(),
+      })).max(200).optional(),
+      publicationDate: dateSchema.nullable().optional(),
+    }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const { requireAdmin } = await import("./admin-auth.server");
+    await requireAdmin();
+    const { saveCrossword } = await import("./bonus.server");
+    return saveCrossword({
+      id: data.id,
+      title: data.title,
+      pattern: data.pattern,
+      solution: data.solution,
+      entries: data.entries as never,
+      publicationDate: data.publicationDate,
+    });
+  });

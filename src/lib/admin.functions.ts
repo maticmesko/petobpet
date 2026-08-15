@@ -106,7 +106,9 @@ async function adm() {
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
-type ArchiveGame = "povezave" | "casovnica" | "vijuga" | "planinka" | "odmev";
+type ArchiveGame =
+  | "povezave" | "casovnica" | "vijuga" | "planinka" | "odmev"
+  | "flux" | "mini" | "midi" | "skandi";
 
 async function assignArchiveNumber(args: {
   game: ArchiveGame;
@@ -1030,7 +1032,7 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
 export const adminListArchive = createServerFn({ method: "POST" })
   .inputValidator((data: { game?: ArchiveGame; search?: string; limit?: number; offset?: number }) =>
     z.object({
-      game: z.enum(["povezave", "casovnica", "vijuga", "planinka", "odmev"]).optional(),
+      game: z.enum(["povezave", "casovnica", "vijuga", "planinka", "odmev", "flux", "mini", "midi", "skandi"]).optional(),
       search: z.string().optional(),
       limit: z.number().int().min(1).max(500).optional(),
       offset: z.number().int().min(0).optional(),
@@ -1071,6 +1073,9 @@ export const adminListArchive = createServerFn({ method: "POST" })
         vijuga: { table: "vijuga_events", key: "id", title: "theme", theme: "theme" },
         planinka: { table: "planinka_events", key: "id", title: "name", theme: "peak" },
         odmev: { table: "daily_song", key: "itunes_track_id", title: "title", theme: "artist" },
+        mini: { table: "crossword_puzzles", key: "id", title: "title", theme: "variant" },
+        midi: { table: "crossword_puzzles", key: "id", title: "title", theme: "variant" },
+        skandi: { table: "crossword_puzzles", key: "id", title: "title", theme: "variant" },
       };
       for (const [game, ids] of byGame) {
         const src = SRC[game];
@@ -1512,3 +1517,168 @@ export const adminCampaignCronUrl = createServerFn({ method: "POST" }).handler(a
   if (!secret) throw new Error("CRON_SECRET ni nastavljen");
   return { url: `https://5ob5.si/api/public/kampanje?secret=${encodeURIComponent(secret)}`, method: "POST" as const };
 });
+
+/* ============================ PREKLOP — MESEČNI PLANER ============================ */
+
+/** Dnevi meseca z dodeljeno Preklop ploščo (velikost + težavnost). */
+export const adminFluxMonth = createServerFn({ method: "POST" })
+  .inputValidator((data: { month: string }) =>
+    z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const [y, m] = data.month.split("-").map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const from = `${data.month}-01`;
+    const to = `${data.month}-${String(last).padStart(2, "0")}`;
+    const { data: rows } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date, flux_board_id")
+      .gte("puzzle_date", from)
+      .lte("puzzle_date", to);
+    const byDate = new Map<string, string | null>();
+    for (const r of (((rows ?? []) as unknown) as Array<{ puzzle_date: string; flux_board_id: string | null }>)) {
+      byDate.set(r.puzzle_date, r.flux_board_id);
+    }
+    const ids = [...byDate.values()].filter((v): v is string => Boolean(v));
+    const boards = new Map<string, { size: number; difficulty: number }>();
+    if (ids.length) {
+      const { data: bs } = await sb
+        .from("flux_boards" as "povezave_events")
+        .select("id, size, difficulty")
+        .in("id", ids);
+      for (const b of (((bs ?? []) as unknown) as Array<{ id: string; size: number; difficulty: number }>)) {
+        boards.set(b.id, { size: b.size, difficulty: b.difficulty });
+      }
+    }
+    const days: Array<{ date: string; boardId: string | null; size: number | null; difficulty: number | null }> = [];
+    for (let d = 1; d <= last; d++) {
+      const date = `${data.month}-${String(d).padStart(2, "0")}`;
+      const id = byDate.get(date) ?? null;
+      const b = id ? boards.get(id) : undefined;
+      days.push({ date, boardId: id, size: b?.size ?? null, difficulty: b?.difficulty ?? null });
+    }
+    return days;
+  });
+
+/** Ustvari in dodeli Preklop uganke za cel mesec. */
+export const adminGenerateFluxMonth = createServerFn({ method: "POST" })
+  .inputValidator((data: { month: string; difficulty?: number | null; overwrite?: boolean }) =>
+    z.object({
+      month: z.string().regex(/^\d{4}-\d{2}$/),
+      difficulty: z.number().int().min(1).max(5).nullable().optional(),
+      overwrite: z.boolean().optional().default(false),
+    }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const { generateFluxBoard } = await import("./generators");
+    const [y, m] = data.month.split("-").map(Number);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const byWeekday = [2, 2, 3, 3, 4, 4, 3]; // pon → ned
+
+    const { data: rows } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date, flux_board_id")
+      .gte("puzzle_date", `${data.month}-01`)
+      .lte("puzzle_date", `${data.month}-${String(last).padStart(2, "0")}`);
+    const existing = new Map<string, string | null>();
+    for (const r of (((rows ?? []) as unknown) as Array<{ puzzle_date: string; flux_board_id: string | null }>)) {
+      existing.set(r.puzzle_date, r.flux_board_id);
+    }
+
+    let created = 0;
+    let skipped = 0;
+    for (let d = 1; d <= last; d++) {
+      const date = `${data.month}-${String(d).padStart(2, "0")}`;
+      if (existing.get(date) && !data.overwrite) { skipped++; continue; }
+      const dow = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
+      const difficulty = data.difficulty ?? byWeekday[dow];
+      const board = generateFluxBoard(date, difficulty);
+
+      const { data: ins, error: insErr } = await sb
+        .from("flux_boards" as "povezave_events")
+        .insert({ size: board.size, initial: board.initial, difficulty: board.difficulty } as never)
+        .select("id")
+        .maybeSingle();
+      if (insErr) throw insErr;
+      const boardId = (ins as { id: string } | null)?.id;
+      if (!boardId) continue;
+
+      if (existing.has(date)) {
+        const { error } = await sb.from("daily_puzzles")
+          .update({ flux_board_id: boardId } as never)
+          .eq("puzzle_date", date);
+        if (error) throw error;
+      } else {
+        const { error } = await sb.from("daily_puzzles")
+          .insert({ puzzle_date: date, flux_board_id: boardId } as never);
+        if (error) throw error;
+      }
+      existing.set(date, boardId);
+      await assignArchiveNumber({
+        game: "flux",
+        puzzleId: boardId,
+        date,
+        title: `Preklop ${board.size}×${board.size}`,
+        theme: `težavnost ${board.difficulty}`,
+      });
+      created++;
+    }
+    return { ok: true, created, skipped };
+  });
+
+/** Sprememba težavnosti enega dneva — plošča se ponovno generira. */
+export const adminUpdateFluxDay = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string; difficulty: number }) =>
+    z.object({ date: dateSchema, difficulty: z.number().int().min(1).max(5) }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const { generateFluxBoard } = await import("./generators");
+    const board = generateFluxBoard(`${data.date}:${data.difficulty}`, data.difficulty);
+
+    const { data: row } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date, flux_board_id")
+      .eq("puzzle_date", data.date)
+      .maybeSingle();
+    const boardId = (row as unknown as { flux_board_id?: string | null } | null)?.flux_board_id ?? null;
+
+    if (boardId) {
+      const { error } = await sb
+        .from("flux_boards" as "povezave_events")
+        .update({ size: board.size, initial: board.initial, difficulty: board.difficulty } as never)
+        .eq("id", boardId);
+      if (error) throw error;
+      await assignArchiveNumber({
+        game: "flux", puzzleId: boardId, date: data.date,
+        title: `Preklop ${board.size}×${board.size}`, theme: `težavnost ${board.difficulty}`,
+      });
+      return { ok: true, boardId };
+    }
+
+    const { data: ins, error: insErr } = await sb
+      .from("flux_boards" as "povezave_events")
+      .insert({ size: board.size, initial: board.initial, difficulty: board.difficulty } as never)
+      .select("id")
+      .maybeSingle();
+    if (insErr) throw insErr;
+    const newId = (ins as { id: string } | null)?.id;
+    if (!newId) throw new Error("Plošče ni bilo mogoče ustvariti.");
+    if (row) {
+      const { error } = await sb.from("daily_puzzles")
+        .update({ flux_board_id: newId } as never)
+        .eq("puzzle_date", data.date);
+      if (error) throw error;
+    } else {
+      const { error } = await sb.from("daily_puzzles")
+        .insert({ puzzle_date: data.date, flux_board_id: newId } as never);
+      if (error) throw error;
+    }
+    await assignArchiveNumber({
+      game: "flux", puzzleId: newId, date: data.date,
+      title: `Preklop ${board.size}×${board.size}`, theme: `težavnost ${board.difficulty}`,
+    });
+    return { ok: true, boardId: newId };
+  });
