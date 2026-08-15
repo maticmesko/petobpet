@@ -82,35 +82,41 @@ export function DailyNoteGate({
         tabIndex={0}
         onClick={close}
         onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && close()}
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-background px-6 cursor-pointer select-none"
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-background cursor-pointer select-none"
         style={{
           opacity: visible ? 1 : 0,
           transition: "opacity 700ms ease-out",
         }}
       >
         {content.kind === "image" ? (
-          <div className="mx-auto w-full max-w-lg text-center">
-            {content.data.occasion && (
-              <div className="eyebrow text-muted-foreground tracking-widest uppercase text-[11px]">
-                {content.data.occasion}
-              </div>
-            )}
+          <div className="relative w-full h-full">
             <img
               src={content.data.url}
               alt={content.data.alt ?? "Slika dneva"}
-              className="mt-5 mx-auto max-h-[62vh] w-auto max-w-full object-contain"
+              className="w-full h-full object-contain"
               style={{
                 opacity: visible ? settleOpacity : 0,
-                transform: visible ? "scale(1)" : "scale(0.985)",
+                transform: visible ? "scale(1)" : "scale(1.02)",
                 transition:
                   "opacity 2200ms ease-out 150ms, transform 2600ms ease-out 150ms",
               }}
             />
+            {content.data.occasion && (
+              <div
+                className="absolute top-6 left-0 right-0 text-center eyebrow text-foreground/80 tracking-widest uppercase text-[11px]"
+                style={{
+                  opacity: visible ? 1 : 0,
+                  transition: "opacity 1200ms ease-out 400ms",
+                }}
+              >
+                {content.data.occasion}
+              </div>
+            )}
             {content.data.caption && (
               <p
-                className="mt-4 font-serif text-base italic text-muted-foreground"
+                className="absolute bottom-16 left-0 right-0 px-8 text-center font-serif text-base italic text-foreground/90"
                 style={{
-                  opacity: visible ? 0.9 : 0,
+                  opacity: visible ? 0.95 : 0,
                   transition: "opacity 1600ms ease-out 600ms",
                 }}
               >
@@ -118,9 +124,9 @@ export function DailyNoteGate({
               </p>
             )}
             <div
-              className="mt-8 eyebrow text-muted-foreground"
+              className="absolute bottom-6 left-0 right-0 text-center eyebrow text-foreground/60"
               style={{
-                opacity: visible ? 0.6 : 0,
+                opacity: visible ? 0.7 : 0,
                 transition: "opacity 1200ms ease-out 1400ms",
               }}
             >
@@ -128,7 +134,7 @@ export function DailyNoteGate({
             </div>
           </div>
         ) : (
-          <div className="mx-auto max-w-md text-center">
+          <div className="mx-auto max-w-md text-center px-6">
             {content.data.occasion && (
               <div className="eyebrow text-muted-foreground tracking-widest uppercase text-[11px]">
                 {content.data.occasion}
