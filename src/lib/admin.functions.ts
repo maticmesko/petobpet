@@ -500,7 +500,7 @@ export const adminGetDaily = createServerFn({ method: "POST" })
       flux: generateFlux(data.date),
       zip,
       quote: quote.data,
-      odmev: (song ?? null) as unknown as { category: string; itunes_track_id: number; artist: string; title: string; preview_url: string } | null,
+      odmev: (song ?? null) as unknown as { category: string; itunes_track_id: number; artist: string; title: string; preview_url: string; clip_start_ms: number | null } | null,
     };
   });
 
