@@ -983,6 +983,7 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
     artworkUrl?: string | null;
     itunesId?: number | null;
     category: string;
+    clipStartMs?: number | null;
   }) =>
     z.object({
       date: dateSchema,
@@ -992,6 +993,7 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
       artworkUrl: z.string().url().nullable().optional(),
       itunesId: z.number().int().nullable().optional(),
       category: z.string().min(1).max(200),
+      clipStartMs: z.number().int().min(0).max(600000).nullable().optional(),
     }).parse(data))
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -1004,7 +1006,9 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
       artwork_url: data.artworkUrl ?? null,
       itunes_track_id: data.itunesId ?? null,
       category: data.category,
+      clip_start_ms: data.clipStartMs ?? 0,
     };
+
     // Enforce uniqueness of itunes_track_id across dates: move any previous assignment.
     if (data.itunesId != null) {
       const { data: dupes } = await sb
