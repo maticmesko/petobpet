@@ -64,7 +64,7 @@ export function InstallPrompt() {
   if (!open) return null;
 
   const close = () => {
-    dismissInstall();
+    if (!preview) dismissInstall();
     setOpen(false);
   };
 
@@ -74,9 +74,9 @@ export function InstallPrompt() {
       await deferred.prompt();
       const choice = await deferred.userChoice;
       if (choice.outcome === "accepted") markInstalled();
-      else dismissInstall();
+      else if (!preview) dismissInstall();
     } catch {
-      dismissInstall();
+      if (!preview) dismissInstall();
     }
     setOpen(false);
   };
