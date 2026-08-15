@@ -1048,6 +1048,9 @@ function OdmevSongPicker({ date }: { date: string }) {
             placeholder='Ime kategorije dneva (npr. Poletni evergreeni)'
             className="w-full rounded border border-border bg-background px-2 py-2 text-sm"
           />
+          {selected.previewUrl && (
+            <SongClipPicker previewUrl={selected.previewUrl} valueMs={clipMs} onChange={setClipMs} />
+          )}
           <div className="flex gap-2">
             <button
               onClick={() => {
@@ -1059,12 +1062,16 @@ function OdmevSongPicker({ date }: { date: string }) {
                   artworkUrl: selected.artworkUrl100 ? selected.artworkUrl100.replace("100x100", "300x300") : null,
                   itunesId: selected.trackId,
                   category: category.trim(),
+                  clipStartMs: clipMs,
                 });
                 setSelected(null);
                 setQuery("");
                 setResults([]);
                 setCategory("");
+                setClipMs(0);
+                setCurClipMs(null);
               }}
+
               disabled={!category.trim()}
               className="flex-1 rounded bg-primary px-3 py-2 text-xs font-bold text-primary-foreground disabled:opacity-40"
             >Potrdi pesem dneva</button>
