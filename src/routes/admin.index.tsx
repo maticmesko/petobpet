@@ -238,7 +238,7 @@ function TabPregled() {
 
             {anyLow && (
               <div className="mt-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs p-2">
-                Nekatere baze se bližajo koncu. Naloži nove uganke pod zavihkom <b>Eventi</b>.
+                Nekatere baze se bližajo koncu. Naloži nove uganke pod zavihkom <b>Uganke</b>.
               </div>
             )}
           </>

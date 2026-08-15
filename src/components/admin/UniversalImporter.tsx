@@ -277,7 +277,7 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
       <div>
         <h2 className="font-bold">Hitri uvoz uganke</h2>
         <p className="text-xs text-muted-foreground mt-1">
-          Naloži <code>.json</code> fajle. Primer za Planinko (z skalami in barierami):{" "}
+          Naloži <code>.json</code> fajle (vse igre in križanke — mini, midi, skandi). Primer za Planinko (z skalami in barierami):{" "}
           <a href="/primeri/planinka-primer.json" download className="underline font-bold">planinka-primer.json</a>. Če je vklopljeno samodejno dodeljevanje, se vsak event dodeli prvemu prostemu prihajajočemu dnevu za svojo igro. Če JSON vsebuje <code>date</code>, se dodeli točno temu datumu.
         </p>
       </div>
