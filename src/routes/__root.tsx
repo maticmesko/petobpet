@@ -13,6 +13,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SplashScreen } from "@/components/SplashScreen";
 import { StreakToaster } from "@/components/StreakToaster";
+import { InstallPrompt } from "@/components/InstallPrompt";
+import { registerServiceWorker } from "@/lib/pwa/register-sw";
 import { usePageviewTracking } from "@/lib/analytics/hooks";
 
 function NotFoundComponent() {
