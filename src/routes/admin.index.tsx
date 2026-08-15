@@ -8,7 +8,7 @@ import {
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
   adminAutoPlanAll,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
-  adminGetDailySong, adminSetDailySong, adminDeleteDailySong,
+  adminGetDailySong, adminSetDailySong, adminDeleteDailySong, adminSetSongClipStart,
   adminListArchive, adminAuditSchedule, adminSendTestEmail,
   type EventRow,
 } from "@/lib/admin.functions";
@@ -28,6 +28,8 @@ import { OptionalGamesTab } from "@/components/admin/OptionalGamesTab";
 import { FluxMonthPlanner } from "@/components/admin/FluxMonthPlanner";
 import { CrosswordPlanner } from "@/components/admin/CrosswordPlanner";
 import { DailyVisualsSection } from "@/components/admin/DailyVisualsSection";
+import { SongClipPicker } from "@/components/admin/SongClipPicker";
+
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -932,8 +934,12 @@ function OdmevSongPicker({ date }: { date: string }) {
   const setSong = useMutation({
     mutationFn: (payload: {
       title: string; artist: string; previewUrl: string;
-      artworkUrl: string | null; itunesId: number | null; category: string;
+      artworkUrl: string | null; itunesId: number | null; category: string; clipStartMs: number;
     }) => adminSetDailySong({ data: { date, ...payload } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-daily-song", date] }),
+  });
+  const setClip = useMutation({
+    mutationFn: (clipStartMs: number) => adminSetSongClipStart({ data: { date, clipStartMs } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-daily-song", date] }),
   });
   const delSong = useMutation({
@@ -946,6 +952,9 @@ function OdmevSongPicker({ date }: { date: string }) {
   const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState<ITunesTrack | null>(null);
   const [category, setCategory] = useState("");
+  const [clipMs, setClipMs] = useState(0);
+  const [curClipMs, setCurClipMs] = useState<number | null>(null);
+
 
   useEffect(() => {
     if (!query.trim()) { setResults([]); return; }
@@ -965,23 +974,39 @@ function OdmevSongPicker({ date }: { date: string }) {
   }, [query]);
 
   const cur = current.data;
+  const curClip = curClipMs ?? cur?.clip_start_ms ?? 0;
 
   return (
     <div className="space-y-2">
       {cur && (
-        <div className="rounded-lg border border-border bg-muted/40 p-2 flex items-center gap-3">
-          {cur.artwork_url && <img src={cur.artwork_url} alt="" className="h-12 w-12 rounded object-cover" />}
-          <div className="flex-1 min-w-0 text-xs">
-            <div className="font-bold truncate">{cur.title}</div>
-            <div className="text-muted-foreground truncate">{cur.artist}</div>
-            <div className="text-muted-foreground">Kategorija: <b className="text-foreground">{cur.category}</b></div>
+        <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-2">
+          <div className="flex items-center gap-3">
+            {cur.artwork_url && <img src={cur.artwork_url} alt="" className="h-12 w-12 rounded object-cover" />}
+            <div className="flex-1 min-w-0 text-xs">
+              <div className="font-bold truncate">{cur.title}</div>
+              <div className="text-muted-foreground truncate">{cur.artist}</div>
+              <div className="text-muted-foreground">Kategorija: <b className="text-foreground">{cur.category}</b></div>
+            </div>
+            <button
+              onClick={() => delSong.mutate()}
+              className="rounded border border-border px-2 py-1 text-[11px] hover:bg-muted"
+            >Odstrani</button>
           </div>
+          <SongClipPicker
+            previewUrl={cur.preview_url}
+            valueMs={curClip}
+            onChange={setCurClipMs}
+          />
           <button
-            onClick={() => delSong.mutate()}
-            className="rounded border border-border px-2 py-1 text-[11px] hover:bg-muted"
-          >Odstrani</button>
+            onClick={() => setClip.mutate(curClip)}
+            disabled={setClip.isPending || curClip === (cur.clip_start_ms ?? 0)}
+            className="w-full rounded bg-primary px-3 py-2 text-xs font-bold text-primary-foreground disabled:opacity-40"
+          >
+            {setClip.isPending ? "Shranjujem…" : curClip === (cur.clip_start_ms ?? 0) ? "Začetek odlomka shranjen" : "Shrani začetek odlomka"}
+          </button>
         </div>
       )}
+
       <input
         type="text"
         value={query}
@@ -1025,6 +1050,9 @@ function OdmevSongPicker({ date }: { date: string }) {
             placeholder='Ime kategorije dneva (npr. Poletni evergreeni)'
             className="w-full rounded border border-border bg-background px-2 py-2 text-sm"
           />
+          {selected.previewUrl && (
+            <SongClipPicker previewUrl={selected.previewUrl} valueMs={clipMs} onChange={setClipMs} />
+          )}
           <div className="flex gap-2">
             <button
               onClick={() => {
@@ -1036,12 +1064,16 @@ function OdmevSongPicker({ date }: { date: string }) {
                   artworkUrl: selected.artworkUrl100 ? selected.artworkUrl100.replace("100x100", "300x300") : null,
                   itunesId: selected.trackId,
                   category: category.trim(),
+                  clipStartMs: clipMs,
                 });
                 setSelected(null);
                 setQuery("");
                 setResults([]);
                 setCategory("");
+                setClipMs(0);
+                setCurClipMs(null);
               }}
+
               disabled={!category.trim()}
               className="flex-1 rounded bg-primary px-3 py-2 text-xs font-bold text-primary-foreground disabled:opacity-40"
             >Potrdi pesem dneva</button>

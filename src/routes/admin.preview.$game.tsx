@@ -90,7 +90,7 @@ function PreviewPage() {
             case "odmev": {
               const s = b.odmev;
               if (!s) return <Wrap>Za ta datum ni nastavljene pesmi. Uredi v <Link to="/admin" className="underline">Urniku</Link>.</Wrap>;
-              return <OdmevGame game={game} song={{ title: s.title, artist: s.artist, previewUrl: s.preview_url, artworkUrl: null, itunesId: s.itunes_track_id, category: s.category }} onSubmit={handleSubmit} />;
+              return <OdmevGame game={game} song={{ title: s.title, artist: s.artist, previewUrl: s.preview_url, artworkUrl: null, itunesId: s.itunes_track_id, category: s.category, clipStartMs: s.clip_start_ms ?? 0 }} onSubmit={handleSubmit} />;
             }
           }
           return null;
