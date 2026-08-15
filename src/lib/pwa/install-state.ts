@@ -9,6 +9,20 @@ const INSTALLED_KEY = "t5.pwa.installed.v1";
 const REQUIRED_DAYS = 3;
 const QUIET_DAYS = 7;
 
+/** Preview način: ?preview-install=ios | ?preview-install=android */
+export type InstallPreviewPlatform = "ios" | "android" | null;
+
+export function getInstallPreview(): InstallPreviewPlatform {
+  if (typeof window === "undefined") return null;
+  const val = new URL(window.location.href).searchParams.get("preview-install");
+  if (val === "ios" || val === "android") return val;
+  return null;
+}
+
+export function isInstallPreview(): boolean {
+  return getInstallPreview() !== null;
+}
+
 /** Igralni dan se obrne ob 5:00 po ljubljanskem času – uporabimo isti zamik. */
 function gameDayKey(now = new Date()): string {
   const lj = new Date(now.getTime() + 2 * 60 * 60 * 1000); // UTC+2
