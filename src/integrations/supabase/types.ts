@@ -701,18 +701,21 @@ export type Database = {
       flux_boards: {
         Row: {
           created_at: string
+          difficulty: number
           id: string
           initial: boolean[]
           size: number
         }
         Insert: {
           created_at?: string
+          difficulty?: number
           id?: string
           initial: boolean[]
           size?: number
         }
         Update: {
           created_at?: string
+          difficulty?: number
           id?: string
           initial?: boolean[]
           size?: number
