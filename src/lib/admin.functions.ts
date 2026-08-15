@@ -1115,7 +1115,21 @@ export const adminGetDailySong = createServerFn({ method: "POST" })
     return row as unknown as null | {
       puzzle_date: string; title: string; artist: string; preview_url: string;
       artwork_url: string | null; itunes_track_id: number | null; category: string;
+      clip_start_ms: number | null;
     };
+  });
+
+export const adminSetSongClipStart = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string; clipStartMs: number }) =>
+    z.object({ date: dateSchema, clipStartMs: z.number().int().min(0).max(600000) }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const { error } = await sb.from("daily_song" as "praise_lines")
+      .update({ clip_start_ms: data.clipStartMs } as never)
+      .eq("puzzle_date" as never, data.date as never);
+    if (error) throw error;
+    return { ok: true };
   });
 
 export const adminDeleteDailySong = createServerFn({ method: "POST" })
@@ -1126,6 +1140,7 @@ export const adminDeleteDailySong = createServerFn({ method: "POST" })
     await sb.from("daily_song" as "praise_lines").delete().eq("puzzle_date" as never, data.date);
     return { ok: true };
   });
+
 
 /** Audit the schedule for any event ID that appears on more than one date. */
 export const adminAuditSchedule = createServerFn({ method: "GET" }).handler(async () => {
