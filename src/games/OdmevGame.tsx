@@ -26,7 +26,9 @@ interface Song {
   artworkUrl: string | null;
   itunesId: number | null;
   category: string;
+  clipStartMs?: number | null;
 }
+
 
 function normalize(s: string): string {
   return s
