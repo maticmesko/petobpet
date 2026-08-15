@@ -932,8 +932,12 @@ function OdmevSongPicker({ date }: { date: string }) {
   const setSong = useMutation({
     mutationFn: (payload: {
       title: string; artist: string; previewUrl: string;
-      artworkUrl: string | null; itunesId: number | null; category: string;
+      artworkUrl: string | null; itunesId: number | null; category: string; clipStartMs: number;
     }) => adminSetDailySong({ data: { date, ...payload } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-daily-song", date] }),
+  });
+  const setClip = useMutation({
+    mutationFn: (clipStartMs: number) => adminSetSongClipStart({ data: { date, clipStartMs } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-daily-song", date] }),
   });
   const delSong = useMutation({
@@ -946,6 +950,9 @@ function OdmevSongPicker({ date }: { date: string }) {
   const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState<ITunesTrack | null>(null);
   const [category, setCategory] = useState("");
+  const [clipMs, setClipMs] = useState(0);
+  const [curClipMs, setCurClipMs] = useState<number | null>(null);
+
 
   useEffect(() => {
     if (!query.trim()) { setResults([]); return; }
