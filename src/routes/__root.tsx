@@ -13,6 +13,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SplashScreen } from "@/components/SplashScreen";
 import { StreakToaster } from "@/components/StreakToaster";
+import { InstallPrompt } from "@/components/InstallPrompt";
+import { registerServiceWorker } from "@/lib/pwa/register-sw";
 import { usePageviewTracking } from "@/lib/analytics/hooks";
 
 function NotFoundComponent() {
@@ -78,6 +80,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" },
       { name: "theme-color", content: "#F9FAFB" },
       { title: "Top5ob5" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-title", content: "Top5ob5" },
+      { name: "application-name", content: "Top5ob5" },
       {
         name: "description",
         content:
@@ -136,6 +143,9 @@ function RootComponent() {
   const router = useRouter();
   usePageviewTracking();
   useEffect(() => {
+    registerServiceWorker();
+  }, []);
+  useEffect(() => {
     let cancelled = false;
     let sub: { data: { subscription: { unsubscribe: () => void } } } | null = null;
 
@@ -155,6 +165,7 @@ function RootComponent() {
       <SplashScreen />
       <Outlet />
       <StreakToaster />
+      <InstallPrompt />
     </QueryClientProvider>
   );
 }
