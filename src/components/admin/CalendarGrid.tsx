@@ -6,8 +6,12 @@ type Row = {
   casovnica_event_id: string | null;
   vijuga_event_id: string | null;
   planinka_event_id: string | null;
-  quote_id: string | null;
+  flux_board_id?: string | null;
+  quote_id?: string | null;
   has_odmev?: boolean;
+  has_mini?: boolean;
+  has_midi?: boolean;
+  has_skandi?: boolean;
 };
 
 
@@ -82,8 +86,11 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
           const hasVij = Boolean(row?.vijuga_event_id);
           const hasPla = Boolean(row?.planinka_event_id);
           const hasOdm = Boolean(row?.has_odmev);
-          const hasQuote = Boolean(row?.quote_id);
-          const complete = hasPov && hasCas && hasVij && hasPla && hasOdm && hasQuote;
+          const hasFlux = Boolean(row?.flux_board_id);
+          const hasMini = Boolean(row?.has_mini);
+          const hasMidi = Boolean(row?.has_midi);
+          const hasSkandi = Boolean(row?.has_skandi);
+          const complete = hasPov && hasCas && hasVij && hasPla && hasOdm;
           return (
             <button
               key={iso}
@@ -103,7 +110,10 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
                 <Dot on={hasVij} color="bg-emerald-400" title="Vijuga" />
                 <Dot on={hasPla} color="bg-orange-400" title="Planinka" />
                 <Dot on={hasOdm} color="bg-purple-400" title="Odmev" />
-                <Dot on={hasQuote} color="bg-pink-400" title="Misel" />
+                <Dot on={hasFlux} color="bg-slate-400" title="Preklop" />
+                <Dot on={hasMini} color="bg-rose-300" title="Mini križanka" />
+                <Dot on={hasMidi} color="bg-teal-300" title="Midi križanka" />
+                <Dot on={hasSkandi} color="bg-indigo-300" title="Velika skandinavka" />
               </div>
             </button>
           );
@@ -115,7 +125,10 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
         <Legend color="bg-emerald-400" label="Vijuga" />
         <Legend color="bg-orange-400" label="Planinka" />
         <Legend color="bg-purple-400" label="Odmev" />
-        <Legend color="bg-pink-400" label="Misel" />
+        <Legend color="bg-slate-400" label="Preklop" />
+        <Legend color="bg-rose-300" label="Mini" />
+        <Legend color="bg-teal-300" label="Midi" />
+        <Legend color="bg-indigo-300" label="Skandi" />
       </div>
 
     </div>

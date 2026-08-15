@@ -29,6 +29,33 @@ const WD = [
   { n: 7, l: "Ned" },
 ];
 
+/** Ena kartica vidnosti za posamezno neobvezno igro. */
+export function OptionalVisibilityCard({ gameKey }: { gameKey: OptionalKey }) {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["optional-settings"], queryFn: () => adminOptionalSettings() });
+  const save = useMutation({
+    mutationFn: (v: { gameKey: OptionalKey; isVisible: boolean; weekdays: number[]; dates: string[] }) =>
+      adminSaveOptionalSetting({ data: v }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["optional-settings"] }),
+    onError: (e: Error) => alert(e.message),
+  });
+  const s = (q.data?.settings ?? []).find((x) => x.game_key === gameKey);
+  if (!s) return <div className="text-xs text-muted-foreground">{q.isLoading ? "Nalagam nastavitve…" : "Ni nastavitev."}</div>;
+  return (
+    <Row
+      key={s.game_key}
+      gameKey={gameKey}
+      isVisible={s.is_visible}
+      weekdays={s.weekdays}
+      dates={s.dates}
+      saving={save.isPending}
+      onSave={(v) => save.mutate({ gameKey, ...v })}
+    />
+  );
+}
+
+export { CrosswordSection as CrosswordImportSection };
+
 export function OptionalGamesTab() {
   return (
     <div className="space-y-8">
@@ -165,9 +192,9 @@ function Row({
 
 const SAMPLE = `[{"date":"2026-08-20","variant":"mini","id":"mini-002","title":"Mini križanka","rows":5,"cols":5,"pattern":["....."],"solution":["STRAN"],"entries":[{"dir":"H","r":0,"c":0,"len":5,"w":"STRAN","clue":"LIST V KNJIGI","num":1}]}]`;
 
-function CrosswordSection() {
+function CrosswordSection({ lockVariant }: { lockVariant?: Variant } = {}) {
   const qc = useQueryClient();
-  const [variant, setVariant] = useState<Variant | "">("");
+  const [variant, setVariant] = useState<Variant | "">(lockVariant ?? "");
   const [json, setJson] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -229,7 +256,7 @@ function CrosswordSection() {
         {msg && <span className="text-xs text-muted-foreground">{msg}</span>}
       </div>
 
-      <div className="mt-6 flex gap-2 text-sm">
+      <div className={`mt-6 flex gap-2 text-sm ${lockVariant ? "hidden" : ""}`}>
         {(["", "mini", "midi", "skandi"] as const).map((v) => (
           <button
             key={v || "vse"}
