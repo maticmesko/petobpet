@@ -131,8 +131,40 @@ function detectAndNormalize(raw: unknown): DetectedEvent | { error: string } {
     };
   }
 
-  return { error: "Ne prepoznam formata (potrebujem `groups`, `items`, `grid`/`rows`+`words` ali `checkpoints`+`solution`)." };
+  return { error: "Ne prepoznam formata (potrebujem `groups`, `items`, `grid`/`rows`+`words`, `checkpoints`+`solution` ali križanko z `entries`)." };
 }
+
+interface DetectedCrossword {
+  raw: unknown;
+  label: string;
+}
+
+function detectCrossword(raw: unknown): DetectedCrossword | null {
+  if (!raw || typeof raw !== "object") return null;
+  const top = raw as Record<string, unknown>;
+  const r = (top.content && typeof top.content === "object" ? { ...(top.content as Record<string, unknown>) } : { ...top }) as Record<string, unknown>;
+  const variantRaw = String(top.variant ?? r.variant ?? top.game ?? r.game ?? r.id ?? top.id ?? "").toLowerCase();
+  const variant = variantRaw.includes("skandi")
+    ? "skandi"
+    : variantRaw.includes("midi")
+      ? "midi"
+      : variantRaw.includes("mini")
+        ? "mini"
+        : null;
+  const hasEntries = Array.isArray(r.entries) && r.entries.length > 0;
+  const hasGrid = Array.isArray(r.pattern) || Array.isArray(r.solution);
+  if (!hasEntries || !hasGrid) return null;
+  const rows = Number(r.rows ?? (Array.isArray(r.pattern) ? r.pattern.length : 0));
+  const cols = Number(r.cols ?? (Array.isArray(r.pattern) ? String((r.pattern as unknown[])[0] ?? "").length : 0));
+  const guessed = variant ?? (rows <= 5 && cols <= 5 ? "mini" : rows <= 8 && cols <= 8 ? "midi" : "skandi");
+  const title = String(r.title ?? top.title ?? "Križanka");
+  const date = String(top.date ?? r.date ?? top.publication_date ?? r.publication_date ?? "");
+  return {
+    raw,
+    label: `Križanka ${guessed} · ${title} (${rows}×${cols}, ${(r.entries as unknown[]).length} gesel)${/^\d{4}-\d{2}-\d{2}$/.test(date) ? ` → ${date}` : ""}`,
+  };
+}
+
 
 export function UniversalImporter({ onImported }: { onImported: () => void }) {
   const [text, setText] = useState("");
