@@ -529,6 +529,7 @@ export type Database = {
           artist: string
           artwork_url: string | null
           category: string
+          clip_start_ms: number
           created_at: string
           itunes_track_id: number | null
           preview_url: string
@@ -540,6 +541,7 @@ export type Database = {
           artist: string
           artwork_url?: string | null
           category: string
+          clip_start_ms?: number
           created_at?: string
           itunes_track_id?: number | null
           preview_url: string
@@ -551,6 +553,7 @@ export type Database = {
           artist?: string
           artwork_url?: string | null
           category?: string
+          clip_start_ms?: number
           created_at?: string
           itunes_track_id?: number | null
           preview_url?: string

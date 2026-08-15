@@ -1,0 +1,1 @@
+ALTER TABLE public.daily_song ADD COLUMN IF NOT EXISTS clip_start_ms integer NOT NULL DEFAULT 0;
