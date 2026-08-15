@@ -1,0 +1,94 @@
+import { useEffect, useState } from "react";
+
+/**
+ * Predogled prikaza slike dneva — enaka animacija in postavitev kot v DailyNoteGate.
+ */
+export function DailyVisualPreview({
+  url,
+  alt,
+  caption,
+  occasion,
+  onClose,
+}: {
+  url: string;
+  alt?: string | null;
+  caption?: string | null;
+  occasion?: string | null;
+  onClose: () => void;
+}) {
+  const [visible, setVisible] = useState(false);
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setVisible(true), 40);
+    const s = setTimeout(() => setSettled(true), 2600);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(s);
+    };
+  }, []);
+
+  function replay() {
+    setVisible(false);
+    setSettled(false);
+    setTimeout(() => setVisible(true), 120);
+    setTimeout(() => setSettled(true), 2700);
+  }
+
+  return (
+    <div className="fixed inset-0 z-[120] bg-black/60 p-4 flex items-center justify-center">
+      <div className="w-full max-w-md">
+        <div className="flex items-center justify-between text-xs text-white/80">
+          <span className="font-bold uppercase tracking-widest">Predogled</span>
+          <div className="flex gap-3">
+            <button onClick={replay} className="underline">
+              Ponovi animacijo
+            </button>
+            <button onClick={onClose} className="underline">
+              Zapri
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-2 relative overflow-hidden rounded-[28px] border border-white/20 bg-background aspect-[9/16]">
+          <div
+            className="absolute inset-0 flex items-center justify-center px-6 select-none"
+            style={{ opacity: visible ? 1 : 0, transition: "opacity 700ms ease-out" }}
+          >
+            <div className="mx-auto w-full text-center">
+              {occasion && (
+                <div className="eyebrow text-muted-foreground tracking-widest uppercase text-[11px]">
+                  {occasion}
+                </div>
+              )}
+              <img
+                src={url}
+                alt={alt ?? "Slika dneva"}
+                className="mt-5 mx-auto max-h-[52vh] w-auto max-w-full object-contain"
+                style={{
+                  opacity: visible ? (settled ? 0.82 : 1) : 0,
+                  transform: visible ? "scale(1)" : "scale(0.985)",
+                  transition: "opacity 2200ms ease-out 150ms, transform 2600ms ease-out 150ms",
+                }}
+              />
+              {caption && (
+                <p
+                  className="mt-4 font-serif text-base italic text-muted-foreground"
+                  style={{ opacity: visible ? 0.9 : 0, transition: "opacity 1600ms ease-out 600ms" }}
+                >
+                  {caption}
+                </p>
+              )}
+              <div
+                className="mt-8 eyebrow text-muted-foreground"
+                style={{ opacity: visible ? 0.6 : 0, transition: "opacity 1200ms ease-out 1400ms" }}
+              >
+                Dotakni se za nadaljevanje →
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

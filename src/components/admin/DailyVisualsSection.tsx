@@ -6,6 +6,7 @@ import {
   adminDeleteDailyVisual,
 } from "@/lib/admin.functions";
 import { getPuzzleDate } from "@/lib/time";
+import { DailyVisualPreview } from "./DailyVisualPreview";
 
 /**
  * Slika dneva — občasno nadomesti pozitivno misel.
@@ -22,6 +23,12 @@ export function DailyVisualsSection() {
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const [preview, setPreview] = useState<{
+    url: string;
+    alt?: string | null;
+    caption?: string | null;
+    occasion?: string | null;
+  } | null>(null);
 
   const save = useMutation({
     mutationFn: () =>
@@ -129,6 +136,15 @@ export function DailyVisualsSection() {
         >
           {save.isPending ? "Shranjujem…" : "Shrani sliko za datum"}
         </button>
+        <button
+          onClick={() =>
+            setPreview({ url: dataUrl!, alt, caption, occasion })
+          }
+          disabled={!dataUrl}
+          className="rounded-full border border-border px-4 py-2 text-sm font-bold disabled:opacity-40"
+        >
+          👁 Predogled
+        </button>
         {err && <span className="text-xs text-red-600">{err}</span>}
       </div>
 
@@ -157,6 +173,21 @@ export function DailyVisualsSection() {
                   {[r.occasion, r.caption].filter(Boolean).join(" · ") || "—"}
                 </div>
               </div>
+              {r.url && (
+                <button
+                  onClick={() =>
+                    setPreview({
+                      url: r.url!,
+                      alt: r.alt,
+                      caption: r.caption,
+                      occasion: r.occasion,
+                    })
+                  }
+                  className="text-xs font-bold text-primary underline"
+                >
+                  Predogled
+                </button>
+              )}
               <button
                 onClick={() => {
                   if (confirm(`Izbrišem sliko za ${r.date}?`)) del.mutate(r.date);
@@ -169,6 +200,7 @@ export function DailyVisualsSection() {
           ))}
         </ul>
       </div>
+      {preview && <DailyVisualPreview {...preview} onClose={() => setPreview(null)} />}
     </section>
   );
 }
