@@ -5,6 +5,7 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   tanstackStart: {
@@ -12,4 +13,55 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  plugins: [
+    VitePWA({
+      strategies: "generateSW",
+      registerType: "autoUpdate",
+      filename: "sw.js",
+      // The guarded wrapper in src/lib/pwa/register-sw.ts is the only registrar.
+      injectRegister: null,
+      // Never emit or register a service worker in dev / Lovable preview.
+      devOptions: { enabled: false },
+      manifest: false,
+      workbox: {
+        // SSR app: there is no prerendered index.html to fall back to.
+        navigateFallback: null,
+        globPatterns: ["**/*.{js,css,woff,woff2,svg,png,ico,webmanifest}"],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
+        navigationPreload: true,
+        runtimeCaching: [
+          {
+            // HTML navigations: always network-first, never cache-first.
+            urlPattern: ({ request, url }) =>
+              request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "t5-pages",
+              networkTimeoutSeconds: 4,
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 },
+            },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && /\.(?:js|css|woff2?|svg|png|ico)$/.test(url.pathname),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "t5-assets",
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
+          },
+          {
+            urlPattern: ({ url }) => url.origin === "https://fonts.gstatic.com",
+            handler: "CacheFirst",
+            options: {
+              cacheName: "t5-fonts",
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+        ],
+      },
+    }),
+  ],
 });
