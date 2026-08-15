@@ -21,9 +21,16 @@ type BeforeInstallPromptEvent = Event & {
 export function InstallPrompt() {
   const [open, setOpen] = useState(false);
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
-  const ios = isIos();
+  const preview = getInstallPreview();
+  const ios = preview ? preview === "ios" : isIos();
 
   useEffect(() => {
+    // Preview način: takoj pokaži prompt, ne glede na aktivne dni.
+    if (preview) {
+      setOpen(true);
+      return;
+    }
+
     recordActiveDay();
 
     const onBeforeInstall = (e: Event) => {
@@ -52,7 +59,7 @@ export function InstallPrompt() {
       window.removeEventListener("appinstalled", onInstalled);
       if (t) clearTimeout(t);
     };
-  }, []);
+  }, [preview]);
 
   if (!open) return null;
 
