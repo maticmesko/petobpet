@@ -560,6 +560,36 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_visuals: {
+        Row: {
+          alt: string | null
+          caption: string | null
+          created_at: string
+          image_url: string
+          occasion: string | null
+          puzzle_date: string
+          updated_at: string
+        }
+        Insert: {
+          alt?: string | null
+          caption?: string | null
+          created_at?: string
+          image_url: string
+          occasion?: string | null
+          puzzle_date: string
+          updated_at?: string
+        }
+        Update: {
+          alt?: string | null
+          caption?: string | null
+          created_at?: string
+          image_url?: string
+          occasion?: string | null
+          puzzle_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       editorial_notes: {
         Row: {
           md: string
