@@ -143,6 +143,9 @@ function RootComponent() {
   const router = useRouter();
   usePageviewTracking();
   useEffect(() => {
+    registerServiceWorker();
+  }, []);
+  useEffect(() => {
     let cancelled = false;
     let sub: { data: { subscription: { unsubscribe: () => void } } } | null = null;
 
@@ -162,6 +165,7 @@ function RootComponent() {
       <SplashScreen />
       <Outlet />
       <StreakToaster />
+      <InstallPrompt />
     </QueryClientProvider>
   );
 }
