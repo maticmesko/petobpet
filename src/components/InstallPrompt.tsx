@@ -3,6 +3,7 @@ import { X, Share, Plus } from "lucide-react";
 import {
   canShowInstallPrompt,
   dismissInstall,
+  getInstallPreview,
   isIos,
   markInstalled,
   recordActiveDay,
