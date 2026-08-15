@@ -1,6 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminBulkImportEvents, adminSetDailyEvent, adminAutoAssignEvent } from "@/lib/admin.functions";
+import { adminImportCrosswords } from "@/lib/bonus.functions";
+
 
 type EvTable = "povezave_events" | "casovnica_events" | "vijuga_events" | "planinka_events";
 type GameKey = "povezave" | "casovnica" | "vijuga" | "planinka";
@@ -129,18 +131,51 @@ function detectAndNormalize(raw: unknown): DetectedEvent | { error: string } {
     };
   }
 
-  return { error: "Ne prepoznam formata (potrebujem `groups`, `items`, `grid`/`rows`+`words` ali `checkpoints`+`solution`)." };
+  return { error: "Ne prepoznam formata (potrebujem `groups`, `items`, `grid`/`rows`+`words`, `checkpoints`+`solution` ali križanko z `entries`)." };
 }
+
+interface DetectedCrossword {
+  raw: unknown;
+  label: string;
+}
+
+function detectCrossword(raw: unknown): DetectedCrossword | null {
+  if (!raw || typeof raw !== "object") return null;
+  const top = raw as Record<string, unknown>;
+  const r = (top.content && typeof top.content === "object" ? { ...(top.content as Record<string, unknown>) } : { ...top }) as Record<string, unknown>;
+  const variantRaw = String(top.variant ?? r.variant ?? top.game ?? r.game ?? r.id ?? top.id ?? "").toLowerCase();
+  const variant = variantRaw.includes("skandi")
+    ? "skandi"
+    : variantRaw.includes("midi")
+      ? "midi"
+      : variantRaw.includes("mini")
+        ? "mini"
+        : null;
+  const hasEntries = Array.isArray(r.entries) && r.entries.length > 0;
+  const hasGrid = Array.isArray(r.pattern) || Array.isArray(r.solution);
+  if (!hasEntries || !hasGrid) return null;
+  const rows = Number(r.rows ?? (Array.isArray(r.pattern) ? r.pattern.length : 0));
+  const cols = Number(r.cols ?? (Array.isArray(r.pattern) ? String((r.pattern as unknown[])[0] ?? "").length : 0));
+  const guessed = variant ?? (rows <= 5 && cols <= 5 ? "mini" : rows <= 8 && cols <= 8 ? "midi" : "skandi");
+  const title = String(r.title ?? top.title ?? "Križanka");
+  const date = String(top.date ?? r.date ?? top.publication_date ?? r.publication_date ?? "");
+  return {
+    raw,
+    label: `Križanka ${guessed} · ${title} (${rows}×${cols}, ${(r.entries as unknown[]).length} gesel)${/^\d{4}-\d{2}-\d{2}$/.test(date) ? ` → ${date}` : ""}`,
+  };
+}
+
 
 export function UniversalImporter({ onImported }: { onImported: () => void }) {
   const [text, setText] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [detected, setDetected] = useState<DetectedEvent[]>([]);
+  const [crosswords, setCrosswords] = useState<DetectedCrossword[]>([]);
   const [autoAssign, setAutoAssign] = useState(true);
 
   const importMut = useMutation({
-    mutationFn: async (items: DetectedEvent[]) => {
+    mutationFn: async ({ items, cross }: { items: DetectedEvent[]; cross: DetectedCrossword[] }) => {
       const byTable: Record<EvTable, DetectedEvent[]> = {
         povezave_events: [], casovnica_events: [], vijuga_events: [], planinka_events: [],
       };
@@ -165,33 +200,50 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
           }
         }
       }
-      return { results, assignments };
+      let crossInserted = 0;
+      const crossErrors: string[] = [];
+      if (cross.length) {
+        const res = await adminImportCrosswords({ data: { json: JSON.stringify(cross.map((c) => c.raw)) } });
+        crossInserted = res.inserted;
+        crossErrors.push(...res.errors);
+      }
+      return { results, assignments, crossInserted, crossErrors };
     },
-    onSuccess: ({ results, assignments }) => {
-      const summary = results.map((r) => `${r.table.replace("_events", "")}: ${r.count}`).join(", ");
+    onSuccess: ({ results, assignments, crossInserted, crossErrors }) => {
+      const parts = results.map((r) => `${r.table.replace("_events", "")}: ${r.count}`);
+      if (crossInserted) parts.push(`križanke: ${crossInserted}`);
       const assignMsg = assignments.length ? ` · dodeljeno: ${assignments.join(", ")}` : "";
-      setMsg(`Uvoženo — ${summary}${assignMsg}`);
-      setDetected([]); setText("");
+      setMsg(`Uvoženo — ${parts.join(", ")}${assignMsg}`);
+      if (crossErrors.length) setErr(`Križanke — napake: ${crossErrors.join(" | ")}`);
+      setDetected([]); setCrosswords([]); setText("");
       onImported();
     },
     onError: (e: Error) => setErr(e.message),
   });
 
+  const classify = (arr: unknown[], errors: string[]) => {
+    const events: DetectedEvent[] = [];
+    const cross: DetectedCrossword[] = [];
+    arr.forEach((item, i) => {
+      const cw = detectCrossword(item);
+      if (cw) { cross.push(cw); return; }
+      const r = detectAndNormalize(item);
+      if ("error" in r) errors.push(`#${i + 1}: ${r.error}`);
+      else events.push(r);
+    });
+    return { events, cross };
+  };
+
   const parse = (source: string) => {
-    setErr(null); setMsg(null); setDetected([]);
+    setErr(null); setMsg(null); setDetected([]); setCrosswords([]);
     try {
       const parsed = JSON.parse(source);
       const arr = Array.isArray(parsed) ? parsed : [parsed];
-      const results: DetectedEvent[] = [];
       const errors: string[] = [];
-      arr.forEach((item, i) => {
-        const r = detectAndNormalize(item);
-        if ("error" in r) errors.push(`#${i + 1}: ${r.error}`);
-        else results.push(r);
-      });
-      if (errors.length && results.length === 0) { setErr(errors.join("\n")); return; }
+      const { events, cross } = classify(arr, errors);
+      if (errors.length && events.length === 0 && cross.length === 0) { setErr(errors.join("\n")); return; }
       if (errors.length) setErr(`Preskočeno ${errors.length}: ${errors.join("; ")}`);
-      setDetected(results);
+      setDetected(events); setCrosswords(cross);
     } catch (e) {
       setErr(`Napačen JSON: ${String(e)}`);
     }
@@ -199,7 +251,7 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    setErr(null); setMsg(null); setDetected([]);
+    setErr(null); setMsg(null); setDetected([]); setCrosswords([]);
     const all: unknown[] = [];
     const errors: string[] = [];
     for (const f of Array.from(files)) {
@@ -213,23 +265,19 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
       }
     }
     if (all.length === 0) { setErr(errors.join("\n") || "Ni podatkov."); return; }
-    const results: DetectedEvent[] = [];
-    all.forEach((item, i) => {
-      const r = detectAndNormalize(item);
-      if ("error" in r) errors.push(`#${i + 1}: ${r.error}`);
-      else results.push(r);
-    });
-    if (results.length === 0) { setErr(errors.join("\n") || "Ni prepoznanih eventov."); return; }
+    const { events, cross } = classify(all, errors);
+    if (events.length === 0 && cross.length === 0) { setErr(errors.join("\n") || "Ni prepoznanih ugank."); return; }
     if (errors.length) setErr(`Preskočeno: ${errors.join("; ")}`);
-    setDetected(results);
+    setDetected(events); setCrosswords(cross);
   };
+
 
   return (
     <section className="rounded-2xl bg-card border border-border p-4 space-y-3">
       <div>
         <h2 className="font-bold">Hitri uvoz uganke</h2>
         <p className="text-xs text-muted-foreground mt-1">
-          Naloži <code>.json</code> fajle. Primer za Planinko (z skalami in barierami):{" "}
+          Naloži <code>.json</code> fajle (vse igre in križanke — mini, midi, skandi). Primer za Planinko (z skalami in barierami):{" "}
           <a href="/primeri/planinka-primer.json" download className="underline font-bold">planinka-primer.json</a>. Če je vklopljeno samodejno dodeljevanje, se vsak event dodeli prvemu prostemu prihajajočemu dnevu za svojo igro. Če JSON vsebuje <code>date</code>, se dodeli točno temu datumu.
         </p>
       </div>
@@ -250,30 +298,37 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
 
       <textarea
         value={text}
-        onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) parse(e.target.value); else setDetected([]); }}
+        onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) parse(e.target.value); else { setDetected([]); setCrosswords([]); } }}
         placeholder='Prilepi vsebino .json datoteke (en objekt ali polje objektov)…'
         className="w-full h-40 rounded border border-border bg-background p-2 font-mono text-xs" />
 
       {err && <div className="whitespace-pre-wrap rounded bg-red-50 border border-red-200 text-red-700 text-xs p-2">{err}</div>}
       {msg && <div className="rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs p-2">{msg}</div>}
 
-      {detected.length > 0 && (
+      {(detected.length > 0 || crosswords.length > 0) && (
         <div className="rounded-lg border border-border p-3 space-y-2">
-          <div className="text-xs font-bold uppercase text-muted-foreground">Zaznano: {detected.length}</div>
+          <div className="text-xs font-bold uppercase text-muted-foreground">Zaznano: {detected.length + crosswords.length}</div>
           <ul className="text-sm space-y-1 max-h-48 overflow-y-auto">
             {detected.map((d, i) => (
-              <li key={i} className="flex items-center gap-2">
+              <li key={`e${i}`} className="flex items-center gap-2">
                 <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-bold uppercase">{d.game}</span>
                 <span className="text-xs">{d.label}{d.assignDate ? ` → ${d.assignDate}` : autoAssign ? " → samodejno" : ""}</span>
               </li>
             ))}
+            {crosswords.map((c, i) => (
+              <li key={`c${i}`} className="flex items-center gap-2">
+                <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-bold uppercase">križanka</span>
+                <span className="text-xs">{c.label}</span>
+              </li>
+            ))}
           </ul>
-          <button onClick={() => importMut.mutate(detected)} disabled={importMut.isPending}
+          <button onClick={() => importMut.mutate({ items: detected, cross: crosswords })} disabled={importMut.isPending}
             className="w-full rounded-full bg-primary py-2 text-sm font-bold text-primary-foreground disabled:opacity-40">
-            {importMut.isPending ? "Uvažam…" : `Uvozi ${detected.length} event(-e/-ov)`}
+            {importMut.isPending ? "Uvažam…" : `Uvozi ${detected.length + crosswords.length} uganko(-e)`}
           </button>
         </div>
       )}
+
     </section>
   );
 }
