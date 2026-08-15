@@ -28,6 +28,8 @@ import { OptionalGamesTab } from "@/components/admin/OptionalGamesTab";
 import { FluxMonthPlanner } from "@/components/admin/FluxMonthPlanner";
 import { CrosswordPlanner } from "@/components/admin/CrosswordPlanner";
 import { DailyVisualsSection } from "@/components/admin/DailyVisualsSection";
+import { SongClipPicker } from "@/components/admin/SongClipPicker";
+
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
