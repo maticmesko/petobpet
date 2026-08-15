@@ -81,6 +81,7 @@ export function DailyNoteGate({
         role="button"
         tabIndex={0}
         onClick={close}
+        onPointerUp={close}
         onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && close()}
         className="fixed inset-0 z-[100] flex items-center justify-center bg-background cursor-pointer select-none"
         style={{
@@ -93,7 +94,7 @@ export function DailyNoteGate({
             <img
               src={content.data.url}
               alt={content.data.alt ?? "Slika dneva"}
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain pointer-events-none"
               style={{
                 opacity: visible ? settleOpacity : 0,
                 transform: visible ? "scale(1)" : "scale(1.02)",
@@ -101,12 +102,22 @@ export function DailyNoteGate({
                   "opacity 2200ms ease-out 150ms, transform 2600ms ease-out 150ms",
               }}
             />
+            {/* Zatemnitvena sloja, da je besedilo vedno berljivo */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 to-transparent"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/75 via-black/35 to-transparent"
+            />
             {content.data.occasion && (
               <div
-                className="absolute top-6 left-0 right-0 text-center eyebrow text-foreground/80 tracking-widest uppercase text-[11px]"
+                className="pointer-events-none absolute top-[max(1.5rem,env(safe-area-inset-top))] left-0 right-0 px-6 text-center eyebrow text-white tracking-widest uppercase text-[11px]"
                 style={{
                   opacity: visible ? 1 : 0,
                   transition: "opacity 1200ms ease-out 400ms",
+                  textShadow: "0 1px 12px rgba(0,0,0,0.7)",
                 }}
               >
                 {content.data.occasion}
@@ -114,20 +125,22 @@ export function DailyNoteGate({
             )}
             {content.data.caption && (
               <p
-                className="absolute bottom-16 left-0 right-0 px-8 text-center font-serif text-base italic text-foreground/90"
+                className="pointer-events-none absolute bottom-20 left-0 right-0 px-8 text-center font-serif text-lg italic text-white"
                 style={{
-                  opacity: visible ? 0.95 : 0,
+                  opacity: visible ? 1 : 0,
                   transition: "opacity 1600ms ease-out 600ms",
+                  textShadow: "0 1px 14px rgba(0,0,0,0.75)",
                 }}
               >
                 {content.data.caption}
               </p>
             )}
             <div
-              className="absolute bottom-6 left-0 right-0 text-center eyebrow text-foreground/60"
+              className="pointer-events-none absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-0 right-0 text-center eyebrow text-white/90 text-[11px] tracking-widest uppercase"
               style={{
-                opacity: visible ? 0.7 : 0,
+                opacity: visible ? 1 : 0,
                 transition: "opacity 1200ms ease-out 1400ms",
+                textShadow: "0 1px 12px rgba(0,0,0,0.7)",
               }}
             >
               Dotakni se za nadaljevanje →
