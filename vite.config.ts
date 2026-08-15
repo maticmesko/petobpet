@@ -18,6 +18,8 @@ export default defineConfig({
       strategies: "generateSW",
       registerType: "autoUpdate",
       filename: "sw.js",
+      // Client assets land in dist/client, which is what gets served at the site root.
+      outDir: "dist/client",
       // The guarded wrapper in src/lib/pwa/register-sw.ts is the only registrar.
       injectRegister: null,
       // Never emit or register a service worker in dev / Lovable preview.
