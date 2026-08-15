@@ -1682,3 +1682,40 @@ export const adminUpdateFluxDay = createServerFn({ method: "POST" })
     });
     return { ok: true, boardId: newId };
   });
+
+/* ============================ SLIKA DNEVA ============================ */
+export const adminListDailyVisuals = createServerFn({ method: "GET" }).handler(async () => {
+  await requireAdmin();
+  const { listDailyVisuals } = await import("./visuals.server");
+  return listDailyVisuals();
+});
+
+export const adminSaveDailyVisual = createServerFn({ method: "POST" })
+  .inputValidator((data: {
+    date: string;
+    dataUrl?: string | null;
+    alt?: string | null;
+    caption?: string | null;
+    occasion?: string | null;
+  }) =>
+    z.object({
+      date: dateSchema,
+      dataUrl: z.string().max(9_000_000).nullable().optional(),
+      alt: z.string().max(300).nullable().optional(),
+      caption: z.string().max(300).nullable().optional(),
+      occasion: z.string().max(120).nullable().optional(),
+    }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { saveDailyVisual } = await import("./visuals.server");
+    return saveDailyVisual(data);
+  });
+
+export const adminDeleteDailyVisual = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { deleteDailyVisual } = await import("./visuals.server");
+    return deleteDailyVisual(data.date);
+  });

@@ -592,3 +592,11 @@ export const getEditorialNote = createServerFn({ method: "POST" })
     };
     return { md: r.md, tag: r.tag, occasion: r.occasion, note: r.note, theme: r.theme };
   });
+
+/** Slika dneva — če je za dani datum naložena, nadomesti uredniško misel. */
+export const getDailyVisual = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
+  .handler(async ({ data }) => {
+    const { fetchDailyVisual } = await import("./visuals.server");
+    return fetchDailyVisual(data.date);
+  });
