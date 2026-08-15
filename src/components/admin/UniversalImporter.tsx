@@ -298,30 +298,37 @@ export function UniversalImporter({ onImported }: { onImported: () => void }) {
 
       <textarea
         value={text}
-        onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) parse(e.target.value); else setDetected([]); }}
+        onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) parse(e.target.value); else { setDetected([]); setCrosswords([]); } }}
         placeholder='Prilepi vsebino .json datoteke (en objekt ali polje objektov)…'
         className="w-full h-40 rounded border border-border bg-background p-2 font-mono text-xs" />
 
       {err && <div className="whitespace-pre-wrap rounded bg-red-50 border border-red-200 text-red-700 text-xs p-2">{err}</div>}
       {msg && <div className="rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs p-2">{msg}</div>}
 
-      {detected.length > 0 && (
+      {(detected.length > 0 || crosswords.length > 0) && (
         <div className="rounded-lg border border-border p-3 space-y-2">
-          <div className="text-xs font-bold uppercase text-muted-foreground">Zaznano: {detected.length}</div>
+          <div className="text-xs font-bold uppercase text-muted-foreground">Zaznano: {detected.length + crosswords.length}</div>
           <ul className="text-sm space-y-1 max-h-48 overflow-y-auto">
             {detected.map((d, i) => (
-              <li key={i} className="flex items-center gap-2">
+              <li key={`e${i}`} className="flex items-center gap-2">
                 <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-bold uppercase">{d.game}</span>
                 <span className="text-xs">{d.label}{d.assignDate ? ` → ${d.assignDate}` : autoAssign ? " → samodejno" : ""}</span>
               </li>
             ))}
+            {crosswords.map((c, i) => (
+              <li key={`c${i}`} className="flex items-center gap-2">
+                <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-bold uppercase">križanka</span>
+                <span className="text-xs">{c.label}</span>
+              </li>
+            ))}
           </ul>
-          <button onClick={() => importMut.mutate(detected)} disabled={importMut.isPending}
+          <button onClick={() => importMut.mutate({ items: detected, cross: crosswords })} disabled={importMut.isPending}
             className="w-full rounded-full bg-primary py-2 text-sm font-bold text-primary-foreground disabled:opacity-40">
-            {importMut.isPending ? "Uvažam…" : `Uvozi ${detected.length} event(-e/-ov)`}
+            {importMut.isPending ? "Uvažam…" : `Uvozi ${detected.length + crosswords.length} uganko(-e)`}
           </button>
         </div>
       )}
+
     </section>
   );
 }
