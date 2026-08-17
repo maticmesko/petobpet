@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { createGroup, joinGroupByCode, listMyGroups } from "@/lib/druzbe.functions";
+import { PageHeader, PageNav, PageShell } from "@/components/layout/PageShell";
 
 export const Route = createFileRoute("/_authenticated/druzbe/")({
   head: () => ({
