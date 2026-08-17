@@ -334,7 +334,7 @@ export function CasovnicaGame({
           <button
             onClick={confirm}
             disabled={solved || !dirty || cooldownLeft > 0}
-            className="w-full h-14 md:h-16 rounded-2xl text-[16px] md:text-lg font-bold text-white disabled:opacity-40 disabled:bg-muted disabled:text-foreground/60"
+            className="w-full h-14 md:h-16 rounded-[var(--r-btn)] text-[16px] md:text-lg font-bold text-white disabled:opacity-40 disabled:bg-muted disabled:text-foreground/60"
             style={{ backgroundColor: solved || !dirty || cooldownLeft > 0 ? undefined : color }}
           >
             {cooldownLeft > 0 ? `Počakaj ${cooldownLeft} s` : "Potrdi razporeditev"}

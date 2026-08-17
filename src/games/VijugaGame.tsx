@@ -357,7 +357,7 @@ export function VijugaGame({
         <div className="mt-3 flex justify-center">
           <div
             ref={boardRef}
-            className="relative touch-none select-none rounded-xl bg-muted p-0"
+            className="relative touch-none select-none rounded-[var(--r-card)] bg-muted p-0"
             style={{
               width: BOARD_W,
               height: BOARD_H,
@@ -468,7 +468,7 @@ export function VijugaGame({
           <button
             onClick={() => setDrag([])}
             disabled={gameOver || drag.length === 0}
-            className="w-full h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-[16px] md:text-lg font-bold disabled:opacity-50 disabled:border-foreground/30 disabled:text-foreground/50 disabled:bg-card"
+            className="w-full h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-[16px] md:text-lg font-bold disabled:opacity-50 disabled:border-border disabled:text-foreground/50 disabled:bg-card"
           >
             Počisti izbor
           </button>

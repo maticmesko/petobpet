@@ -278,7 +278,7 @@ export function PlaninkaGame({
         <div className="mt-3 flex justify-center">
           <div
             ref={boardRef}
-            className="relative touch-none select-none rounded-xl bg-muted"
+            className="relative touch-none select-none rounded-[var(--r-card)] bg-muted"
             style={{ width: BOARD, height: BOARD }}
             onPointerDown={onBoardDown}
           >
@@ -430,14 +430,14 @@ export function PlaninkaGame({
             <button
               onClick={() => setPath((p) => p.slice(0, -1))}
               disabled={solved || path.length === 0}
-              className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-foreground/30 disabled:text-foreground/50"
+              className="h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-border disabled:text-foreground/50"
             >
               Korak nazaj
             </button>
             <button
               onClick={() => setPath([])}
               disabled={solved || path.length === 0}
-              className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-foreground/30 disabled:text-foreground/50"
+              className="h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-border disabled:text-foreground/50"
             >
               Ponastavi
             </button>

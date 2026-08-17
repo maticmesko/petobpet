@@ -327,21 +327,21 @@ export function PovezaveGame({
             <button
               onClick={shuffleTiles}
               disabled={locked || gameOver}
-              className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-foreground/30 disabled:text-foreground/50"
+              className="h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-border disabled:text-foreground/50"
             >
               Premešaj
             </button>
             <button
               onClick={() => setSelected([])}
               disabled={locked || gameOver || selected.length === 0}
-              className="h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-foreground/30 disabled:text-foreground/50"
+              className="h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-border disabled:text-foreground/50"
             >
               Počisti
             </button>
             <button
               onClick={submit}
               disabled={selected.length !== 4 || locked || gameOver}
-              className="col-span-2 h-14 md:h-16 rounded-2xl text-[16px] md:text-lg font-bold text-white disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
+              className="col-span-2 h-14 md:h-16 rounded-[var(--r-btn)] text-[16px] md:text-lg font-bold text-white disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
               style={{ backgroundColor: selected.length === 4 && !locked && !gameOver ? color : undefined }}
             >
               Potrdi
