@@ -3,20 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import { registerSignIn, requestAuthCode } from "@/lib/account-email.functions";
+import { PageHeader, PageNav, PageShell } from "@/components/layout/PageShell";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/prijava")({
-  head: () => ({
-    meta: [
-      { title: "Prijava — Top5 ob 5" },
-      { name: "description", content: "Prijava za igranje v družbi s prijatelji ali sodelavci." },
-      { property: "og:title", content: "Prijava — Top5 ob 5" },
-      { property: "og:description", content: "Prijava za igranje v družbi s prijatelji ali sodelavci." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://petobpet.lovable.app/prijava" },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      path: "/prijava",
+      title: "Prijava — Top5 ob 5",
+      description: "Prijava za igranje v družbi s prijatelji ali sodelavci.",
+      noindex: true,
+    }),
   validateSearch: (s: Record<string, unknown>) => ({ next: typeof s.next === "string" ? s.next : undefined }),
   component: PrijavaPage,
 });
@@ -123,18 +120,18 @@ function PrijavaPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-md sm:max-w-xl md:max-w-xl lg:max-w-2xl px-5 md:px-8 pt-8">
-        <Link to="/" className="eyebrow text-muted-foreground hover:text-foreground">← Domov</Link>
-        <header className="mt-6 border-t border-b border-foreground py-6 text-center">
-          <div className="eyebrow text-muted-foreground">Prijava</div>
-          <h1 className="mt-1 font-serif text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[0.95]">
-            Tekmuj s svojimi
-          </h1>
-          <p className="mt-3 text-sm md:text-base text-muted-foreground">
+    <PageShell width="narrow">
+      <PageNav />
+      <PageHeader
+        center
+        eyebrow="Prijava"
+        title="Tekmuj s svojimi"
+        subtitle={
+          <>
             Prijava odklene <b>Družbe</b> — zasebno tekmovanje s prijatelji, družino ali sodelavci.
-          </p>
-        </header>
+          </>
+        }
+      />
 
         {/* Method switch */}
         <div className="mt-6 flex gap-1 rounded-full bg-muted p-1 text-xs md:text-sm font-bold">
@@ -241,7 +238,6 @@ function PrijavaPage() {
         <p className="mt-10 text-center eyebrow text-muted-foreground">
           Solo igranje ostane brez prijave.
         </p>
-      </div>
-    </main>
+    </PageShell>
   );
 }
