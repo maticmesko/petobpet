@@ -83,6 +83,7 @@ export function DailyNoteGate({
         onClick={close}
         onPointerUp={close}
         onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && close()}
+        data-daily-visual
         className="fixed inset-0 z-[100] flex items-center justify-center bg-background cursor-pointer select-none"
         style={{
           opacity: visible ? 1 : 0,

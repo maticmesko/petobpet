@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 import { X, Share, Plus } from "lucide-react";
-import {
-  canShowInstallPrompt,
-  dismissInstall,
-  getInstallPreview,
-  isIos,
-  markInstalled,
-  recordActiveDay,
-} from "@/lib/pwa/install-state";
+import { useNavigate } from "@tanstack/react-router";
+import { RETENTION_COPY } from "@/lib/retention/actions";
+import { useRetentionPrompt } from "@/lib/retention/useRetentionPrompt";
+import { getInstallPreview, isIos, markInstalled } from "@/lib/pwa/install-state";
+import { setEmailPreferences } from "@/lib/account-email.functions";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -15,95 +12,99 @@ type BeforeInstallPromptEvent = Event & {
 };
 
 /**
- * Povabilo »Dodaj Top5ob5 na začetni zaslon«.
- * Prikaže se šele po tretjem aktivnem dnevu; ob zavrnitvi 7 dni mir.
+ * Enotna retention kartica. Kaj se prikaže, odloči izključno
+ * `useRetentionPrompt()` → `pickNextAction()`. Tu je samo predstavitev.
  */
-export function InstallPrompt() {
-  const [open, setOpen] = useState(false);
+export function RetentionPrompt() {
+  const { action, preview, dismiss, complete } = useRetentionPrompt();
+  const navigate = useNavigate();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
-  const preview = getInstallPreview();
-  const ios = preview ? preview === "ios" : isIos();
+  const installPreview = getInstallPreview();
+  const ios = installPreview ? installPreview === "ios" : isIos();
 
   useEffect(() => {
-    // Preview način: takoj pokaži prompt, ne glede na aktivne dni.
-    if (preview) {
-      setOpen(true);
-      return;
-    }
-
-    recordActiveDay();
-
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);
-      if (canShowInstallPrompt()) setOpen(true);
     };
     const onInstalled = () => {
       markInstalled();
-      setOpen(false);
+      complete();
     };
-
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
-
-    // iOS ne pozna beforeinstallprompt — pokažemo navodila za Share → Na začetni zaslon.
-    let t: ReturnType<typeof setTimeout> | undefined;
-    if (isIos()) {
-      t = setTimeout(() => {
-        if (canShowInstallPrompt()) setOpen(true);
-      }, 2500);
-    }
-
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
-      if (t) clearTimeout(t);
     };
-  }, [preview]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  if (!open) return null;
+  if (!action) return null;
+  const copy = RETENTION_COPY[action];
+  const iosInstall = action === "INSTALL_PWA" && ios;
 
-  const close = () => {
-    if (!preview) dismissInstall();
-    setOpen(false);
-  };
-
-  const install = async () => {
-    if (!deferred) return;
-    try {
-      await deferred.prompt();
-      const choice = await deferred.userChoice;
-      if (choice.outcome === "accepted") markInstalled();
-      else if (!preview) dismissInstall();
-    } catch {
-      if (!preview) dismissInstall();
+  async function primary() {
+    switch (action) {
+      case "INSTALL_PWA": {
+        if (!deferred) return complete();
+        try {
+          await deferred.prompt();
+          const choice = await deferred.userChoice;
+          if (choice.outcome === "accepted") {
+            markInstalled();
+            complete();
+          } else dismiss();
+        } catch {
+          dismiss();
+        }
+        return;
+      }
+      case "ENABLE_REMINDER": {
+        try {
+          await setEmailPreferences({ data: { reminders: true } });
+        } catch {
+          /* tiho — uporabnik lahko uredi v nastavitvah */
+        }
+        complete();
+        return;
+      }
+      case "INVITE_GROUP": {
+        complete();
+        navigate({ to: "/druzbe" });
+        return;
+      }
+      case "SAVE_STREAK": {
+        complete();
+        navigate({ to: "/" });
+        return;
+      }
     }
-    setOpen(false);
-  };
+  }
+
+  const showPrimary = action !== "INSTALL_PWA" || (!ios && !!deferred);
 
   return (
     <div
       className="fixed inset-x-0 bottom-0 z-[90] px-3 pb-[calc(env(safe-area-inset-bottom)+12px)]"
       role="dialog"
-      aria-label="Dodaj Top5ob5 na začetni zaslon"
+      aria-label={copy.title}
     >
       <div className="mx-auto max-w-md border-2 border-foreground bg-background p-4 shadow-[6px_6px_0_0_var(--foreground)]">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="flex items-center gap-2 font-sans text-[0.65rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              Top5ob5
+              {copy.eyebrow}
               {preview && (
                 <span className="rounded bg-primary px-1.5 py-0.5 text-[0.55rem] font-black text-primary-foreground">
                   PREVIEW
                 </span>
               )}
             </p>
-            <h2 className="mt-1 font-serif text-xl font-black leading-tight">
-              Dodaj Top5ob5 na začetni zaslon
-            </h2>
+            <h2 className="mt-1 font-serif text-xl font-black leading-tight">{copy.title}</h2>
           </div>
           <button
-            onClick={close}
+            onClick={dismiss}
             aria-label="Zapri"
             className="shrink-0 p-1 text-muted-foreground hover:text-foreground"
           >
@@ -111,9 +112,11 @@ export function InstallPrompt() {
           </button>
         </div>
 
-        {ios ? (
+        {iosInstall ? (
           <div className="mt-3 space-y-2 text-sm">
-            <p className="text-muted-foreground">Dve potezi in uganke so ti vsak dan na dosegu prsta:</p>
+            <p className="text-muted-foreground">
+              Dve potezi in uganke so ti vsak dan na dosegu prsta:
+            </p>
             <p className="flex items-center gap-2">
               <Share className="h-4 w-4" aria-hidden /> 1. Odpri <strong>Deli</strong> (Share)
             </p>
@@ -122,25 +125,23 @@ export function InstallPrompt() {
             </p>
           </div>
         ) : (
-          <p className="mt-3 text-sm text-muted-foreground">
-            Namesti aplikacijo in odpri dnevne uganke z enim dotikom — brez brskalnika.
-          </p>
+          <p className="mt-3 text-sm text-muted-foreground">{copy.body}</p>
         )}
 
         <div className="mt-4 flex gap-2">
-          {!ios && deferred && (
+          {showPrimary && (
             <button
-              onClick={install}
+              onClick={primary}
               className="flex-1 border-2 border-foreground bg-foreground px-4 py-2.5 font-sans text-sm font-bold text-background"
             >
-              Namesti
+              {copy.primary}
             </button>
           )}
           <button
-            onClick={close}
+            onClick={dismiss}
             className="flex-1 border-2 border-foreground bg-background px-4 py-2.5 font-sans text-sm font-bold"
           >
-            {ios ? "Razumem" : "Ne zdaj"}
+            {iosInstall ? "Razumem" : copy.secondary}
           </button>
         </div>
       </div>
