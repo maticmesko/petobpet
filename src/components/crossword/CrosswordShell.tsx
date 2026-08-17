@@ -136,7 +136,7 @@ export function CrosswordShell({
           <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>
         </header>
 
-        <div className="mt-3 h-[2px] w-full bg-border">
+        <div className="mt-4 h-[2px] w-full bg-border">
           <div
             className="h-full transition-[width] duration-300"
             style={{ width: `${pct}%`, backgroundColor: color }}
@@ -145,7 +145,7 @@ export function CrosswordShell({
       </div>
 
 
-      <div className="flex-1 min-h-0 flex flex-col">{children}</div>
+      <div className="flex min-h-0 flex-col">{children}</div>
 
       <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
         <div className="flex items-center gap-2 rule-top py-3">

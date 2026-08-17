@@ -174,7 +174,7 @@ export function GameShell({
 
         {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
         <div
-          className="mt-6 space-y-6 pb-6"
+          className="mt-7 space-y-6 pb-2"
           onPointerDownCapture={() => {
             markActivity();
             tracker?.trackAction("interaction");

@@ -298,7 +298,7 @@ export function PovezaveGame({
           </div>
         )}
 
-        <div className="mt-3 flex min-h-6 items-center justify-center">
+        <div className="mt-4 flex min-h-6 items-center justify-center">
           {message && (
             <span
               className="rounded-full px-3 py-1 text-xs font-bold"
