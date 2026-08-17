@@ -403,11 +403,10 @@ function HomePage() {
                   className="self-center h-14 sm:h-16 rounded-sm"
                   style={{ backgroundColor: `var(--${cw.color})` }}
                 />
-                <CrosswordIcon variant={v} size={40} className="text-foreground shrink-0 sm:hidden" />
                 <CrosswordIcon
                   variant={v}
-                  size={52}
-                  className="text-foreground shrink-0 hidden sm:block"
+                  size={40}
+                  className="text-foreground shrink-0 !w-10 !h-10 sm:!w-[52px] sm:!h-[52px]"
                 />
                 <span className="min-w-0">
                   <span className="block font-serif text-xl sm:text-2xl font-bold leading-tight">
