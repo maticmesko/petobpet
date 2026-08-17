@@ -96,11 +96,13 @@
   --skandi: #6D28D9;        /* royal purple */
   --skandi-soft: #E9E1FB;
 
-  /* Unified radii */
-  --r-cell: 8px;
-  --r-card: 16px;
-  --r-input: 12px;
-  --r-btn: 16px;
+  /* Unified radii — only three values */
+  --r-sm: 6px;
+  --r-cell: 10px;
+  --r-card: 14px;
+  --r-input: 10px;
+  --r-btn: 10px;
+
 
   /* Connections tile colors */
   --conn-yellow: #F4CE5C;
