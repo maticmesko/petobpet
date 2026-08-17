@@ -226,6 +226,7 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
 
   const body = (
     <div
+      data-celebration
       className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain"
       role="dialog"
       aria-modal="true"
