@@ -1,10 +1,10 @@
 import type { GameKey } from "@/lib/game-config";
-import povezaveAsset from "@/assets/icons/povezave.png.asset.json";
-import casovnicaAsset from "@/assets/icons/casovnica.png.asset.json";
-import vijugaAsset from "@/assets/icons/vijuga.png.asset.json";
-import odmevAsset from "@/assets/icons/odmev.png.asset.json";
-import planinkaAsset from "@/assets/icons/planinka.png.asset.json";
-import preklopAsset from "@/assets/icons/preklop.png.asset.json";
+import povezaveArt from "@/assets/icons/povezave-art.png";
+import casovnicaArt from "@/assets/icons/casovnica-art.png";
+import vijugaArt from "@/assets/icons/vijuga-art.png";
+import odmevArt from "@/assets/icons/odmev-art.png";
+import planinkaArt from "@/assets/icons/planinka-art.png";
+import preklopArt from "@/assets/icons/preklop-art.png";
 
 interface Props {
   game: GameKey;
@@ -12,28 +12,47 @@ interface Props {
   className?: string;
 }
 
-/** Posodobljeni logotipi iger (enotna družina, zaobljen kvadrat). */
-const ICONS: Record<GameKey, string> = {
-  povezave: povezaveAsset.url,
-  casovnica: casovnicaAsset.url,
-  vijuga: vijugaAsset.url,
-  odmev: odmevAsset.url,
-  planinka: planinkaAsset.url,
-  flux: preklopAsset.url,
+/** Risbe iger brez okvirja — okvir riše ta komponenta, da je obroba povsod enaka. */
+const ART: Record<GameKey, string> = {
+  povezave: povezaveArt,
+  casovnica: casovnicaArt,
+  vijuga: vijugaArt,
+  odmev: odmevArt,
+  planinka: planinkaArt,
+  flux: preklopArt,
+};
+
+/** Enotna geometrija okvirja za vse ikone (igre + križanke). */
+export const ICON_FRAME = {
+  border: (size: number) => Math.max(1.5, Math.round(size * 0.055 * 2) / 2),
+  radius: (size: number) => Math.round(size * 0.23),
+  padding: (size: number) => Math.round(size * 0.17),
 };
 
 export function GameIcon({ game, size = 44, className }: Props) {
+  const border = ICON_FRAME.border(size);
+  const pad = ICON_FRAME.padding(size);
   return (
-    <img
-      src={ICONS[game]}
-      width={size}
-      height={size}
-      alt=""
+    <span
       aria-hidden
-      loading="lazy"
-      decoding="async"
-      className={`block ${className ?? ""}`}
-      style={{ width: size, height: size, objectFit: "contain" }}
-    />
+      className={`block shrink-0 bg-card ${className ?? ""}`}
+      style={{
+        width: size,
+        height: size,
+        border: `${border}px solid currentColor`,
+        borderRadius: ICON_FRAME.radius(size),
+        padding: pad,
+        boxSizing: "border-box",
+      }}
+    >
+      <img
+        src={ART[game]}
+        alt=""
+        aria-hidden
+        loading="lazy"
+        decoding="async"
+        style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }}
+      />
+    </span>
   );
 }
