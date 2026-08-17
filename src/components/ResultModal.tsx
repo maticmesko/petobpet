@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import type { GameMeta } from "@/lib/game-config";
+import type { GameKey } from "@/lib/game-config";
 import { formatDuration } from "@/lib/time";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { BrandBars } from "@/components/BrandBars";
