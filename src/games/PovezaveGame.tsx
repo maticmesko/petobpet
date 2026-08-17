@@ -301,7 +301,7 @@ export function PovezaveGame({
         <div className="mt-4 flex min-h-6 items-center justify-center">
           {message && (
             <span
-              className="rounded-full px-3 py-1 text-xs font-bold"
+              className="rounded-[var(--r-sm)] px-3 py-1 text-xs font-bold"
               style={{
                 backgroundColor:
                   message.tone === "ok" ? "var(--muted)" : message.tone === "warn" ? "hsl(45 80% 90%)" : "hsl(0 70% 92%)",
