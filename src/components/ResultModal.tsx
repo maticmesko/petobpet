@@ -99,15 +99,28 @@ export interface ResultInfo {
 
 }
 
+/** Skupni opis igre za zaključni zaslon (dnevne igre in križanke). */
+export interface CompletionMeta {
+  key: string;
+  name: string;
+  color: string;
+  /** Ikona igre; če ni podana, uporabimo ikono dnevne igre. */
+  icon?: ReactNode;
+  /** Ali igra spada v dnevni peterček (peterček napredka, "Nadaljuj"). */
+  daily?: boolean;
+}
+
 export function ResultModal({
-  game,
+  meta,
   result,
   onClose,
 }: {
-  game: GameMeta;
+  meta: CompletionMeta;
   result: ResultInfo;
   onClose: () => void;
 }) {
+  const game = meta;
+  const daily = meta.daily ?? isDailyGame(meta.key);
   const flow = useGameFlow();
   const puzzleNumberForSurvey = useCurrentPuzzleNumber();
   const navigate = useNavigate();
@@ -116,7 +129,7 @@ export function ResultModal({
   // Današnje stanje z upoštevanjem pravkar zaključene igre.
   const plays = useMemo(() => {
     const merged: Partial<Record<string, DayPlay>> = { ...flow.plays };
-    if (!result.practice) {
+    if (!result.practice && daily) {
       merged[game.key] = {
         solved: result.solved,
         gaveUp: result.gaveUp,
@@ -125,15 +138,15 @@ export function ResultModal({
       };
     }
     return merged as GameFlowPlays;
-  }, [flow.plays, game.key, result]);
+  }, [flow.plays, game.key, result, daily]);
 
   const solvedKeys = useMemo(
     () => new Set(DAILY_GAME_ORDER.filter((k) => plays[k]?.solved)),
     [plays],
   );
   const solvedCount = solvedKeys.size;
-  const allDone = solvedCount === DAILY_GAME_ORDER.length;
-  const next = isDailyGame(game.key) ? nextDailyGame(game.key, solvedKeys) : null;
+  const allDone = daily && solvedCount === DAILY_GAME_ORDER.length;
+  const next = daily ? nextDailyGame(game.key, solvedKeys) : null;
 
   const score = useMemo(
     () =>
@@ -150,6 +163,7 @@ export function ResultModal({
     () => buildFacts(result, `${flow.date}:${game.key}`, game.key),
     [result, flow.date, game.key],
   );
+
 
 
   useEffect(() => {
