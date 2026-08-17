@@ -1,4 +1,5 @@
 import type { CrosswordVariant } from "@/lib/crossword/types";
+import { ICON_FRAME } from "@/components/icons/GameIcon";
 
 interface Props {
   variant: CrosswordVariant;
@@ -6,148 +7,114 @@ interface Props {
   className?: string;
 }
 
+/** Enotna debelina mrežnih črt za vse tri križanke (v enotah viewBoxa 30×30). */
+const CELL_STROKE = 1;
+
 /**
  * Ikonice križank v isti družini kot GameIcon:
- *  - viewBox 44×44, zunanji zaobljen kvadrat (rx=10),
- *  - stroke-width 2.5 (currentColor = črno),
- *  - točno en barvni poudarek v var(--mini|--midi|--skandi).
+ * zunanji okvir riše skupni `ICON_FRAME` (enaka obroba kot pri igrah),
+ * v notranjosti je samo mreža z enotno debelino črt.
  */
 export function CrosswordIcon({ variant, size = 44, className }: Props) {
-  const props = {
-    width: size,
-    height: size,
-    viewBox: "0 0 44 44",
-    className,
-    "aria-hidden": true as const,
-  };
-  const Frame = (
+  const border = ICON_FRAME.border(size);
+  const pad = ICON_FRAME.padding(size);
+  const n = variant === "midi" ? 7 : 5;
+  const box = 30;
+  const cell = box / n;
+
+  const cells: React.ReactNode[] = [];
+  const rect = (r: number, c: number, fill: string) => (
     <rect
-      x="1.25"
-      y="1.25"
-      width="41.5"
-      height="41.5"
-      rx="10"
-      fill="white"
+      key={`${r},${c}`}
+      x={c * cell}
+      y={r * cell}
+      width={cell}
+      height={cell}
+      fill={fill}
       stroke="currentColor"
-      strokeWidth="2.5"
+      strokeWidth={CELL_STROKE}
     />
   );
 
   if (variant === "mini") {
-    // Mreža 5×5 z barvnim križem v sredini.
-    const cell = 5.6;
-    const x0 = 8;
-    const y0 = 8;
     const accent = new Set(["1,2", "2,1", "2,2", "2,3", "3,2"]);
-    const cells = [];
+    for (let r = 0; r < 5; r++)
+      for (let c = 0; c < 5; c++)
+        cells.push(rect(r, c, accent.has(`${r},${c}`) ? "var(--mini)" : "var(--card)"));
+  } else if (variant === "midi") {
+    const black = new Set(["0,2", "1,4", "2,1", "4,3", "5,2", "6,5"]);
+    for (let r = 0; r < 7; r++)
+      for (let c = 0; c < 7; c++)
+        cells.push(
+          rect(
+            r,
+            c,
+            r === 3 ? "var(--midi)" : black.has(`${r},${c}`) ? "currentColor" : "var(--card)",
+          ),
+        );
+  } else {
+    const black = new Set(["0,4", "3,4", "4,0"]);
+    const accent = new Set(["2,1", "2,2", "2,3"]);
+    const clue: Record<string, "H" | "V"> = {
+      "0,1": "H",
+      "1,1": "V",
+      "2,0": "H",
+      "3,3": "V",
+      "4,4": "H",
+    };
     for (let r = 0; r < 5; r++) {
       for (let c = 0; c < 5; c++) {
+        const key = `${r},${c}`;
         cells.push(
-          <rect
-            key={`${r},${c}`}
-            x={x0 + c * cell}
-            y={y0 + r * cell}
-            width={cell}
-            height={cell}
-            fill={accent.has(`${r},${c}`) ? "var(--mini)" : "white"}
-            stroke="currentColor"
-            strokeWidth="1.4"
-          />,
+          rect(
+            r,
+            c,
+            accent.has(key) ? "var(--skandi)" : black.has(key) ? "currentColor" : "var(--card)",
+          ),
         );
+        const dir = clue[key];
+        if (dir) {
+          const cx = c * cell + cell / 2;
+          const cy = r * cell + cell / 2;
+          cells.push(
+            <polygon
+              key={`${key}-a`}
+              points={
+                dir === "H"
+                  ? `${cx - 1.1},${cy - 1.4} ${cx + 1.4},${cy} ${cx - 1.1},${cy + 1.4}`
+                  : `${cx - 1.4},${cy - 1.1} ${cx + 1.4},${cy - 1.1} ${cx},${cy + 1.4}`
+              }
+              fill="currentColor"
+            />,
+          );
+        }
       }
     }
-    return (
-      <svg {...props} fill="none">
-        {Frame}
-        {cells}
-      </svg>
-    );
   }
 
-  if (variant === "midi") {
-    // Mreža 7×7 s črnimi polji in eno barvno vrstico.
-    const cell = 4;
-    const x0 = 8;
-    const y0 = 8;
-    const black = new Set(["0,2", "1,4", "2,1", "4,3", "5,2", "6,5"]);
-    const cells = [];
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        const isAccent = r === 3;
-        const isBlack = black.has(`${r},${c}`);
-        cells.push(
-          <rect
-            key={`${r},${c}`}
-            x={x0 + c * cell}
-            y={y0 + r * cell}
-            width={cell}
-            height={cell}
-            fill={isAccent ? "var(--midi)" : isBlack ? "currentColor" : "white"}
-            stroke="currentColor"
-            strokeWidth="1.1"
-          />,
-        );
-      }
-    }
-    return (
-      <svg {...props} fill="none">
-        {Frame}
-        {cells}
-      </svg>
-    );
-  }
-
-  // Skandinavka — mreža s puščicami in barvnim geslom.
-  const cell = 5.6;
-  const x0 = 8;
-  const y0 = 8;
-  const black = new Set(["0,4", "3,4", "4,0"]);
-  const accent = new Set(["2,1", "2,2", "2,3"]);
-  const clue: Record<string, "H" | "V"> = {
-    "0,1": "H",
-    "1,1": "V",
-    "2,0": "H",
-    "3,3": "V",
-    "4,4": "H",
-  };
-  const cells = [];
-  for (let r = 0; r < 5; r++) {
-    for (let c = 0; c < 5; c++) {
-      const key = `${r},${c}`;
-      cells.push(
-        <rect
-          key={key}
-          x={x0 + c * cell}
-          y={y0 + r * cell}
-          width={cell}
-          height={cell}
-          fill={accent.has(key) ? "var(--skandi)" : black.has(key) ? "currentColor" : "white"}
-          stroke="currentColor"
-          strokeWidth="1.4"
-        />,
-      );
-      const dir = clue[key];
-      if (dir) {
-        const cx = x0 + c * cell + cell / 2;
-        const cy = y0 + r * cell + cell / 2;
-        cells.push(
-          <polygon
-            key={`${key}-a`}
-            points={
-              dir === "H"
-                ? `${cx - 1.2},${cy - 1.5} ${cx + 1.5},${cy} ${cx - 1.2},${cy + 1.5}`
-                : `${cx - 1.5},${cy - 1.2} ${cx + 1.5},${cy - 1.2} ${cx},${cy + 1.5}`
-            }
-            fill="currentColor"
-          />,
-        );
-      }
-    }
-  }
   return (
-    <svg {...props} fill="none">
-      {Frame}
-      {cells}
-    </svg>
+    <span
+      aria-hidden
+      className={`block shrink-0 bg-card ${className ?? ""}`}
+      style={{
+        width: size,
+        height: size,
+        border: `${border}px solid currentColor`,
+        borderRadius: ICON_FRAME.radius(size),
+        padding: pad,
+        boxSizing: "border-box",
+      }}
+    >
+      <svg
+        width="100%"
+        height="100%"
+        viewBox={`-0.5 -0.5 ${box + 1} ${box + 1}`}
+        fill="none"
+        aria-hidden
+        style={{ display: "block" }}
+      >
+        {cells}
+      </svg>
+    </span>
   );
 }
