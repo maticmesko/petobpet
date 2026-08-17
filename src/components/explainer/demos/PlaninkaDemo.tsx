@@ -112,7 +112,7 @@ export function PlaninkaDemo({
     <div>
       <div className="flex justify-center">
         <div
-          className="relative touch-none select-none rounded-xl bg-muted"
+          className="relative touch-none select-none rounded-[var(--r-card)] bg-muted"
           style={{ width: BOARD, height: BOARD }}
           onPointerDown={onDown}
         >
@@ -137,7 +137,7 @@ export function PlaninkaDemo({
               <div
                 key={i}
                 data-pdemo={i}
-                className="absolute grid place-items-center rounded-md border-[1.5px]"
+                className="absolute grid place-items-center rounded-[var(--r-cell)] border"
                 style={{
                   left: c * STEP,
                   top: r * STEP,

@@ -43,7 +43,7 @@ function Toggle({
     <button
       onClick={() => onChange(!checked)}
       disabled={disabled}
-      className="flex w-full items-start justify-between gap-4 rounded-2xl border border-border bg-card px-4 py-4 text-left disabled:opacity-50"
+      className="flex w-full items-start justify-between gap-4 rounded-[var(--r-card)] border border-border bg-card px-4 py-4 text-left disabled:opacity-50"
     >
       <span>
         <span className="block text-sm font-bold">{label}</span>
@@ -123,8 +123,8 @@ function NastavitvePage() {
         }
       />
 
-        {msg && <div className="mt-4 rounded-xl border border-foreground bg-muted px-4 py-3 text-sm font-semibold">{msg}</div>}
-        {err && <div className="mt-4 rounded-xl border border-destructive px-4 py-3 text-sm font-semibold text-destructive">{err}</div>}
+        {msg && <div className="mt-4 rounded-[var(--r-cell)] border border-foreground bg-muted px-4 py-3 text-sm font-semibold">{msg}</div>}
+        {err && <div className="mt-4 rounded-[var(--r-cell)] border border-destructive px-4 py-3 text-sm font-semibold text-destructive">{err}</div>}
 
         <div className="mt-5 space-y-3">
           <Toggle
@@ -143,7 +143,7 @@ function NastavitvePage() {
           />
         </div>
 
-        <section className="mt-8 rounded-2xl border border-border bg-card p-4">
+        <section className="mt-8 rounded-[var(--r-card)] border border-border bg-card p-4">
           <h2 className="text-sm font-extrabold uppercase tracking-widest">Zamenjaj e-naslov</h2>
           {stage === "idle" ? (
             <>
@@ -153,7 +153,7 @@ function NastavitvePage() {
                 inputMode="email"
                 autoComplete="email"
                 placeholder="nov@email.si"
-                className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-3 text-base"
+                className="mt-3 w-full rounded-[var(--r-cell)] border border-border bg-background px-3 py-3 text-base"
               />
               <button
                 onClick={() => { setErr(null); setMsg(null); change.mutate(); }}
@@ -175,7 +175,7 @@ function NastavitvePage() {
                 inputMode="numeric"
                 maxLength={8}
                 placeholder="12345678"
-                className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-3 text-center text-xl font-bold tracking-[0.25em]"
+                className="mt-3 w-full rounded-[var(--r-cell)] border border-border bg-background px-3 py-3 text-center text-xl font-bold tracking-[0.25em]"
               />
               <button
                 onClick={confirmChange}

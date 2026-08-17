@@ -45,7 +45,7 @@ export function PovezaveDemo({
     return (
       <div className="space-y-3" role="status" aria-live="polite">
         <div
-          className="flex items-center justify-between rounded-xl px-4 py-4 text-white"
+          className="flex items-center justify-between rounded-[var(--r-card)] px-4 py-4 text-white"
           style={{ backgroundColor: color }}
         >
           <span className="text-xs font-bold uppercase tracking-widest">{matched.label} ✓</span>

@@ -333,7 +333,7 @@ export function OdmevGame({
           </div>
           <button
             onClick={() => play(done ? 30 : currentSec)}
-            className="mt-3 mx-auto flex items-center justify-center gap-2 h-14 md:h-16 px-6 rounded-2xl text-[15px] md:text-base font-bold text-white"
+            className="mt-3 mx-auto flex items-center justify-center gap-2 h-14 md:h-16 px-6 rounded-[var(--r-btn)] text-[15px] md:text-base font-bold text-white"
             style={{ backgroundColor: color }}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -351,7 +351,7 @@ export function OdmevGame({
               <p className="text-center text-[13px] sm:text-[15px] font-bold">Ne prepoznaš pesmi?</p>
               <button
                 onClick={longerSnippet}
-                className="mt-2 w-full h-14 md:h-16 rounded-2xl text-[15px] md:text-base font-bold text-white flex items-center justify-center gap-2"
+                className="mt-2 w-full h-14 md:h-16 rounded-[var(--r-btn)] text-[15px] md:text-base font-bold text-white flex items-center justify-center gap-2"
                 style={{ backgroundColor: "var(--foreground)" }}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

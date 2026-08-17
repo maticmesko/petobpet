@@ -103,7 +103,7 @@ export function VijugaDemo({
     <div>
       <div className="flex justify-center">
         <div
-          className="relative touch-none select-none rounded-xl bg-muted"
+          className="relative touch-none select-none rounded-[var(--r-card)] bg-muted"
           style={{ width: BOARD, height: BOARD }}
           onPointerDown={onDown}
         >
@@ -127,7 +127,7 @@ export function VijugaDemo({
               <div
                 key={i}
                 data-vdemo={i}
-                className="absolute grid place-items-center rounded-lg border-[1.5px] font-extrabold"
+                className="absolute grid place-items-center rounded-[var(--r-cell)] border font-extrabold"
                 style={{
                   left: c * STEP,
                   top: r * STEP,

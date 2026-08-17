@@ -62,7 +62,7 @@ export function OdmevDemo({ color, onSolved }: { color: string; onSolved: () => 
   if (solved) {
     return (
       <div className="space-y-3" role="status" aria-live="polite">
-        <div className="rounded-xl px-4 py-4 text-white" style={{ backgroundColor: color }}>
+        <div className="rounded-[var(--r-card)] px-4 py-4 text-white" style={{ backgroundColor: color }}>
           <div className="text-[10px] font-bold uppercase tracking-widest opacity-90">
             Ujeto v {fmt(STAGES[stage])} · {stage + 1}. poskus
           </div>
@@ -77,7 +77,7 @@ export function OdmevDemo({ color, onSolved }: { color: string; onSolved: () => 
       <div className="flex flex-col gap-2">
         <button
           onClick={() => play(STAGES[stage])}
-          className="h-12 rounded-xl border-[1.5px] text-sm font-bold"
+          className="h-12 rounded-[var(--r-card)] border text-sm font-bold"
           style={{ borderColor: color, color }}
         >
           ▶ Predvajaj {fmt(STAGES[stage])}
@@ -89,7 +89,7 @@ export function OdmevDemo({ color, onSolved }: { color: string; onSolved: () => 
             </div>
             <button
               onClick={next}
-              className="h-12 rounded-xl text-sm font-bold text-white"
+              className="h-12 rounded-[var(--r-card)] text-sm font-bold text-white"
               style={{ backgroundColor: color }}
             >
               Naslednji odlomek · {fmt(STAGES[stage + 1])}
@@ -107,11 +107,11 @@ export function OdmevDemo({ color, onSolved }: { color: string; onSolved: () => 
             readOnly
             value="Za Elizo"
             aria-label="Iskalno polje s predlogom"
-            className="w-full h-11 rounded-xl border-[1.5px] border-border bg-card px-3 text-sm"
+            className="w-full h-11 rounded-[var(--r-card)] border border-border bg-card px-3 text-sm"
           />
           <button
             onClick={select}
-            className="w-full rounded-xl border-[1.5px] bg-card px-3 py-2.5 text-left text-sm font-semibold"
+            className="w-full rounded-[var(--r-card)] border bg-card px-3 py-2.5 text-left text-sm font-semibold"
             style={{ borderColor: color }}
           >
             Za Elizo <span className="text-muted-foreground font-normal">— Ludwig van Beethoven</span>

@@ -160,7 +160,7 @@ export function GameShell({
 
         {showNudge && (
           <div
-            className="mt-3 flex items-center justify-between gap-3 border-[1.5px] border-foreground px-3 py-2 animate-fade-in"
+            className="mt-3 flex items-center justify-between gap-3 border border-foreground px-3 py-2 animate-fade-in"
             role="status"
           >
             <span className="eyebrow normal-case text-muted-foreground">

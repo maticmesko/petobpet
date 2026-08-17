@@ -262,7 +262,7 @@ export function CasovnicaGame({
                 key={itemIdx}
                 ref={(el) => { rowRefs.current[pos] = el; }}
                 onPointerDown={(e) => onPointerDown(e, pos)}
-                className={`flex items-center gap-2.5 border-[1.5px] p-2.5 transition-all ${
+                className={`flex items-center gap-2.5 border p-2.5 transition-all ${
                   isLocked ? "border-foreground" : isWrong ? "bg-red-50 border-red-300" : "bg-card border-border"
                 } ${isDragging ? "opacity-50" : ""} ${isWrong && shake ? "animate-[shk_0.5s_ease]" : ""}`}
                 style={{
@@ -334,7 +334,7 @@ export function CasovnicaGame({
           <button
             onClick={confirm}
             disabled={solved || !dirty || cooldownLeft > 0}
-            className="w-full h-14 md:h-16 rounded-2xl text-[16px] md:text-lg font-bold text-white disabled:opacity-40 disabled:bg-muted disabled:text-foreground/60"
+            className="w-full h-14 md:h-16 rounded-[var(--r-btn)] text-[16px] md:text-lg font-bold text-white disabled:opacity-40 disabled:bg-muted disabled:text-foreground/60"
             style={{ backgroundColor: solved || !dirty || cooldownLeft > 0 ? undefined : color }}
           >
             {cooldownLeft > 0 ? `Počakaj ${cooldownLeft} s` : "Potrdi razporeditev"}

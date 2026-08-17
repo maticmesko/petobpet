@@ -63,7 +63,7 @@ function DruzbePage() {
           <ul className="divide-y divide-border">
             {(groups.data ?? []).map((g) => (
               <li key={g.id}>
-                <Link to="/druzbe/$id" params={{ id: g.id }} className="flex items-center gap-3 py-3 hover:bg-accent/50 -mx-2 px-2 rounded-lg">
+                <Link to="/druzbe/$id" params={{ id: g.id }} className="flex items-center gap-3 py-3 hover:bg-accent/50 -mx-2 px-2 rounded-[var(--r-cell)]">
                   <span className="text-2xl">{g.emoji ?? "👥"}</span>
                   <div className="flex-1">
                     <div className="font-bold">{g.name}</div>
@@ -83,9 +83,9 @@ function DruzbePage() {
           <h2 className="eyebrow border-b border-foreground pb-2">Ustvari družbo</h2>
           <div className="mt-3 flex gap-2">
             <input value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={4}
-              className="w-14 rounded-lg border border-border bg-background px-2 py-3 text-center text-xl" />
+              className="w-14 rounded-[var(--r-cell)] border border-border bg-background px-2 py-3 text-center text-xl" />
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="npr. Sobotna druščina"
-              className="flex-1 rounded-lg border border-border bg-background px-3 py-3 text-sm" />
+              className="flex-1 rounded-[var(--r-cell)] border border-border bg-background px-3 py-3 text-sm" />
           </div>
           <button onClick={() => { setErr(null); create.mutate(); }} disabled={!name.trim() || create.isPending}
             className="mt-2 w-full rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-40">
@@ -97,7 +97,7 @@ function DruzbePage() {
           <h2 className="eyebrow border-b border-foreground pb-2">Pridruži se s kodo</h2>
           <div className="mt-3 flex gap-2">
             <input value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} placeholder="npr. 7K2M9X"
-              className="flex-1 rounded-lg border border-border bg-background px-3 py-3 text-sm tabular tracking-widest text-center font-bold" />
+              className="flex-1 rounded-[var(--r-cell)] border border-border bg-background px-3 py-3 text-sm tabular tracking-widest text-center font-bold" />
             <button onClick={() => { setErr(null); join.mutate(); }} disabled={!joinCode.trim() || join.isPending}
               className="rounded-full bg-foreground text-background px-5 py-3 text-sm font-bold disabled:opacity-40">
               {join.isPending ? "…" : "Pridruži"}

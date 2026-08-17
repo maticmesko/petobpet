@@ -50,7 +50,7 @@ export function GameShellStatic({
 
         <div className="mt-6 pb-10">
           {state === "unavailable" ? (
-            <div className="border-[1.5px] border-foreground px-4 py-6 text-center">
+            <div className="border border-foreground px-4 py-6 text-center">
               <p className="font-serif text-lg">Današnja uganka še ni na voljo.</p>
               <p className="mt-1 eyebrow normal-case text-muted-foreground">
                 Nov komplet izide vsak dan ob 5.00 zjutraj.

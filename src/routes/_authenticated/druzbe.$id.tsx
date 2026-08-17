@@ -96,7 +96,7 @@ function GroupDashboard() {
         <div className="text-4xl md:text-5xl">{g.group.emoji ?? "👥"}</div>
       </PageHeader>
 
-        <section className="mt-5 rounded-2xl border border-border bg-card p-4 md:p-5">
+        <section className="mt-5 rounded-[var(--r-card)] border border-border bg-card p-4 md:p-5">
           <div className="eyebrow text-muted-foreground">Koda za pridružitev</div>
           <div className="mt-1 flex items-center gap-3">
             <div className="tabular text-2xl md:text-3xl font-black tracking-widest">{g.group.invite_code}</div>

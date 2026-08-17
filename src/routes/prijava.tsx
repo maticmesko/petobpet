@@ -150,7 +150,7 @@ function PrijavaPage() {
             <button
               onClick={signInGoogle}
               disabled={busy}
-              className="w-full h-14 md:h-16 rounded-2xl border-[1.5px] border-foreground bg-card text-base md:text-lg font-bold active:bg-muted transition-colors disabled:opacity-50 flex items-center justify-center gap-3"
+              className="w-full h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-base md:text-lg font-bold active:bg-muted transition-colors disabled:opacity-50 flex items-center justify-center gap-3"
             >
               <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden>
                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -174,13 +174,13 @@ function PrijavaPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="ime@primer.si"
-                    className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-4 md:py-5 text-base md:text-lg"
+                    className="mt-1 w-full rounded-[var(--r-cell)] border border-border bg-background px-4 py-4 md:py-5 text-base md:text-lg"
                   />
                 </label>
                 <button
                   onClick={sendCode}
                   disabled={busy || !email.trim()}
-                  className="w-full h-14 md:h-16 rounded-2xl bg-foreground text-background text-base md:text-lg font-bold disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
+                  className="w-full h-14 md:h-16 rounded-[var(--r-btn)] bg-foreground text-background text-base md:text-lg font-bold disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
                 >
                   {busy ? "Pošiljam…" : "Pošlji enkratno kodo"}
                 </button>
@@ -203,13 +203,13 @@ function PrijavaPage() {
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 8))}
                     placeholder="12345678"
                     maxLength={8}
-                    className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-4 md:py-5 text-center tabular tracking-[0.35em] text-2xl md:text-3xl font-bold"
+                    className="mt-1 w-full rounded-[var(--r-cell)] border border-border bg-background px-4 py-4 md:py-5 text-center tabular tracking-[0.35em] text-2xl md:text-3xl font-bold"
                   />
                 </label>
                 <button
                   onClick={verifyCode}
                   disabled={busy || code.length < 6}
-                  className="w-full h-14 md:h-16 rounded-2xl bg-foreground text-background text-base md:text-lg font-bold disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
+                  className="w-full h-14 md:h-16 rounded-[var(--r-btn)] bg-foreground text-background text-base md:text-lg font-bold disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
                 >
                   {busy ? "Preverjam…" : "Potrdi kodo"}
                 </button>

@@ -87,7 +87,7 @@ export function PuzzleSurvey({
           <button
             key={o.value}
             onClick={() => answerDifficulty(o.value, isFirst)}
-            className="border-[1.5px] border-foreground px-3 py-1.5 eyebrow"
+            className="border border-foreground px-3 py-1.5 eyebrow"
           >
             {o.label}
           </button>
@@ -104,13 +104,13 @@ export function PuzzleSurvey({
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           onClick={() => answerEnjoyment("love", isFirst)}
-          className="border-[1.5px] border-foreground px-3 py-1.5 eyebrow"
+          className="border border-foreground px-3 py-1.5 eyebrow"
         >
           👍 Da
         </button>
         <button
           onClick={() => answerEnjoyment("dislike", isFirst)}
-          className="border-[1.5px] border-foreground px-3 py-1.5 eyebrow"
+          className="border border-foreground px-3 py-1.5 eyebrow"
         >
           👎 Ne
         </button>
@@ -136,7 +136,7 @@ export function PuzzleSurvey({
                 <button
                   key={o.value}
                   onClick={() => answerReason(o.value)}
-                  className="border-[1.5px] border-foreground px-3 py-1.5 eyebrow"
+                  className="border border-foreground px-3 py-1.5 eyebrow"
                 >
                   {o.label}
                 </button>
