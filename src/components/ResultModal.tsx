@@ -219,7 +219,12 @@ export function ResultModal({
 
 
   async function doShare() {
-    const res = await shareResult(buildShareText(flow.date, plays));
+    const text = daily
+      ? buildShareText(flow.date, plays)
+      : `Top5ob5 · ${game.name}\n${formatDuration(Math.max(0, result.totalMs - result.hintsUsed * 30_000))}` +
+        (result.hintsUsed === 0 ? " · brez namigov" : ` · ${result.hintsUsed} namigov`) +
+        `\n${pluralizePoints(score)}`;
+    const res = await shareResult(text);
     if (res === "copied") setShareMsg("Kopirano v odložišče");
     else if (res === "failed") setShareMsg("Deljenje ni uspelo");
     if (res !== "shared") setTimeout(() => setShareMsg(null), 2500);
@@ -237,8 +242,11 @@ export function ResultModal({
       <div className="w-full max-w-md sm:max-w-lg rounded-none border-2 border-foreground shadow-none bg-background p-6 animate-scale-in relative">
         <div className="text-center border-t border-b border-foreground py-4">
           <div className="flex justify-center animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
-            <GameIcon game={game.key} size={64} className="text-foreground" />
+            {meta.icon ?? (
+              <GameIcon game={game.key as GameKey} size={64} className="text-foreground" />
+            )}
           </div>
+
           <h2
             className="mt-3 font-serif text-4xl font-black tracking-tight leading-[0.95] animate-fade-in"
             style={{ animationDelay: "0.15s", animationFillMode: "both" }}
