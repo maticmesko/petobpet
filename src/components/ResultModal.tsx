@@ -324,7 +324,7 @@ export function ResultModal({
           </ul>
         )}
 
-        {result.solved && !result.practice && (
+        {daily && result.solved && !result.practice && (
           <PuzzleSurvey
             game={game}
             date={flow.date}
@@ -346,15 +346,20 @@ export function ResultModal({
                 : "Nazaj domov →"}
           </button>
           <div className="flex items-baseline justify-between">
-            <button
-              onClick={() => {
-                onClose();
-                flow.replay();
-              }}
-              className="eyebrow text-muted-foreground hover:text-foreground"
-            >
-              Igraj znova
-            </button>
+            {daily ? (
+              <button
+                onClick={() => {
+                  onClose();
+                  flow.replay();
+                }}
+                className="eyebrow text-muted-foreground hover:text-foreground"
+              >
+                Igraj znova
+              </button>
+            ) : (
+              <span />
+            )}
+
             <button
               onClick={doShare}
               className="eyebrow border-b border-foreground text-foreground"
