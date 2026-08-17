@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
+import { useCompletion } from "@/components/completion/GameCompletion";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
-import { ResultModal, type ResultInfo } from "@/components/ResultModal";
-import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import {
   useGameProgress,
@@ -67,8 +66,7 @@ export function VijugaGame({
     saved?.revealCounts ?? {},
   );
   const [gameOver, setGameOver] = useState(false);
-  const [result, setResult] = useState<ResultInfo | null>(null);
-  const [burst, setBurst] = useState(false);
+  const completion = useCompletion(game);
 
   useProgressAutosave<Omit<Saved, "elapsedMs">>(
     progress,
@@ -159,8 +157,7 @@ export function VijugaGame({
         progress.clear();
         if (!once()) return;
         const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
-        setBurst(true);
-        setTimeout(() => setResult(r), SOLVE_BURST_MS);
+        completion.finish(r);
       }
     } else {
       setMistakes((m) => m + 1);
@@ -298,8 +295,7 @@ export function VijugaGame({
         progress.clear();
         if (!once()) return;
         const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs: clock.freeze() });
-        setBurst(true);
-        setTimeout(() => setResult(r), SOLVE_BURST_MS);
+        completion.finish(r);
       }
     } else {
       setRevealCounts({ ...revealCounts, [wi]: next });
@@ -313,7 +309,7 @@ export function VijugaGame({
         progress.clear();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
-    setResult(r);
+    completion.finish(r);
   }
 
   // layout — responsive (na tablicah/računalnikih večja plošča)
@@ -477,8 +473,7 @@ export function VijugaGame({
           </button>
         </GameActionBar>
       </GameShell>
-      {burst && <SolveBurst color={`var(--${game.color})`} onDone={() => setBurst(false)} />}
-      {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
+      {completion.node}
     </>
   );
 }

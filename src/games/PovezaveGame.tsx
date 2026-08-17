@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
+import { useCompletion } from "@/components/completion/GameCompletion";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
-import { ResultModal, type ResultInfo } from "@/components/ResultModal";
-import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import {
   useGameProgress,
@@ -67,8 +66,7 @@ export function PovezaveGame({
   const [locked, setLocked] = useState(false);
   const [gameOver, setGameOver] = useState(false);
   const [revealed, setRevealed] = useState<string[]>(saved?.revealed ?? []); // hint-revealed words
-  const [result, setResult] = useState<ResultInfo | null>(null);
-  const [burst, setBurst] = useState(false);
+  const completion = useCompletion(game);
 
   const wordToGroup = useMemo(() => {
     const m = new Map<string, Group>();
@@ -134,8 +132,7 @@ export function PovezaveGame({
         const durationMs = clock.freeze();
         if (once()) {
           const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs });
-          setBurst(true);
-          setTimeout(() => setResult(r), SOLVE_BURST_MS);
+        completion.finish(r);
         }
       }
       return;
@@ -201,8 +198,7 @@ export function PovezaveGame({
         const durationMs = clock.freeze();
         if (once()) {
           const res = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs });
-          setBurst(true);
-          setTimeout(() => setResult(res), SOLVE_BURST_MS);
+        completion.finish(res);
         }
       }
     }
@@ -218,7 +214,7 @@ export function PovezaveGame({
     const durationMs = clock.freeze();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs });
-    setResult(r);
+    completion.finish(r);
   }
 
   const sortedSolved = [...solvedIds]
@@ -354,8 +350,7 @@ export function PovezaveGame({
 
         <style>{`@keyframes shk{0%,100%{transform:translateX(0) scale(.95)}20%{transform:translateX(-6px) scale(.95)}45%{transform:translateX(6px) scale(.95)}70%{transform:translateX(-4px) scale(.95)}}@keyframes groupPop{0%{transform:scale(.6) translateY(20px);opacity:0}60%{transform:scale(1.05) translateY(-2px);opacity:1}100%{transform:scale(1) translateY(0);opacity:1}}`}</style>
       </GameShell>
-      {burst && <SolveBurst color={`var(--${game.color})`} onDone={() => setBurst(false)} />}
-      {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
+      {completion.node}
     </>
   );
 }

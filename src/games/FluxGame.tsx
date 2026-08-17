@@ -1,8 +1,7 @@
 import { useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
+import { useCompletion } from "@/components/completion/GameCompletion";
 import { GameShell } from "@/components/GameShell";
-import { ResultModal, type ResultInfo } from "@/components/ResultModal";
-import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import {
   useGameProgress,
@@ -44,8 +43,7 @@ export function FluxGame({
   });
   const [hint, setHint] = useState<[number, number] | null>(null);
   const [done, setDone] = useState(false);
-  const [result, setResult] = useState<ResultInfo | null>(null);
-  const [burst, setBurst] = useState(false);
+  const completion = useCompletion(game);
 
   useProgressAutosave<Omit<Saved, "elapsedMs">>(
     progress,
@@ -65,18 +63,13 @@ export function FluxGame({
       if (!once()) return;
       const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
       const usedPresses = presses + 1;
-      setBurst(true);
-      setTimeout(
-        () =>
-          setResult({
+      completion.finish({
             ...res,
             metric: {
               title: `${usedPresses} ${usedPresses === 1 ? "pritisk" : "pritiskov"}`,
             },
             hideTimeFacts: true,
-          }),
-        SOLVE_BURST_MS,
-      );
+          });
     }
   }
 
@@ -103,7 +96,7 @@ export function FluxGame({
       progress.clear();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes: 0, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
-    setResult(r);
+    completion.finish(r);
   }
 
   const color = `var(--${game.color})`;
@@ -161,8 +154,7 @@ export function FluxGame({
           </div>
         </div>
       </GameShell>
-      {burst && <SolveBurst color={color} onDone={() => setBurst(false)} />}
-      {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
+      {completion.node}
     </>
   );
 }
