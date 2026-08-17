@@ -174,7 +174,7 @@ function PrijavaPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="ime@primer.si"
-                    className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-4 md:py-5 text-base md:text-lg"
+                    className="mt-1 w-full rounded-[var(--r-cell)] border border-border bg-background px-4 py-4 md:py-5 text-base md:text-lg"
                   />
                 </label>
                 <button
@@ -203,7 +203,7 @@ function PrijavaPage() {
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 8))}
                     placeholder="12345678"
                     maxLength={8}
-                    className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-4 md:py-5 text-center tabular tracking-[0.35em] text-2xl md:text-3xl font-bold"
+                    className="mt-1 w-full rounded-[var(--r-cell)] border border-border bg-background px-4 py-4 md:py-5 text-center tabular tracking-[0.35em] text-2xl md:text-3xl font-bold"
                   />
                 </label>
                 <button

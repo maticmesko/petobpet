@@ -120,7 +120,7 @@ export function CasovnicaDemo({
               key={id}
               ref={(el) => { rowRefs.current[pos] = el; }}
               onPointerDown={(e) => onDown(e, pos)}
-              className={`flex items-center gap-2 border-[1.5px] p-2.5 ${isDragging ? "opacity-50" : ""}`}
+              className={`flex items-center gap-2 border p-2.5 ${isDragging ? "opacity-50" : ""}`}
               style={{
                 borderColor: isLocked ? color : "var(--border)",
                 backgroundColor: isLocked ? `color-mix(in oklab, ${color} 8%, var(--card))` : "var(--card)",
