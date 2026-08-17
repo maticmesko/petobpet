@@ -1,5 +1,6 @@
 /** Nastavitve e-pošte: privolitve za obvestila/opomnike in zamenjava e-naslova. */
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader, PageNav, PageShell } from "@/components/layout/PageShell";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -189,7 +190,6 @@ function NastavitvePage() {
             </>
           )}
         </section>
-      </div>
-    </main>
+    </PageShell>
   );
 }
