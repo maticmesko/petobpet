@@ -10,6 +10,7 @@ import { useCrossword } from "@/lib/crossword/use-crossword";
 import { CrosswordShell } from "@/components/crossword/CrosswordShell";
 import { NumberedGrid } from "@/components/crossword/NumberedGrid";
 import { SkandiGrid } from "@/components/crossword/SkandiGrid";
+import { useCompletion } from "@/components/completion/GameCompletion";
 import { CrosswordOverlay } from "@/components/crossword/CrosswordOverlay";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
@@ -116,8 +117,16 @@ function CrosswordGame({
   const meta = CROSSWORDS[variant];
 
   const [help, setHelp] = useState(false);
-  const [closedResult, setClosedResult] = useState(false);
   const state = useCrossword(puzzle, { hints: meta.hints });
+
+  // Enak zaključni zaslon kot pri dnevnih igrah.
+  const completion = useCompletion({
+    key: variant,
+    name: meta.name,
+    color: meta.color,
+    daily: false,
+    icon: <CrosswordIcon variant={meta.variant} size={64} className="text-foreground" />,
+  });
 
   // Merjenje enako kot pri obveznih igrah (začetek, namigi, zaključek).
   const { trackView, trackStart, trackHint, trackComplete } = useGameTracking({
@@ -151,8 +160,26 @@ function CrosswordGame({
         used_hint: state.hintsUsed > 0,
         elapsed_ms: state.elapsedMs,
       });
+      completion.finish({
+        solved: true,
+        gaveUp: false,
+        totalMs: state.elapsedMs,
+        hintsUsed: state.hintsUsed,
+        mistakes: 0,
+        hideTimeFacts: true,
+        metric: { title: `Mreža ${meta.cols}×${meta.rows}`, body: meta.tagline },
+      });
     }
-  }, [state.done, state.hintsUsed, state.elapsedMs, trackComplete]);
+  }, [
+    state.done,
+    state.hintsUsed,
+    state.elapsedMs,
+    trackComplete,
+    completion,
+    meta.cols,
+    meta.rows,
+    meta.tagline,
+  ]);
 
   const wrongWords = state.showWrong
     ? state.g.entries.filter((e) => e.cells.some(([r, c]) => state.grid[r][c] !== state.g.sol[r][c]))
@@ -175,60 +202,8 @@ function CrosswordGame({
 
       {help && <CrosswordExplainer meta={meta} onClose={() => setHelp(false)} />}
 
-      {state.done && !closedResult && (
-        <CrosswordOverlay onClose={() => setClosedResult(true)}>
-          <div className="text-center border-t border-b border-foreground py-4">
-            <div className="flex justify-center animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
-              <CrosswordIcon variant={meta.variant} size={64} className="text-foreground" />
-            </div>
-            <h2 className="mt-3 font-serif text-4xl font-black tracking-tight leading-[0.95] animate-fade-in">
-              Rešeno
-            </h2>
-            <div className="mt-2 eyebrow text-muted-foreground animate-fade-in">{meta.name}</div>
-            <div className="mt-3 font-serif text-3xl font-bold tabular-nums leading-none">
-              {fmtTime(state.elapsedMs)}
-            </div>
-          </div>
+      {completion.node}
 
-          <ul className="mt-6 divide-y divide-border border-t border-b border-border">
-            <li className="flex items-baseline gap-4 py-3">
-              <span className="eyebrow tabular-nums text-muted-foreground w-6 shrink-0">01</span>
-              <div className="flex-1 leading-snug">
-                <div className="font-serif text-base font-bold leading-tight">
-                  {state.hintsUsed === 0 ? "Brez namigov" : `${state.hintsUsed} ${state.hintsUsed === 1 ? "namig" : "namigov"}`}
-                </div>
-                <div className="mt-1 eyebrow text-muted-foreground normal-case">
-                  {state.hintsUsed === 0 ? "Vse besede si našel sam." : "Namigi so odkrili posamezne črke."}
-                </div>
-              </div>
-            </li>
-            <li className="flex items-baseline gap-4 py-3">
-              <span className="eyebrow tabular-nums text-muted-foreground w-6 shrink-0">02</span>
-              <div className="flex-1 leading-snug">
-                <div className="font-serif text-base font-bold leading-tight">
-                  Mreža {meta.cols}×{meta.rows}
-                </div>
-                <div className="mt-1 eyebrow text-muted-foreground normal-case">{meta.tagline}</div>
-              </div>
-            </li>
-          </ul>
-
-          <div className="mt-6 space-y-3">
-            <Link
-              to="/"
-              className="block w-full border-2 border-foreground bg-foreground text-background py-3 text-center eyebrow"
-            >
-              Nazaj domov →
-            </Link>
-            <button
-              onClick={() => setClosedResult(true)}
-              className="w-full eyebrow text-muted-foreground hover:text-foreground"
-            >
-              Zapri
-            </button>
-          </div>
-        </CrosswordOverlay>
-      )}
 
       {state.showWrong && (
         <CrosswordOverlay onClose={state.dismissWrong}>

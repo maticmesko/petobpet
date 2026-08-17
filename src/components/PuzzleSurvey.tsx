@@ -3,7 +3,6 @@
  * Ni modalno okno, ne blokira nadaljevanja, vsak odgovor se shrani takoj.
  */
 import { useEffect, useMemo, useState } from "react";
-import type { GameMeta } from "@/lib/game-config";
 import {
   saveSurveyAnswer,
   surveyPlan,
@@ -36,7 +35,7 @@ export function PuzzleSurvey({
   puzzleNumber,
   onFinished,
 }: {
-  game: GameMeta;
+  game: { key: string; name: string };
   date: string;
   puzzleId?: string | null;
   puzzleNumber?: number | null;

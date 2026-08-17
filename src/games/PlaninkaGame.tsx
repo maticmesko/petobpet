@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
+import { useCompletion } from "@/components/completion/GameCompletion";
+import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
 import { GameActionBar } from "@/components/GameActionBar";
-import { ResultModal, type ResultInfo } from "@/components/ResultModal";
-import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { PEAK_CATALOG } from "@/lib/planinka-peaks";
 import { useBoardScale } from "@/lib/use-board-scale";
@@ -72,8 +72,7 @@ export function PlaninkaGame({
   const [solved, setSolved] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [revealedSteps, setRevealedSteps] = useState(saved?.revealedSteps ?? 0); // hint: reveal N cells of solution
-  const [result, setResult] = useState<ResultInfo | null>(null);
-  const [burst, setBurst] = useState(false);
+  const completion = useCompletion(game);
 
   useProgressAutosave<Omit<Saved, "elapsedMs">>(
     progress,
@@ -156,8 +155,7 @@ export function PlaninkaGame({
         progress.clear();
         if (!once()) return;
         const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
-        setBurst(true);
-        setTimeout(() => setResult(withPeak(r)), SOLVE_BURST_MS);
+        completion.finish(withPeak(r));
       } else {
         setMistakes((m) => m + 1);
       }
@@ -223,8 +221,7 @@ export function PlaninkaGame({
         progress.clear();
       if (!once()) return;
       const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs: clock.freeze() });
-      setBurst(true);
-        setTimeout(() => setResult(withPeak(r)), SOLVE_BURST_MS);
+        completion.finish(withPeak(r));
     }
   }
 
@@ -236,7 +233,7 @@ export function PlaninkaGame({
         progress.clear();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
-    setResult(withPeak(r));
+    completion.finish(withPeak(r));
   }
 
   // layout
@@ -447,8 +444,7 @@ export function PlaninkaGame({
           </div>
         </GameActionBar>
       </GameShell>
-      {burst && <SolveBurst color={`var(--${game.color})`} onDone={() => setBurst(false)} />}
-      {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
+      {completion.node}
     </>
   );
 }

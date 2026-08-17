@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import type { GameMeta } from "@/lib/game-config";
+import type { GameKey } from "@/lib/game-config";
 import { formatDuration } from "@/lib/time";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { BrandBars } from "@/components/BrandBars";
@@ -99,15 +99,28 @@ export interface ResultInfo {
 
 }
 
+/** Skupni opis igre za zaključni zaslon (dnevne igre in križanke). */
+export interface CompletionMeta {
+  key: string;
+  name: string;
+  color: string;
+  /** Ikona igre; če ni podana, uporabimo ikono dnevne igre. */
+  icon?: ReactNode;
+  /** Ali igra spada v dnevni peterček (peterček napredka, "Nadaljuj"). */
+  daily?: boolean;
+}
+
 export function ResultModal({
-  game,
+  meta,
   result,
   onClose,
 }: {
-  game: GameMeta;
+  meta: CompletionMeta;
   result: ResultInfo;
   onClose: () => void;
 }) {
+  const game = meta;
+  const daily = meta.daily ?? isDailyGame(meta.key);
   const flow = useGameFlow();
   const puzzleNumberForSurvey = useCurrentPuzzleNumber();
   const navigate = useNavigate();
@@ -116,7 +129,7 @@ export function ResultModal({
   // Današnje stanje z upoštevanjem pravkar zaključene igre.
   const plays = useMemo(() => {
     const merged: Partial<Record<string, DayPlay>> = { ...flow.plays };
-    if (!result.practice) {
+    if (!result.practice && daily) {
       merged[game.key] = {
         solved: result.solved,
         gaveUp: result.gaveUp,
@@ -125,15 +138,15 @@ export function ResultModal({
       };
     }
     return merged as GameFlowPlays;
-  }, [flow.plays, game.key, result]);
+  }, [flow.plays, game.key, result, daily]);
 
   const solvedKeys = useMemo(
     () => new Set(DAILY_GAME_ORDER.filter((k) => plays[k]?.solved)),
     [plays],
   );
   const solvedCount = solvedKeys.size;
-  const allDone = solvedCount === DAILY_GAME_ORDER.length;
-  const next = isDailyGame(game.key) ? nextDailyGame(game.key, solvedKeys) : null;
+  const allDone = daily && solvedCount === DAILY_GAME_ORDER.length;
+  const next = daily ? nextDailyGame(game.key, solvedKeys) : null;
 
   const score = useMemo(
     () =>
@@ -150,6 +163,7 @@ export function ResultModal({
     () => buildFacts(result, `${flow.date}:${game.key}`, game.key),
     [result, flow.date, game.key],
   );
+
 
 
   useEffect(() => {
@@ -205,7 +219,12 @@ export function ResultModal({
 
 
   async function doShare() {
-    const res = await shareResult(buildShareText(flow.date, plays));
+    const text = daily
+      ? buildShareText(flow.date, plays)
+      : `Top5ob5 · ${game.name}\n${formatDuration(Math.max(0, result.totalMs - result.hintsUsed * 30_000))}` +
+        (result.hintsUsed === 0 ? " · brez namigov" : ` · ${result.hintsUsed} namigov`) +
+        `\n${pluralizePoints(score)}`;
+    const res = await shareResult(text);
     if (res === "copied") setShareMsg("Kopirano v odložišče");
     else if (res === "failed") setShareMsg("Deljenje ni uspelo");
     if (res !== "shared") setTimeout(() => setShareMsg(null), 2500);
@@ -223,8 +242,11 @@ export function ResultModal({
       <div className="w-full max-w-md sm:max-w-lg rounded-none border-2 border-foreground shadow-none bg-background p-6 animate-scale-in relative">
         <div className="text-center border-t border-b border-foreground py-4">
           <div className="flex justify-center animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
-            <GameIcon game={game.key} size={64} className="text-foreground" />
+            {meta.icon ?? (
+              <GameIcon game={game.key as GameKey} size={64} className="text-foreground" />
+            )}
           </div>
+
           <h2
             className="mt-3 font-serif text-4xl font-black tracking-tight leading-[0.95] animate-fade-in"
             style={{ animationDelay: "0.15s", animationFillMode: "both" }}
@@ -302,7 +324,7 @@ export function ResultModal({
           </ul>
         )}
 
-        {result.solved && !result.practice && (
+        {daily && result.solved && !result.practice && (
           <PuzzleSurvey
             game={game}
             date={flow.date}
@@ -324,15 +346,20 @@ export function ResultModal({
                 : "Nazaj domov →"}
           </button>
           <div className="flex items-baseline justify-between">
-            <button
-              onClick={() => {
-                onClose();
-                flow.replay();
-              }}
-              className="eyebrow text-muted-foreground hover:text-foreground"
-            >
-              Igraj znova
-            </button>
+            {daily ? (
+              <button
+                onClick={() => {
+                  onClose();
+                  flow.replay();
+                }}
+                className="eyebrow text-muted-foreground hover:text-foreground"
+              >
+                Igraj znova
+              </button>
+            ) : (
+              <span />
+            )}
+
             <button
               onClick={doShare}
               className="eyebrow border-b border-foreground text-foreground"
@@ -501,7 +528,7 @@ function buildFacts(r: ResultInfo, seed: string, key: string): Fact[] {
 }
 
 
-function ReportIssueLink({ game, date }: { game: GameMeta; date: string }) {
+function ReportIssueLink({ game, date }: { game: { name: string }; date: string }) {
   const n = useCurrentPuzzleNumber();
   const subject = `Napaka v uganki — ${game.name} (${date})${n ? ` #${n}` : ""}`;
   const body = `Igra: ${game.name}\nDatum: ${date}\nŠtevilka uganke: ${n ?? "—"}\n\nOpis napake:\n`;

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
+import { useCompletion } from "@/components/completion/GameCompletion";
+import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
-import { ResultModal, type ResultInfo } from "@/components/ResultModal";
-import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { useGameProgress, useProgressAutosave } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
@@ -79,8 +79,7 @@ export function OdmevGame({
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [done, setDone] = useState(false);
-  const [result, setResult] = useState<ResultInfo | null>(null);
-  const [burst, setBurst] = useState(false);
+  const completion = useCompletion(game);
 
   useProgressAutosave<Omit<Saved, "elapsedMs">>(
     progress,
@@ -231,10 +230,7 @@ export function OdmevGame({
     const attempt = Math.min(stage + 1, MAX_TRIES);
     if (!once()) return;
     const r = await onSubmit({ solved, mistakes, hintsUsed: stage, gaveUp, durationMs });
-    if (solved) setBurst(true);
-    setTimeout(
-      () =>
-        setResult({
+    completion.finish({
           ...r,
           extraFacts: songFacts,
           metric: {
@@ -243,9 +239,7 @@ export function OdmevGame({
           },
           hideHintFacts: true,
           hideTimeFacts: true,
-        }),
-      solved ? SOLVE_BURST_MS : 400,
-    );
+        });
   }
 
 
@@ -458,8 +452,7 @@ export function OdmevGame({
           </ul>
         )}
       </GameShell>
-      {burst && <SolveBurst color={`var(--${game.color})`} onDone={() => setBurst(false)} />}
-      {result && <ResultModal game={game} result={result} onClose={() => setResult(null)} />}
+      {completion.node}
     </>
   );
 }
