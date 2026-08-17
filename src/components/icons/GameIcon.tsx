@@ -32,8 +32,8 @@ export function GameIcon({ game, size = 44, className }: Props) {
       aria-hidden
       loading="lazy"
       decoding="async"
-      className={className}
-      style={{ width: size, height: size, display: "block", objectFit: "contain" }}
+      className={`block ${className ?? ""}`}
+      style={{ width: size, height: size, objectFit: "contain" }}
     />
   );
 }

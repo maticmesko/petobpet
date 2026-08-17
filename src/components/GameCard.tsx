@@ -55,8 +55,11 @@ export function GameCard({
         className="self-center h-14 sm:h-16 rounded-sm"
         style={{ backgroundColor: `var(--${game.color})` }}
       />
-      <GameIcon game={game.key} size={40} className="text-foreground shrink-0 sm:hidden" />
-      <GameIcon game={game.key} size={52} className="text-foreground shrink-0 hidden sm:block" />
+      <GameIcon
+        game={game.key}
+        size={40}
+        className="text-foreground shrink-0 !w-10 !h-10 sm:!w-[52px] sm:!h-[52px]"
+      />
 
       <div className="min-w-0">
         <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight leading-tight truncate">
