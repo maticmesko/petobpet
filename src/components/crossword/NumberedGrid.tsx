@@ -7,7 +7,7 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
   const { g } = state;
   const scale = useBoardScale();
   return (
-    <div className="flex flex-1 items-center justify-center px-5 py-4">
+    <div className="flex justify-center px-5 pt-6 pb-6 md:px-8">
       <div
         className="grid w-full border-[1.5px] border-foreground bg-border gap-[1px]"
         style={{
