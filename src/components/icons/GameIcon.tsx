@@ -26,13 +26,12 @@ const ART: Record<GameKey, string> = {
 export const ICON_FRAME = {
   border: (size: number) => Math.max(1.5, Math.round(size * 0.055 * 2) / 2),
   radius: (size: number) => Math.round(size * 0.23),
-  padding: (size: number) => Math.round(size * 0.17),
+  padding: (size: number) => Math.round(size * 0.09),
 };
 
 export function GameIcon({ game, size = 44, className }: Props) {
   const border = ICON_FRAME.border(size);
-  // Risbe iger so obrezane na vsebino, zato je notranji rob manjši kot pri križankah.
-  const pad = Math.round(size * 0.09);
+  const pad = ICON_FRAME.padding(size);
   return (
     <span
       aria-hidden
