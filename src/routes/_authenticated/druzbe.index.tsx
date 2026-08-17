@@ -49,19 +49,13 @@ function DruzbePage() {
   }
 
   return (
-    <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-md sm:max-w-xl px-5 sm:px-8 pt-6">
-        <div className="flex items-center justify-between eyebrow text-muted-foreground">
-          <Link to="/" className="hover:text-foreground">← Domov</Link>
-          <button onClick={signOut} className="hover:text-foreground">Odjava</button>
-        </div>
-
-        <header className="mt-6 border-t border-b border-foreground py-5 text-center">
-          <div className="eyebrow text-muted-foreground">Družbe</div>
-          <h1 className="mt-1 font-serif text-4xl font-black tracking-tight leading-[0.95]">
-            Tekmuj <span className="italic font-normal">s</span> svojimi
-          </h1>
-        </header>
+    <PageShell width="narrow">
+      <PageNav right={<button onClick={signOut} className="hover:text-foreground">Odjava</button>} />
+      <PageHeader
+        center
+        eyebrow="Družbe"
+        title={<>Tekmuj <span className="italic font-normal">s</span> svojimi</>}
+      />
 
         <section className="mt-6">
           <h2 className="eyebrow border-b border-foreground pb-2">Moje družbe</h2>
@@ -111,7 +105,6 @@ function DruzbePage() {
         </section>
 
         {err && <div className="mt-4 text-center text-xs text-red-600">{err}</div>}
-      </div>
-    </main>
+    </PageShell>
   );
 }
