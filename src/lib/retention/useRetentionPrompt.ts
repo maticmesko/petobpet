@@ -90,7 +90,13 @@ export function useRetentionPrompt(): RetentionPromptApi {
       solvedDaily,
       activeDays,
       standalone: isStandalone(),
-      installed: false,
+      installed: (() => {
+        try {
+          return localStorage.getItem("t5.pwa.installed.v1") === "1";
+        } catch {
+          return false;
+        }
+      })(),
       signedIn,
       remindersEnabled: prefs.data?.reminders === true,
       groupsCount: groups.data?.length ?? 0,
