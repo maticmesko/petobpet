@@ -20,6 +20,8 @@ import { PlaninkaGame } from "@/games/PlaninkaGame";
 import { OdmevGame } from "@/games/OdmevGame";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
+import { GameShellStatic } from "@/components/GameShellStatic";
+
 import { DailyNoteGate } from "@/components/DailyNoteGate";
 import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
 import { GameProgressProvider, pruneOldProgress } from "@/lib/game-progress";
