@@ -1,9 +1,16 @@
-// Izvožene ikone iger iz GameIcon.tsx
-// Uporaba: import povezaveIcon from "@/assets/icons/povezave.svg";
+// Posodobljeni logotipi iger (CDN pointerji).
+// Uporaba: import { POVEZAVE_ICON_URL } from "@/assets/icons";
 
-export { default as PovezaveIcon } from "./povezave.svg";
-export { default as CasovnicaIcon } from "./casovnica.svg";
-export { default as VijugaIcon } from "./vijuga.svg";
-export { default as OdmevIcon } from "./odmev.svg";
-export { default as PlaninkaIcon } from "./planinka.svg";
-export { default as FluxIcon } from "./flux.svg";
+import povezave from "./povezave.png.asset.json";
+import casovnica from "./casovnica.png.asset.json";
+import vijuga from "./vijuga.png.asset.json";
+import odmev from "./odmev.png.asset.json";
+import planinka from "./planinka.png.asset.json";
+import preklop from "./preklop.png.asset.json";
+
+export const POVEZAVE_ICON_URL = povezave.url;
+export const CASOVNICA_ICON_URL = casovnica.url;
+export const VIJUGA_ICON_URL = vijuga.url;
+export const ODMEV_ICON_URL = odmev.url;
+export const PLANINKA_ICON_URL = planinka.url;
+export const PREKLOP_ICON_URL = preklop.url;
