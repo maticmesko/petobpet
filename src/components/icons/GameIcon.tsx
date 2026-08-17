@@ -31,7 +31,8 @@ export const ICON_FRAME = {
 
 export function GameIcon({ game, size = 44, className }: Props) {
   const border = ICON_FRAME.border(size);
-  const pad = ICON_FRAME.padding(size);
+  // Risbe iger so obrezane na vsebino, zato je notranji rob manjši kot pri križankah.
+  const pad = Math.round(size * 0.09);
   return (
     <span
       aria-hidden
