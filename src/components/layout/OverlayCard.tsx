@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 
-/** Enak okvir kot ResultModal pri glavnih petih igrah. */
-export function CrosswordOverlay({
+/** Enoten modalni okvir (rezultati, razlage, opozorila) za celotno aplikacijo. */
+export function OverlayCard({
   children,
   onClose,
+  className = "",
 }: {
   children: ReactNode;
-  onClose: () => void;
+  onClose?: () => void;
+  className?: string;
 }) {
   return (
     <div
@@ -16,7 +18,7 @@ export function CrosswordOverlay({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md sm:max-w-lg rounded-none border-2 border-foreground bg-background p-6 animate-scale-in"
+        className={`w-full max-w-md sm:max-w-lg rounded-none border-2 border-foreground bg-background p-6 animate-scale-in ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}

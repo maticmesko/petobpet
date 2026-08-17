@@ -5,6 +5,7 @@ import { getGroupDashboard, regenerateInviteCode, removeMember, leaveGroup, dele
 import { getPuzzleDate, formatDateGenitive, formatDuration } from "@/lib/time";
 import { dailyGames } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
+import { PageHeader, PageNav, PageShell } from "@/components/layout/PageShell";
 import { getOrCreatePlayer } from "@/lib/player";
 
 export const Route = createFileRoute("/_authenticated/druzbe/$id")({
@@ -81,20 +82,19 @@ function GroupDashboard() {
   }
 
   return (
-    <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-6">
-        <div className="flex items-center justify-between eyebrow text-muted-foreground">
-          <Link to="/druzbe" className="hover:text-foreground">← Moje družbe</Link>
-          <span>{formatDateGenitive(date)}</span>
-        </div>
-
-        <header className="mt-4 border-t border-b border-foreground py-5 text-center">
-          <div className="text-4xl md:text-5xl">{g.group.emoji ?? "👥"}</div>
-          <h1 className="mt-1 font-serif text-3xl md:text-4xl lg:text-5xl font-black tracking-tight leading-[0.95]">{g.group.name}</h1>
-          <div className="mt-2 eyebrow text-muted-foreground">
+    <PageShell width="wide">
+      <PageNav to="/druzbe" label="← Moje družbe" right={<span>{formatDateGenitive(date)}</span>} />
+      <PageHeader
+        center
+        title={g.group.name}
+        subtitle={
+          <span className="eyebrow">
             {g.totalMembers} {g.totalMembers === 1 ? "član" : "članov"} · {g.playedToday} danes igralo
-          </div>
-        </header>
+          </span>
+        }
+      >
+        <div className="text-4xl md:text-5xl">{g.group.emoji ?? "👥"}</div>
+      </PageHeader>
 
         <section className="mt-5 rounded-2xl border border-border bg-card p-4 md:p-5">
           <div className="eyebrow text-muted-foreground">Koda za pridružitev</div>
@@ -270,7 +270,6 @@ function GroupDashboard() {
               className="eyebrow text-red-600 hover:underline">Zapusti družbo</button>
           </div>
         )}
-      </div>
-    </main>
+    </PageShell>
   );
 }

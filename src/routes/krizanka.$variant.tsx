@@ -11,7 +11,8 @@ import { CrosswordShell } from "@/components/crossword/CrosswordShell";
 import { NumberedGrid } from "@/components/crossword/NumberedGrid";
 import { SkandiGrid } from "@/components/crossword/SkandiGrid";
 import { useCompletion } from "@/components/completion/GameCompletion";
-import { CrosswordOverlay } from "@/components/crossword/CrosswordOverlay";
+import { OverlayCard } from "@/components/layout/OverlayCard";
+import { PageNav, PageShell } from "@/components/layout/PageShell";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { CrosswordSkeleton } from "@/components/GameSkeleton";
@@ -41,11 +42,6 @@ export const Route = createFileRoute("/krizanka/$variant")({
   notFoundComponent: () => <div className="p-8 text-center">Križanka ne obstaja.</div>,
 });
 
-function fmtTime(ms: number) {
-  const s = Math.floor(ms / 1000);
-  return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
-}
-
 function CrosswordPage() {
   const { variant } = Route.useParams();
   if (!isCrosswordVariant(variant)) throw notFound();
@@ -61,14 +57,8 @@ function CrosswordPage() {
 
   if (q.isLoading) {
     return (
-      <main className="min-h-screen bg-background">
-        <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4">
-          <div className="flex items-baseline justify-between gap-3 eyebrow">
-            <Link to="/" className="text-muted-foreground hover:text-foreground">
-              ← Domov
-            </Link>
-            <span className="text-muted-foreground">Nalagam…</span>
-          </div>
+      <PageShell width="wide">
+        <PageNav right={<span>Nalagam…</span>} />
           <header className="mt-5 border-t border-b border-foreground py-4">
             <div
               className="flex items-center gap-2 eyebrow"
@@ -84,8 +74,7 @@ function CrosswordPage() {
           <div className="mt-6 pb-10">
             <CrosswordSkeleton cols={meta.cols} rows={meta.rows} />
           </div>
-        </div>
-      </main>
+      </PageShell>
     );
   }
 
@@ -206,7 +195,7 @@ function CrosswordGame({
 
 
       {state.showWrong && (
-        <CrosswordOverlay onClose={state.dismissWrong}>
+        <OverlayCard onClose={state.dismissWrong}>
           <div className="eyebrow" style={{ color: `var(--${meta.color})` }}>
             Skoraj
           </div>
@@ -227,7 +216,7 @@ function CrosswordGame({
           >
             Pokaži rešitev
           </button>
-        </CrosswordOverlay>
+        </OverlayCard>
       )}
     </>
   );

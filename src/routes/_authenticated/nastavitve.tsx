@@ -1,5 +1,6 @@
 /** Nastavitve e-pošte: privolitve za obvestila/opomnike in zamenjava e-naslova. */
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader, PageNav, PageShell } from "@/components/layout/PageShell";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -110,16 +111,17 @@ function NastavitvePage() {
   }
 
   return (
-    <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-md sm:max-w-xl md:max-w-xl px-5 md:px-8 pt-8">
-        <Link to="/" className="eyebrow text-muted-foreground">← Domov</Link>
-        <header className="mt-6 border-t border-b border-foreground py-6">
-          <div className="eyebrow text-muted-foreground">Račun</div>
-          <h1 className="mt-1 font-serif text-3xl md:text-4xl font-black tracking-tight">Nastavitve e-pošte</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+    <PageShell width="narrow">
+      <PageNav />
+      <PageHeader
+        eyebrow="Račun"
+        title="Nastavitve e-pošte"
+        subtitle={
+          <>
             Prijavljen kot <b className="text-foreground">{prefs.data?.email ?? "…"}</b>
-          </p>
-        </header>
+          </>
+        }
+      />
 
         {msg && <div className="mt-4 rounded-xl border border-foreground bg-muted px-4 py-3 text-sm font-semibold">{msg}</div>}
         {err && <div className="mt-4 rounded-xl border border-destructive px-4 py-3 text-sm font-semibold text-destructive">{err}</div>}
@@ -188,7 +190,6 @@ function NastavitvePage() {
             </>
           )}
         </section>
-      </div>
-    </main>
+    </PageShell>
   );
 }
