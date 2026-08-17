@@ -233,11 +233,13 @@ function GamePage() {
 
   if (!bundle.data || !bundle.data.ready) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground text-sm">
-        {bundle.isLoading ? "Nalagam…" : "Današnja uganka še ni na voljo."}
-      </div>
+      <GameShellStatic
+        game={game}
+        state={bundle.isLoading || !bundle.isFetched ? "loading" : "unavailable"}
+      />
     );
   }
+
 
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
   const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
