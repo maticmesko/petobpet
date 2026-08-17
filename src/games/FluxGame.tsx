@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
+import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import {
