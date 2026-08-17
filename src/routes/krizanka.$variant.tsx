@@ -10,6 +10,7 @@ import { useCrossword } from "@/lib/crossword/use-crossword";
 import { CrosswordShell } from "@/components/crossword/CrosswordShell";
 import { NumberedGrid } from "@/components/crossword/NumberedGrid";
 import { SkandiGrid } from "@/components/crossword/SkandiGrid";
+import { useCompletion } from "@/components/completion/GameCompletion";
 import { CrosswordOverlay } from "@/components/crossword/CrosswordOverlay";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
