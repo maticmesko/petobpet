@@ -13,6 +13,8 @@ import { SkandiGrid } from "@/components/crossword/SkandiGrid";
 import { CrosswordOverlay } from "@/components/crossword/CrosswordOverlay";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import { CrosswordSkeleton } from "@/components/GameSkeleton";
+
 import { useGameTracking } from "@/lib/analytics/hooks";
 
 export const Route = createFileRoute("/krizanka/$variant")({
