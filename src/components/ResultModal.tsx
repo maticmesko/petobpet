@@ -523,7 +523,7 @@ function buildFacts(r: ResultInfo, seed: string, key: string): Fact[] {
 }
 
 
-function ReportIssueLink({ game, date }: { game: GameMeta; date: string }) {
+function ReportIssueLink({ game, date }: { game: { name: string }; date: string }) {
   const n = useCurrentPuzzleNumber();
   const subject = `Napaka v uganki — ${game.name} (${date})${n ? ` #${n}` : ""}`;
   const body = `Igra: ${game.name}\nDatum: ${date}\nŠtevilka uganke: ${n ?? "—"}\n\nOpis napake:\n`;
