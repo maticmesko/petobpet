@@ -13,6 +13,8 @@ import { SkandiGrid } from "@/components/crossword/SkandiGrid";
 import { CrosswordOverlay } from "@/components/crossword/CrosswordOverlay";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import { CrosswordSkeleton } from "@/components/GameSkeleton";
+
 import { useGameTracking } from "@/lib/analytics/hooks";
 
 export const Route = createFileRoute("/krizanka/$variant")({
@@ -54,13 +56,38 @@ function CrosswordPage() {
     staleTime: 5 * 60 * 1000,
   });
 
+  const meta = CROSSWORDS[variant];
+
   if (q.isLoading) {
     return (
-      <main className="min-h-screen flex items-center justify-center">
-        <span className="eyebrow text-muted-foreground">Nalagam križanko…</span>
+      <main className="min-h-screen bg-background">
+        <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4">
+          <div className="flex items-baseline justify-between gap-3 eyebrow">
+            <Link to="/" className="text-muted-foreground hover:text-foreground">
+              ← Domov
+            </Link>
+            <span className="text-muted-foreground">Nalagam…</span>
+          </div>
+          <header className="mt-5 border-t border-b border-foreground py-4">
+            <div
+              className="flex items-center gap-2 eyebrow"
+              style={{ color: `var(--${meta.color})` }}
+            >
+              <CrosswordIcon variant={variant} size={20} />
+              <h1 className="m-0 p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
+                {meta.name}
+              </h1>
+            </div>
+            <p className="mt-2 font-serif text-lg leading-snug">{meta.shortHow}</p>
+          </header>
+          <div className="mt-6 pb-10">
+            <CrosswordSkeleton cols={meta.cols} rows={meta.rows} />
+          </div>
+        </div>
       </main>
     );
   }
+
 
   if (q.data?.hidden) {
     return (
