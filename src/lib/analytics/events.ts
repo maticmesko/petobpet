@@ -20,6 +20,9 @@ export const EVENT_ALLOWLIST = [
   "explainer_completed",
   "pwa_install_prompt_shown",
   "pwa_installed",
+  "retention_prompt_shown",
+  "retention_prompt_dismissed",
+  "retention_prompt_completed",
 
   // Življenjski cikel uganke
   "puzzle_viewed",
