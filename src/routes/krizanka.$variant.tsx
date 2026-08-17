@@ -11,7 +11,7 @@ import { CrosswordShell } from "@/components/crossword/CrosswordShell";
 import { NumberedGrid } from "@/components/crossword/NumberedGrid";
 import { SkandiGrid } from "@/components/crossword/SkandiGrid";
 import { useCompletion } from "@/components/completion/GameCompletion";
-import { CrosswordOverlay } from "@/components/crossword/CrosswordOverlay";
+import { OverlayCard } from "@/components/layout/OverlayCard";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { CrosswordSkeleton } from "@/components/GameSkeleton";
@@ -206,7 +206,7 @@ function CrosswordGame({
 
 
       {state.showWrong && (
-        <CrosswordOverlay onClose={state.dismissWrong}>
+        <OverlayCard onClose={state.dismissWrong}>
           <div className="eyebrow" style={{ color: `var(--${meta.color})` }}>
             Skoraj
           </div>
@@ -227,7 +227,7 @@ function CrosswordGame({
           >
             Pokaži rešitev
           </button>
-        </CrosswordOverlay>
+        </OverlayCard>
       )}
     </>
   );
