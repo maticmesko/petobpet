@@ -3,20 +3,19 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { previewInvite, joinGroupByCode } from "@/lib/druzbe.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { PageNav, PageShell } from "@/components/layout/PageShell";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/druzba/$code")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `Družba ${params.code} — Top5 ob 5` },
-      { name: "description", content: "Pridruži se zasebni družbi in tekmuj s prijatelji, družino ali sodelavci." },
-      { property: "og:title", content: `Pridruži se družbi ${params.code}` },
-      { property: "og:description", content: "Zasebno tekmovanje v dnevnih ugankah Top5 ob 5." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: `https://petobpet.lovable.app/druzba/${params.code}` },
-      { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: ({ params }) =>
+    pageHead({
+      path: `/druzba/${params.code}`,
+      title: `Družba ${params.code} — Top5 ob 5`,
+      description: "Pridruži se zasebni družbi in tekmuj s prijatelji, družino ali sodelavci.",
+      ogTitle: `Pridruži se družbi ${params.code}`,
+      ogDescription: "Zasebno tekmovanje v dnevnih ugankah Top5 ob 5.",
+      noindex: true,
+    }),
   component: InvitePage,
 });
 
@@ -44,10 +43,9 @@ function InvitePage() {
   const returnPath = `/druzba/${code}`;
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-md sm:max-w-xl px-5 sm:px-8 pt-8">
-        <Link to="/" className="eyebrow text-muted-foreground hover:text-foreground">← Domov</Link>
-        <header className="mt-6 border-t border-b border-foreground py-6 text-center">
+    <PageShell width="narrow">
+      <PageNav />
+      <header className="mt-6 border-t border-b border-foreground py-6 text-center">
           <div className="eyebrow text-muted-foreground">Povabilo v družbo</div>
           {preview.isLoading ? (
             <div className="mt-3 text-sm text-muted-foreground">Nalagam…</div>
@@ -89,7 +87,6 @@ function InvitePage() {
         <p className="mt-10 text-center eyebrow text-muted-foreground">
           Rezultatov drugih ne vidiš, dokler danes ne odigraš svojih ugank.
         </p>
-      </div>
-    </main>
+    </PageShell>
   );
 }
