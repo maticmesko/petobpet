@@ -112,7 +112,7 @@ export function FiveAmMoment({
   // Rotacija zamegljenih naslovov iger v ozadju.
   useEffect(() => {
     if (reduced || phase === "minimize" || phase === "done") return;
-    const id = setInterval(() => setBgIdx((v) => (v + 1) % games.length), 900);
+    const id = setInterval(() => setBgIdx((v) => (v + 1) % games.length), 1100);
     return () => clearInterval(id);
   }, [reduced, phase, games.length]);
 
@@ -167,33 +167,80 @@ export function FiveAmMoment({
         }}
       />
 
-      {/* Zamegljeni naslovi iger, ki se prelivajo v ozadju */}
+      {/* Naslovi iger, ki se prelivajo v ozadju — vidno "pripravljanje" novih iger */}
       {!reduced && (
         <div
           className="absolute inset-0 flex items-center justify-center"
           style={{
-            opacity: leaving ? 0 : showNew ? 0.1 : 0.16,
-            filter: "blur(14px)",
+            opacity: leaving ? 0 : showNew ? 0.5 : 0.62,
             transition: "opacity 700ms ease-out",
             color: "#FCFBF8",
           }}
         >
-          {games.map((g, i) => (
-            <span
-              key={g.key}
-              className="absolute font-serif font-black tracking-[-0.04em] whitespace-nowrap"
-              style={{
-                fontSize: "clamp(3rem, 18vw, 8rem)",
-                opacity: i === bgIdx ? 1 : 0,
-                transform: `translateY(${i === bgIdx ? 0 : 14}px)`,
-                transition: "opacity 900ms ease-out, transform 900ms ease-out",
-              }}
-            >
-              {g.name}
-            </span>
-          ))}
+          {games.map((g, i) => {
+            const active = i === bgIdx;
+            return (
+              <div
+                key={g.key}
+                className="absolute flex flex-col items-center gap-3"
+                style={{
+                  opacity: active ? 1 : 0,
+                  filter: active ? "blur(5px)" : "blur(16px)",
+                  transform: `translateY(${active ? 0 : 26}px) scale(${active ? 1 : 0.94})`,
+                  transition:
+                    "opacity 850ms ease-out, transform 850ms cubic-bezier(.2,.7,.2,1), filter 850ms ease-out",
+                }}
+              >
+                <span
+                  className="font-serif font-black tracking-[-0.045em] whitespace-nowrap leading-none"
+                  style={{ fontSize: "clamp(3.5rem, 21vw, 9rem)" }}
+                >
+                  {g.name}
+                </span>
+                <span
+                  style={{
+                    width: "min(46vw, 220px)",
+                    height: "6px",
+                    borderRadius: "3px",
+                    backgroundColor: `var(--${g.key})`,
+                    opacity: 0.9,
+                  }}
+                />
+              </div>
+            );
+          })}
         </div>
       )}
+
+      {/* Podnapis: nove igre se pripravljajo */}
+      {!reduced && (
+        <div
+          className="absolute inset-x-0 flex justify-center"
+          style={{
+            bottom: "calc(env(safe-area-inset-bottom, 0px) + 34px)",
+            color: "#FCFBF8",
+            fontSize: "10px",
+            letterSpacing: "0.28em",
+            textTransform: "uppercase",
+            opacity: leaving ? 0 : armed ? 0.72 : 0,
+            transition: "opacity 500ms ease-out",
+          }}
+        >
+          {showNew ? "Nove igre so pripravljene" : "Pripravljamo nove igre"}
+        </div>
+      )}
+
+      {/* Mehka zavesa pod uro za berljivost */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 50%, rgba(17,17,15,0.88) 0%, rgba(17,17,15,0.62) 42%, rgba(17,17,15,0) 72%)",
+          opacity: leaving ? 0 : armed ? 1 : 0,
+          transition: "opacity 600ms ease-out",
+        }}
+      />
+
 
       {/* Kompozicija */}
       <div
