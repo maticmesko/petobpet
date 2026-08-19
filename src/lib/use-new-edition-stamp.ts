@@ -40,8 +40,20 @@ export function useNewEditionStamp(): NewEditionStamp {
 
     if (preview || returning) {
       const base = stored && returning ? stored : prevDate(today);
-      setState({ active: true, oldNumber: Math.max(1, puzzleNumber(base)) });
+      const oldNumber = Math.max(1, puzzleNumber(base));
+      // Počakaj, da uvodni splash izgine — sicer animacija teče skrita.
+      let raf = 0;
+      const wait = () => {
+        if (document.querySelector("[data-splash]")) {
+          raf = requestAnimationFrame(wait);
+          return;
+        }
+        setState({ active: true, oldNumber });
+      };
+      raf = requestAnimationFrame(wait);
+      return () => cancelAnimationFrame(raf);
     }
+
   }, []);
 
   return state;
