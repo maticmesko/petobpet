@@ -1,52 +1,59 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { getPuzzleDate, puzzleNumber } from "@/lib/time";
+import { getPuzzleDate, puzzleNumber, msUntilNextRelease } from "@/lib/time";
 import { pruneOldProgress } from "@/lib/game-progress";
 
 export interface EditionRollover {
   oldNumber: number;
   newNumber: number;
   newDate: string;
+  /** Epoch ms trenutka 05:00:00. */
+  boundaryAt: number;
 }
 
 const PLAYED_KEY = (date: string) => `t5:editionMoment:${date}`;
+/** Koliko pred 05:00:00 se zaslon zamegli in pojavi ura. */
+const PRE_ROLL_MS = 3000;
+
+function nextDate(dateStr: string): string {
+  const d = new Date(`${dateStr}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
 
 /**
  * Zazna prehod dnevne izdaje (05:00 Ljubljana), medtem ko je uporabnik na strani.
- * Ob prehodu osveži podatke domače strani in vrne podatke za 5AM moment.
+ * Overlay se oboroži 3 s prej; podatke osveži točno ob prehodu.
  */
 export function useEditionRollover(): {
   rollover: EditionRollover | null;
   clear: () => void;
   triggerDemo: () => void;
+  swap: () => void;
   debugButton: boolean;
 } {
   const qc = useQueryClient();
-  const lastDateRef = useRef<string>(getPuzzleDate());
   const [rollover, setRollover] = useState<EditionRollover | null>(null);
+  const activeRef = useRef(false);
 
-  const trigger = useCallback(
-    (oldDate: string, newDate: string) => {
-      pruneOldProgress(newDate);
-      qc.invalidateQueries({ queryKey: ["daily"] });
-      qc.invalidateQueries({ queryKey: ["day-stats"] });
-      qc.invalidateQueries({ queryKey: ["optional-visibility"] });
-      setRollover({
-        oldNumber: puzzleNumber(oldDate),
-        newNumber: puzzleNumber(newDate),
-        newDate,
-      });
-    },
-    [qc],
-  );
+  /** Osveži vse dnevne podatke — kliče se točno ob 05:00:00. */
+  const swap = useCallback(() => {
+    const today = getPuzzleDate();
+    pruneOldProgress(today);
+    qc.invalidateQueries({ queryKey: ["daily"] });
+    qc.invalidateQueries({ queryKey: ["day-stats"] });
+    qc.invalidateQueries({ queryKey: ["optional-visibility"] });
+  }, [qc]);
 
   /** Ročno sproži 5AM Moment (demo — brez čakanja do 5:00). */
   const triggerDemo = useCallback(() => {
     const today = getPuzzleDate();
+    activeRef.current = true;
     setRollover({
       oldNumber: Math.max(1, puzzleNumber(today) - 1),
       newNumber: puzzleNumber(today),
       newDate: today,
+      boundaryAt: Date.now() + PRE_ROLL_MS,
     });
   }, []);
 
@@ -62,22 +69,32 @@ export function useEditionRollover(): {
 
   useEffect(() => {
     const tick = () => {
-      const now = getPuzzleDate();
-      const prev = lastDateRef.current;
-      if (now === prev) return;
-      lastDateRef.current = now;
+      if (activeRef.current) return;
+      const ms = msUntilNextRelease();
+      if (ms > PRE_ROLL_MS) return;
+      const current = getPuzzleDate();
+      const upcoming = nextDate(current);
       try {
-        if (window.localStorage.getItem(PLAYED_KEY(now)) === "1") return;
-        window.localStorage.setItem(PLAYED_KEY(now), "1");
+        if (window.localStorage.getItem(PLAYED_KEY(upcoming)) === "1") return;
+        window.localStorage.setItem(PLAYED_KEY(upcoming), "1");
       } catch {
         /* ignore */
       }
-      trigger(prev, now);
+      activeRef.current = true;
+      setRollover({
+        oldNumber: puzzleNumber(current),
+        newNumber: puzzleNumber(upcoming),
+        newDate: upcoming,
+        boundaryAt: Date.now() + ms,
+      });
     };
-    const id = setInterval(tick, 1000);
+    const id = setInterval(tick, 500);
     return () => clearInterval(id);
-  }, [trigger]);
+  }, []);
 
-  const clear = useCallback(() => setRollover(null), []);
-  return { rollover, clear, triggerDemo, debugButton };
+  const clear = useCallback(() => {
+    activeRef.current = false;
+    setRollover(null);
+  }, []);
+  return { rollover, clear, triggerDemo, swap, debugButton };
 }
