@@ -245,7 +245,7 @@ export function FiveAmMoment({
                 height: "4px",
                 borderRadius: "2px",
                 backgroundColor: `var(--${key})`,
-                opacity: leaving ? 0 : flash ? 1 : armed ? 0.5 : 0,
+                opacity: leaving ? 0 : flash ? 1 : showNew ? 0.9 : armed ? 0.5 : 0,
                 filter: flash ? "brightness(1.6)" : "none",
                 transform: flash ? "scaleX(1)" : "scaleX(0.9)",
                 transition: `opacity 320ms ease-out ${flash ? 0 : i * 110}ms, transform 320ms ease-out ${
