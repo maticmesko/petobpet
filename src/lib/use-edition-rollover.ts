@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getPuzzleDate, puzzleNumber } from "@/lib/time";
 import { pruneOldProgress } from "@/lib/game-progress";
-import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 
 export interface EditionRollover {
   oldNumber: number;
