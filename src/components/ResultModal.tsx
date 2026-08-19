@@ -114,10 +114,13 @@ export function ResultModal({
   meta,
   result,
   onClose,
+  quiet,
 }: {
   meta: CompletionMeta;
   result: ResultInfo;
   onClose: () => void;
+  /** Ponovni ogled zaključka: brez zvoka, vibracij, ankete in 5/5 proslave. */
+  quiet?: boolean;
 }) {
   const game = meta;
   const daily = meta.daily ?? isDailyGame(meta.key);
@@ -167,6 +170,7 @@ export function ResultModal({
 
 
   useEffect(() => {
+    if (quiet) return;
     if (result.solved) {
       playSuccessSound();
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
@@ -186,17 +190,19 @@ export function ResultModal({
         }
       }
     }
-  }, [result.solved]);
+  }, [result.solved, quiet]);
 
   // Anketa se pokaže v rezultatu — zaključna animacija dneva jo ne sme prekiniti.
   const [surveyPending, setSurveyPending] = useState(false);
   useEffect(() => {
+    if (quiet) return;
     if (!(result.solved && !result.practice)) return;
     setSurveyPending(!!surveyPlan(game.key, flow.date));
-  }, [result.solved, result.practice, game.key, flow.date]);
+  }, [result.solved, result.practice, game.key, flow.date, quiet]);
 
   // Zaključna animacija dneva se sproži samo enkrat, ob pravem prehodu na 5/5.
   useEffect(() => {
+    if (quiet) return;
     if (!(allDone && result.solved && !result.practice)) return;
     let played = false;
     try {
@@ -215,7 +221,7 @@ export function ResultModal({
       navigate({ to: "/", state: { celebrateDailyComplete: true } as never });
     }, 850);
     return () => clearTimeout(t);
-  }, [allDone, result.solved, result.practice, flow.date, navigate, surveyPending]);
+  }, [allDone, result.solved, result.practice, flow.date, navigate, surveyPending, quiet]);
 
 
   async function doShare() {
@@ -324,7 +330,7 @@ export function ResultModal({
           </ul>
         )}
 
-        {daily && result.solved && !result.practice && (
+        {daily && result.solved && !result.practice && !quiet && (
           <PuzzleSurvey
             game={game}
             date={flow.date}
@@ -349,8 +355,8 @@ export function ResultModal({
             {daily ? (
               <button
                 onClick={() => {
-                  onClose();
                   flow.viewSolution();
+                  onClose();
                 }}
                 className="eyebrow text-muted-foreground hover:text-foreground"
               >

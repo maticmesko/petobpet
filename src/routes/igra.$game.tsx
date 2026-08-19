@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -7,6 +7,7 @@ import {
   submitPlay,
   ensurePlayer,
   finalizeDay,
+  getPlayResult,
 } from "@/lib/games.functions";
 import { submitGroupScore } from "@/lib/druzbe.functions";
 import { getOrCreatePlayer } from "@/lib/player";
@@ -18,7 +19,7 @@ import { VijugaGame } from "@/games/VijugaGame";
 import { FluxGame } from "@/games/FluxGame";
 import { PlaninkaGame } from "@/games/PlaninkaGame";
 import { OdmevGame } from "@/games/OdmevGame";
-import type { ResultInfo } from "@/components/ResultModal";
+import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
 import { GameShellStatic } from "@/components/GameShellStatic";
 
@@ -26,7 +27,7 @@ import { DailyNoteGate } from "@/components/DailyNoteGate";
 import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
 import { GameProgressProvider, pruneOldProgress } from "@/lib/game-progress";
 
-import { computeScore, pluralizePoints } from "@/lib/scoring";
+
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
 import { SolutionViewProvider } from "@/lib/solution-view";
 import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
@@ -89,9 +90,19 @@ function GamePage() {
     queryFn: () => getDailyBundle({ data: { playerId, date } }),
   });
 
+  // Svež rezultat že zaključene uganke (za ponovni prikaz zaključne kartice).
+  const playResult = useQuery({
+    queryKey: ["play-result", date, gameKey, playerId],
+    queryFn: () => getPlayResult({ data: { playerId, date, game: gameKey } }),
+    enabled: !!playerId,
+  });
+
+  const navigate = useNavigate();
   const [viewing, setViewing] = useState(false);
   const [viewKey, setViewKey] = useState(0);
   const alreadyDoneRef = useRef(false);
+  const goingToSolution = useRef(false);
+
 
   /* --- analitika: identifikatorji trenutne uganke --- */
   const bundleData = bundle.data as
@@ -247,42 +258,29 @@ function GamePage() {
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
   const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
   alreadyDoneRef.current = alreadyDone;
-  const solvedBanner =
-    alreadyDone && !viewing ? (
-      <div className="mx-auto mt-3 w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
-        <div className="border-t border-b border-foreground py-3 flex items-baseline justify-between gap-4">
-          <div className="min-w-0">
-            <div className="eyebrow" style={{ color: `var(--${game.color})` }}>
-              {existingPlay!.solved ? "Bravo — rešeno" : "Razkrito"}
-            </div>
-            {existingPlay!.solved && (
-              <div className="mt-0.5 font-serif font-bold text-base tabular-nums leading-tight">
-                {pluralizePoints(
-                  computeScore({
-                    solved: true,
-                    durationMs: existingPlay!.duration_ms ?? 0,
-                    hintsUsed: existingPlay!.hints_used ?? 0,
-                  }),
-                )}
-              </div>
-            )}
-            <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
-              Rezultat je zaklenjen in se ne spreminja.
-            </div>
-          </div>
-          <button
-            onClick={() => {
-              setViewing(true);
-              setViewKey((k) => k + 1);
-              setStarted(true);
-            }}
-            className="eyebrow border-b border-foreground text-foreground shrink-0"
-          >
-            Poglej rešitev →
-          </button>
-        </div>
-      </div>
-    ) : null;
+
+  const lockedResult: ResultInfo | null =
+    alreadyDone && playResult.data
+      ? {
+          solved: playResult.data.solved,
+          gaveUp: playResult.data.gaveUp,
+          totalMs: playResult.data.totalMs,
+          hintsUsed: playResult.data.hintsUsed,
+          mistakes: playResult.data.mistakes,
+          percentileFaster: playResult.data.percentileFaster,
+          slowerCount: playResult.data.slowerCount,
+          rank: playResult.data.rank,
+          fastestMs: playResult.data.fastestMs,
+          medianMs: playResult.data.medianMs,
+          avgMs: playResult.data.avgMs,
+          noHintsPct: playResult.data.noHintsPct,
+          totalAttempts: playResult.data.totalAttempts,
+          solvedCount: playResult.data.solvedCount,
+          earlyBird: false,
+          usedNoHints: playResult.data.usedNoHints,
+        }
+      : null;
+
 
 
 
@@ -368,19 +366,31 @@ function GamePage() {
                 date,
                 plays: dayPlays,
                 viewSolution: () => {
+                  goingToSolution.current = true;
                   setViewing(true);
                   setViewKey((k) => k + 1);
                   setStarted(true);
                 },
               }}
             >
-              {solvedBanner}
+              {alreadyDone && !viewing && lockedResult && (
+                <ResultModal
+                  meta={{ key: game.key, name: game.name, color: game.color, daily: true }}
+                  result={lockedResult}
+                  quiet
+                  onClose={() => {
+                    if (goingToSolution.current) return;
+                    navigate({ to: "/" });
+                  }}
+                />
+              )}
               <SolutionViewProvider value={viewing || alreadyDone}>
                 {started && <div key={viewKey}>{inner}</div>}
               </SolutionViewProvider>
               {!viewing && !alreadyDone && (
                 <GameExplainer game={game} onStart={() => setStarted(true)} />
               )}
+
 
             </GameFlowProvider>
           </GameProgressProvider>
