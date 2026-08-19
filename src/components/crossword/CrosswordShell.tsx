@@ -108,7 +108,9 @@ export function CrosswordShell({
             </Link>
           </div>
           <div className="flex items-baseline gap-3">
-            <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
+            {!state.locked && (
+              <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
+            )}
             {state.locked ? (
               <span className="text-muted-foreground">Rešitev</span>
             ) : (
@@ -197,7 +199,7 @@ export function CrosswordShell({
           disabled={state.done}
         />
       )}
-      {state.hintsUsed > 0 && (
+      {state.hintsUsed > 0 && !state.locked && (
         <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-1 text-center eyebrow text-muted-foreground">
           {state.hintsUsed} {state.hintsUsed === 1 ? "namig" : "namigov"} porabljenih
         </div>
