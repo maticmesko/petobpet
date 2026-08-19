@@ -27,7 +27,7 @@ import { DailyNoteGate } from "@/components/DailyNoteGate";
 import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
 import { GameProgressProvider, pruneOldProgress } from "@/lib/game-progress";
 
-import { computeScore, pluralizePoints } from "@/lib/scoring";
+
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
 import { SolutionViewProvider } from "@/lib/solution-view";
 import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
