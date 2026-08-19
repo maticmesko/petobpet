@@ -89,9 +89,19 @@ function GamePage() {
     queryFn: () => getDailyBundle({ data: { playerId, date } }),
   });
 
+  // Svež rezultat že zaključene uganke (za ponovni prikaz zaključne kartice).
+  const playResult = useQuery({
+    queryKey: ["play-result", date, gameKey, playerId],
+    queryFn: () => getPlayResult({ data: { playerId, date, game: gameKey } }),
+    enabled: !!playerId,
+  });
+
+  const navigate = useNavigate();
   const [viewing, setViewing] = useState(false);
   const [viewKey, setViewKey] = useState(0);
   const alreadyDoneRef = useRef(false);
+  const goingToSolution = useRef(false);
+
 
   /* --- analitika: identifikatorji trenutne uganke --- */
   const bundleData = bundle.data as
