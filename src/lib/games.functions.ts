@@ -603,3 +603,78 @@ export const getDailyVisual = createServerFn({ method: "POST" })
     const { fetchDailyVisual } = await import("./visuals.server");
     return fetchDailyVisual(data.date);
   });
+
+/**
+ * Statistika za že zaključeno uganko (brez pisanja). Uporablja se, ko igralec
+ * ponovno odpre rešeno uganko — zaključna kartica prikaže svež percentil.
+ */
+export const getPlayResult = createServerFn({ method: "POST" })
+  .inputValidator((data: { playerId: string; date: string; game: string }) =>
+    z
+      .object({ playerId: z.string().uuid(), date: dateSchema, game: gameSchema })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const sb = await admin();
+    const { data: play } = await sb
+      .from("plays")
+      .select("solved, gave_up, mistakes, hints_used, duration_ms, penalty_ms")
+      .eq("player_id", data.playerId)
+      .eq("puzzle_date", data.date)
+      .eq("game", data.game)
+      .maybeSingle();
+    if (!play) return null;
+
+    const totalMs = (play.duration_ms ?? 0) + (play.penalty_ms ?? 0);
+    const { data: peers } = await sb
+      .from("plays")
+      .select("duration_ms, penalty_ms, hints_used")
+      .eq("puzzle_date", data.date)
+      .eq("game", data.game)
+      .eq("solved", true);
+    const rows = peers ?? [];
+    const times = rows.map((r) => (r.duration_ms ?? 0) + (r.penalty_ms ?? 0)).sort((a, b) => a - b);
+    const solvedCount = times.length;
+    let percentileFaster = 0;
+    let rank = 0;
+    let slowerCount = 0;
+    let fastestMs = 0;
+    let medianMs = 0;
+    let avgMs = 0;
+    let noHintsPct = 0;
+    if (solvedCount > 0) {
+      slowerCount = times.filter((t) => t > totalMs).length;
+      percentileFaster = Math.round((slowerCount / solvedCount) * 100);
+      rank = times.filter((t) => t < totalMs).length + 1;
+      fastestMs = times[0];
+      medianMs = times[Math.floor(times.length / 2)];
+      avgMs = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+      noHintsPct = Math.round(
+        (rows.filter((r) => (r.hints_used ?? 0) === 0).length / rows.length) * 100,
+      );
+    }
+    const { count: attempts } = await sb
+      .from("plays")
+      .select("*", { count: "exact", head: true })
+      .eq("puzzle_date", data.date)
+      .eq("game", data.game);
+
+    return {
+      solved: !!play.solved,
+      gaveUp: !!play.gave_up,
+      mistakes: play.mistakes ?? 0,
+      hintsUsed: play.hints_used ?? 0,
+      totalMs,
+      solvedCount,
+      percentileFaster,
+      slowerCount,
+      rank,
+      fastestMs,
+      medianMs,
+      avgMs,
+      noHintsPct,
+      totalAttempts: attempts ?? 0,
+      earlyBird: false,
+      usedNoHints: (play.hints_used ?? 0) === 0,
+    };
+  });
