@@ -112,7 +112,7 @@ export function FiveAmMoment({
   // Rotacija zamegljenih naslovov iger v ozadju.
   useEffect(() => {
     if (reduced || phase === "minimize" || phase === "done") return;
-    const id = setInterval(() => setBgIdx((v) => (v + 1) % games.length), 900);
+    const id = setInterval(() => setBgIdx((v) => (v + 1) % games.length), 1100);
     return () => clearInterval(id);
   }, [reduced, phase, games.length]);
 
