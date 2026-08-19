@@ -444,6 +444,15 @@ function HomePage() {
           }}
         />
       )}
+      {rollover && !celebration && (
+        <FiveAmMoment
+          oldNumber={rollover.oldNumber}
+          newNumber={rollover.newNumber}
+          newDate={rollover.newDate}
+          ready={!bundle.isFetching}
+          onDone={clearRollover}
+        />
+      )}
       <EditorialFooter />
     </main>
   );
