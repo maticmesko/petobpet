@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -7,6 +7,7 @@ import {
   submitPlay,
   ensurePlayer,
   finalizeDay,
+  getPlayResult,
 } from "@/lib/games.functions";
 import { submitGroupScore } from "@/lib/druzbe.functions";
 import { getOrCreatePlayer } from "@/lib/player";
