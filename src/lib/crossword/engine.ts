@@ -96,3 +96,33 @@ export function saveProgress(id: string, grid: string[][]) {
     /* prostor je lahko poln — napredek preprosto ni shranjen */
   }
 }
+
+/** Zaklenjen rezultat križanke: prvi zaključek šteje, pozneje le še ogled. */
+export interface CrosswordResult {
+  totalMs: number;
+  hintsUsed: number;
+  gaveUp: boolean;
+  at: number;
+}
+
+export function loadResult(id: string): CrosswordResult | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(`top5:krizanka:rezultat:${id}`);
+    if (!raw) return null;
+    const r = JSON.parse(raw) as CrosswordResult;
+    if (typeof r?.totalMs !== "number") return null;
+    return r;
+  } catch {
+    return null;
+  }
+}
+
+export function saveResult(id: string, r: CrosswordResult) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(`top5:krizanka:rezultat:${id}`, JSON.stringify(r));
+  } catch {
+    /* prostor je lahko poln */
+  }
+}

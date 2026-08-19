@@ -3,8 +3,11 @@ import {
   cellKey,
   emptyGrid,
   loadProgress,
+  loadResult,
   prepare,
   saveProgress,
+  saveResult,
+  type CrosswordResult,
   type PreparedCrossword,
 } from "./engine";
 import type { CrosswordPuzzle, PreparedEntry } from "./types";
@@ -17,6 +20,9 @@ export interface CrosswordState {
   hintsLeft: number;
   hintsUsed: number;
   done: boolean;
+  /** Rezultat je že shranjen — plošča je le še za ogled. */
+  locked: boolean;
+  lockedResult: CrosswordResult | null;
   showWrong: boolean;
   filledCount: number;
   totalCount: number;
@@ -51,18 +57,29 @@ export function useCrossword(
   const [done, setDone] = useState(false);
   const [showWrong, setShowWrong] = useState(false);
   const [startedAt] = useState(() => Date.now());
+  const [lockedResult, setLockedResult] = useState<CrosswordResult | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
   const solvedRef = useRef(false);
 
-  // Napredek naložimo po hidraciji (brez neujemanja SSR).
+  // Napredek (ali zaklenjen rezultat) naložimo po hidraciji — brez SSR neujemanja.
   useEffect(() => {
+    const prev = loadResult(puzzle.id);
+    if (prev) {
+      solvedRef.current = true;
+      setLockedResult(prev);
+      setGrid(g.sol.map((row, r) => row.map((ch, c) => (g.pat[r][c] === "#" ? "" : ch))));
+      setDone(true);
+      setElapsedMs(prev.totalMs);
+      return;
+    }
     const saved = loadProgress(puzzle.id, g.rows, g.cols);
     if (saved) setGrid(saved);
-  }, [puzzle.id, g.rows, g.cols]);
+  }, [puzzle.id, g]);
 
   useEffect(() => {
+    if (lockedResult) return;
     saveProgress(puzzle.id, grid);
-  }, [grid, puzzle.id]);
+  }, [grid, puzzle.id, lockedResult]);
 
   useEffect(() => {
     if (done) return;
@@ -92,7 +109,9 @@ export function useCrossword(
         setCurIdx(null);
         if (!solvedRef.current) {
           solvedRef.current = true;
-          opts.onSolved?.({ elapsedMs: Date.now() - startedAt, hintsUsed });
+          const totalMs = Date.now() - startedAt;
+          saveResult(g.puzzle.id, { totalMs, hintsUsed, gaveUp: false, at: Date.now() });
+          opts.onSolved?.({ elapsedMs: totalMs, hintsUsed });
         }
       } else {
         setShowWrong(true);
@@ -198,7 +217,16 @@ export function useCrossword(
     setDone(true);
     setShowWrong(false);
     setCurIdx(null);
-  }, [g]);
+    if (!solvedRef.current) {
+      solvedRef.current = true;
+      saveResult(g.puzzle.id, {
+        totalMs: Date.now() - startedAt,
+        hintsUsed,
+        gaveUp: true,
+        at: Date.now(),
+      });
+    }
+  }, [g, hintsUsed, startedAt]);
 
   return {
     g,
@@ -208,6 +236,8 @@ export function useCrossword(
     hintsLeft: Math.max(0, opts.hints - hintsUsed),
     hintsUsed,
     done,
+    locked: !!lockedResult,
+    lockedResult,
     showWrong,
     filledCount,
     totalCount: total,
