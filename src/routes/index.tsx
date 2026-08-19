@@ -313,9 +313,8 @@ function HomePage() {
         </header>
 
         {/* Section header */}
-        <div className="mt-6 md:mt-5 flex items-center justify-between border-b border-foreground pb-2">
+        <div className="mt-6 md:mt-5 flex h-7 items-center justify-between gap-3 border-b border-foreground pb-2">
           <h2 className="eyebrow text-foreground">Današnje uganke</h2>
-          <div className="flex flex-col items-end gap-1">
           <div className="flex items-center gap-3">
             <div ref={barsHostRef} className="flex items-center">
               <BrandBars
@@ -332,16 +331,16 @@ function HomePage() {
             <span className="text-[11px] text-muted-foreground tabular tracking-wide">
               {solvedDaily}/5
             </span>
-            </div>
             <StreakLabel playerId={playerId} />
           </div>
         </div>
 
-        <section className="mt-1 divide-y divide-border">
+        <section className="mt-0 divide-y divide-border">
           {dailyGames().map((game, i) => (
             <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} />
           ))}
         </section>
+
 
 
 
@@ -386,9 +385,6 @@ function HomePage() {
               hideMeta
             />
           ))}
-        </section>
-
-        <section className="divide-y divide-border">
           {visibleCrosswords.map((v) => {
             const cw = CROSSWORDS[v];
             return (
@@ -396,7 +392,7 @@ function HomePage() {
                 key={v}
                 to="/krizanka/$variant"
                 params={{ variant: v }}
-                className="grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 sm:gap-5 py-[18px] sm:py-6 active:opacity-70 transition-opacity"
+                className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 sm:gap-5 py-[18px] sm:py-6 md:py-6 active:opacity-70 transition-opacity"
               >
                 <span
                   aria-hidden
@@ -408,23 +404,25 @@ function HomePage() {
                   size={40}
                   className="text-foreground shrink-0 !w-10 !h-10 sm:!w-[52px] sm:!h-[52px]"
                 />
-                <span className="min-w-0">
-                  <span className="block font-serif text-xl sm:text-2xl font-bold leading-tight">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight leading-tight truncate">
                     {cw.name}
-                  </span>
-                  <span className="mt-0.5 block text-sm sm:text-[15px] text-muted-foreground">{cw.shortHow}</span>
-                </span>
+                  </h3>
+                  <p className="mt-0.5 text-[13px] sm:text-[15px] text-muted-foreground leading-snug truncate">
+                    {cw.shortHow}
+                  </p>
+                </div>
                 <span
                   aria-hidden
                   className="self-center text-2xl sm:text-3xl text-muted-foreground shrink-0 leading-none"
                 >
                   ›
                 </span>
-
               </Link>
             );
           })}
         </section>
+
 
 
 
