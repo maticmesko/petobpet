@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
-import { DAILY_GAME_KEYS } from "@/lib/game-config";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { DAILY_GAME_KEYS, dailyGames } from "@/lib/game-config";
 import { formatDateSlovenianGenitiveUpper } from "@/lib/time";
 
 interface Props {
   oldNumber: number;
   newNumber: number;
   newDate: string;
-  /** Ko je true, so novi podatki naložení in reveal se lahko začne. */
+  /** Epoch ms trenutka 05:00:00 (prehoda izdaje). */
+  boundaryAt: number;
+  /** Ko je true, so novi podatki naloženi in minimizacija se lahko začne. */
   ready?: boolean;
+  /** Sproži se točno ob prehodu (invalidacija podatkov, reset napredka). */
+  onSwap?: () => void;
   onDone: () => void;
 }
 
@@ -18,21 +22,41 @@ function prefersReduced() {
   );
 }
 
-/* --- Časovnica (ms) --- */
-const T_NUMBER = 400; // DNEVNA IZDAJA + stara številka + črtice
-const T_BLACK = 1100; // popolnoma temen kader
-const T_ROLL = 1250; // menjava številke
-const T_FLASH = 1850; // flash črtic + datum
-const T_REVEAL = 3400; // začetek razkritja
-const T_END = 4600;
+/** 05:00:00 + delta → HH:MM:SS (delta v ms je lahko negativna). */
+function clockLabel(deltaMs: number) {
+  const total = 5 * 3600 + Math.floor(deltaMs / 1000);
+  const s = ((total % 86400) + 86400) % 86400;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+}
 
-type Phase = "dim" | "number" | "black" | "roll" | "flash" | "reveal" | "done";
+const HOLD_MS = 5000; // ura teče do 05:00:05
+const MINIMIZE_MS = 900;
 
-export function FiveAmMoment({ oldNumber, newNumber, newDate, ready = true, onDone }: Props) {
+type Phase = "pre" | "swap" | "hold" | "minimize" | "done";
+
+export function FiveAmMoment({
+  oldNumber,
+  newNumber,
+  newDate,
+  boundaryAt,
+  ready = true,
+  onSwap,
+  onDone,
+}: Props) {
   const reduced = useMemo(prefersReduced, []);
-  const [phase, setPhase] = useState<Phase>("dim");
-  const [revealPct, setRevealPct] = useState(0);
+  const [phase, setPhase] = useState<Phase>("pre");
+  const [delta, setDelta] = useState(() => Date.now() - boundaryAt);
   const [armed, setArmed] = useState(false);
+  const [bgIdx, setBgIdx] = useState(0);
+  const [shrink, setShrink] = useState<{ x: number; y: number; scale: number } | null>(null);
+  const clockRef = useRef<HTMLDivElement | null>(null);
+  const swappedRef = useRef(false);
+  const doneRef = useRef(false);
+
+  const games = useMemo(() => dailyGames(), []);
 
   // Počakaj, da uvodni splash izgine — sicer sekvenca teče skrita.
   useEffect(() => {
@@ -49,184 +73,229 @@ export function FiveAmMoment({ oldNumber, newNumber, newDate, ready = true, onDo
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  // Zamegli in potemni domačo stran, dokler je moment aktiven.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.setAttribute("data-fiveam-active", "1");
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.removeAttribute("data-fiveam-active");
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+
+  // Glavna zanka — realni čas, ne fiksni zamiki.
   useEffect(() => {
     if (!armed) return;
-    if (reduced) {
-      const a = setTimeout(() => setPhase("flash"), 30);
-      const b = setTimeout(() => setPhase("done"), 1200);
-      const c = setTimeout(onDone, 1600);
-      return () => {
-        clearTimeout(a);
-        clearTimeout(b);
-        clearTimeout(c);
-      };
-    }
-    const timers = [
-      setTimeout(() => setPhase("number"), T_NUMBER),
-      setTimeout(() => setPhase("black"), T_BLACK),
-      setTimeout(() => setPhase("roll"), T_ROLL),
-      setTimeout(() => setPhase("flash"), T_FLASH),
-      setTimeout(() => setPhase("reveal"), T_REVEAL),
-      setTimeout(() => setPhase("done"), T_END),
-      setTimeout(onDone, T_END + 260),
-    ];
-    return () => timers.forEach(clearTimeout);
-  }, [armed, reduced, onDone]);
-
-  // Vertikalni reveal — tanka črta potuje od vrha navzdol.
-  useEffect(() => {
-    if (phase !== "reveal" || reduced) return;
     let raf = 0;
-    const start = performance.now();
-    const DUR = 1000;
-    const step = (t: number) => {
-      const p = Math.min(1, (t - start) / DUR);
-      // ease-in-out
-      const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      setRevealPct(eased * 100);
-      if (p < 1) raf = requestAnimationFrame(step);
+    const step = () => {
+      const d = Date.now() - boundaryAt;
+      setDelta(d);
+
+      if (d >= 0 && !swappedRef.current) {
+        swappedRef.current = true;
+        onSwap?.();
+      }
+
+      if (d < 0) setPhase("pre");
+      else if (d < 1200) setPhase("swap");
+      else if (d < HOLD_MS || !ready) setPhase("hold");
+      else if (!doneRef.current) setPhase("minimize");
+
+      if (!doneRef.current) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [phase, reduced]);
+  }, [armed, boundaryAt, onSwap, ready]);
 
-  const dark = phase !== "done" || !ready;
-  const showContent = phase === "number" || phase === "roll" || phase === "flash" || phase === "reveal";
-  const barsLit = phase === "flash" || phase === "reveal";
+  // Rotacija zamegljenih naslovov iger v ozadju.
+  useEffect(() => {
+    if (reduced || phase === "minimize" || phase === "done") return;
+    const id = setInterval(() => setBgIdx((v) => (v + 1) % games.length), 900);
+    return () => clearInterval(id);
+  }, [reduced, phase, games.length]);
 
-  const overlayOpacity = phase === "done" ? 0 : 1;
+  // Minimizacija: ura se skrči v naslov izdaje v glavi strani.
+  useEffect(() => {
+    if (phase !== "minimize" || doneRef.current) return;
+    doneRef.current = true;
+    const clock = clockRef.current;
+    const target = document.querySelector("[data-edition-title]") as HTMLElement | null;
+    if (clock && target && !reduced) {
+      const a = clock.getBoundingClientRect();
+      const b = target.getBoundingClientRect();
+      setShrink({
+        x: b.left + b.width / 2 - (a.left + a.width / 2),
+        y: b.top + b.height / 2 - (a.top + a.height / 2),
+        scale: Math.max(0.08, Math.min(1, b.height / Math.max(1, a.height))),
+      });
+    }
+    const t = setTimeout(
+      () => {
+        setPhase("done");
+        onDone();
+      },
+      reduced ? 260 : MINIMIZE_MS,
+    );
+    return () => clearTimeout(t);
+  }, [phase, reduced, onDone]);
+
+  const showNew = delta >= 0;
+  const flash = delta >= 0 && delta < 1100;
+  const leaving = phase === "minimize" || phase === "done";
+  const near = delta > -3200; // zadnje sekunde: ura zasije
 
   return (
     <div
       aria-hidden
       data-fiveam
-      className="fixed inset-0 z-[120]"
-      style={{ pointerEvents: dark ? "auto" : "none" }}
+      className="fixed inset-0 z-[120] overflow-hidden"
+      style={{ pointerEvents: leaving ? "none" : "auto" }}
     >
-      {/* Temni sloj — med revealom ga režemo od zgoraj navzdol */}
+      {/* Topla skoraj črna podlaga */}
       <div
         className="absolute inset-0"
         style={{
           backgroundColor: "#11110F",
-          opacity: phase === "dim" ? 0.92 : overlayOpacity,
-          transition:
-            phase === "done" ? "opacity 260ms ease-out" : "opacity 400ms cubic-bezier(.4,0,.2,1)",
-          clipPath: phase === "reveal" ? `inset(${revealPct}% 0 0 0)` : undefined,
+          opacity: leaving ? 0 : armed ? 0.94 : 0,
+          transition: leaving
+            ? `opacity ${MINIMIZE_MS}ms cubic-bezier(.4,0,.2,1)`
+            : "opacity 600ms cubic-bezier(.4,0,.2,1)",
         }}
       />
 
-      {/* Tanka svetla črta, ki "odpira" novo stran */}
-      {phase === "reveal" && (
+      {/* Zamegljeni naslovi iger, ki se prelivajo v ozadju */}
+      {!reduced && (
         <div
-          className="absolute left-0 right-0"
+          className="absolute inset-0 flex items-center justify-center"
           style={{
-            top: `${revealPct}%`,
-            height: "1px",
-            backgroundColor: "rgba(252,251,248,0.85)",
-            boxShadow: "0 0 12px rgba(252,251,248,0.45)",
+            opacity: leaving ? 0 : showNew ? 0.1 : 0.16,
+            filter: "blur(14px)",
+            transition: "opacity 700ms ease-out",
+            color: "#FCFBF8",
           }}
-        />
+        >
+          {games.map((g, i) => (
+            <span
+              key={g.key}
+              className="absolute font-serif font-black tracking-[-0.04em] whitespace-nowrap"
+              style={{
+                fontSize: "clamp(3rem, 18vw, 8rem)",
+                opacity: i === bgIdx ? 1 : 0,
+                transform: `translateY(${i === bgIdx ? 0 : 14}px)`,
+                transition: "opacity 900ms ease-out, transform 900ms ease-out",
+              }}
+            >
+              {g.name}
+            </span>
+          ))}
+        </div>
       )}
 
       {/* Kompozicija */}
       <div
         className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
-        style={{
-          color: "#FCFBF8",
-          opacity: showContent ? 1 : 0,
-          transition: "opacity 220ms ease-out",
-          clipPath: phase === "reveal" ? `inset(${revealPct}% 0 0 0)` : undefined,
-        }}
+        style={{ color: "#FCFBF8" }}
       >
         <div
           style={{
             fontSize: "10px",
             letterSpacing: "0.28em",
             textTransform: "uppercase",
-            opacity: 0.65,
+            opacity: leaving ? 0 : armed ? 0.6 : 0,
+            transition: "opacity 500ms ease-out",
           }}
         >
-          Dnevna izdaja
+          {showNew ? "Nova izdaja" : "Nova izdaja izide"}
         </div>
 
-        {/* Menjava številke */}
-        <div className="relative mt-3 h-[1.05em] w-full font-serif font-black leading-none tracking-[-0.03em] text-[4.5rem] md:text-[6rem]">
-          <span
-            className="absolute inset-0 flex items-center justify-center whitespace-nowrap"
-            style={{
-              opacity: phase === "number" ? 1 : 0,
-              transform: phase === "number" ? "translateY(0)" : "translateY(-8px)",
-              transition: "opacity 420ms ease-out, transform 420ms cubic-bezier(.2,.7,.2,1)",
-            }}
-          >
-            ŠT. {oldNumber}
-          </span>
-          <span
-            className="absolute inset-0 flex items-center justify-center whitespace-nowrap"
-            style={{
-              opacity: phase === "roll" || phase === "flash" || phase === "reveal" ? 1 : 0,
-              transform:
-                phase === "roll" || phase === "flash" || phase === "reveal"
-                  ? "translateY(0)"
-                  : "translateY(8px)",
-              transition: "opacity 520ms ease-out, transform 520ms cubic-bezier(.2,.7,.2,1)",
-            }}
-          >
-            ŠT. {newNumber}
-          </span>
+        {/* Velika ura */}
+        <div
+          ref={clockRef}
+          className="mt-3 font-serif font-black leading-none tabular"
+          style={{
+            fontSize: "clamp(3rem, 17vw, 7rem)",
+            letterSpacing: "-0.03em",
+            fontVariantNumeric: "tabular-nums",
+            opacity: leaving ? 0 : armed ? 1 : 0,
+            textShadow: near
+              ? "0 0 42px rgba(252,251,248,0.32)"
+              : "0 0 18px rgba(252,251,248,0.14)",
+            transform: shrink
+              ? `translate(${shrink.x}px, ${shrink.y}px) scale(${shrink.scale})`
+              : "translate(0,0) scale(1)",
+            transition: leaving
+              ? `transform ${MINIMIZE_MS}ms cubic-bezier(.3,0,.2,1), opacity ${MINIMIZE_MS}ms ease-in, text-shadow 400ms ease-out`
+              : "opacity 600ms ease-out, text-shadow 600ms ease-out",
+          }}
+        >
+          {clockLabel(delta)}
         </div>
 
         {/* Pet barvnih črtic */}
-        <div className="mt-6 flex items-center" style={{ gap: "10px" }}>
+        <div className="mt-7 flex items-center" style={{ gap: "10px" }}>
           {DAILY_GAME_KEYS.map((key, i) => (
             <span
               key={key}
               style={{
-                width: "28px",
+                width: "30px",
                 height: "4px",
                 borderRadius: "2px",
                 backgroundColor: `var(--${key})`,
-                opacity: barsLit ? 0.85 : phase === "number" ? 1 : 0.35,
-                transform: barsLit ? "scaleX(1)" : "scaleX(0.85)",
-                transition: `opacity 260ms ease-out ${barsLit ? 0 : i * 90}ms, transform 260ms ease-out ${
-                  barsLit ? 0 : i * 90
-                }ms`,
+                opacity: leaving ? 0 : flash ? 1 : armed ? 0.5 : 0,
+                filter: flash ? "brightness(1.6)" : "none",
+                transform: flash ? "scaleX(1)" : "scaleX(0.9)",
+                transition: `opacity 320ms ease-out ${flash ? 0 : i * 110}ms, transform 320ms ease-out ${
+                  flash ? 0 : i * 110
+                }ms, filter 320ms ease-out`,
                 animation:
-                  phase === "number" && !reduced
-                    ? `fiveam-pulse 620ms ease-in-out ${i * 90}ms 1`
-                    : barsLit && !reduced
-                      ? `fiveam-flash 520ms ease-out 0ms 1`
-                      : undefined,
+                  !reduced && !leaving && !showNew
+                    ? `fiveam-pulse 1400ms ease-in-out ${i * 110}ms infinite`
+                    : undefined,
               }}
             />
           ))}
         </div>
 
-        {/* Datum + oznaka */}
+        {/* Številka in datum izdaje */}
         <div
-          className="mt-6 flex flex-col items-center gap-2"
+          className="mt-7 flex flex-col items-center gap-2"
           style={{
-            opacity: barsLit ? 1 : 0,
-            transform: barsLit ? "translateY(0)" : "translateY(6px)",
-            transition: "opacity 380ms ease-out, transform 380ms ease-out",
+            opacity: leaving ? 0 : 1,
+            transition: "opacity 400ms ease-out",
           }}
         >
-          <span
-            style={{
-              fontSize: "10px",
-              letterSpacing: "0.28em",
-              textTransform: "uppercase",
-              opacity: 0.9,
-            }}
-          >
-            Nova izdaja
-          </span>
+          <div className="relative h-[1.5em] font-serif text-2xl md:text-3xl font-black tracking-[-0.02em] leading-none">
+            <span
+              className="absolute inset-0 flex items-center justify-center whitespace-nowrap"
+              style={{
+                opacity: showNew ? 0 : 1,
+                transform: showNew ? "translateY(-8px)" : "translateY(0)",
+                transition: "opacity 520ms ease-out, transform 520ms cubic-bezier(.2,.7,.2,1)",
+              }}
+            >
+              ŠT. {oldNumber}
+            </span>
+            <span
+              className="absolute inset-0 flex items-center justify-center whitespace-nowrap"
+              style={{
+                opacity: showNew ? 1 : 0,
+                transform: showNew ? "translateY(0)" : "translateY(8px)",
+                transition: "opacity 520ms ease-out, transform 520ms cubic-bezier(.2,.7,.2,1)",
+              }}
+            >
+              ŠT. {newNumber}
+            </span>
+          </div>
           <span
             style={{
               fontSize: "11px",
-              letterSpacing: "0.18em",
+              letterSpacing: "0.2em",
               textTransform: "uppercase",
-              opacity: 0.6,
+              opacity: showNew ? 0.65 : 0,
+              transform: showNew ? "translateY(0)" : "translateY(6px)",
+              transition: "opacity 520ms ease-out 120ms, transform 520ms ease-out 120ms",
             }}
           >
             {formatDateSlovenianGenitiveUpper(newDate)}
@@ -235,8 +304,7 @@ export function FiveAmMoment({ oldNumber, newNumber, newDate, ready = true, onDo
       </div>
 
       <style>{`
-        @keyframes fiveam-pulse { 0% { opacity: .25; transform: scaleX(.8); } 55% { opacity: 1; transform: scaleX(1); } 100% { opacity: 1; transform: scaleX(1); } }
-        @keyframes fiveam-flash { 0% { opacity: .5; } 45% { opacity: 1; } 100% { opacity: .75; } }
+        @keyframes fiveam-pulse { 0%,100% { opacity: .35; transform: scaleX(.9); } 50% { opacity: .85; transform: scaleX(1); } }
       `}</style>
     </div>
   );
