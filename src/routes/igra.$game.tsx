@@ -28,6 +28,7 @@ import { GameProgressProvider, pruneOldProgress } from "@/lib/game-progress";
 
 import { computeScore, pluralizePoints } from "@/lib/scoring";
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
+import { SolutionViewProvider } from "@/lib/solution-view";
 import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
 import { supabase } from "@/integrations/supabase/client";
 import { unlockCelebrationAudio } from "@/lib/celebrationAudio";
@@ -88,8 +89,8 @@ function GamePage() {
     queryFn: () => getDailyBundle({ data: { playerId, date } }),
   });
 
-  const [replaying, setReplaying] = useState(false);
-  const [replayKey, setReplayKey] = useState(0);
+  const [viewing, setViewing] = useState(false);
+  const [viewKey, setViewKey] = useState(0);
   const alreadyDoneRef = useRef(false);
 
   /* --- analitika: identifikatorji trenutne uganke --- */
@@ -121,7 +122,7 @@ function GamePage() {
     editionDate: date,
     puzzleId,
     puzzleNumber,
-    isReplay: replaying,
+    isReplay: viewing,
   });
 
   async function handleSubmit(input: {
@@ -143,7 +144,7 @@ function GamePage() {
       reported_duration_ms: durationMs,
       penalty_ms: penaltyMs,
     });
-    if (replaying || alreadyDoneRef.current) {
+    if (viewing || alreadyDoneRef.current) {
 
       return {
         solved: input.solved,
@@ -229,8 +230,8 @@ function GamePage() {
     tracker.trackView();
   }, [bundle.data, tracker]);
   useEffect(() => {
-    if (started) tracker.trackStart({ replay: replaying });
-  }, [started, replaying, tracker]);
+    if (started) tracker.trackStart({ replay: viewing });
+  }, [started, viewing, tracker]);
 
 
   if (!bundle.data || !bundle.data.ready) {
@@ -265,22 +266,23 @@ function GamePage() {
             </div>
           )}
 
-          {replaying && (
+          {viewing && (
             <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
-              Rezultat je shranjen. Igraš za vajo.
+              Ogled rešitve. Rezultat je zaklenjen.
             </div>
           )}
 
         </div>
-        {!replaying && (
+        {!viewing && (
           <button
             onClick={() => {
-              setReplaying(true);
-              setReplayKey((k) => k + 1);
+              setViewing(true);
+              setViewKey((k) => k + 1);
+              setStarted(true);
             }}
             className="eyebrow border-b border-foreground text-foreground shrink-0"
           >
-            Igraj znova →
+            Poglej rešitev →
           </button>
         )}
       </div>
@@ -362,21 +364,24 @@ function GamePage() {
       <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
         <GameTrackingValueProvider tracker={tracker}>
           <GameProgressProvider
-            value={{ gameKey, date, enabled: !replaying && !alreadyDone }}
+            value={{ gameKey, date, enabled: !viewing && !alreadyDone }}
           >
             <GameFlowProvider
               value={{
                 date,
                 plays: dayPlays,
-                replay: () => {
-                  setReplaying(true);
-                  setReplayKey((k) => k + 1);
+                viewSolution: () => {
+                  setViewing(true);
+                  setViewKey((k) => k + 1);
+                  setStarted(true);
                 },
               }}
             >
               {solvedBanner}
-              {started && <div key={replayKey}>{inner}</div>}
-              <GameExplainer game={game} onStart={() => setStarted(true)} />
+              <SolutionViewProvider value={viewing}>
+                {started && <div key={viewKey}>{inner}</div>}
+              </SolutionViewProvider>
+              {!viewing && <GameExplainer game={game} onStart={() => setStarted(true)} />}
             </GameFlowProvider>
           </GameProgressProvider>
         </GameTrackingValueProvider>
