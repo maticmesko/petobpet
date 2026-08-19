@@ -32,8 +32,25 @@ export function FiveAmMoment({ oldNumber, newNumber, newDate, ready = true, onDo
   const reduced = useMemo(prefersReduced, []);
   const [phase, setPhase] = useState<Phase>("dim");
   const [revealPct, setRevealPct] = useState(0);
+  const [armed, setArmed] = useState(false);
+
+  // Počakaj, da uvodni splash izgine — sicer sekvenca teče skrita.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    let raf = 0;
+    const attempt = () => {
+      if (document.querySelector("[data-splash]")) {
+        raf = requestAnimationFrame(attempt);
+        return;
+      }
+      setArmed(true);
+    };
+    raf = requestAnimationFrame(attempt);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   useEffect(() => {
+    if (!armed) return;
     if (reduced) {
       const a = setTimeout(() => setPhase("flash"), 30);
       const b = setTimeout(() => setPhase("done"), 1200);
