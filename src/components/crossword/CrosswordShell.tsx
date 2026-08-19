@@ -108,7 +108,9 @@ export function CrosswordShell({
             </Link>
           </div>
           <div className="flex items-baseline gap-3">
-            <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
+            {!state.locked && (
+              <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
+            )}
             {state.locked ? (
               <span className="text-muted-foreground">Rešitev</span>
             ) : (
