@@ -39,13 +39,11 @@ export function useEditionRollover(): {
     [qc],
   );
 
-  // Predogled: ?editionPreview=1 (DEV ali admin)
+  // Predogled: ?editionPreview=1 (na voljo vsem — samo demo animacija)
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("editionPreview") !== "1") return;
-    const isAdmin = !!window.localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
-    if (!import.meta.env.DEV && !isAdmin) return;
     const today = getPuzzleDate();
     setRollover({
       oldNumber: Math.max(1, puzzleNumber(today) - 1),
