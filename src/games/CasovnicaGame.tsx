@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
+import { useSolutionView } from "@/lib/solution-view";
 import { GameActionBar } from "@/components/GameActionBar";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import {
@@ -220,13 +221,23 @@ export function CasovnicaGame({
     }
   }
 
-  async function reveal() {
-    if (solved) return;
+  function applySolution() {
     setOrder(correctOrder);
     setLocked(correctOrder.map(() => true));
     setSolved(true);
-      progress.clear();
     setShowYears(true);
+  }
+
+  const solutionView = useSolutionView();
+  useEffect(() => {
+    if (solutionView) applySolution();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [solutionView]);
+
+  async function reveal() {
+    if (solved) return;
+    applySolution();
+      progress.clear();
     const durationMs = clock.freeze();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs });

@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
+import { useSolutionView } from "@/lib/solution-view";
 import { GameActionBar } from "@/components/GameActionBar";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import {
@@ -303,10 +304,20 @@ export function VijugaGame({
     }
   }
 
-  async function reveal() {
-    if (gameOver) return;
+  function applySolution() {
     setFound(wordsFlat.map((_, i) => i));
     setGameOver(true);
+  }
+
+  const solutionView = useSolutionView();
+  useEffect(() => {
+    if (solutionView) applySolution();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [solutionView]);
+
+  async function reveal() {
+    if (gameOver) return;
+    applySolution();
         progress.clear();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs: clock.freeze() });

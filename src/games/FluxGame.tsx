@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
+import { useSolutionView } from "@/lib/solution-view";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import {
   useGameProgress,
@@ -82,9 +83,7 @@ export function FluxGame({
     setPenalty((p) => p + 30_000);
   }
 
-  async function reveal() {
-    if (done) return;
-    // Apply full solution
+  function applySolution() {
     const sol = solveLightsOut(board);
     let b = board;
     if (sol) {
@@ -94,6 +93,17 @@ export function FluxGame({
       setBoard(b);
     }
     setDone(true);
+  }
+
+  const solutionView = useSolutionView();
+  useEffect(() => {
+    if (solutionView) applySolution();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [solutionView]);
+
+  async function reveal() {
+    if (done) return;
+    applySolution();
       progress.clear();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes: 0, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
