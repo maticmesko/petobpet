@@ -458,6 +458,14 @@ function HomePage() {
           onDone={clearRollover}
         />
       )}
+      {show5amDebug && !rollover && (
+        <button
+          onClick={trigger5am}
+          className="fixed bottom-5 left-5 z-[90] rounded-[var(--r-sm)] border border-foreground bg-background px-3 py-2 eyebrow"
+        >
+          Sproži 5AM
+        </button>
+      )}
       <EditorialFooter />
     </main>
   );
