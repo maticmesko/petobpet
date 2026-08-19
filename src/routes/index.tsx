@@ -454,7 +454,9 @@ function HomePage() {
           oldNumber={rollover.oldNumber}
           newNumber={rollover.newNumber}
           newDate={rollover.newDate}
+          boundaryAt={rollover.boundaryAt}
           ready={!bundle.isFetching}
+          onSwap={swapEdition}
           onDone={clearRollover}
         />
       )}
