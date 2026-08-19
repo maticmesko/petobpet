@@ -221,7 +221,7 @@ export function ResultModal({
       navigate({ to: "/", state: { celebrateDailyComplete: true } as never });
     }, 850);
     return () => clearTimeout(t);
-  }, [allDone, result.solved, result.practice, flow.date, navigate, surveyPending]);
+  }, [allDone, result.solved, result.practice, flow.date, navigate, surveyPending, quiet]);
 
 
   async function doShare() {
