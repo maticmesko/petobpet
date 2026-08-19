@@ -24,6 +24,8 @@ import { EditorialFooter } from "@/components/EditorialFooter";
 import { BrandBars } from "@/components/BrandBars";
 import { supabase } from "@/integrations/supabase/client";
 import { FiveOfFiveCelebration, type BarOrigin } from "@/components/FiveOfFiveCelebration";
+import { FiveAmMoment } from "@/components/FiveAmMoment";
+import { useEditionRollover } from "@/lib/use-edition-rollover";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 import { useScrollDepthTracking } from "@/lib/analytics/hooks";
 import { track } from "@/lib/analytics/client";
@@ -60,6 +62,7 @@ function HomePage() {
   const [labelIdx, setLabelIdx] = useState(0);
   const date = getPuzzleDate();
   useScrollDepthTracking();
+  const { rollover, clear: clearRollover } = useEditionRollover();
 
 
   useEffect(() => {
@@ -439,6 +442,15 @@ function HomePage() {
             setCelebration(null);
             setBarsHidden(false);
           }}
+        />
+      )}
+      {rollover && !celebration && (
+        <FiveAmMoment
+          oldNumber={rollover.oldNumber}
+          newNumber={rollover.newNumber}
+          newDate={rollover.newDate}
+          ready={!bundle.isFetching}
+          onDone={clearRollover}
         />
       )}
       <EditorialFooter />
