@@ -247,33 +247,10 @@ function GamePage() {
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
   const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
   alreadyDoneRef.current = alreadyDone;
-  const solvedBanner = alreadyDone ? (
-    <div className="mx-auto mt-3 w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
-      <div className="border-t border-b border-foreground py-3 flex items-baseline justify-between gap-4">
-        <div className="min-w-0">
-          <div className="eyebrow" style={{ color: `var(--${game.color})` }}>
-            {existingPlay!.solved ? "Rešeno" : "Razkrito"}
-          </div>
-          {existingPlay!.solved && (
-            <div className="mt-0.5 font-serif font-bold text-base tabular-nums leading-tight">
-              {pluralizePoints(
-                computeScore({
-                  solved: true,
-                  durationMs: existingPlay!.duration_ms ?? 0,
-                  hintsUsed: existingPlay!.hints_used ?? 0,
-                }),
-              )}
-            </div>
-          )}
-
-          {viewing && (
-            <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
-              Ogled rešitve. Rezultat je zaklenjen.
-            </div>
-          )}
-
-        </div>
-        {!viewing && (
+  const solvedBanner =
+    alreadyDone && !viewing ? (
+      <div className="mx-auto mt-3 w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
+        <div className="border-t border-b border-foreground py-3 flex items-baseline justify-end">
           <button
             onClick={() => {
               setViewing(true);
@@ -284,10 +261,10 @@ function GamePage() {
           >
             Poglej rešitev →
           </button>
-        )}
+        </div>
       </div>
-    </div>
-  ) : null;
+    ) : null;
+
 
 
   const b = bundle.data;
