@@ -71,7 +71,7 @@ export function FiveAmMoment({ oldNumber, newNumber, newDate, ready = true, onDo
       setTimeout(onDone, T_END + 260),
     ];
     return () => timers.forEach(clearTimeout);
-  }, [reduced, onDone]);
+  }, [armed, reduced, onDone]);
 
   // Vertikalni reveal — tanka črta potuje od vrha navzdol.
   useEffect(() => {
