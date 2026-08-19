@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getPuzzleDate, puzzleNumber } from "@/lib/time";
 import { pruneOldProgress } from "@/lib/game-progress";
-import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 
 export interface EditionRollover {
   oldNumber: number;
@@ -39,13 +38,11 @@ export function useEditionRollover(): {
     [qc],
   );
 
-  // Predogled: ?editionPreview=1 (DEV ali admin)
+  // Predogled: ?editionPreview=1 (na voljo vsem — samo demo animacija)
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     if (params.get("editionPreview") !== "1") return;
-    const isAdmin = !!window.localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
-    if (!import.meta.env.DEV && !isAdmin) return;
     const today = getPuzzleDate();
     setRollover({
       oldNumber: Math.max(1, puzzleNumber(today) - 1),
