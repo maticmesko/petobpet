@@ -310,12 +310,8 @@ function HomePage() {
           <h1 className="font-serif text-[2.6rem] leading-[0.88] md:text-6xl lg:text-7xl font-black tracking-[-0.03em]">
             Top5<span className="italic font-normal tracking-[-0.01em]">ob</span>5
           </h1>
-          <p
-            data-edition-title
-            className="mt-4 text-[10px] md:text-[11px] uppercase tracking-[0.24em] text-muted-foreground"
-          >
-            Dnevna izdaja&nbsp;&nbsp;·&nbsp;&nbsp;ŠT.&nbsp;{puzzleNumber(date)}
-          </p>
+          <EditionLine number={puzzleNumber(date)} stamp={editionStamp.active && !rollover} />
+
           {editorName && (
             <p className="mt-3 font-serif text-[13px] md:text-sm italic text-muted-foreground">
               Danes pripravil{" "}
