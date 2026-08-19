@@ -296,21 +296,22 @@ function HomePage() {
           </span>
         </div>
 
-        {/* Compact masthead — dve vrstici, serifno */}
-        <header className="mt-2 border-t border-b border-foreground py-3 md:py-4 text-center">
-          <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[0.9]">
-            Top5<span className="italic font-normal">ob</span>5
+        {/* Masthead — uredniška glava izdaje */}
+        <header className="mt-3 border-t-2 border-b border-foreground pt-6 pb-5 md:pt-8 md:pb-6 text-center">
+          <h1 className="font-serif text-[2.6rem] leading-[0.88] md:text-6xl lg:text-7xl font-black tracking-[-0.03em]">
+            Top5<span className="italic font-normal tracking-[-0.01em]">ob</span>5
           </h1>
-          <p className="mt-2 eyebrow text-muted-foreground">
-            Dnevna izdaja · ŠT. {puzzleNumber(date)}
+          <p className="mt-4 text-[10px] md:text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+            Dnevna izdaja&nbsp;&nbsp;·&nbsp;&nbsp;ŠT.&nbsp;{puzzleNumber(date)}
           </p>
           {editorName && (
-            <p className="mt-1 font-serif text-sm md:text-base italic text-muted-foreground">
+            <p className="mt-3 font-serif text-[13px] md:text-sm italic text-muted-foreground">
               Danes pripravil{" "}
               <span className="not-italic text-foreground font-semibold">{editorName}</span>
             </p>
           )}
         </header>
+
 
         {/* Section header */}
         <div className="mt-6 md:mt-5 flex h-7 items-center justify-between gap-3 border-b border-foreground pb-2">
