@@ -247,42 +247,29 @@ function GamePage() {
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
   const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
   alreadyDoneRef.current = alreadyDone;
-  const solvedBanner =
-    alreadyDone && !viewing ? (
-      <div className="mx-auto mt-3 w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
-        <div className="border-t border-b border-foreground py-3 flex items-baseline justify-between gap-4">
-          <div className="min-w-0">
-            <div className="eyebrow" style={{ color: `var(--${game.color})` }}>
-              {existingPlay!.solved ? "Bravo — rešeno" : "Razkrito"}
-            </div>
-            {existingPlay!.solved && (
-              <div className="mt-0.5 font-serif font-bold text-base tabular-nums leading-tight">
-                {pluralizePoints(
-                  computeScore({
-                    solved: true,
-                    durationMs: existingPlay!.duration_ms ?? 0,
-                    hintsUsed: existingPlay!.hints_used ?? 0,
-                  }),
-                )}
-              </div>
-            )}
-            <div className="mt-0.5 eyebrow text-muted-foreground normal-case">
-              Rezultat je zaklenjen in se ne spreminja.
-            </div>
-          </div>
-          <button
-            onClick={() => {
-              setViewing(true);
-              setViewKey((k) => k + 1);
-              setStarted(true);
-            }}
-            className="eyebrow border-b border-foreground text-foreground shrink-0"
-          >
-            Poglej rešitev →
-          </button>
-        </div>
-      </div>
-    ) : null;
+
+  const lockedResult: ResultInfo | null =
+    alreadyDone && playResult.data
+      ? {
+          solved: playResult.data.solved,
+          gaveUp: playResult.data.gaveUp,
+          totalMs: playResult.data.totalMs,
+          hintsUsed: playResult.data.hintsUsed,
+          mistakes: playResult.data.mistakes,
+          percentileFaster: playResult.data.percentileFaster,
+          slowerCount: playResult.data.slowerCount,
+          rank: playResult.data.rank,
+          fastestMs: playResult.data.fastestMs,
+          medianMs: playResult.data.medianMs,
+          avgMs: playResult.data.avgMs,
+          noHintsPct: playResult.data.noHintsPct,
+          totalAttempts: playResult.data.totalAttempts,
+          solvedCount: playResult.data.solvedCount,
+          earlyBird: false,
+          usedNoHints: playResult.data.usedNoHints,
+        }
+      : null;
+
 
 
 
