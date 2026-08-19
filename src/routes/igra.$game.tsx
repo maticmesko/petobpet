@@ -366,19 +366,31 @@ function GamePage() {
                 date,
                 plays: dayPlays,
                 viewSolution: () => {
+                  goingToSolution.current = true;
                   setViewing(true);
                   setViewKey((k) => k + 1);
                   setStarted(true);
                 },
               }}
             >
-              {solvedBanner}
+              {alreadyDone && !viewing && lockedResult && (
+                <ResultModal
+                  meta={{ key: game.key, name: game.name, color: game.color, daily: true }}
+                  result={lockedResult}
+                  quiet
+                  onClose={() => {
+                    if (goingToSolution.current) return;
+                    navigate({ to: "/" });
+                  }}
+                />
+              )}
               <SolutionViewProvider value={viewing || alreadyDone}>
                 {started && <div key={viewKey}>{inner}</div>}
               </SolutionViewProvider>
               {!viewing && !alreadyDone && (
                 <GameExplainer game={game} onStart={() => setStarted(true)} />
               )}
+
 
             </GameFlowProvider>
           </GameProgressProvider>
