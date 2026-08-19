@@ -12,11 +12,12 @@ export interface GameFlow {
   date: string;
   /** Rezultati vseh iger za današnji dan (ključ = game key). */
   plays: Partial<Record<GameKey, DayPlay>>;
-  /** Ponovno odigraj trenutno igro od začetka (brez shranjevanja). */
-  replay: () => void;
+  /** Odpri ploščo z rešitvijo — brez merjenja, rezultat ostane zaklenjen. */
+  viewSolution: () => void;
 }
 
-const Ctx = createContext<GameFlow>({ date: "", plays: {}, replay: () => {} });
+const Ctx = createContext<GameFlow>({ date: "", plays: {}, viewSolution: () => {} });
+
 
 export function GameFlowProvider({ value, children }: { value: GameFlow; children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
