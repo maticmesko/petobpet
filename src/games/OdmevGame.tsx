@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
+import { useSolutionView } from "@/lib/solution-view";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { useGameProgress, useProgressAutosave } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
@@ -278,6 +279,11 @@ export function OdmevGame({
     setStage(next);
     play(STAGES[next]);
   }
+
+  const solutionView = useSolutionView();
+  useEffect(() => {
+    if (solutionView) setDone(true);
+  }, [solutionView]);
 
   async function reveal() {
     if (done) return;

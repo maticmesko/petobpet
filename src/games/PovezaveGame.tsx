@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
+import { useSolutionView } from "@/lib/solution-view";
 import { GameActionBar } from "@/components/GameActionBar";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import {
@@ -205,12 +206,23 @@ export function PovezaveGame({
     }
   }
 
-  async function reveal() {
-    if (gameOver) return;
+  /** Izpolni ploščo z rešitvijo (brez shranjevanja rezultata). */
+  function applySolution() {
     const rest = groups.filter((g) => !solvedIds.includes(g.id));
     setSolvedIds([...solvedIds, ...rest.map((g) => g.id)]);
     setTiles([]);
     setGameOver(true);
+  }
+
+  const solutionView = useSolutionView();
+  useEffect(() => {
+    if (solutionView) applySolution();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [solutionView]);
+
+  async function reveal() {
+    if (gameOver) return;
+    applySolution();
         progress.clear();
     const durationMs = clock.freeze();
     if (!once()) return;

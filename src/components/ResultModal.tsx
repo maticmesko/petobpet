@@ -350,15 +350,16 @@ export function ResultModal({
               <button
                 onClick={() => {
                   onClose();
-                  flow.replay();
+                  flow.viewSolution();
                 }}
                 className="eyebrow text-muted-foreground hover:text-foreground"
               >
-                Igraj znova
+                Poglej rešitev
               </button>
             ) : (
               <span />
             )}
+
 
             <button
               onClick={doShare}
