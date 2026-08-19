@@ -114,10 +114,13 @@ export function ResultModal({
   meta,
   result,
   onClose,
+  quiet,
 }: {
   meta: CompletionMeta;
   result: ResultInfo;
   onClose: () => void;
+  /** Ponovni ogled zaključka: brez zvoka, vibracij, ankete in 5/5 proslave. */
+  quiet?: boolean;
 }) {
   const game = meta;
   const daily = meta.daily ?? isDailyGame(meta.key);
