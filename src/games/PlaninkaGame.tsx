@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
@@ -84,7 +84,7 @@ export function PlaninkaGame({
   const solutionFlat = useMemo(() => solution.map(([r, c]) => r * N + c), [solution, N]);
   const peakInfo = PEAK_CATALOG[peakName];
   const peakFacts = useMemo(() => {
-    const arr: Array<{ icon: React.ReactNode; title: string; body?: string }> = [];
+    const arr: Array<{ icon: ReactNode; title: string; body?: string }> = [];
     arr.push({
       icon: <PeakIcon size={22} variant="summit" />,
       title: `Osvojil/a si ${peakName}`,
