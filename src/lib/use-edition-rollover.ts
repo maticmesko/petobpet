@@ -79,5 +79,5 @@ export function useEditionRollover(): {
   }, [trigger]);
 
   const clear = useCallback(() => setRollover(null), []);
-  return { rollover, clear };
+  return { rollover, clear, triggerDemo, debugButton };
 }
