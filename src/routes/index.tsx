@@ -26,6 +26,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { FiveOfFiveCelebration, type BarOrigin } from "@/components/FiveOfFiveCelebration";
 import { FiveAmMoment } from "@/components/FiveAmMoment";
 import { useEditionRollover } from "@/lib/use-edition-rollover";
+import { useNewEditionStamp } from "@/lib/use-new-edition-stamp";
+import { EditionLine } from "@/components/NewEditionStamp";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 import { useScrollDepthTracking } from "@/lib/analytics/hooks";
 import { track } from "@/lib/analytics/client";
@@ -62,6 +64,7 @@ function HomePage() {
   const [labelIdx, setLabelIdx] = useState(0);
   const date = getPuzzleDate();
   useScrollDepthTracking();
+  const editionStamp = useNewEditionStamp();
   const {
     rollover,
     clear: clearRollover,
