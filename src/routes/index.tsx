@@ -385,9 +385,6 @@ function HomePage() {
               hideMeta
             />
           ))}
-        </section>
-
-        <section className="divide-y divide-border">
           {visibleCrosswords.map((v) => {
             const cw = CROSSWORDS[v];
             return (
@@ -395,7 +392,7 @@ function HomePage() {
                 key={v}
                 to="/krizanka/$variant"
                 params={{ variant: v }}
-                className="grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 sm:gap-5 py-[18px] sm:py-6 active:opacity-70 transition-opacity"
+                className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 sm:gap-5 py-[18px] sm:py-6 md:py-6 active:opacity-70 transition-opacity"
               >
                 <span
                   aria-hidden
@@ -407,23 +404,25 @@ function HomePage() {
                   size={40}
                   className="text-foreground shrink-0 !w-10 !h-10 sm:!w-[52px] sm:!h-[52px]"
                 />
-                <span className="min-w-0">
-                  <span className="block font-serif text-xl sm:text-2xl font-bold leading-tight">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight leading-tight truncate">
                     {cw.name}
-                  </span>
-                  <span className="mt-0.5 block text-sm sm:text-[15px] text-muted-foreground">{cw.shortHow}</span>
-                </span>
+                  </h3>
+                  <p className="mt-0.5 text-[13px] sm:text-[15px] text-muted-foreground leading-snug truncate">
+                    {cw.shortHow}
+                  </p>
+                </div>
                 <span
                   aria-hidden
                   className="self-center text-2xl sm:text-3xl text-muted-foreground shrink-0 leading-none"
                 >
                   ›
                 </span>
-
               </Link>
             );
           })}
         </section>
+
 
 
 
