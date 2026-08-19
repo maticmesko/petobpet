@@ -330,7 +330,7 @@ export function ResultModal({
           </ul>
         )}
 
-        {daily && result.solved && !result.practice && (
+        {daily && result.solved && !result.practice && !quiet && (
           <PuzzleSurvey
             game={game}
             date={flow.date}
