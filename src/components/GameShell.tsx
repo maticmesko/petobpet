@@ -9,6 +9,7 @@ import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
 import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import { useGameTracker } from "@/lib/analytics/game-context";
 import { track } from "@/lib/analytics/client";
+import { useSolutionView } from "@/lib/solution-view";
 
 const HINT_COOLDOWN_MS = 10_000;
 const IDLE_NUDGE_MS = 15_000;
@@ -38,6 +39,7 @@ export function GameShell({
   puzzleTitle?: string;
   children: ReactNode;
 }) {
+  const solutionView = useSolutionView();
   const color = `var(--${game.color})`;
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -49,12 +51,12 @@ export function GameShell({
 
   // Če igralec 15 s ne stori ničesar, nežno predlagamo namig.
   useEffect(() => {
-    if (!onHint) return;
+    if (!onHint || solutionView) return;
     const id = setInterval(() => {
       setNudge(Date.now() - lastActivity.current > IDLE_NUDGE_MS);
     }, 1000);
     return () => clearInterval(id);
-  }, [onHint]);
+  }, [onHint, solutionView]);
 
   function markActivity() {
     lastActivity.current = Date.now();
@@ -94,7 +96,7 @@ export function GameShell({
     setTimeout(() => setHintPulse(false), 700);
   }
 
-  const showNudge = nudge && !!onHint && !cooling;
+  const showNudge = nudge && !!onHint && !cooling && !solutionView;
 
   return (
     <main className="min-h-screen bg-background">
@@ -107,7 +109,11 @@ export function GameShell({
             </Link>
           </div>
           <div className="flex items-baseline gap-3">
-            {!hideTimer && <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />}
+            {!hideTimer && !solutionView && (
+              <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
+            )}
+            {solutionView && <span className="text-muted-foreground">Rešitev</span>}
+            {!solutionView && (
             <button
               onClick={triggerHint}
               disabled={!onHint || cooling}
@@ -116,6 +122,7 @@ export function GameShell({
             >
               {cooling ? `Namig ${remaining}s` : "Namig"}
             </button>
+            )}
 
             <button
               onClick={() => {
@@ -158,6 +165,15 @@ export function GameShell({
           )}
         </header>
 
+        {solutionView && (
+          <div
+            className="mt-3 border border-foreground px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
+            role="status"
+          >
+            Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
+          </div>
+        )}
+
         {showNudge && (
           <div
             className="mt-3 flex items-center justify-between gap-3 border border-foreground px-3 py-2 animate-fade-in"
@@ -184,7 +200,7 @@ export function GameShell({
           {children}
         </div>
 
-        {hintsUsed > 0 && (
+        {hintsUsed > 0 && !solutionView && (
           <div className="mt-2 mb-4 text-center eyebrow text-muted-foreground">
             {hintsUsed} {hintsUsed === 1 ? "namig" : "namigov"} porabljenih
           </div>
