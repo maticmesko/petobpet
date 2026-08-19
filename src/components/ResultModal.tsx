@@ -170,6 +170,7 @@ export function ResultModal({
 
 
   useEffect(() => {
+    if (quiet) return;
     if (result.solved) {
       playSuccessSound();
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
@@ -189,17 +190,19 @@ export function ResultModal({
         }
       }
     }
-  }, [result.solved]);
+  }, [result.solved, quiet]);
 
   // Anketa se pokaže v rezultatu — zaključna animacija dneva jo ne sme prekiniti.
   const [surveyPending, setSurveyPending] = useState(false);
   useEffect(() => {
+    if (quiet) return;
     if (!(result.solved && !result.practice)) return;
     setSurveyPending(!!surveyPlan(game.key, flow.date));
-  }, [result.solved, result.practice, game.key, flow.date]);
+  }, [result.solved, result.practice, game.key, flow.date, quiet]);
 
   // Zaključna animacija dneva se sproži samo enkrat, ob pravem prehodu na 5/5.
   useEffect(() => {
+    if (quiet) return;
     if (!(allDone && result.solved && !result.practice)) return;
     let played = false;
     try {
