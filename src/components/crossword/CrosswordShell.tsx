@@ -109,14 +109,18 @@ export function CrosswordShell({
           </div>
           <div className="flex items-baseline gap-3">
             <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
-            <button
-              onClick={state.useHint}
-              disabled={!state.cur || state.hintsLeft === 0 || state.done}
-              className="eyebrow text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-              title={state.hintsLeft === 0 ? "Namigi porabljeni" : "Namig"}
-            >
-              Namig
-            </button>
+            {state.locked ? (
+              <span className="text-muted-foreground">Rešitev</span>
+            ) : (
+              <button
+                onClick={state.useHint}
+                disabled={!state.cur || state.hintsLeft === 0 || state.done}
+                className="eyebrow text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+                title={state.hintsLeft === 0 ? "Namigi porabljeni" : "Namig"}
+              >
+                Namig
+              </button>
+            )}
             <button
               onClick={onHelp}
               aria-label="Kako igrati"
@@ -135,6 +139,15 @@ export function CrosswordShell({
           </div>
           <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>
         </header>
+
+        {state.locked && (
+          <div
+            className="mt-3 border border-foreground px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
+            role="status"
+          >
+            Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
+          </div>
+        )}
 
         <div className="mt-4 h-[2px] w-full bg-border">
           <div

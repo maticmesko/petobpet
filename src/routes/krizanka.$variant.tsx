@@ -142,7 +142,7 @@ function CrosswordGame({
   }, [state.hintsUsed, trackHint]);
 
   useEffect(() => {
-    if (state.done && !completed.current) {
+    if (state.done && !state.locked && !completed.current) {
       completed.current = true;
       trackComplete({
         hint_count: state.hintsUsed,
@@ -161,6 +161,7 @@ function CrosswordGame({
     }
   }, [
     state.done,
+    state.locked,
     state.hintsUsed,
     state.elapsedMs,
     trackComplete,
