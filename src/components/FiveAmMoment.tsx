@@ -230,6 +230,17 @@ export function FiveAmMoment({
         </div>
       )}
 
+      {/* Mehka zavesa pod uro za berljivost */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 50%, rgba(17,17,15,0.88) 0%, rgba(17,17,15,0.62) 42%, rgba(17,17,15,0) 72%)",
+          opacity: leaving ? 0 : armed ? 1 : 0,
+          transition: "opacity 600ms ease-out",
+        }}
+      />
+
 
       {/* Kompozicija */}
       <div
