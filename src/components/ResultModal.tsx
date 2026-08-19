@@ -87,7 +87,7 @@ export interface ResultInfo {
   usedNoHints?: boolean;
   praise?: string;
   /** Vsebinska dejstva iz same uganke (npr. vrh pri Planinki, pesem pri Odmevu). */
-  extraFacts?: Array<{ icon: string; title: string; body?: string }>;
+  extraFacts?: Array<{ icon: ReactNode; title: string; body?: string }>;
   /** Glavna metrika igre — nadomesti privzeti "Čas: …". */
   metric?: { title: string; body?: string };
   /** Igra brez namigov (Odmev) — ne omenjaj namigov. */
@@ -399,7 +399,7 @@ export function ResultModal({
 type GameFlowPlays = Partial<Record<(typeof DAILY_GAME_ORDER)[number], DayPlay>>;
 
 interface Fact {
-  icon: string;
+  icon: ReactNode;
   title: string;
   body?: string;
 }
