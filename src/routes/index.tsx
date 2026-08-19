@@ -313,9 +313,8 @@ function HomePage() {
         </header>
 
         {/* Section header */}
-        <div className="mt-6 md:mt-5 flex items-center justify-between border-b border-foreground pb-2">
+        <div className="mt-6 md:mt-5 flex h-7 items-center justify-between gap-3 border-b border-foreground pb-2">
           <h2 className="eyebrow text-foreground">Današnje uganke</h2>
-          <div className="flex flex-col items-end gap-1">
           <div className="flex items-center gap-3">
             <div ref={barsHostRef} className="flex items-center">
               <BrandBars
@@ -332,16 +331,16 @@ function HomePage() {
             <span className="text-[11px] text-muted-foreground tabular tracking-wide">
               {solvedDaily}/5
             </span>
-            </div>
             <StreakLabel playerId={playerId} />
           </div>
         </div>
 
-        <section className="mt-1 divide-y divide-border">
+        <section className="mt-0 divide-y divide-border">
           {dailyGames().map((game, i) => (
             <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} />
           ))}
         </section>
+
 
 
 
