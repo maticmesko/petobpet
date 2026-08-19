@@ -18,6 +18,8 @@ const PLAYED_KEY = (date: string) => `t5:editionMoment:${date}`;
 export function useEditionRollover(): {
   rollover: EditionRollover | null;
   clear: () => void;
+  triggerDemo: () => void;
+  debugButton: boolean;
 } {
   const qc = useQueryClient();
   const lastDateRef = useRef<string>(getPuzzleDate());
@@ -38,11 +40,8 @@ export function useEditionRollover(): {
     [qc],
   );
 
-  // Predogled: ?editionPreview=1 (na voljo vsem — samo demo animacija)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("editionPreview") !== "1") return;
+  /** Ročno sproži 5AM Moment (demo — brez čakanja do 5:00). */
+  const triggerDemo = useCallback(() => {
     const today = getPuzzleDate();
     setRollover({
       oldNumber: Math.max(1, puzzleNumber(today) - 1),
@@ -50,6 +49,16 @@ export function useEditionRollover(): {
       newDate: today,
     });
   }, []);
+
+  // Predogled: ?editionPreview=1 (takoj) ali ?debug5am=1 (gumb za ročni zagon)
+  const [debugButton, setDebugButton] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("debug5am") === "1") setDebugButton(true);
+    (window as unknown as { trigger5am?: () => void }).trigger5am = triggerDemo;
+    if (params.get("editionPreview") === "1") triggerDemo();
+  }, [triggerDemo]);
 
   useEffect(() => {
     const tick = () => {
@@ -70,5 +79,5 @@ export function useEditionRollover(): {
   }, [trigger]);
 
   const clear = useCallback(() => setRollover(null), []);
-  return { rollover, clear };
+  return { rollover, clear, triggerDemo, debugButton };
 }

@@ -62,7 +62,12 @@ function HomePage() {
   const [labelIdx, setLabelIdx] = useState(0);
   const date = getPuzzleDate();
   useScrollDepthTracking();
-  const { rollover, clear: clearRollover } = useEditionRollover();
+  const {
+    rollover,
+    clear: clearRollover,
+    triggerDemo: trigger5am,
+    debugButton: show5amDebug,
+  } = useEditionRollover();
 
 
   useEffect(() => {
@@ -452,6 +457,14 @@ function HomePage() {
           ready={!bundle.isFetching}
           onDone={clearRollover}
         />
+      )}
+      {show5amDebug && !rollover && (
+        <button
+          onClick={trigger5am}
+          className="fixed bottom-5 left-5 z-[90] rounded-[var(--r-sm)] border border-foreground bg-background px-3 py-2 eyebrow"
+        >
+          Sproži 5AM
+        </button>
       )}
       <EditorialFooter />
     </main>
