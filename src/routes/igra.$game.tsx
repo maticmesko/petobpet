@@ -355,10 +355,13 @@ function GamePage() {
               }}
             >
               {solvedBanner}
-              <SolutionViewProvider value={viewing}>
+              <SolutionViewProvider value={viewing || alreadyDone}>
                 {started && <div key={viewKey}>{inner}</div>}
               </SolutionViewProvider>
-              {!viewing && <GameExplainer game={game} onStart={() => setStarted(true)} />}
+              {!viewing && !alreadyDone && (
+                <GameExplainer game={game} onStart={() => setStarted(true)} />
+              )}
+
             </GameFlowProvider>
           </GameProgressProvider>
         </GameTrackingValueProvider>
