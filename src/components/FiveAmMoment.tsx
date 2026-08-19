@@ -120,6 +120,8 @@ export function FiveAmMoment({
   useEffect(() => {
     if (phase !== "minimize" || doneRef.current) return;
     doneRef.current = true;
+    // Blur se razblini vzporedno z minimizacijo.
+    document.body.removeAttribute("data-fiveam-active");
     const clock = clockRef.current;
     const target = document.querySelector("[data-edition-title]") as HTMLElement | null;
     if (clock && target && !reduced) {
