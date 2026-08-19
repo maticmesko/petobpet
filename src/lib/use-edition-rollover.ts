@@ -18,6 +18,8 @@ const PLAYED_KEY = (date: string) => `t5:editionMoment:${date}`;
 export function useEditionRollover(): {
   rollover: EditionRollover | null;
   clear: () => void;
+  triggerDemo: () => void;
+  debugButton: boolean;
 } {
   const qc = useQueryClient();
   const lastDateRef = useRef<string>(getPuzzleDate());
