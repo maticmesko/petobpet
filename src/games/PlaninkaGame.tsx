@@ -7,6 +7,7 @@ import { GameActionBar } from "@/components/GameActionBar";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { PEAK_CATALOG } from "@/lib/planinka-peaks";
 import { useBoardScale } from "@/lib/use-board-scale";
+import { PeakIcon } from "@/components/icons/PeakIcon";
 import {
   useGameProgress,
   useProgressAutosave,
@@ -83,9 +84,9 @@ export function PlaninkaGame({
   const solutionFlat = useMemo(() => solution.map(([r, c]) => r * N + c), [solution, N]);
   const peakInfo = PEAK_CATALOG[peakName];
   const peakFacts = useMemo(() => {
-    const arr: Array<{ icon: string; title: string; body?: string }> = [];
+    const arr: Array<{ icon: React.ReactNode; title: string; body?: string }> = [];
     arr.push({
-      icon: "🏔️",
+      icon: <PeakIcon size={22} variant="summit" />,
       title: `Osvojil/a si ${peakName}`,
       body: peakInfo ? `Nadmorska višina: ${peakInfo.elevation_m} m.` : undefined,
     });
@@ -359,19 +360,18 @@ export function PlaninkaGame({
               {walls.map(([r1, c1, r2, c2], i) => {
                 const horiz = r1 === r2; // sosednja stolpca → navpična pregrada
                 const rr = Math.min(r1, r2), cc = Math.min(c1, c2);
-                const thick = Math.max(4, GAP + 2);
-                const x = horiz ? cc * STEP + CELL + GAP / 2 - thick / 2 : cc * STEP + CELL * 0.06;
-                const y = horiz ? rr * STEP + CELL * 0.06 : rr * STEP + CELL + GAP / 2 - thick / 2;
+                const thick = Math.max(3, GAP);
+                const len = CELL + GAP;
+                const x = horiz ? cc * STEP + CELL + GAP / 2 - thick / 2 : cc * STEP - GAP / 2;
+                const y = horiz ? rr * STEP - GAP / 2 : rr * STEP + CELL + GAP / 2 - thick / 2;
                 return (
                   <rect
                     key={`w-${i}`}
                     x={x}
                     y={y}
-                    width={horiz ? thick : CELL * 0.88}
-                    height={horiz ? CELL * 0.88 : thick}
-                    rx={thick / 2}
+                    width={horiz ? thick : len}
+                    height={horiz ? len : thick}
                     fill="var(--foreground)"
-                    opacity="0.85"
                   />
                 );
               })}
@@ -408,7 +408,10 @@ export function PlaninkaGame({
                   }}
                 >
                   {isBlocked && (
-                    <span className="pointer-events-none opacity-70" aria-hidden>⛰</span>
+                    <PeakIcon
+                      size={Math.round(CELL * 0.56)}
+                      className="pointer-events-none text-foreground/60"
+                    />
                   )}
                 </div>
               );
@@ -426,18 +429,18 @@ export function PlaninkaGame({
               : `Naslednja postojanka: ${Math.min(nextChk, maxChk)}`
           }
         >
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex items-center justify-center gap-2">
             <button
               onClick={() => setPath((p) => p.slice(0, -1))}
               disabled={solved || path.length === 0}
-              className="h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-border disabled:text-foreground/50"
+              className="inline-flex h-11 items-center rounded-[var(--r-cell)] border border-border bg-transparent px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
             >
               Korak nazaj
             </button>
             <button
               onClick={() => setPath([])}
               disabled={solved || path.length === 0}
-              className="h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-border disabled:text-foreground/50"
+              className="inline-flex h-11 items-center rounded-[var(--r-cell)] border border-border bg-transparent px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
             >
               Ponastavi
             </button>
