@@ -19,7 +19,7 @@ import { VijugaGame } from "@/games/VijugaGame";
 import { FluxGame } from "@/games/FluxGame";
 import { PlaninkaGame } from "@/games/PlaninkaGame";
 import { OdmevGame } from "@/games/OdmevGame";
-import type { ResultInfo } from "@/components/ResultModal";
+import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
 import { GameShellStatic } from "@/components/GameShellStatic";
 
