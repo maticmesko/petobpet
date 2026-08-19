@@ -62,7 +62,12 @@ function HomePage() {
   const [labelIdx, setLabelIdx] = useState(0);
   const date = getPuzzleDate();
   useScrollDepthTracking();
-  const { rollover, clear: clearRollover } = useEditionRollover();
+  const {
+    rollover,
+    clear: clearRollover,
+    triggerDemo: trigger5am,
+    debugButton: show5amDebug,
+  } = useEditionRollover();
 
 
   useEffect(() => {
