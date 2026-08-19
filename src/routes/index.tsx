@@ -66,6 +66,7 @@ function HomePage() {
     rollover,
     clear: clearRollover,
     triggerDemo: trigger5am,
+    swap: swapEdition,
     debugButton: show5amDebug,
   } = useEditionRollover();
 
