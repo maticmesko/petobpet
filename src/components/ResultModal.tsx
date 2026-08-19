@@ -355,8 +355,8 @@ export function ResultModal({
             {daily ? (
               <button
                 onClick={() => {
-                  onClose();
                   flow.viewSolution();
+                  onClose();
                 }}
                 className="eyebrow text-muted-foreground hover:text-foreground"
               >
