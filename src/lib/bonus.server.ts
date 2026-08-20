@@ -354,6 +354,14 @@ export async function listCrosswords(variant?: CrosswordVariant) {
   const list = (data ?? []) as unknown as Array<
     Omit<DbCrossword, "pattern" | "solution"> & { entries: CrosswordEntry[] }
   >;
+  const { data: sched } = await sb
+    .from("crossword_schedule" as never)
+    .select("puzzle_date, crossword_id")
+    .in("crossword_id", list.map((r) => r.id).concat(["00000000-0000-0000-0000-000000000000"]));
+  const datesById = new Map<string, string[]>();
+  for (const s of (sched ?? []) as unknown as Array<{ puzzle_date: string; crossword_id: string }>) {
+    datesById.set(s.crossword_id, [...(datesById.get(s.crossword_id) ?? []), s.puzzle_date]);
+  }
   return list.map((r) => ({
     id: r.id,
     variant: r.variant,
@@ -363,7 +371,9 @@ export async function listCrosswords(variant?: CrosswordVariant) {
     cols: r.cols,
     entryCount: Array.isArray(r.entries) ? r.entries.length : 0,
     publicationDate: r.publication_date,
+    scheduledDates: (datesById.get(r.id) ?? []).sort(),
   }));
+
 }
 
 export async function deleteCrossword(id: string) {
