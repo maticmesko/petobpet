@@ -241,37 +241,48 @@ export async function crosswordMonth(variant: CrosswordVariant, month: string) {
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const from = `${month}-01`;
   const to = `${month}-${String(last).padStart(2, "0")}`;
+  const { data: sched } = await sb
+    .from("crossword_schedule" as never)
+    .select("puzzle_date, crossword_id")
+    .eq("variant", variant)
+    .gte("puzzle_date", from)
+    .lte("puzzle_date", to);
+  const schedRows = (sched ?? []) as unknown as Array<{
+    puzzle_date: string;
+    crossword_id: string;
+  }>;
+  const ids = Array.from(new Set(schedRows.map((s) => s.crossword_id)));
   const { data } = await sb
     .from("crossword_puzzles" as never)
-    .select("id, title, rows, cols, publication_date")
-    .eq("variant", variant)
-    .gte("publication_date", from)
-    .lte("publication_date", to);
+    .select("id, title, rows, cols")
+    .in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
   const rows = (data ?? []) as unknown as Array<{
-    id: string; title: string; rows: number; cols: number; publication_date: string;
+    id: string; title: string; rows: number; cols: number;
   }>;
+  const byId = new Map(rows.map((r) => [r.id, r]));
   const { data: arch } = await sb
     .from("puzzle_archive_entries" as never)
     .select("puzzle_id, puzzle_number, status")
     .eq("game_type", variant)
-    .in("puzzle_id", rows.map((r) => r.id).concat(["-"]));
+    .in("puzzle_id", ids.concat(["-"]));
   const archById = new Map<string, { number: number; status: string }>();
   for (const a of ((arch ?? []) as unknown as Array<{ puzzle_id: string; puzzle_number: number; status: string }>)) {
     archById.set(a.puzzle_id, { number: a.puzzle_number, status: a.status });
   }
-  const byDate = new Map<string, (typeof rows)[number]>();
-  for (const r of rows) byDate.set(r.publication_date, r);
+  const byDate = new Map<string, string>();
+  for (const s of schedRows) byDate.set(s.puzzle_date, s.crossword_id);
   const days: Array<{
     date: string; id: string | null; title: string | null; size: string | null;
     number: number | null; status: string | null;
   }> = [];
   for (let d = 1; d <= last; d++) {
     const date = `${month}-${String(d).padStart(2, "0")}`;
-    const row = byDate.get(date);
-    const a = row ? archById.get(row.id) : undefined;
+    const id = byDate.get(date) ?? null;
+    const row = id ? byId.get(id) : undefined;
+    const a = id ? archById.get(id) : undefined;
     days.push({
       date,
-      id: row?.id ?? null,
+      id: id,
       title: row?.title ?? null,
       size: row ? `${row.rows}×${row.cols}` : null,
       number: a?.number ?? null,
@@ -280,6 +291,7 @@ export async function crosswordMonth(variant: CrosswordVariant, month: string) {
   }
   return days;
 }
+
 
 /** Cela križanka za urejanje. */
 export async function getCrossword(id: string) {
