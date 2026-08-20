@@ -14,7 +14,7 @@ import { computeScore, pluralizePoints } from "@/lib/scoring";
 
 import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
 import { CROSSWORDS } from "@/lib/crossword/config";
-import { getOptionalVisibility } from "@/lib/bonus.functions";
+import { getDisabledGames } from "@/lib/availability.functions";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
@@ -131,16 +131,17 @@ function HomePage() {
     editorName = (bundle.data as unknown as { editorName?: string | null }).editorName ?? null;
   }
 
-  const optional = useQuery({
-    queryKey: ["optional-visibility", date],
-    queryFn: () => getOptionalVisibility({ data: { date } }),
-    staleTime: 5 * 60 * 1000,
+  const availability = useQuery({
+    queryKey: ["disabled-games", date],
+    queryFn: () => getDisabledGames({ data: { date } }),
+    staleTime: 60 * 1000,
   });
-  const isOptionalVisible = (key: string) => optional.data?.visible[key] !== false;
-  const visibleBonus = bonusGames().filter((g) => isOptionalVisible(g.key));
-  const visibleCrosswords = (["mini", "midi", "skandi"] as const).filter((v) =>
-    isOptionalVisible(v),
-  );
+  const disabledKeys: string[] = availability.data?.disabled ?? [];
+  const isVisible = (key: string) => !disabledKeys.includes(key);
+  const visibleBonus = bonusGames().filter((g) => isVisible(g.key));
+  const visibleCrosswords = (["mini", "midi", "skandi"] as const).filter((v) => isVisible(v));
+  const visibleDaily = dailyGames().filter((g) => isVisible(g.key));
+  const activeDailyKeys = DAILY_GAME_KEYS.filter((k) => isVisible(k));
 
 
   function cardState(key: string): React.ComponentProps<typeof GameCard>["state"] {
@@ -159,9 +160,9 @@ function HomePage() {
     return { kind: "inProgress" };
   }
 
-  const solvedDaily = DAILY_GAME_KEYS.filter((k) => plays.get(k)?.solved).length;
-  const allSolved = solvedDaily === DAILY_GAME_KEYS.length;
-  const totalPoints = DAILY_GAME_KEYS.reduce((sum, k) => {
+  const solvedDaily = activeDailyKeys.filter((k) => plays.get(k)?.solved).length;
+  const allSolved = activeDailyKeys.length > 0 && solvedDaily === activeDailyKeys.length;
+  const totalPoints = activeDailyKeys.reduce((sum, k) => {
     const p = plays.get(k);
     if (!p?.solved) return sum;
     return (
@@ -169,7 +170,7 @@ function HomePage() {
       computeScore({ solved: true, durationMs: p.duration_ms ?? 0, hintsUsed: p.hints_used })
     );
   }, 0);
-  const totalDailyMs = DAILY_GAME_KEYS.reduce((sum, k) => {
+  const totalDailyMs = activeDailyKeys.reduce((sum, k) => {
     const p = plays.get(k);
     if (!p?.solved) return sum;
     return sum + (p.duration_ms ?? 0) + (p.penalty_ms ?? 0);
@@ -248,7 +249,7 @@ function HomePage() {
   const celebrationPlays: Partial<
     Record<GameKey, { solved: boolean; gaveUp: boolean; totalMs: number; hintsUsed: number }>
   > = {};
-  for (const k of DAILY_GAME_KEYS) {
+  for (const k of activeDailyKeys) {
     const p = plays.get(k);
     if (!p) continue;
     celebrationPlays[k] = {
@@ -270,7 +271,7 @@ function HomePage() {
       string,
       { solved: boolean; gaveUp: boolean; totalMs: number; hintsUsed: number }
     > = {};
-    for (const k of DAILY_GAME_KEYS) {
+    for (const k of activeDailyKeys) {
       const p = plays.get(k);
       if (!p) continue;
       dayPlays[k] = {
@@ -335,20 +336,20 @@ function HomePage() {
                 invisible={barsHidden}
                 solved={
                   preview
-                    ? [...DAILY_GAME_KEYS]
-                    : DAILY_GAME_KEYS.filter((k) => plays.get(k)?.solved)
+                    ? [...activeDailyKeys]
+                    : activeDailyKeys.filter((k) => plays.get(k)?.solved)
                 }
               />
             </div>
             <span className="text-[11px] text-muted-foreground tabular tracking-wide">
-              {solvedDaily}/5
+              {solvedDaily}/{activeDailyKeys.length}
             </span>
             <StreakLabel playerId={playerId} />
           </div>
         </div>
 
         <section className="mt-0 divide-y divide-border">
-          {dailyGames().map((game, i) => (
+          {visibleDaily.map((game, i) => (
             <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} />
           ))}
         </section>
@@ -361,7 +362,7 @@ function HomePage() {
           {allSolved ? (
             <>
               <div className="eyebrow text-muted-foreground">
-                5/5 rešeno · <span className="tabular font-bold">{pluralizePoints(totalPoints)}</span>
+                {solvedDaily}/{activeDailyKeys.length} rešeno · <span className="tabular font-bold">{pluralizePoints(totalPoints)}</span>
               </div>
               <div className="mt-2 tabular-nums font-serif font-black text-4xl md:text-5xl tracking-tight">
                 {ms === null ? "--:--:--" : formatCountdown(ms)}

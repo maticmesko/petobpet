@@ -24,6 +24,7 @@ import { PlaninkaMonthPlanner } from "@/components/admin/PlaninkaMonthPlanner";
 import { PlaninkaEditor } from "@/components/admin/PlaninkaEditor";
 import { UniversalImporter } from "@/components/admin/UniversalImporter";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
+import { AvailabilityTab } from "@/components/admin/AvailabilityTab";
 import EmailTab from "@/components/admin/EmailTab";
 import { OptionalVisibilityCard, CrosswordImportSection } from "@/components/admin/OptionalGamesTab";
 import { FluxMonthPlanner } from "@/components/admin/FluxMonthPlanner";
@@ -48,12 +49,13 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "uganke" | "analitika" | "komunikacija";
+type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "analitika" | "komunikacija";
 
 const TAB_LABEL: Record<Tab, string> = {
   pregled: "Pregled",
   urnik: "Koledar",
   uganke: "Uganke",
+  vidnost: "Vidnost",
   analitika: "Analitika",
   komunikacija: "Komunikacija",
 };
@@ -120,7 +122,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
         </div>
         <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","urnik","uganke","analitika","komunikacija"] as Tab[]).map((t) => (
+          {(["pregled","urnik","uganke","vidnost","analitika","komunikacija"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 rounded-full px-3 py-2 ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
               {TAB_LABEL[t]}
@@ -131,6 +133,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {tab === "pregled" && <TabPregled />}
           {tab === "urnik" && <TabUrnik />}
           {tab === "uganke" && <TabUganke />}
+          {tab === "vidnost" && <AvailabilityTab />}
           {tab === "analitika" && <AnalyticsTab />}
           {tab === "komunikacija" && <TabKomunikacija />}
         </div>

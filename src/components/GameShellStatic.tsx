@@ -17,7 +17,7 @@ export function GameShellStatic({
   children,
 }: {
   game: GameMeta;
-  state?: "loading" | "unavailable";
+  state?: "loading" | "unavailable" | "disabled";
   children?: ReactNode;
 }) {
   const color = `var(--${game.color})`;
@@ -49,11 +49,17 @@ export function GameShellStatic({
         </header>
 
         <div className="mt-6 pb-10">
-          {state === "unavailable" ? (
+          {state === "unavailable" || state === "disabled" ? (
             <div className="border border-foreground px-4 py-6 text-center">
-              <p className="font-serif text-lg">Današnja uganka še ni na voljo.</p>
+              <p className="font-serif text-lg">
+                {state === "disabled"
+                  ? "Ta uganka je trenutno onemogočena."
+                  : "Današnja uganka še ni na voljo."}
+              </p>
               <p className="mt-1 eyebrow normal-case text-muted-foreground">
-                Nov komplet izide vsak dan ob 5.00 zjutraj.
+                {state === "disabled"
+                  ? "Uredništvo jo je začasno umaknilo. Poskusi z drugo uganko."
+                  : "Nov komplet izide vsak dan ob 5.00 zjutraj."}
               </p>
               <Link to="/" className="mt-4 inline-block eyebrow border-b border-foreground">
                 Nazaj domov →

@@ -1392,6 +1392,27 @@ export type Database = {
         }
         Relationships: []
       }
+      puzzle_disables: {
+        Row: {
+          created_at: string
+          game_key: string
+          puzzle_date: string
+          reason: string | null
+        }
+        Insert: {
+          created_at?: string
+          game_key: string
+          puzzle_date: string
+          reason?: string | null
+        }
+        Update: {
+          created_at?: string
+          game_key?: string
+          puzzle_date?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
       puzzle_feedback: {
         Row: {
           analytics_day: string | null
