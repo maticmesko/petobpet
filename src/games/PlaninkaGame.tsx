@@ -210,15 +210,22 @@ export function PlaninkaGame({
 
   async function useHint() {
     if (solved) return;
-    // Prvi namig razkrije dve polji (da je vidna tudi črta med njima),
-    // vsak naslednji pa le eno dodatno.
-    const next = Math.min(revealedSteps === 0 ? 2 : revealedSteps + 1, TOTAL);
-    setRevealedSteps(next);
-    // Lock the path in to the revealed prefix
-    setPath(solutionFlat.slice(0, next));
+    // Namig gradi na TRENUTNI poti: ohrani čim daljši še rešljiv del in doda
+    // en pravilen korak naprej. Napačne korake odstrani sam.
+    const board = {
+      n: N,
+      blocked: blockedSet,
+      walls: wallSet,
+      checks: checkArr,
+      total: TOTAL,
+      maxCheck: maxChk,
+    };
+    const next = planinkaHintPath(board, path, solutionFlat);
+    setRevealedSteps(next.length);
+    setPath(next);
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
-    if (next >= TOTAL) {
+    if (next.length >= TOTAL && checkArr[next[next.length - 1]] === maxChk) {
       setSolved(true);
         progress.clear();
       if (!once()) return;
@@ -226,6 +233,7 @@ export function PlaninkaGame({
         completion.finish(withPeak(r));
     }
   }
+
 
   function applySolution() {
     setShowSolution(true);
