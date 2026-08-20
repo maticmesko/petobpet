@@ -122,6 +122,19 @@ export const adminSetCrosswordDate = createServerFn({ method: "POST" })
     return setCrosswordDate(data.id, data.date);
   });
 
+/** Admin: odstrani načrtovano križanko z enega dneva. */
+export const adminClearCrosswordDate = createServerFn({ method: "POST" })
+  .inputValidator((data: { variant: string; date: string }) =>
+    z.object({ variant: variantSchema, date: dateSchema }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const { requireAdmin } = await import("./admin-auth.server");
+    await requireAdmin();
+    const { clearCrosswordDate } = await import("./bonus.server");
+    return clearCrosswordDate(data.variant, data.date);
+  });
+
+
 /* ============================ KRIŽANKE — PLANER & UREJANJE ============================ */
 
 /** Admin: mesečni pregled dodeljenih križank za eno vrsto. */
