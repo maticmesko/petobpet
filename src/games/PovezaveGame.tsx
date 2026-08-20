@@ -158,18 +158,31 @@ export function PovezaveGame({
 
   async function useHint() {
     if (gameOver || locked) return;
-    // Najlažja nerešena skupina; namig označi dve besedi iz nje.
-    const unsolved = groups
-      .filter((g) => !solvedIds.includes(g.id))
-      .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
-    const g = unsolved[0];
+    // Namig nadaljuje TRENUTNO stanje: najprej skupina, ki jo igralec že sestavlja
+    // (izbrane besede ali že razkrite), šele nato najlažja nerešena.
+    const unsolved = groups.filter((g) => !solvedIds.includes(g.id));
+    const scored = unsolved
+      .map((g) => ({
+        g,
+        selectedHits: g.words.filter((ww) => selected.includes(ww)).length,
+        revealedHits: g.words.filter((ww) => revealed.includes(ww)).length,
+      }))
+      .filter(({ g, revealedHits }) => revealedHits < g.words.length)
+      .sort(
+        (a, b) =>
+          b.selectedHits - a.selectedHits ||
+          b.revealedHits - a.revealedHits ||
+          LEVEL_ORDER.indexOf(a.g.color) - LEVEL_ORDER.indexOf(b.g.color),
+      );
+    const g = scored[0]?.g;
     if (!g) return;
-    // Prvi namig za skupino razkrije dve besedi, vsak naslednji le eno dodatno.
-    const alreadyRevealed = g.words.filter((ww) => revealed.includes(ww)).length;
-    const take = alreadyRevealed === 0 ? 2 : 1;
+    // Če v skupini še ni nič razkritega, pokažemo dve besedi, sicer eno dodatno.
+    const alreadyRevealed = scored[0].revealedHits;
+    const take = alreadyRevealed === 0 && scored[0].selectedHits === 0 ? 2 : 1;
     const fresh = g.words.filter((ww) => !revealed.includes(ww)).slice(0, take);
     if (fresh.length === 0) return;
     const nextRevealed = [...revealed, ...fresh];
+
     setRevealed(nextRevealed);
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
