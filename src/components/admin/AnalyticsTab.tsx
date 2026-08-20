@@ -8,6 +8,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   adminAnalyticsDashboard,
   adminAnalyticsExport,
+  adminAnalyticsPlayTimes,
 } from "@/lib/analytics-admin.functions";
 import { getPuzzleDate } from "@/lib/time";
 
