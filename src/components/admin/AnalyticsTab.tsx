@@ -386,6 +386,8 @@ export function AnalyticsTab() {
         )}
       </Section>
 
+      <PlayTimes from={shift(day, -(windowDays - 1))} to={day} includeInternal={includeInternal} />
+
       {/* Izvoz */}
       <Section title="Izvoz (CSV)">
         <div className="flex flex-wrap gap-2">
