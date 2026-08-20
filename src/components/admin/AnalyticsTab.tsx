@@ -92,25 +92,48 @@ export function AnalyticsTab() {
   const errorLog = (d?.errorLog ?? []) as Row[];
   const diag = (d?.diagnostics ?? null) as Row | null;
 
+  const feedback = (d?.feedback ?? []) as Row[];
+
+  /** Ankete za izbrani dan in za celotno okno, ločeno po igri. */
+  const feedbackByGame = useMemo(() => {
+    const map = new Map<string, { today: Row[]; window: Row[] }>();
+    for (const f of feedback) {
+      if (f["is_internal"] === true && !includeInternal) continue;
+      const key = String(f["game_key"] ?? "");
+      const cur = map.get(key) ?? { today: [], window: [] };
+      cur.window.push(f);
+      if (String(f["edition_date"] ?? "") === day) cur.today.push(f);
+      map.set(key, cur);
+    }
+    return map;
+  }, [feedback, day, includeInternal]);
+
   const games = useMemo(() => {
     const raw = (dailyFive?.["games"] ?? []) as Row[];
     if (!Array.isArray(raw)) return [] as Row[];
     return raw.map((g) => {
       const t = (g["today"] ?? {}) as Row;
       const b = (g["baseline_28d"] ?? {}) as Row;
+      const gameKey = String(g["game_key"] ?? "");
+      const noHintShare = num(t["no_hint_share_of_completions"]);
       return {
-        display_name: g["display_name"] ?? g["game_key"],
+        game_key: gameKey,
+        display_name: g["display_name"] ?? gameKey,
         starts: t["starts"],
         completions: t["completions"],
         completion_rate: t["completion_rate"],
         baseline_completion_rate: b["completion_rate"],
-        no_hint_rate: t["no_hint_share_of_completions"],
         median_active_ms: t["median_active_ms"],
+        // Namigi, tri berljive številke
+        hint_share_of_completions: noHintShare === null ? null : Math.round((100 - noHintShare) * 10) / 10,
         hint_usage_rate: t["hint_usage_rate"],
+        avg_hints_per_starter: t["avg_hints_per_starter"],
+        total_hints: t["total_hints"],
         abandonment_rate: t["abandonment_rate"],
+        feedback: feedbackByGame.get(gameKey) ?? { today: [], window: [] },
       } as Row;
     });
-  }, [dailyFive]);
+  }, [dailyFive, feedbackByGame]);
 
   return (
     <div className="space-y-4">
@@ -156,7 +179,7 @@ export function AnalyticsTab() {
       {diag && num(diag["events_total"]) !== 0 && (
         <div className="rounded-2xl border border-border bg-muted/50 p-4 text-xs leading-relaxed">
           <b>Zajem dogodkov deluje.</b> Ta dan: {fmt(diag["events_total"])} dogodkov,
-          od tega internih (admin/test) {fmt(diag["events_internal"])}. Metrike spodaj
+          od tega internih (admin/test) {fmt(diag["events_internal"])}.
           {includeInternal
             ? " Metrike spodaj štejejo tudi interni (admin/test) promet."
             : " Metrike spodaj štejejo samo produkcijski, ne-interni promet — obiski iz admin brskalnika in iz predogleda (staging) so izključeni. Če je uganko danes reševal admin, vklopi kljukico zgoraj."}
@@ -208,24 +231,20 @@ export function AnalyticsTab() {
       </Section>
 
       {/* Današnjih pet */}
-      <Section title="Današnjih pet">
+      <Section title="Današnjih pet — po igrah">
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Vse številke veljajo za izbrani analitični dan ({day}) in ne vključujejo internega prometa
+          (razen če je zgoraj vklopljena kljukica). Kjer je poskusov manj kot 5, je odstotek zgolj
+          informativen — zato je zapisan tudi vzorec (n).
+        </p>
         {games.length === 0 ? (
           <Empty />
         ) : (
-          <Table
-            rows={games}
-            columns={[
-              ["display_name", "Igra", (v) => String(v ?? "—")],
-              ["starts", "Začetki", (v) => fmt(v)],
-              ["completions", "Zaključki", (v) => fmt(v)],
-              ["completion_rate", "Delež rešitev", (v) => pct(v)],
-              ["baseline_completion_rate", "28-dnevno povpr.", (v) => pct(v)],
-              ["no_hint_rate", "Brez namiga", (v) => pct(v)],
-              ["median_active_ms", "Mediana časa", (v) => dur(v)],
-              ["hint_usage_rate", "Namigi", (v) => pct(v)],
-              ["abandonment_rate", "Opuščeno", (v) => pct(v)],
-            ]}
-          />
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            {games.map((g, i) => (
+              <GameCardStats key={i} g={g} day={day} windowDays={windowDays} />
+            ))}
+          </div>
         )}
       </Section>
 
@@ -396,6 +415,102 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="mb-3 text-sm font-extrabold uppercase tracking-wide">{title}</h2>
       {children}
     </section>
+  );
+}
+
+const DIFF_LABEL: Record<string, string> = {
+  too_easy: "prelahka",
+  just_right: "ravno prav",
+  too_hard: "pretežka",
+};
+const ENJOY_LABEL: Record<string, string> = { love: "všeč", okay: "v redu", dislike: "ni všeč" };
+const REASON_LABEL: Record<string, string> = {
+  unclear: "nejasna navodila",
+  not_fun: "ni zabavno",
+  too_easy: "prelahko",
+  too_hard: "pretežko",
+  technical: "tehnična težava",
+  other: "drugo",
+};
+
+function tally(rows: Row[], key: string, labels: Record<string, string>): string {
+  const counts = new Map<string, number>();
+  for (const r of rows) {
+    const v = r[key];
+    if (typeof v !== "string" || v === "") continue;
+    counts.set(v, (counts.get(v) ?? 0) + 1);
+  }
+  if (counts.size === 0) return "—";
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, n]) => `${labels[k] ?? k}: ${n}`)
+    .join(" · ");
+}
+
+/** Ena igra: uspešnost, namigi (tri jasne definicije) in ankete igralcev. */
+function GameCardStats({ g, day, windowDays }: { g: Row; day: string; windowDays: number }) {
+  const starts = num(g["starts"]) ?? 0;
+  const completions = num(g["completions"]) ?? 0;
+  const fb = (g["feedback"] ?? { today: [], window: [] }) as { today: Row[]; window: Row[] };
+  const small = starts > 0 && starts < 5;
+
+  return (
+    <div className="rounded-xl border border-border p-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="text-sm font-extrabold">{String(g["display_name"] ?? "—")}</h3>
+        <span className="text-[10px] font-bold uppercase text-muted-foreground">
+          n = {fmt(starts)} poskusov
+          {small ? " · majhen vzorec" : ""}
+        </span>
+      </div>
+
+      <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+        <Line label="Začetki" value={fmt(starts)} />
+        <Line label="Zaključki" value={fmt(completions)} />
+        <Line label="Delež rešitev" value={pct(g["completion_rate"])} />
+        <Line label="28-dnevno povprečje" value={pct(g["baseline_completion_rate"])} />
+        <Line label="Mediana časa" value={dur(g["median_active_ms"])} />
+        <Line label="Opuščeno" value={pct(g["abandonment_rate"])} />
+      </dl>
+
+      <div className="mt-3 rounded-lg bg-muted/50 p-2">
+        <div className="text-[10px] font-bold uppercase text-muted-foreground">Namigi</div>
+        <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+          <Line
+            label="Zaključki z namigom"
+            value={completions === 0 ? "—" : pct(g["hint_share_of_completions"])}
+          />
+          <Line label="Vsi poskusi z namigom" value={pct(g["hint_usage_rate"])} />
+          <Line label="Povpr. namigov / poskus" value={fmt(g["avg_hints_per_starter"], 2)} />
+          <Line label="Skupaj razkritih namigov" value={fmt(g["total_hints"])} />
+        </dl>
+      </div>
+
+      <div className="mt-2 rounded-lg border border-border p-2">
+        <div className="text-[10px] font-bold uppercase text-muted-foreground">
+          Ankete igralcev (danes {fb.today.length} · zadnjih {windowDays} dni {fb.window.length})
+        </div>
+        {fb.window.length === 0 ? (
+          <p className="mt-1 text-xs text-muted-foreground">Za to igro še ni odgovorov.</p>
+        ) : (
+          <dl className="mt-1 grid gap-y-1 text-xs">
+            <Line label={`Težavnost (${day})`} value={tally(fb.today, "difficulty_rating", DIFF_LABEL)} />
+            <Line label="Težavnost (okno)" value={tally(fb.window, "difficulty_rating", DIFF_LABEL)} />
+            <Line label="Všečnost (okno)" value={tally(fb.window, "enjoyment_rating", ENJOY_LABEL)} />
+            <Line label="Prijavljene težave" value={tally(fb.window, "issue_report_type", REASON_LABEL)} />
+          </dl>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Line({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-2">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right font-bold tabular-nums">{value}</dd>
+    </div>
   );
 }
 
