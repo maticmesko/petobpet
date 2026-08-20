@@ -5,7 +5,6 @@ import { getPuzzleDate } from "@/lib/time";
 import { getCrossword } from "@/lib/bonus.functions";
 import type { CrosswordPuzzle } from "@/lib/crossword/types";
 import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
-import { DEFAULT_CROSSWORDS } from "@/lib/crossword/puzzles";
 import { useCrossword } from "@/lib/crossword/use-crossword";
 import { CrosswordShell } from "@/components/crossword/CrosswordShell";
 import { NumberedGrid } from "@/components/crossword/NumberedGrid";
