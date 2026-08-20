@@ -204,12 +204,20 @@ export function CasovnicaGame({
 
   function useHint() {
     if (solved) return;
-    // Namig razkrije letnico ene napačno postavljene kartice in smer premika.
-    for (let pos = 0; pos < correctOrder.length; pos++) {
-      if (locked[pos]) continue;
-      const itemIdx = order[pos];
-      const targetPos = correctOrder.indexOf(itemIdx);
-      if (targetPos === pos) continue;
+    // Namig izhaja iz TRENUTNE postavitve: izbere kartico, ki je najbolj
+    // narobe postavljena, in ne posega v tiste, ki so že na pravem mestu.
+    const misplaced = order
+      .map((itemIdx, pos) => ({ itemIdx, pos, targetPos: correctOrder.indexOf(itemIdx) }))
+      .filter((x) => !locked[x.pos] && x.targetPos !== x.pos)
+      .sort((a, b) => {
+        const da = Math.abs(a.targetPos - a.pos);
+        const db = Math.abs(b.targetPos - b.pos);
+        // Najprej največji zamik; med enakimi tiste, ki še niso razkrite.
+        const ra = revealedYears.includes(a.itemIdx) ? 1 : 0;
+        const rb = revealedYears.includes(b.itemIdx) ? 1 : 0;
+        return db - da || ra - rb || a.pos - b.pos;
+      });
+    for (const { itemIdx, pos, targetPos } of misplaced) {
       const item = items[itemIdx];
       const yearLabel = item.year < 0 ? `${Math.abs(item.year)} pr. n. št.` : String(item.year);
       const dir = targetPos < pos ? "višje (starejše)" : "nižje (novejše)";

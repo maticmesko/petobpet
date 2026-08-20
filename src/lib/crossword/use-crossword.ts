@@ -202,12 +202,24 @@ export function useCrossword(
 
   const useHint = useCallback(() => {
     if (!cur || done || hintsUsed >= opts.hints) return;
-    const [r, c] = cur.cells[pos];
+    // Namig izhaja iz TRENUTNEGA stanja: pomaga pri prvem praznem ali napačnem
+    // polju trenutne besede in ne povozi tistega, kar je igralec že pravilno vpisal.
+    let hp = pos;
+    const wrongOrEmpty = (i: number) => {
+      const [rr, cc] = cur.cells[i];
+      return grid[rr][cc] !== g.sol[rr][cc];
+    };
+    if (!wrongOrEmpty(hp)) {
+      const found = cur.cells.findIndex((_, i) => wrongOrEmpty(i));
+      if (found >= 0) hp = found;
+    }
+    const [r, c] = cur.cells[hp];
     const next = grid.map((row) => row.slice());
     next[r][c] = g.sol[r][c];
     setGrid(next);
     setHintsUsed((h) => h + 1);
-    if (pos < cur.len - 1) setPos(pos + 1);
+    if (hp < cur.len - 1) setPos(hp + 1);
+    else setPos(hp);
     check(next);
   }, [check, cur, done, g, grid, hintsUsed, opts.hints, pos]);
 
