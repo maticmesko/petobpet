@@ -8,6 +8,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   adminAnalyticsDashboard,
   adminAnalyticsExport,
+  adminAnalyticsPlayTimes,
 } from "@/lib/analytics-admin.functions";
 import { getPuzzleDate } from "@/lib/time";
 
@@ -386,6 +387,8 @@ export function AnalyticsTab() {
         )}
       </Section>
 
+      <PlayTimes from={shift(day, -(windowDays - 1))} to={day} includeInternal={includeInternal} />
+
       {/* Izvoz */}
       <Section title="Izvoz (CSV)">
         <div className="flex flex-wrap gap-2">
@@ -406,6 +409,122 @@ export function AnalyticsTab() {
       </Section>
 
     </div>
+  );
+}
+
+/** Kdaj igrajo: časovna okna dneva in dnevi v tednu (Europe/Ljubljana). */
+function PlayTimes({ from, to, includeInternal }: { from: string; to: string; includeInternal: boolean }) {
+  const [slot, setSlot] = useState<15 | 30 | 60>(60);
+  const q = useQuery({
+    queryKey: ["analytics-playtimes", from, to, slot, includeInternal],
+    queryFn: () => adminAnalyticsPlayTimes({ data: { from, to, slotMinutes: slot, includeInternal } }),
+  });
+  const pt = (q.data?.playTimes ?? null) as Row | null;
+  const slots = (pt?.["slots"] ?? []) as Row[];
+  const weekdays = (pt?.["weekdays"] ?? []) as Row[];
+  const [metric, setMetric] = useState<"game_starts" | "sessions" | "pageviews" | "completions">("game_starts");
+
+  const maxSlot = Math.max(1, ...slots.map((r) => num(r[metric]) ?? 0));
+  const maxDay = Math.max(1, ...weekdays.map((r) => num(r[metric]) ?? 0));
+
+  const METRICS: Array<[typeof metric, string]> = [
+    ["game_starts", "Začetki iger"],
+    ["completions", "Zaključki"],
+    ["sessions", "Seje (odprtja)"],
+    ["pageviews", "Ogledi strani"],
+  ];
+
+  return (
+    <Section title="Kdaj ljudje igrajo (po urah in dnevih)">
+      <p className="mb-2 text-xs text-muted-foreground">
+        Lokalni čas Ljubljana, obdobje {from} → {to}. Vrh dneva:{" "}
+        <strong>{String(pt?.["peak_slot"] ?? "—")}</strong> · najbolj priljubljen dan:{" "}
+        <strong>{String(pt?.["peak_weekday"] ?? "—")}</strong>
+      </p>
+
+      <div className="flex flex-wrap gap-2">
+        {([15, 30, 60] as const).map((s) => (
+          <button
+            key={s}
+            onClick={() => setSlot(s)}
+            className={`rounded-full border px-3 py-1 text-xs font-bold ${
+              slot === s ? "border-foreground bg-foreground text-background" : "border-border"
+            }`}
+          >
+            {s} min
+          </button>
+        ))}
+        <span className="mx-1 w-px bg-border" />
+        {METRICS.map(([k, label]) => (
+          <button
+            key={k}
+            onClick={() => setMetric(k)}
+            className={`rounded-full border px-3 py-1 text-xs font-bold ${
+              metric === k ? "border-foreground bg-foreground text-background" : "border-border"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {q.isLoading ? (
+        <p className="mt-3 text-xs text-muted-foreground">Nalagam …</p>
+      ) : slots.length === 0 ? (
+        <div className="mt-3">
+          <Empty />
+        </div>
+      ) : (
+        <>
+          <div className="mt-4 flex items-end gap-[2px] overflow-x-auto pb-1" style={{ height: 180 }}>
+            {slots.map((r, i) => {
+              const v = num(r[metric]) ?? 0;
+              return (
+                <div key={i} className="flex min-w-[10px] flex-1 flex-col items-center justify-end gap-1">
+                  <span className="text-[9px] tabular-nums text-muted-foreground">{v > 0 ? v : ""}</span>
+                  <div
+                    title={`${String(r["slot_label"])} · ${v}`}
+                    className="w-full rounded-t bg-foreground/80"
+                    style={{ height: `${Math.max(v > 0 ? 3 : 0, (v / maxSlot) * 130)}px` }}
+                  />
+                  <span className="whitespace-nowrap text-[8px] tabular-nums text-muted-foreground">
+                    {slot === 60 || (num(r["slot_min"]) ?? 0) % 60 === 0 ? String(r["slot_label"]) : ""}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 space-y-1">
+            <div className="text-[10px] font-bold uppercase text-muted-foreground">Dnevi v tednu</div>
+            {weekdays.map((r, i) => {
+              const v = num(r[metric]) ?? 0;
+              return (
+                <div key={i} className="flex items-center gap-2 text-xs">
+                  <span className="w-20 shrink-0 text-muted-foreground">{String(r["day_label"])}</span>
+                  <div className="h-3 flex-1 rounded bg-muted">
+                    <div className="h-3 rounded bg-foreground/80" style={{ width: `${(v / maxDay) * 100}%` }} />
+                  </div>
+                  <span className="w-12 text-right font-bold tabular-nums">{fmt(v)}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          <Table
+            rows={slots}
+            columns={[
+              ["slot_label", "Okno", (v) => String(v ?? "—")],
+              ["sessions", "Seje", (v) => fmt(v)],
+              ["visitors", "Obisk.", (v) => fmt(v)],
+              ["pageviews", "Ogledi", (v) => fmt(v)],
+              ["game_starts", "Začetki", (v) => fmt(v)],
+              ["completions", "Zaključki", (v) => fmt(v)],
+            ]}
+          />
+        </>
+      )}
+    </Section>
   );
 }
 
