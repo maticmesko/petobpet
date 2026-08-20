@@ -4,6 +4,7 @@ import {
   adminCrosswordMonth,
   adminListCrosswords,
   adminSetCrosswordDate,
+  adminClearCrosswordDate,
 } from "@/lib/bonus.functions";
 import { CrosswordEditor } from "./CrosswordEditor";
 
@@ -47,6 +48,12 @@ export function CrosswordPlanner({ variant: fixedVariant }: { variant?: Variant 
     qc.invalidateQueries({ queryKey: ["admin-archive"] });
   };
 
+  const clearDate = useMutation({
+    mutationFn: (v: { variant: Variant; date: string }) => adminClearCrosswordDate({ data: v }),
+    onSuccess: refresh,
+    onError: (e: Error) => alert(e.message),
+  });
+
   const setDate = useMutation({
     mutationFn: (v: { id: string; date: string | null }) => adminSetCrosswordDate({ data: v }),
     onSuccess: refresh,
@@ -54,7 +61,9 @@ export function CrosswordPlanner({ variant: fixedVariant }: { variant?: Variant 
   });
 
   const rows = days.data?.days ?? [];
-  const pool = (inventory.data?.items ?? []).filter((p) => !p.publicationDate);
+  // Zaloga: vse križanke te vrste — isto uganko lahko načrtuješ za več dni
+  // (npr. skandinavka za cel vikend); igralcu se rezultat ne resetira.
+  const pool = inventory.data?.items ?? [];
   const missing = rows.filter((r) => !r.id).length;
 
   return (
@@ -63,7 +72,9 @@ export function CrosswordPlanner({ variant: fixedVariant }: { variant?: Variant 
         <div className="text-sm font-bold">🔠 Križanke — planer</div>
         <p className="text-xs text-muted-foreground">
           Vsaka križanka dobi zaporedno arhivsko številko, enako kot obvezne igre.
-          Iz zaloge jo dodeliš dnevu, nato jo lahko v celoti urejaš.
+          Iz zaloge jo dodeliš dnevu, nato jo lahko v celoti urejaš. Isto križanko lahko
+          dodeliš več dnem (npr. skandinavko za cel vikend) — igralcu se rezultat ne resetira.
+          Če za dan ni križanke, se enostavno ne prikaže.
         </p>
       </div>
 
@@ -101,7 +112,7 @@ export function CrosswordPlanner({ variant: fixedVariant }: { variant?: Variant 
                   <span className="text-[10px] text-muted-foreground">{r.size} · {r.status ?? "—"}</span>
                   <button onClick={() => setEditing(r.id!)}
                     className="rounded-full border border-border px-3 py-1 text-xs font-bold">Uredi</button>
-                  <button onClick={() => { if (confirm("Odstranim s tega dneva (vrne v zalogo)?")) setDate.mutate({ id: r.id!, date: null }); }}
+                  <button onClick={() => { if (confirm("Odstranim s tega dneva (vrne v zalogo)?")) clearDate.mutate({ variant, date: r.date }); }}
                     className="rounded-full border border-border px-3 py-1 text-xs font-bold text-red-600">×</button>
                 </>
               ) : (
@@ -112,7 +123,10 @@ export function CrosswordPlanner({ variant: fixedVariant }: { variant?: Variant 
                 >
                   <option value="">— dodeli iz zaloge —</option>
                   {pool.map((p) => (
-                    <option key={p.id} value={p.id}>{p.title} ({p.rows}×{p.cols})</option>
+                    <option key={p.id} value={p.id}>
+                      {p.title} ({p.rows}×{p.cols})
+                      {p.scheduledDates?.length ? ` · že: ${p.scheduledDates.join(", ")}` : " · zaloga"}
+                    </option>
                   ))}
                 </select>
               )}
