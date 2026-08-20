@@ -446,9 +446,10 @@ function HomePage() {
                     {cw.name}
                   </h3>
                   <p className="mt-0.5 text-[13px] sm:text-[15px] text-muted-foreground leading-snug truncate">
-                    {cw.shortHow}
+                    {solvedCrosswords[v] ? "Rešeno — poglej rešitev" : cw.shortHow}
                   </p>
                 </div>
+
                 <span
                   aria-hidden
                   className="self-center text-2xl sm:text-3xl text-muted-foreground shrink-0 leading-none"
