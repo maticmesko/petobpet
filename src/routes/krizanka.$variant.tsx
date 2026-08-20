@@ -5,7 +5,6 @@ import { getPuzzleDate } from "@/lib/time";
 import { getCrossword } from "@/lib/bonus.functions";
 import type { CrosswordPuzzle } from "@/lib/crossword/types";
 import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
-import { DEFAULT_CROSSWORDS } from "@/lib/crossword/puzzles";
 import { useCrossword } from "@/lib/crossword/use-crossword";
 import { CrosswordShell } from "@/components/crossword/CrosswordShell";
 import { NumberedGrid } from "@/components/crossword/NumberedGrid";
@@ -79,11 +78,11 @@ function CrosswordPage() {
   }
 
 
-  if (q.data?.hidden) {
+  if (q.data?.hidden || !q.data?.puzzle) {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
         <h1 className="font-serif text-3xl font-black">Danes ni na voljo</h1>
-        <p className="text-muted-foreground">Ta križanka trenutno ni objavljena.</p>
+        <p className="text-muted-foreground">Ta križanka danes ni objavljena.</p>
         <Link to="/" className="border-2 border-foreground px-5 py-2 eyebrow">
           Nazaj domov →
         </Link>
@@ -91,7 +90,8 @@ function CrosswordPage() {
     );
   }
 
-  return <CrosswordGame variant={variant} date={date} puzzle={q.data?.puzzle ?? DEFAULT_CROSSWORDS[variant]} />;
+  return <CrosswordGame variant={variant} date={date} puzzle={q.data.puzzle} />;
+
 }
 
 function CrosswordGame({

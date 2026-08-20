@@ -268,11 +268,37 @@ export async function sendReadinessAlert(state: DayReadiness, opts?: { repaired:
  * datum), izvedi SOS popravilo in obvesti admina, če je bilo kaj narobe.
  */
 export async function runReadinessCheck(date: string) {
+  // Pravilo: če za prihodnji dan katera od petih obveznih ugank ni planirana,
+  // jo vnaprej napolnimo iz arhiva/zaloge (najprej neuporabljene, nato najstarejše).
+  const prefill = await prefillUpcoming(date, 3);
+
   const before = await evaluateDay(date);
   if (before.ready) {
-    return { date, ready: true, alerted: false, state: before };
+    return { date, ready: true, alerted: false, state: before, prefill };
   }
   const after = await repairDay(date);
   await sendReadinessAlert(after, { repaired: after.games.some((g) => g.source === "sos") });
-  return { date, ready: after.ready, alerted: true, state: after };
+  return { date, ready: after.ready, alerted: true, state: after, prefill };
+}
+
+function addDays(date: string, n: number): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Vnaprej napolni naslednjih `days` dni (vključno z `from`), da nikoli ni luknje. */
+export async function prefillUpcoming(from: string, days = 3) {
+  const out: Array<{ date: string; ready: boolean }> = [];
+  for (let i = 0; i < days; i++) {
+    const d = addDays(from, i);
+    const state = await evaluateDay(d);
+    if (state.ready) {
+      out.push({ date: d, ready: true });
+      continue;
+    }
+    const after = await repairDay(d);
+    out.push({ date: d, ready: after.ready });
+  }
+  return out;
 }
