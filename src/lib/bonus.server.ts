@@ -205,16 +205,10 @@ export async function importCrosswords(rows: Array<Record<string, unknown>>) {
   let inserted = 0;
   const errors: string[] = [];
   for (const row of rows) {
-    if (row.publication_date) {
-      await sb
-        .from("crossword_puzzles" as never)
-        .delete()
-        .eq("variant", row.variant as string)
-        .eq("publication_date", row.publication_date as string);
-    }
+    const date = (row.publication_date as string | null) ?? null;
     const { data, error } = await sb
       .from("crossword_puzzles" as never)
-      .insert(row as never)
+      .insert({ ...row, publication_date: null } as never)
       .select("id")
       .maybeSingle();
     if (error) errors.push(error.message);
@@ -222,15 +216,18 @@ export async function importCrosswords(rows: Array<Record<string, unknown>>) {
       inserted++;
       const id = (data as unknown as { id?: string } | null)?.id;
       if (id) {
-        await assignCrosswordNumber({
-          id,
-          variant: row.variant as CrosswordVariant,
-          date: (row.publication_date as string | null) ?? null,
-          title: (row.title as string | null) ?? null,
-        });
+        if (date) await setCrosswordDate(id, date);
+        else
+          await assignCrosswordNumber({
+            id,
+            variant: row.variant as CrosswordVariant,
+            date: null,
+            title: (row.title as string | null) ?? null,
+          });
       }
     }
   }
+
   return { inserted, errors };
 }
 
