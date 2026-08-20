@@ -17,7 +17,10 @@ export const getOptionalVisibility = createServerFn({ method: "POST" })
     return { visible };
   });
 
-/** Public: crossword for a date (null → app falls back to the built-in default). */
+/**
+ * Public: križanka za dan. Neobveznih ugank ne nadomeščamo — če za dan ni
+ * načrtovana, vrnemo `hidden` in kartica se sploh ne prikaže.
+ */
 export const getCrossword = createServerFn({ method: "POST" })
   .inputValidator((data: { variant: string; date: string }) =>
     z.object({ variant: variantSchema, date: dateSchema }).parse(data),
@@ -28,8 +31,29 @@ export const getCrossword = createServerFn({ method: "POST" })
     const disabled = await disabledKeysFor(data.date);
     if (disabled.includes(data.variant)) return { hidden: true as const, puzzle: null };
     const puzzle = await crosswordForDate(data.variant, data.date);
+    if (!puzzle) return { hidden: true as const, puzzle: null };
     return { hidden: false as const, puzzle };
   });
+
+/**
+ * Public: katere neobvezne križanke so za dan res na voljo (vidne + načrtovane).
+ * Vrne tudi id uganke, da naslovnica prepozna večdnevno isto uganko.
+ */
+export const getCrosswordAvailability = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
+  .handler(async ({ data }) => {
+    const { crosswordForDate } = await import("./bonus.server");
+    const { disabledKeysFor } = await import("./availability.server");
+    const disabled = await disabledKeysFor(data.date);
+    const out: Record<string, string | null> = { mini: null, midi: null, skandi: null };
+    for (const v of ["mini", "midi", "skandi"] as const) {
+      if (disabled.includes(v)) continue;
+      const p = await crosswordForDate(v, data.date);
+      out[v] = p?.id ?? null;
+    }
+    return { puzzleIds: out };
+  });
+
 
 /* ============================ ADMIN ============================ */
 
