@@ -61,6 +61,7 @@ export function OdmevGame({
 }) {
   interface Saved {
     stage: number;
+    longerUsed?: number;
     guesses: Array<{ song: ITunesResult; correct: boolean }>;
     elapsedMs?: number;
   }
@@ -70,6 +71,8 @@ export function OdmevGame({
   const clock = useActiveClock(saved?.elapsedMs ?? 0);
   const once = useOnceGuard();
   const [stage, setStage] = useState(saved?.stage ?? 0);
+  /** Vsak klik na daljši odlomek šteje kot namig (največ 5 — 6 dolžin istega posnetka). */
+  const [longerUsed, setLongerUsed] = useState(saved?.longerUsed ?? 0);
   const [guesses, setGuesses] = useState<Array<{ song: ITunesResult; correct: boolean }>>(
     saved?.guesses ?? [],
   );
@@ -84,7 +87,7 @@ export function OdmevGame({
 
   useProgressAutosave<Omit<Saved, "elapsedMs">>(
     progress,
-    done ? null : { stage, guesses },
+    done ? null : { stage, longerUsed, guesses },
     clock.elapsed,
   );
 
@@ -230,7 +233,7 @@ export function OdmevGame({
     const snippet = STAGES[Math.min(stage, MAX_TRIES - 1)];
     const attempt = Math.min(stage + 1, MAX_TRIES);
     if (!once()) return;
-    const r = await onSubmit({ solved, mistakes, hintsUsed: stage, gaveUp, durationMs });
+    const r = await onSubmit({ solved, mistakes, hintsUsed: longerUsed, gaveUp, durationMs });
     completion.finish({
           ...r,
           extraFacts: songFacts,
@@ -238,7 +241,6 @@ export function OdmevGame({
             title: `${formatSec(snippet)} · ${attempt}. poskus`,
             body: "Krajši odlomek pomeni boljši rezultat.",
           },
-          hideHintFacts: true,
           hideTimeFacts: true,
         });
   }
@@ -272,11 +274,13 @@ export function OdmevGame({
     if (done) return;
     markStreakAction("odmev");
     if (stage + 1 >= MAX_TRIES) {
+      setLongerUsed((h) => Math.min(h + 1, MAX_TRIES - 1));
       await finish(false, false, guesses.length);
       return;
     }
     const next = stage + 1;
     setStage(next);
+    setLongerUsed((h) => h + 1);
     play(STAGES[next]);
   }
 
@@ -308,8 +312,8 @@ export function OdmevGame({
       <GameShell
         game={game}
         startedAt={clock.startedAt}
-        penaltyMs={0}
-        hintsUsed={0}
+        penaltyMs={longerUsed * 30_000}
+        hintsUsed={longerUsed}
         mistakes={guesses.filter((g) => !g.correct).length}
         onGiveUp={reveal}
         puzzleTitle={song.category}
@@ -367,7 +371,7 @@ export function OdmevGame({
               </button>
               {nextSec && (
                 <p className="mt-2 text-center text-[11px] text-muted-foreground">
-                  Daljši odlomek porabi en poskus od {MAX_TRIES}.
+                  Daljši odlomek porabi en poskus in šteje kot namig (+30 s).
                 </p>
               )}
             </div>
