@@ -14,6 +14,7 @@ import {
   useProgressAutosave,
 } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
+import { planinkaHintPath } from "@/lib/planinka-hint";
 
 interface Checkpoint { r: number; c: number; n: number }
 type Wall = [number, number, number, number];
@@ -270,7 +271,7 @@ export function PlaninkaGame({
   };
   const polyPts = path.map((c) => center(c).join(",")).join(" ");
   const nextChk = nextCheckpointFor(path);
-  const revealedSet = new Set(solutionFlat.slice(0, revealedSteps));
+  const revealedSet = new Set(path.slice(0, revealedSteps));
   const color = `var(--${game.color})`;
 
   return (
