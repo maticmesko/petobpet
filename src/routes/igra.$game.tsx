@@ -22,6 +22,7 @@ import { OdmevGame } from "@/games/OdmevGame";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { GameExplainer } from "@/components/GameExplainer";
 import { GameShellStatic } from "@/components/GameShellStatic";
+import { getDisabledGames } from "@/lib/availability.functions";
 
 import { DailyNoteGate } from "@/components/DailyNoteGate";
 import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
@@ -84,6 +85,14 @@ function GamePage() {
       .catch(() => {});
   }, [gameKey, date]);
 
+
+  const availability = useQuery({
+    queryKey: ["disabled-games", date],
+    queryFn: () => getDisabledGames({ data: { date } }),
+    staleTime: 60 * 1000,
+    refetchInterval: 5 * 60 * 1000,
+  });
+  const gameDisabled = (availability.data?.disabled ?? []).includes(gameKey as never);
 
   const bundle = useQuery({
     queryKey: ["daily", date, playerId],
@@ -244,6 +253,10 @@ function GamePage() {
     if (started) tracker.trackStart({ replay: viewing });
   }, [started, viewing, tracker]);
 
+
+  if (gameDisabled) {
+    return <GameShellStatic game={game} state="disabled" />;
+  }
 
   if (!bundle.data || !bundle.data.ready) {
     return (

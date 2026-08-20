@@ -23,10 +23,10 @@ export const getCrossword = createServerFn({ method: "POST" })
     z.object({ variant: variantSchema, date: dateSchema }).parse(data),
   )
   .handler(async ({ data }) => {
-    const { crosswordForDate, loadOptionalSettings, isVisibleOn } = await import("./bonus.server");
-    const settings = await loadOptionalSettings();
-    const s = settings.find((x) => x.game_key === data.variant);
-    if (s && !isVisibleOn(s, data.date)) return { hidden: true as const, puzzle: null };
+    const { crosswordForDate } = await import("./bonus.server");
+    const { disabledKeysFor } = await import("./availability.server");
+    const disabled = await disabledKeysFor(data.date);
+    if (disabled.includes(data.variant)) return { hidden: true as const, puzzle: null };
     const puzzle = await crosswordForDate(data.variant, data.date);
     return { hidden: false as const, puzzle };
   });
