@@ -419,6 +419,38 @@ export type Database = {
         }
         Relationships: []
       }
+      crossword_schedule: {
+        Row: {
+          created_at: string
+          crossword_id: string
+          puzzle_date: string
+          updated_at: string
+          variant: string
+        }
+        Insert: {
+          created_at?: string
+          crossword_id: string
+          puzzle_date: string
+          updated_at?: string
+          variant: string
+        }
+        Update: {
+          created_at?: string
+          crossword_id?: string
+          puzzle_date?: string
+          updated_at?: string
+          variant?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crossword_schedule_crossword_id_fkey"
+            columns: ["crossword_id"]
+            isOneToOne: false
+            referencedRelation: "crossword_puzzles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       daily_puzzles: {
         Row: {
           casovnica_event_id: string | null
