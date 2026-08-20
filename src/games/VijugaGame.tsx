@@ -279,14 +279,40 @@ export function VijugaGame({
 
   async function useHint() {
     if (gameOver) return;
-    // Find first unfound word; reveal next letter (start at 2)
-    const wi = wordsFlat.findIndex((_, i) => !found.includes(i));
-    if (wi < 0) return;
-    const w = wordsFlat[wi];
-    const cur = revealCounts[wi] ?? 0;
+    // Namig nadaljuje TRENUTNO stanje: najprej beseda, ki jo igralec ravno riše,
+    // nato beseda z največ že razkritimi črkami, šele nazadnje prva nenajdena.
+    const candidates = wordsFlat
+      .map((w, i) => ({ w, i }))
+      .filter(({ i }) => !found.includes(i));
+    if (candidates.length === 0) return;
+    const traceScore = ({ w }: { w: (typeof wordsFlat)[number] }) => {
+      // Koliko začetnih polj igralčeve sledi se ujema z začetkom besede
+      // (v obe smeri — igralec lahko riše z konca).
+      const fwd = w.cells;
+      const rev = [...w.cells].reverse();
+      const match = (cells: number[]) => {
+        let k = 0;
+        while (k < drag.length && k < cells.length && drag[k] === cells[k]) k++;
+        return k;
+      };
+      return Math.max(match(fwd), match(rev));
+    };
+    const best = candidates
+      .map((c) => ({
+        ...c,
+        trace: traceScore(c),
+        revealed: revealCounts[c.i] ?? 0,
+      }))
+      .sort((a, b) => b.trace - a.trace || b.revealed - a.revealed || a.i - b.i)[0];
+    const wi = best.i;
+    const w = best.w;
+    // Če je igralec že pravilno začel besedo, razkrij eno črko več od tega,
+    // kar je že sam našel.
+    const cur = Math.max(revealCounts[wi] ?? 0, best.trace);
     const next = Math.max(cur + 1, 2);
     setHints((h) => h + 1);
     setPenalty((p) => p + 30_000);
+
     if (next >= w.cells.length) {
       // Reveal complete → auto-find the word
       setRevealCounts({ ...revealCounts, [wi]: 0 });
