@@ -142,9 +142,30 @@ function HomePage() {
   const disabledKeys: string[] = availability.data?.disabled ?? [];
   const isVisible = (key: string) => !disabledKeys.includes(key);
   const visibleBonus = bonusGames().filter((g) => isVisible(g.key));
-  const visibleCrosswords = (["mini", "midi", "skandi"] as const).filter((v) => isVisible(v));
+
+  // Neobvezne križanke: prikažemo samo tiste, ki so za ta dan res načrtovane.
+  const crosswordAvail = useQuery({
+    queryKey: ["crossword-availability", date],
+    queryFn: () => getCrosswordAvailability({ data: { date } }),
+    staleTime: 5 * 60 * 1000,
+  });
+  const crosswordIds = crosswordAvail.data?.puzzleIds ?? {};
+  const visibleCrosswords = (["mini", "midi", "skandi"] as const).filter(
+    (v) => isVisible(v) && !!crosswordIds[v],
+  );
+  // Ista uganka za več dni (npr. skandinavka za cel vikend) ostane rešena.
+  const [solvedCrosswords, setSolvedCrosswords] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    const next: Record<string, boolean> = {};
+    for (const v of ["mini", "midi", "skandi"] as const) {
+      const id = crosswordIds[v];
+      if (id) next[v] = !!loadResult(id);
+    }
+    setSolvedCrosswords(next);
+  }, [crosswordIds.mini, crosswordIds.midi, crosswordIds.skandi]);
   const visibleDaily = dailyGames().filter((g) => isVisible(g.key));
   const activeDailyKeys = DAILY_GAME_KEYS.filter((k) => isVisible(k));
+
 
 
   function cardState(key: string): React.ComponentProps<typeof GameCard>["state"] {
