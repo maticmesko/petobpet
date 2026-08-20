@@ -2512,6 +2512,15 @@ export type Database = {
           unique_visitors: number
         }[]
       }
+      analytics_play_times: {
+        Args: {
+          p_from: string
+          p_include_internal?: boolean
+          p_slot_minutes?: number
+          p_to: string
+        }
+        Returns: Json
+      }
       analytics_realtime: { Args: never; Returns: Json }
       analytics_retention: {
         Args: { p_from: string; p_to: string }
