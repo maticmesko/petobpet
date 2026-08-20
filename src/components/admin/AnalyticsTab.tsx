@@ -231,24 +231,20 @@ export function AnalyticsTab() {
       </Section>
 
       {/* Današnjih pet */}
-      <Section title="Današnjih pet">
+      <Section title="Današnjih pet — po igrah">
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Vse številke veljajo za izbrani analitični dan ({day}) in ne vključujejo internega prometa
+          (razen če je zgoraj vklopljena kljukica). Kjer je poskusov manj kot 5, je odstotek zgolj
+          informativen — zato je zapisan tudi vzorec (n).
+        </p>
         {games.length === 0 ? (
           <Empty />
         ) : (
-          <Table
-            rows={games}
-            columns={[
-              ["display_name", "Igra", (v) => String(v ?? "—")],
-              ["starts", "Začetki", (v) => fmt(v)],
-              ["completions", "Zaključki", (v) => fmt(v)],
-              ["completion_rate", "Delež rešitev", (v) => pct(v)],
-              ["baseline_completion_rate", "28-dnevno povpr.", (v) => pct(v)],
-              ["no_hint_rate", "Brez namiga", (v) => pct(v)],
-              ["median_active_ms", "Mediana časa", (v) => dur(v)],
-              ["hint_usage_rate", "Namigi", (v) => pct(v)],
-              ["abandonment_rate", "Opuščeno", (v) => pct(v)],
-            ]}
-          />
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            {games.map((g, i) => (
+              <GameCardStats key={i} g={g} day={day} windowDays={windowDays} />
+            ))}
+          </div>
         )}
       </Section>
 
