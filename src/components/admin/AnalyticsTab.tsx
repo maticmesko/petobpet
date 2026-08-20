@@ -92,25 +92,48 @@ export function AnalyticsTab() {
   const errorLog = (d?.errorLog ?? []) as Row[];
   const diag = (d?.diagnostics ?? null) as Row | null;
 
+  const feedback = (d?.feedback ?? []) as Row[];
+
+  /** Ankete za izbrani dan in za celotno okno, ločeno po igri. */
+  const feedbackByGame = useMemo(() => {
+    const map = new Map<string, { today: Row[]; window: Row[] }>();
+    for (const f of feedback) {
+      if (f["is_internal"] === true && !includeInternal) continue;
+      const key = String(f["game_key"] ?? "");
+      const cur = map.get(key) ?? { today: [], window: [] };
+      cur.window.push(f);
+      if (String(f["edition_date"] ?? "") === day) cur.today.push(f);
+      map.set(key, cur);
+    }
+    return map;
+  }, [feedback, day, includeInternal]);
+
   const games = useMemo(() => {
     const raw = (dailyFive?.["games"] ?? []) as Row[];
     if (!Array.isArray(raw)) return [] as Row[];
     return raw.map((g) => {
       const t = (g["today"] ?? {}) as Row;
       const b = (g["baseline_28d"] ?? {}) as Row;
+      const gameKey = String(g["game_key"] ?? "");
+      const noHintShare = num(t["no_hint_share_of_completions"]);
       return {
-        display_name: g["display_name"] ?? g["game_key"],
+        game_key: gameKey,
+        display_name: g["display_name"] ?? gameKey,
         starts: t["starts"],
         completions: t["completions"],
         completion_rate: t["completion_rate"],
         baseline_completion_rate: b["completion_rate"],
-        no_hint_rate: t["no_hint_share_of_completions"],
         median_active_ms: t["median_active_ms"],
+        // Namigi, tri berljive številke
+        hint_share_of_completions: noHintShare === null ? null : Math.round((100 - noHintShare) * 10) / 10,
         hint_usage_rate: t["hint_usage_rate"],
+        avg_hints_per_starter: t["avg_hints_per_starter"],
+        total_hints: t["total_hints"],
         abandonment_rate: t["abandonment_rate"],
+        feedback: feedbackByGame.get(gameKey) ?? { today: [], window: [] },
       } as Row;
     });
-  }, [dailyFive]);
+  }, [dailyFive, feedbackByGame]);
 
   return (
     <div className="space-y-4">
