@@ -117,12 +117,16 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
     }
     const rawDiag = [...rawMap.values()].sort((a, b) => b.events - a.events);
 
-    const { data: feedback } = await sb
+    const { data: feedback, error: feedbackError } = await sb
       .from("puzzle_feedback" as never)
-      .select("game_key, edition_date, difficulty_rating, enjoyment_rating, created_at")
+      .select(
+        "game_key, edition_date, difficulty_rating, enjoyment_rating, issue_report_type, is_internal, submitted_at",
+      )
       .gte("edition_date" as never, from)
       .lte("edition_date" as never, day)
+      .order("submitted_at" as never, { ascending: false })
       .limit(2000);
+    if (feedbackError) console.warn("[analytics] feedback", feedbackError.message);
 
     return {
       day,
