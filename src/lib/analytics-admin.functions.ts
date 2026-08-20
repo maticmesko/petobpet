@@ -158,6 +158,29 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
     };
   });
 
+/** Kdaj ljudje igrajo: časovna okna (15/30/60 min) in dnevi v tednu. */
+export const adminAnalyticsPlayTimes = createServerFn({ method: "POST" })
+  .inputValidator((data: { from: string; to: string; slotMinutes?: number; includeInternal?: boolean }) =>
+    z
+      .object({
+        from: dateSchema,
+        to: dateSchema,
+        slotMinutes: z.union([z.literal(15), z.literal(30), z.literal(60)]).optional(),
+        includeInternal: z.boolean().optional(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const sb = await guardedAdmin();
+    const playTimes = await rpcRunner(sb)("analytics_play_times", {
+      p_from: data.from,
+      p_to: data.to,
+      p_include_internal: data.includeInternal === true,
+      p_slot_minutes: data.slotMinutes ?? 60,
+    });
+    return { playTimes };
+  });
+
 /** Samo sprotni promet — ločeno, ker se osvežuje pogosteje. */
 export const adminAnalyticsRealtime = createServerFn({ method: "GET" }).handler(async () => {
   const sb = await guardedAdmin();
