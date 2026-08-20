@@ -179,7 +179,7 @@ export function AnalyticsTab() {
       {diag && num(diag["events_total"]) !== 0 && (
         <div className="rounded-2xl border border-border bg-muted/50 p-4 text-xs leading-relaxed">
           <b>Zajem dogodkov deluje.</b> Ta dan: {fmt(diag["events_total"])} dogodkov,
-          od tega internih (admin/test) {fmt(diag["events_internal"])}. Metrike spodaj
+          od tega internih (admin/test) {fmt(diag["events_internal"])}.
           {includeInternal
             ? " Metrike spodaj štejejo tudi interni (admin/test) promet."
             : " Metrike spodaj štejejo samo produkcijski, ne-interni promet — obiski iz admin brskalnika in iz predogleda (staging) so izključeni. Če je uganko danes reševal admin, vklopi kljukico zgoraj."}
