@@ -294,3 +294,90 @@ body[data-fiveam-active] main > *:not([data-fiveam]) {
   .t5-stamp-rule, .t5-stamp-num, .t5-stamp-shine { animation: none; }
   .t5-stamp-shine { display: none; }
 }
+
+/* ============================================================
+   ADMIN UI — ločen "orodni" videz, omejen na .admin-ui
+   ============================================================ */
+.admin-ui {
+  --admin-surface: oklch(1 0 0);
+  --admin-bg: oklch(0.968 0.003 250);
+  --admin-line: oklch(0.9 0.005 250);
+  --admin-muted: oklch(0.5 0.01 250);
+  --admin-accent: oklch(0.52 0.16 258);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: oklch(0.2 0.01 250);
+  background: var(--admin-bg);
+  -webkit-font-smoothing: antialiased;
+}
+.admin-ui h1, .admin-ui h2, .admin-ui h3 {
+  font-family: inherit;
+  letter-spacing: -0.01em;
+}
+.admin-ui h2 { font-size: 0.9375rem; font-weight: 700; }
+.admin-ui h3 { font-size: 0.875rem; font-weight: 700; }
+
+/* Kartice / sekcije */
+.admin-ui section,
+.admin-card {
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px oklch(0.2 0.02 250 / 0.05);
+}
+.admin-ui section { padding: 1rem; }
+.admin-ui section section { box-shadow: none; }
+
+/* Obrazci */
+.admin-ui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.admin-ui select,
+.admin-ui textarea {
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  background: var(--admin-surface);
+  padding: 0.4rem 0.55rem;
+  font-size: 0.8125rem;
+  color: inherit;
+}
+.admin-ui input:focus-visible,
+.admin-ui select:focus-visible,
+.admin-ui textarea:focus-visible,
+.admin-ui button:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--admin-accent) 60%, transparent);
+  outline-offset: 1px;
+}
+.admin-ui input[type="checkbox"] { accent-color: var(--admin-accent); width: 15px; height: 15px; }
+
+/* Gumbi — enoten videz ne glede na obstoječe razrede */
+.admin-ui button {
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
+}
+.admin-ui button:not(:disabled):hover { filter: brightness(0.97); }
+
+/* Tabele */
+.admin-ui table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.admin-ui thead th {
+  text-align: left;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--admin-muted);
+  padding: 0.5rem 0.5rem;
+  border-bottom: 1px solid var(--admin-line);
+  background: oklch(0.98 0.003 250);
+}
+.admin-ui tbody td { padding: 0.45rem 0.5rem; border-top: 1px solid var(--admin-line); }
+.admin-ui tbody tr:hover { background: oklch(0.985 0.004 250); }
+
+/* Naslovi razdelkov */
+.admin-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--admin-muted);
+}
