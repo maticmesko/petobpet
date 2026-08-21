@@ -36,7 +36,6 @@ export interface CrosswordState {
   backspace: () => void;
   useHint: () => void;
   stepWord: (dir: 1 | -1) => void;
-  reveal: () => void;
   dismissWrong: () => void;
 }
 
@@ -201,7 +200,7 @@ export function useCrossword(
   }, [cur, done, grid, pos]);
 
   const useHint = useCallback(() => {
-    if (!cur || done || hintsUsed >= opts.hints) return;
+    if (!cur || done) return;
     // Namig izhaja iz TRENUTNEGA stanja: pomaga pri prvem praznem ali napačnem
     // polju trenutne besede in ne povozi tistega, kar je igralec že pravilno vpisal.
     let hp = pos;
@@ -221,31 +220,14 @@ export function useCrossword(
     if (hp < cur.len - 1) setPos(hp + 1);
     else setPos(hp);
     check(next);
-  }, [check, cur, done, g, grid, hintsUsed, opts.hints, pos]);
-
-  const reveal = useCallback(() => {
-    const next = g.sol.map((row, r) => row.map((ch, c) => (g.pat[r][c] === "#" ? "" : ch)));
-    setGrid(next);
-    setDone(true);
-    setShowWrong(false);
-    setCurIdx(null);
-    if (!solvedRef.current) {
-      solvedRef.current = true;
-      saveResult(g.puzzle.id, {
-        totalMs: Date.now() - startedAt,
-        hintsUsed,
-        gaveUp: true,
-        at: Date.now(),
-      });
-    }
-  }, [g, hintsUsed, startedAt]);
+  }, [check, cur, done, g, grid, pos]);
 
   return {
     g,
     grid,
     cur,
     pos,
-    hintsLeft: Math.max(0, opts.hints - hintsUsed),
+    hintsLeft: Number.POSITIVE_INFINITY,
     hintsUsed,
     done,
     locked: !!lockedResult,
@@ -264,7 +246,6 @@ export function useCrossword(
     backspace,
     useHint,
     stepWord,
-    reveal,
     dismissWrong: () => setShowWrong(false),
   };
 }

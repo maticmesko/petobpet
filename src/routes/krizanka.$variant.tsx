@@ -10,7 +10,6 @@ import { CrosswordShell } from "@/components/crossword/CrosswordShell";
 import { NumberedGrid } from "@/components/crossword/NumberedGrid";
 import { SkandiGrid } from "@/components/crossword/SkandiGrid";
 import { useCompletion } from "@/components/completion/GameCompletion";
-import { OverlayCard } from "@/components/layout/OverlayCard";
 import { PageNav, PageShell } from "@/components/layout/PageShell";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
@@ -171,11 +170,6 @@ function CrosswordGame({
     meta.tagline,
   ]);
 
-  const wrongWords = state.showWrong
-    ? state.g.entries.filter((e) => e.cells.some(([r, c]) => state.grid[r][c] !== state.g.sol[r][c]))
-        .length
-    : 0;
-
   return (
     <>
       <CrosswordShell
@@ -193,32 +187,6 @@ function CrosswordGame({
       {help && <CrosswordExplainer meta={meta} onClose={() => setHelp(false)} />}
 
       {completion.node}
-
-
-      {state.showWrong && (
-        <OverlayCard onClose={state.dismissWrong}>
-          <div className="eyebrow" style={{ color: `var(--${meta.color})` }}>
-            Skoraj
-          </div>
-          <h2 className="mt-1 font-serif text-4xl font-black tracking-tight leading-[0.95]">Še malo</h2>
-          <p className="mt-3 font-serif text-base">
-            {wrongWords === 1 ? "Ena beseda še ni pravilna." : `${wrongWords} besed še ni pravilnih.`}{" "}
-            Napačne črke so označene rdeče.
-          </p>
-          <button
-            onClick={state.dismissWrong}
-            className="mt-6 w-full border-2 border-foreground bg-foreground py-3 eyebrow text-background"
-          >
-            Popravim
-          </button>
-          <button
-            onClick={state.reveal}
-            className="mt-2 w-full border-2 border-foreground py-3 eyebrow"
-          >
-            Pokaži rešitev
-          </button>
-        </OverlayCard>
-      )}
     </>
   );
 }

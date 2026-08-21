@@ -13,6 +13,9 @@ function fmt(ms: number) {
 
 const LETTERS = new Set(QWERTZ_ROWS.flat());
 
+/** Enak cooldown kot pri obveznih petih igrah. */
+const HINT_COOLDOWN_MS = 10_000;
+
 /** Na večjih zaslonih z miško uporabljamo pravo tipkovnico, na dotik pa narisano. */
 function useHardwareKeyboard() {
   const [hw, setHw] = useState(false);
@@ -55,6 +58,23 @@ export function CrosswordShell({
   const pct = Math.round((state.filledCount / state.totalCount) * 100);
   const clue = state.cur;
   const hwKeyboard = useHardwareKeyboard();
+
+  // Namigi so neomejeni, a z 10-sekundnim premorom — enako kot pri glavnih igrah.
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (cooldownUntil <= now) return;
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [cooldownUntil, now]);
+  const remaining = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
+  const cooling = remaining > 0;
+  function triggerHint() {
+    if (cooling || state.done || !state.cur) return;
+    state.useHint();
+    setCooldownUntil(Date.now() + HINT_COOLDOWN_MS);
+    setNow(Date.now());
+  }
 
   // Fizična tipkovnica: črke, vračalka, tabulator/puščice za menjavo gesla.
   useEffect(() => {
@@ -115,12 +135,16 @@ export function CrosswordShell({
               <span className="text-muted-foreground">Rešitev</span>
             ) : (
               <button
-                onClick={state.useHint}
-                disabled={!state.cur || state.hintsLeft === 0 || state.done}
-                className="eyebrow text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
-                title={state.hintsLeft === 0 ? "Namigi porabljeni" : "Namig"}
+                onClick={triggerHint}
+                disabled={!state.cur || state.done || cooling}
+                className={`eyebrow disabled:opacity-40 disabled:cursor-not-allowed ${
+                  state.showWrong && !cooling
+                    ? "text-foreground border-b-2 border-foreground pulse"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                title={cooling ? `Še ${remaining} s` : "Namig"}
               >
-                Namig
+                {cooling ? `Namig ${remaining}s` : "Namig"}
               </button>
             )}
             <button
@@ -141,6 +165,24 @@ export function CrosswordShell({
           </div>
           <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>
         </header>
+
+        {state.showWrong && !state.locked && (
+          <div
+            className="mt-3 flex items-center justify-between gap-3 border border-foreground px-3 py-2 animate-fade-in"
+            role="status"
+          >
+            <span className="eyebrow normal-case text-muted-foreground">
+              Križanka vsebuje napake — napačne črke so označene rdeče.
+            </span>
+            <button
+              onClick={triggerHint}
+              disabled={!state.cur || cooling}
+              className="eyebrow shrink-0 underline underline-offset-4 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {cooling ? `Namig ${remaining}s` : "Namig"}
+            </button>
+          </div>
+        )}
 
         {state.locked && (
           <div
