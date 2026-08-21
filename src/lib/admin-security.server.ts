@@ -256,7 +256,8 @@ export async function notifyNewDevice(label: string | null) {
 <strong>Čas:</strong> ${new Date().toISOString()}</p>
 <p>Če to nisi bil ti, takoj zamenjaj admin geslo in ponastavi dvofaktorsko avtentikacijo.</p>`,
       text: `Nova admin prijava. Oznaka: ${label ?? "-"}; Brskalnik: ${ua}; Čas: ${new Date().toISOString()}`,
-    } as never);
+      kind: "admin_varnost",
+    });
   } catch (e) {
     console.warn("[admin-security] obvestilo o napravi ni bilo poslano", e);
   }
