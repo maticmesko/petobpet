@@ -26,6 +26,7 @@ import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
 import { Route as AuthenticatedNastavitveRouteImport } from './routes/_authenticated/nastavitve'
 import { Route as AuthenticatedDruzbeIndexRouteImport } from './routes/_authenticated/druzbe.index'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
+import { Route as ApiPublicSporociloRouteImport } from './routes/api/public/sporocilo'
 import { Route as ApiPublicPripravljenostRouteImport } from './routes/api/public/pripravljenost'
 import { Route as ApiPublicOpomnikiRouteImport } from './routes/api/public/opomniki'
 import { Route as ApiPublicOdjavaRouteImport } from './routes/api/public/odjava'
@@ -119,6 +120,11 @@ const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
   path: '/api/public/track',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSporociloRoute = ApiPublicSporociloRouteImport.update({
+  id: '/api/public/sporocilo',
+  path: '/api/public/sporocilo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPripravljenostRoute = ApiPublicPripravljenostRouteImport.update({
   id: '/api/public/pripravljenost',
   path: '/api/public/pripravljenost',
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
   '/api/public/pripravljenost': typeof ApiPublicPripravljenostRoute
+  '/api/public/sporocilo': typeof ApiPublicSporociloRoute
   '/api/public/track': typeof ApiPublicTrackRoute
   '/druzbe/': typeof AuthenticatedDruzbeIndexRoute
 }
@@ -201,6 +208,7 @@ export interface FileRoutesByTo {
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
   '/api/public/pripravljenost': typeof ApiPublicPripravljenostRoute
+  '/api/public/sporocilo': typeof ApiPublicSporociloRoute
   '/api/public/track': typeof ApiPublicTrackRoute
   '/druzbe': typeof AuthenticatedDruzbeIndexRoute
 }
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
   '/api/public/pripravljenost': typeof ApiPublicPripravljenostRoute
+  '/api/public/sporocilo': typeof ApiPublicSporociloRoute
   '/api/public/track': typeof ApiPublicTrackRoute
   '/_authenticated/druzbe/': typeof AuthenticatedDruzbeIndexRoute
 }
@@ -255,6 +264,7 @@ export interface FileRouteTypes {
     | '/api/public/odjava'
     | '/api/public/opomniki'
     | '/api/public/pripravljenost'
+    | '/api/public/sporocilo'
     | '/api/public/track'
     | '/druzbe/'
   fileRoutesByTo: FileRoutesByTo
@@ -279,6 +289,7 @@ export interface FileRouteTypes {
     | '/api/public/odjava'
     | '/api/public/opomniki'
     | '/api/public/pripravljenost'
+    | '/api/public/sporocilo'
     | '/api/public/track'
     | '/druzbe'
   id:
@@ -305,6 +316,7 @@ export interface FileRouteTypes {
     | '/api/public/odjava'
     | '/api/public/opomniki'
     | '/api/public/pripravljenost'
+    | '/api/public/sporocilo'
     | '/api/public/track'
     | '/_authenticated/druzbe/'
   fileRoutesById: FileRoutesById
@@ -328,6 +340,7 @@ export interface RootRouteChildren {
   ApiPublicOdjavaRoute: typeof ApiPublicOdjavaRoute
   ApiPublicOpomnikiRoute: typeof ApiPublicOpomnikiRoute
   ApiPublicPripravljenostRoute: typeof ApiPublicPripravljenostRoute
+  ApiPublicSporociloRoute: typeof ApiPublicSporociloRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
 }
 
@@ -452,6 +465,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTrackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/sporocilo': {
+      id: '/api/public/sporocilo'
+      path: '/api/public/sporocilo'
+      fullPath: '/api/public/sporocilo'
+      preLoaderRoute: typeof ApiPublicSporociloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/pripravljenost': {
       id: '/api/public/pripravljenost'
       path: '/api/public/pripravljenost'
@@ -550,6 +570,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicOdjavaRoute: ApiPublicOdjavaRoute,
   ApiPublicOpomnikiRoute: ApiPublicOpomnikiRoute,
   ApiPublicPripravljenostRoute: ApiPublicPripravljenostRoute,
+  ApiPublicSporociloRoute: ApiPublicSporociloRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
 }
 export const routeTree = rootRouteImport
