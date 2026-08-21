@@ -6,6 +6,10 @@ import type { CrosswordState } from "@/lib/crossword/use-crossword";
 export function NumberedGrid({ state, color }: { state: CrosswordState; color: string }) {
   const { g } = state;
   const scale = useBoardScale();
+  // Pri gostejših mrežah (midi 7×7) so polja manjša, zato črko vežemo na
+  // velikost polja (~55 % višine), da ni videti prevelika kot pri mini 5×5.
+  const denseGrid = g.cols > 5;
+  const cellSize = `min(92vw / ${g.cols}, ${3.4 * (scale > 1 ? scale * 1.2 : 1)}rem, ${58 / g.rows}vh)`;
   return (
     <div className="flex justify-center px-5 pt-6 pb-6 md:px-8">
       <div
@@ -42,7 +46,9 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
                             ? `var(--${color}-soft)`
                             : "var(--color-card)",
                         color: active ? "#fff" : undefined,
-                        fontSize: `clamp(1rem, 5.2vw, ${1.6 * scale}rem)`,
+                        fontSize: denseGrid
+                          ? `calc(0.55 * ${cellSize})`
+                          : `clamp(1rem, 5.2vw, ${1.6 * scale}rem)`,
                       }
                 }
               >
