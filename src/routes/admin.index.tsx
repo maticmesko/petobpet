@@ -52,7 +52,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "analitika" | "komunikacija";
+type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "analitika" | "komunikacija" | "social";
 
 const NAV_GROUPS: AdminNavGroup<Tab>[] = [
   {
@@ -73,10 +73,12 @@ const NAV_GROUPS: AdminNavGroup<Tab>[] = [
   {
     label: "Stik z igralci",
     items: [
+      { id: "social", label: "Social Studio", description: "Vizuali za Instagram in Facebook ter besedila objav.", icon: "social" },
       { id: "komunikacija", label: "Komunikacija", description: "Sporočila igralcev, e-pošta in misli dneva.", icon: "messages" },
     ],
   },
 ];
+
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
