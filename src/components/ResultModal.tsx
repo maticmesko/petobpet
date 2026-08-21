@@ -380,7 +380,7 @@ export function ResultModal({
               {shareMsg}
             </div>
           )}
-          <div className="flex items-baseline justify-between border-t border-border pt-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-border pt-3">
             <ReportIssueLink game={game} date={flow.date} />
             <button
               onClick={onClose}
@@ -389,6 +389,7 @@ export function ResultModal({
               Zapri
             </button>
           </div>
+
 
         </div>
 
