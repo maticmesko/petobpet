@@ -1595,6 +1595,48 @@ export type Database = {
         }
         Relationships: []
       }
+      social_assets: {
+        Row: {
+          caption_fb: string | null
+          caption_ig: string | null
+          created_at: string
+          edition_date: string
+          format: string
+          game_key: string | null
+          id: string
+          image_path: string | null
+          kind: string
+          status: string
+          title: string
+        }
+        Insert: {
+          caption_fb?: string | null
+          caption_ig?: string | null
+          created_at?: string
+          edition_date: string
+          format: string
+          game_key?: string | null
+          id?: string
+          image_path?: string | null
+          kind: string
+          status?: string
+          title: string
+        }
+        Update: {
+          caption_fb?: string | null
+          caption_ig?: string | null
+          created_at?: string
+          edition_date?: string
+          format?: string
+          game_key?: string | null
+          id?: string
+          image_path?: string | null
+          kind?: string
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
       song_pool: {
         Row: {
           artist: string
