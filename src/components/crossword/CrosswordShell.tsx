@@ -59,6 +59,23 @@ export function CrosswordShell({
   const clue = state.cur;
   const hwKeyboard = useHardwareKeyboard();
 
+  // Namigi so neomejeni, a z 10-sekundnim premorom — enako kot pri glavnih igrah.
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (cooldownUntil <= now) return;
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [cooldownUntil, now]);
+  const remaining = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
+  const cooling = remaining > 0;
+  function triggerHint() {
+    if (cooling || state.done || !state.cur) return;
+    state.useHint();
+    setCooldownUntil(Date.now() + HINT_COOLDOWN_MS);
+    setNow(Date.now());
+  }
+
   // Fizična tipkovnica: črke, vračalka, tabulator/puščice za menjavo gesla.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
