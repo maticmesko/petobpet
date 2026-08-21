@@ -193,32 +193,6 @@ function CrosswordGame({
       {help && <CrosswordExplainer meta={meta} onClose={() => setHelp(false)} />}
 
       {completion.node}
-
-
-      {state.showWrong && (
-        <OverlayCard onClose={state.dismissWrong}>
-          <div className="eyebrow" style={{ color: `var(--${meta.color})` }}>
-            Skoraj
-          </div>
-          <h2 className="mt-1 font-serif text-4xl font-black tracking-tight leading-[0.95]">Še malo</h2>
-          <p className="mt-3 font-serif text-base">
-            {wrongWords === 1 ? "Ena beseda še ni pravilna." : `${wrongWords} besed še ni pravilnih.`}{" "}
-            Napačne črke so označene rdeče.
-          </p>
-          <button
-            onClick={state.dismissWrong}
-            className="mt-6 w-full border-2 border-foreground bg-foreground py-3 eyebrow text-background"
-          >
-            Popravim
-          </button>
-          <button
-            onClick={state.reveal}
-            className="mt-2 w-full border-2 border-foreground py-3 eyebrow"
-          >
-            Pokaži rešitev
-          </button>
-        </OverlayCard>
-      )}
     </>
   );
 }
