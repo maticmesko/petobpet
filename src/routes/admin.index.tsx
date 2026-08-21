@@ -33,6 +33,8 @@ import { CrosswordPlanner } from "@/components/admin/CrosswordPlanner";
 import { adminCrosswordMonth, adminListCrosswords, adminSetCrosswordDate } from "@/lib/bonus.functions";
 import { DailyVisualsSection } from "@/components/admin/DailyVisualsSection";
 import { SongClipPicker } from "@/components/admin/SongClipPicker";
+import { AdminShell, type AdminNavGroup } from "@/components/admin/AdminShell";
+
 
 
 export const Route = createFileRoute("/admin/")({
