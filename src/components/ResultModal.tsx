@@ -13,6 +13,7 @@ import { computeScore, pluralizePoints } from "@/lib/scoring";
 import { StreakLine } from "@/components/StreakLine";
 import { PuzzleSurvey } from "@/components/PuzzleSurvey";
 import { surveyPlan } from "@/lib/analytics/survey";
+import { FeedbackForm } from "@/components/FeedbackForm";
 
 
 
