@@ -1,102 +1,117 @@
-// Admin gate: shared-password session cookie via TanStack useSession.
+// Admin gate: geslo + TOTP (2FA) + zaupana naprava. Vsa logika je v *.server modulu.
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader, useSession } from "@tanstack/react-start/server";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
-type AdminSession = { admin?: boolean };
-
-function sessionConfig() {
-  const password = process.env.SESSION_SECRET;
-  if (!password) throw new Error("SESSION_SECRET not set");
-  return {
-    password,
-    name: "top5-admin",
-    maxAge: 60 * 60 * 24 * 30,
-    cookie: {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none" as const,
-      partitioned: true,
-      path: "/",
-    },
-  };
-}
-
-function passwordMatches(input: string, expected: string): boolean {
-  const a = createHash("sha256").update(input, "utf8").digest();
-  const b = createHash("sha256").update(expected, "utf8").digest();
-  return timingSafeEqual(a, b);
-}
-
-function signAdminPayload(payload: string, secret: string) {
-  return createHmac("sha256", secret).update(payload).digest("base64url");
-}
-
-function createAdminToken(secret: string) {
-  const now = Math.floor(Date.now() / 1000);
-  const payload = Buffer.from(
-    JSON.stringify({ role: "admin", iat: now, exp: now + 60 * 60 * 24 * 30 }),
-    "utf8",
-  ).toString("base64url");
-  return `${payload}.${signAdminPayload(payload, secret)}`;
-}
-
-function verifyAdminToken(token: string | undefined, secret: string) {
-  if (!token) return false;
-  const [payload, signature] = token.split(".");
-  if (!payload || !signature) return false;
-
-  const expected = signAdminPayload(payload, secret);
-  const a = Buffer.from(signature);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
-
-  try {
-    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
-      role?: string;
-      exp?: number;
-    };
-    return parsed.role === "admin" && typeof parsed.exp === "number" && parsed.exp > Date.now() / 1000;
-  } catch {
-    return false;
-  }
-}
-
-async function hasAdminAccess() {
-  const session = await useSession<AdminSession>(sessionConfig());
-  if (session.data.admin) return true;
-
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) throw new Error("SESSION_SECRET not set");
-  return verifyAdminToken(getRequestHeader("x-top5-admin-token"), secret);
-}
-
+/** 1. korak: geslo. Vrne, ali je potrebna nastavitev TOTP ali le vnos kode. */
 export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((data: { password: string }) =>
     z.object({ password: z.string().min(1).max(200) }).parse(data),
   )
   .handler(async ({ data }) => {
-    const expected = process.env.SITE_ADMIN_PASSWORD;
+    const S = await import("@/lib/admin-security.server");
+    const lock = await S.lockoutState();
+    if (lock.locked) {
+      return { ok: false as const, stage: "locked" as const, retryInSec: lock.retryInSec };
+    }
+    const expected = process.env["SITE_ADMIN_PASSWORD"];
     if (!expected) throw new Error("SITE_ADMIN_PASSWORD not set");
-    if (!passwordMatches(data.password, expected)) return { ok: false as const };
-    const session = await useSession<AdminSession>(sessionConfig());
-    await session.update({ admin: true });
-    return { ok: true as const, token: createAdminToken(process.env.SESSION_SECRET!) };
+    if (!S.constantTimeEquals(data.password, expected)) {
+      await S.recordAttempt("password", false);
+      const after = await S.lockoutState();
+      return {
+        ok: false as const,
+        stage: "password" as const,
+        remaining: Math.max(0, S.MAX_FAILED_ATTEMPTS - after.failed),
+      };
+    }
+    await S.recordAttempt("password", true);
+
+    const row = await S.securityRow();
+    const session = await S.adminSession();
+    if (!row.totp_secret || !row.totp_enrolled_at) {
+      const secretB32 = row.totp_secret && !row.totp_enrolled_at ? row.totp_secret : S.generateTotpSecret();
+      await S.saveTotpSecret(secretB32);
+      await session.update({ admin: false, pending: true, enroll: true, issuedAt: Date.now() });
+      const uri = S.totpUri(secretB32);
+      const QR = await import("qrcode");
+      const qr = await QR.toDataURL(uri, { margin: 1, width: 240 });
+      return { ok: true as const, stage: "enroll" as const, secret: secretB32, uri, qr };
+    }
+    await session.update({ admin: false, pending: true, enroll: false, issuedAt: Date.now() });
+    return { ok: true as const, stage: "totp" as const };
+  });
+
+/** 2. korak: koda iz aplikacije. Ob uspehu se seja odpre in naprava zaupa. */
+export const adminVerifyTotp = createServerFn({ method: "POST" })
+  .inputValidator((data: { code: string; deviceId: string; deviceLabel?: string }) =>
+    z
+      .object({
+        code: z.string().trim().min(6).max(8),
+        deviceId: z.string().trim().min(16).max(100),
+        deviceLabel: z.string().trim().max(80).optional(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const S = await import("@/lib/admin-security.server");
+    const lock = await S.lockoutState();
+    if (lock.locked) return { ok: false as const, stage: "locked" as const, retryInSec: lock.retryInSec };
+
+    const session = await S.adminSession();
+    if (!session.data.pending) return { ok: false as const, stage: "password" as const };
+
+    const row = await S.securityRow();
+    if (!row.totp_secret) return { ok: false as const, stage: "password" as const };
+
+    const step = S.verifyTotp(row.totp_secret, data.code);
+    if (step === null || !(await S.consumeTotpStep(step))) {
+      await S.recordAttempt("totp", false);
+      const after = await S.lockoutState();
+      return {
+        ok: false as const,
+        stage: session.data.enroll ? ("enroll" as const) : ("totp" as const),
+        remaining: Math.max(0, S.MAX_FAILED_ATTEMPTS - after.failed),
+      };
+    }
+    await S.recordAttempt("totp", true);
+    if (!row.totp_enrolled_at) await S.markTotpEnrolled(step);
+
+    const device = await S.trustDevice(data.deviceId, data.deviceLabel ?? null);
+    if (device.isNew) await S.notifyNewDevice(data.deviceLabel ?? null);
+
+    await session.update({
+      admin: true,
+      pending: false,
+      enroll: false,
+      deviceHash: device.hash,
+      issuedAt: Date.now(),
+    });
+    return { ok: true as const, token: S.createAdminToken(device.hash), newDevice: device.isNew };
   });
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
-  const session = await useSession<AdminSession>(sessionConfig());
+  const S = await import("@/lib/admin-security.server");
+  const session = await S.adminSession();
   await session.clear();
   return { ok: true };
 });
 
 export const adminStatus = createServerFn({ method: "GET" }).handler(async () => {
-  return { authed: await hasAdminAccess() };
+  const S = await import("@/lib/admin-security.server");
+  const session = await S.adminSession();
+  const lock = await S.lockoutState();
+  return {
+    authed: await S.hasAdminAccess(),
+    pending: session.data.pending === true,
+    enroll: session.data.enroll === true,
+    locked: lock.locked,
+    retryInSec: lock.retryInSec,
+  };
 });
 
 async function requireAdmin() {
-  if (!(await hasAdminAccess())) throw new Error("Unauthorized");
+  const S = await import("@/lib/admin-security.server");
+  await S.requireAdminAccess();
 }
 
 async function adm() {

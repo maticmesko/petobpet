@@ -14,6 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_devices: {
+        Row: {
+          device_hash: string
+          first_seen_at: string
+          id: string
+          label: string | null
+          last_seen_at: string
+          user_agent: string | null
+        }
+        Insert: {
+          device_hash: string
+          first_seen_at?: string
+          id?: string
+          label?: string | null
+          last_seen_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          device_hash?: string
+          first_seen_at?: string
+          id?: string
+          label?: string | null
+          last_seen_at?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
+      admin_login_attempts: {
+        Row: {
+          attempted_at: string
+          id: string
+          ip_hash: string
+          stage: string
+          success: boolean
+        }
+        Insert: {
+          attempted_at?: string
+          id?: string
+          ip_hash: string
+          stage?: string
+          success?: boolean
+        }
+        Update: {
+          attempted_at?: string
+          id?: string
+          ip_hash?: string
+          stage?: string
+          success?: boolean
+        }
+        Relationships: []
+      }
+      admin_security: {
+        Row: {
+          created_at: string
+          id: boolean
+          last_totp_step: number | null
+          totp_enrolled_at: string | null
+          totp_secret: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: boolean
+          last_totp_step?: number | null
+          totp_enrolled_at?: string | null
+          totp_secret?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: boolean
+          last_totp_step?: number | null
+          totp_enrolled_at?: string | null
+          totp_secret?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       analytics_alerts: {
         Row: {
           admin_note: string | null
