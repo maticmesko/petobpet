@@ -52,14 +52,29 @@ export const Route = createFileRoute("/admin/")({
 
 type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "analitika" | "komunikacija";
 
-const TAB_LABEL: Record<Tab, string> = {
-  pregled: "Pregled",
-  urnik: "Koledar",
-  uganke: "Uganke",
-  vidnost: "Vidnost",
-  analitika: "Analitika",
-  komunikacija: "Komunikacija",
-};
+const NAV_GROUPS: AdminNavGroup<Tab>[] = [
+  {
+    label: "Uredništvo",
+    items: [
+      { id: "pregled", label: "Pregled", description: "Pokritost baze, dnevna statistika in opozorila.", icon: "dashboard" },
+      { id: "urnik", label: "Koledar", description: "Načrtovanje ugank po dnevih in urejanje dneva.", icon: "calendar" },
+      { id: "uganke", label: "Uganke", description: "Uvoz vsebine, eventi in arhiv ugank.", icon: "puzzle" },
+    ],
+  },
+  {
+    label: "Nadzor",
+    items: [
+      { id: "vidnost", label: "Vidnost", description: "Izklop posamezne uganke ali cele igre.", icon: "visibility" },
+      { id: "analitika", label: "Analitika", description: "Obisk, uspešnost reševanja in ankete.", icon: "analytics" },
+    ],
+  },
+  {
+    label: "Stik z igralci",
+    items: [
+      { id: "komunikacija", label: "Komunikacija", description: "Sporočila igralcev, e-pošta in misli dneva.", icon: "messages" },
+    ],
+  },
+];
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
@@ -71,10 +86,10 @@ function AdminIndexPage() {
 
 function SubTabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: Array<{ id: T; label: string }> }) {
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1 text-xs font-bold">
+    <div className="flex gap-1 overflow-x-auto rounded-lg border border-[color:var(--admin-line)] bg-[color:var(--admin-surface)] p-1 text-[12px] font-semibold">
       {options.map((o) => (
         <button key={o.id} onClick={() => onChange(o.id)}
-          className={`whitespace-nowrap rounded-full px-3 py-2 ${value === o.id ? "bg-card shadow" : "text-muted-foreground"}`}>
+          className={`whitespace-nowrap rounded-md px-3 py-1.5 ${value === o.id ? "bg-[color-mix(in_oklab,var(--admin-accent)_12%,transparent)] text-[var(--admin-accent)]" : "text-[color:var(--admin-muted)]"}`}>
           {o.label}
         </button>
       ))}
@@ -116,34 +131,16 @@ function TabKomunikacija() {
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>("pregled");
   return (
-    <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-5xl px-4 pt-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <Link to="/" className="text-xs text-muted-foreground">← Nazaj v aplikacijo</Link>
-            <h1 className="mt-1 text-2xl font-extrabold">Top5 ob 5 · Admin</h1>
-          </div>
-          <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
-        </div>
-        <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","urnik","uganke","vidnost","analitika","komunikacija"] as Tab[]).map((t) => (
-            <button key={t} onClick={() => setTab(t)}
-              className={`flex-1 rounded-full px-3 py-2 ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {TAB_LABEL[t]}
-            </button>
-          ))}
-        </nav>
-        <div className="mt-5">
-          {tab === "pregled" && <TabPregled />}
-          {tab === "urnik" && <TabUrnik />}
-          {tab === "uganke" && <TabUganke />}
-          {tab === "vidnost" && <AvailabilityTab />}
-          {tab === "analitika" && <AnalyticsTab />}
-          {tab === "komunikacija" && <TabKomunikacija />}
-        </div>
-      </div>
-    </main>
+    <AdminShell groups={NAV_GROUPS} active={tab} onSelect={setTab} onLogout={onLogout}>
+      {tab === "pregled" && <TabPregled />}
+      {tab === "urnik" && <TabUrnik />}
+      {tab === "uganke" && <TabUganke />}
+      {tab === "vidnost" && <AvailabilityTab />}
+      {tab === "analitika" && <AnalyticsTab />}
+      {tab === "komunikacija" && <TabKomunikacija />}
+    </AdminShell>
   );
+
 }
 
 
