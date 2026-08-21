@@ -27,6 +27,7 @@ import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { AvailabilityTab } from "@/components/admin/AvailabilityTab";
 import EmailTab from "@/components/admin/EmailTab";
 import MessagesTab from "@/components/admin/MessagesTab";
+import SocialStudioTab from "@/components/admin/SocialStudioTab";
 import { OptionalVisibilityCard, CrosswordImportSection } from "@/components/admin/OptionalGamesTab";
 import { FluxMonthPlanner } from "@/components/admin/FluxMonthPlanner";
 import { CrosswordPlanner } from "@/components/admin/CrosswordPlanner";
@@ -52,7 +53,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "analitika" | "komunikacija";
+type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "analitika" | "komunikacija" | "social";
 
 const NAV_GROUPS: AdminNavGroup<Tab>[] = [
   {
@@ -73,10 +74,12 @@ const NAV_GROUPS: AdminNavGroup<Tab>[] = [
   {
     label: "Stik z igralci",
     items: [
+      { id: "social", label: "Social Studio", description: "Vizuali za Instagram in Facebook ter besedila objav.", icon: "social" },
       { id: "komunikacija", label: "Komunikacija", description: "Sporočila igralcev, e-pošta in misli dneva.", icon: "messages" },
     ],
   },
 ];
+
 
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
@@ -139,6 +142,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       {tab === "uganke" && <TabUganke />}
       {tab === "vidnost" && <AvailabilityTab />}
       {tab === "analitika" && <AnalyticsTab />}
+      {tab === "social" && <SocialStudioTab />}
       {tab === "komunikacija" && <TabKomunikacija />}
     </AdminShell>
   );

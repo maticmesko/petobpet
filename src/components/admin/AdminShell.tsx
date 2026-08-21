@@ -7,6 +7,8 @@ import {
   EyeOff,
   BarChart3,
   MessagesSquare,
+  Share2,
+
   PanelLeftClose,
   PanelLeftOpen,
   LogOut,
@@ -29,7 +31,9 @@ const ICONS = {
   visibility: EyeOff,
   analytics: BarChart3,
   messages: MessagesSquare,
+  social: Share2,
 };
+
 
 export type AdminNavGroup<T extends string> = { label: string; items: AdminNavItem<T>[] };
 
