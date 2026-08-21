@@ -33,6 +33,8 @@ import { CrosswordPlanner } from "@/components/admin/CrosswordPlanner";
 import { adminCrosswordMonth, adminListCrosswords, adminSetCrosswordDate } from "@/lib/bonus.functions";
 import { DailyVisualsSection } from "@/components/admin/DailyVisualsSection";
 import { SongClipPicker } from "@/components/admin/SongClipPicker";
+import { AdminShell, type AdminSectionId } from "@/components/admin/AdminShell";
+import { Panel, SubHeading, Btn, Field, Toolbar, Callout, StatCard, Badge, SegmentedNav, TableWrap, Empty } from "@/components/admin/ui";
 
 
 export const Route = createFileRoute("/admin/")({
@@ -50,17 +52,6 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "analitika" | "komunikacija";
-
-const TAB_LABEL: Record<Tab, string> = {
-  pregled: "Pregled",
-  urnik: "Koledar",
-  uganke: "Uganke",
-  vidnost: "Vidnost",
-  analitika: "Analitika",
-  komunikacija: "Komunikacija",
-};
-
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
   return <Dashboard onLogout={() => adminLogout().finally(() => {
@@ -70,79 +61,40 @@ function AdminIndexPage() {
 }
 
 function SubTabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: Array<{ id: T; label: string }> }) {
-  return (
-    <div className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1 text-xs font-bold">
-      {options.map((o) => (
-        <button key={o.id} onClick={() => onChange(o.id)}
-          className={`whitespace-nowrap rounded-full px-3 py-2 ${value === o.id ? "bg-card shadow" : "text-muted-foreground"}`}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
+  return <SegmentedNav value={value} onChange={onChange} options={options} />;
 }
-
-function TabUganke() {
-  const [sub, setSub] = useState<"eventi" | "arhiv">("eventi");
-  return (
-    <div className="space-y-4">
-      <SubTabs value={sub} onChange={setSub} options={[
-        { id: "eventi", label: "Uvoz & eventi" },
-        { id: "arhiv", label: "Arhiv" },
-      ]} />
-      {sub === "eventi" && <TabEventi />}
-      {sub === "arhiv" && <TabArhiv />}
-    </div>
-  );
-}
-
-function TabKomunikacija() {
-  const [sub, setSub] = useState<"sporočila" | "epošta" | "misli">("sporočila");
-  return (
-    <div className="space-y-4">
-      <SubTabs value={sub} onChange={setSub} options={[
-        { id: "sporočila", label: "Sporočila" },
-        { id: "epošta", label: "E-pošta" },
-        { id: "misli", label: "Pozitivne misli" },
-      ]} />
-      {sub === "sporočila" && <MessagesTab />}
-      {sub === "epošta" && <EmailTab />}
-      {sub === "misli" && <TabEditorialNotes />}
-    </div>
-  );
-}
-
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
-  const [tab, setTab] = useState<Tab>("pregled");
+  const [section, setSection] = useState<AdminSectionId>("pregled");
+  const coverage = useQuery({ queryKey: ["admin-coverage"], queryFn: () => adminCoverage() });
+  const today = getPuzzleDate();
+
   return (
-    <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-5xl px-4 pt-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <Link to="/" className="text-xs text-muted-foreground">← Nazaj v aplikacijo</Link>
-            <h1 className="mt-1 text-2xl font-extrabold">Top5 ob 5 · Admin</h1>
-          </div>
-          <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
+    <AdminShell
+      active={section}
+      onNavigate={setSection}
+      onLogout={onLogout}
+      status={
+        <div className="hidden items-center gap-1.5 sm:flex">
+          <Badge tone="neutral">Danes {today}</Badge>
+          {coverage.data && (
+            <Badge tone={coverage.data.completeUntil ? "ok" : "warn"}>
+              Pokrito do {coverage.data.completeUntil ?? "—"}
+            </Badge>
+          )}
         </div>
-        <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","urnik","uganke","vidnost","analitika","komunikacija"] as Tab[]).map((t) => (
-            <button key={t} onClick={() => setTab(t)}
-              className={`flex-1 rounded-full px-3 py-2 ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {TAB_LABEL[t]}
-            </button>
-          ))}
-        </nav>
-        <div className="mt-5">
-          {tab === "pregled" && <TabPregled />}
-          {tab === "urnik" && <TabUrnik />}
-          {tab === "uganke" && <TabUganke />}
-          {tab === "vidnost" && <AvailabilityTab />}
-          {tab === "analitika" && <AnalyticsTab />}
-          {tab === "komunikacija" && <TabKomunikacija />}
-        </div>
-      </div>
-    </main>
+      }
+    >
+      {section === "pregled" && <TabPregled />}
+      {section === "koledar" && <TabUrnik />}
+      {section === "uvoz" && <TabEventi />}
+      {section === "arhiv" && <TabArhiv />}
+      {section === "vidnost" && <AvailabilityTab />}
+      {section === "analitika" && <AnalyticsTab />}
+      {section === "sporocila" && <MessagesTab />}
+      {section === "eposta" && <EmailTab />}
+      {section === "misli" && <TabEditorialNotes />}
+    </AdminShell>
   );
 }
 
@@ -193,51 +145,46 @@ function TabPregled() {
   const anyLow = coverage.data?.games.some((g) => !g.generative && g.unused < lowThreshold) ?? false;
 
   return (
-    <div className="space-y-5">
-      <TestEmailCard />
-
+    <div className="space-y-3">
       {audit.data && audit.data.violations.length > 0 ? (
-        <section className="rounded-2xl border-2 border-red-500 bg-red-50 text-red-900 p-4 text-sm">
-          <div className="font-extrabold uppercase tracking-wide text-xs mb-2">
-            ⚠︎ Napaka: podvojene uganke ({audit.data.violations.length})
-          </div>
-          <ul className="space-y-1 font-mono text-xs">
+        <Callout tone="danger" title={`Napaka: podvojene uganke (${audit.data.violations.length})`}>
+          <ul className="space-y-0.5 font-mono text-[0.6875rem]">
             {audit.data.violations.slice(0, 20).map((v, i) => (
               <li key={i}>
                 <b>{GAME_LABEL[v.game] ?? v.game}</b> · {v.eventId.slice(0, 8)}… · {v.dates.join(", ")}
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs">Ročno popravite v koledarju — vsaka uganka se sme pojaviti samo enkrat.</p>
-        </section>
+          <p className="mt-1.5">Ročno popravite v koledarju — vsaka uganka se sme pojaviti samo enkrat.</p>
+        </Callout>
       ) : null}
-      <section className="rounded-2xl bg-card border border-border p-4">
-        <div className="flex items-start justify-between flex-wrap gap-3">
-          <div>
-            <h2 className="font-bold">Baza ugank &amp; pokritost</h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              Planinka je generativna (potrebuje event za ime vrha + težavnost). Odmev potrebuje izbrano pesem dneva.
-            </p>
-          </div>
-          <button
+
+      {coverage.data && (
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          <StatCard label="Kompletno pokrito do" value={coverage.data.completeUntil ?? "—"} tone={coverage.data.completeUntil ? "ok" : "warn"} />
+          <StatCard label="Zaporedni polni dnevi" value={String(coverage.data.consecutiveFromToday)} />
+          <StatCard label="Zadnji polni dan" value={coverage.data.lastScheduled ?? "—"} />
+          <StatCard label="Misli v bazi" value={`${coverage.data.quotesTotal} / 365`} tone={coverage.data.quotesTotal >= 365 ? "ok" : "warn"} />
+        </div>
+      )}
+
+      <Panel
+        title="Baza ugank & pokritost"
+        description="Planinka je generativna (potrebuje event za ime vrha + težavnost). Odmev potrebuje izbrano pesem dneva."
+        actions={
+          <Btn
+            variant="primary"
             onClick={() => { if (confirm("Vse neuporabljene uganke bom razporedil na naslednje proste dni. Nadaljujem?")) autoPlan.mutate(); }}
             disabled={autoPlan.isPending}
-            className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:opacity-40"
           >
-            {autoPlan.isPending ? "Planiram…" : "🪄 Avtomatsko planiraj vse"}
-          </button>
-        </div>
-
+            {autoPlan.isPending ? "Planiram…" : "Avtomatsko planiraj vse"}
+          </Btn>
+        }
+      >
         {coverage.data && (
           <>
-            <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Stat label="Kompletno pokrito do" value={coverage.data.completeUntil ?? "—"} tone={coverage.data.completeUntil ? "ok" : "warn"} />
-              <Stat label="Zaporedni polni dnevi" value={String(coverage.data.consecutiveFromToday)} />
-              <Stat label="Zadnji polni dan" value={coverage.data.lastScheduled ?? "—"} />
-              <Stat label="Misli v bazi (min. 365)" value={`${coverage.data.quotesTotal} / 365`} tone={coverage.data.quotesTotal >= 365 ? "ok" : "warn"} />
-            </div>
+            <div className="grid gap-2 md:grid-cols-2">
 
-            <div className="mt-4 grid gap-2 md:grid-cols-2">
               {coverage.data.games.map((g) => {
                 const low = !g.generative && g.unused < lowThreshold;
                 const empty = !g.generative && g.total === 0;
