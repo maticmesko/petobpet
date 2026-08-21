@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   X,
+  ArrowLeft,
 } from "lucide-react";
 
 export type AdminNavItem<T extends string> = {
@@ -142,7 +143,7 @@ export function AdminShell<T extends string>({
                 collapsed ? "justify-center" : ""
               }`}
             >
-              <X className="h-4 w-4 rotate-45" />
+              <ArrowLeft className="h-4 w-4" />
               {!collapsed && <span>Nazaj v aplikacijo</span>}
             </Link>
             <button
