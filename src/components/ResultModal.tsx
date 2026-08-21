@@ -13,6 +13,7 @@ import { computeScore, pluralizePoints } from "@/lib/scoring";
 import { StreakLine } from "@/components/StreakLine";
 import { PuzzleSurvey } from "@/components/PuzzleSurvey";
 import { surveyPlan } from "@/lib/analytics/survey";
+import { FeedbackForm } from "@/components/FeedbackForm";
 
 
 
@@ -379,7 +380,7 @@ export function ResultModal({
               {shareMsg}
             </div>
           )}
-          <div className="flex items-baseline justify-between border-t border-border pt-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-border pt-3">
             <ReportIssueLink game={game} date={flow.date} />
             <button
               onClick={onClose}
@@ -388,6 +389,7 @@ export function ResultModal({
               Zapri
             </button>
           </div>
+
 
         </div>
 
@@ -535,19 +537,42 @@ function buildFacts(r: ResultInfo, seed: string, key: string): Fact[] {
 }
 
 
-function ReportIssueLink({ game, date }: { game: { name: string }; date: string }) {
+function ReportIssueLink({ game, date }: { game: { key?: string; name: string }; date: string }) {
   const n = useCurrentPuzzleNumber();
-  const subject = `Napaka v uganki — ${game.name} (${date})${n ? ` #${n}` : ""}`;
-  const body = `Igra: ${game.name}\nDatum: ${date}\nŠtevilka uganke: ${n ?? "—"}\n\nOpis napake:\n`;
+  const [open, setOpen] = useState(false);
+  if (open) {
+    return (
+      <div className="w-full">
+        <div className="mb-2 flex items-baseline justify-between">
+          <span className="eyebrow">Prijavi napako</span>
+          <button
+            onClick={() => setOpen(false)}
+            className="eyebrow text-muted-foreground hover:text-foreground"
+          >
+            Prekliči
+          </button>
+        </div>
+        <FeedbackForm
+          kind="puzzle_issue"
+          compact
+          gameKey={game.key ?? null}
+          gameName={game.name}
+          editionDate={date}
+          puzzleNumber={n ?? null}
+        />
+      </div>
+    );
+  }
   return (
-    <a
-      href={`mailto:info@top5ob5.si?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+    <button
+      onClick={() => setOpen(true)}
       className="eyebrow text-muted-foreground hover:text-foreground"
     >
       Prijavi napako
-    </a>
+    </button>
   );
 }
+
 
 
 

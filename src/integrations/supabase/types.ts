@@ -1666,6 +1666,60 @@ export type Database = {
         }
         Relationships: []
       }
+      user_messages: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          edition_date: string | null
+          game_key: string | null
+          id: string
+          kind: string
+          message: string
+          page_path: string | null
+          puzzle_number: number | null
+          replied_at: string | null
+          reply_body: string | null
+          reply_email: string | null
+          status: string
+          updated_at: string
+          user_agent: string | null
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          edition_date?: string | null
+          game_key?: string | null
+          id?: string
+          kind?: string
+          message: string
+          page_path?: string | null
+          puzzle_number?: number | null
+          replied_at?: string | null
+          reply_body?: string | null
+          reply_email?: string | null
+          status?: string
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          edition_date?: string | null
+          game_key?: string | null
+          id?: string
+          kind?: string
+          message?: string
+          page_path?: string | null
+          puzzle_number?: number | null
+          replied_at?: string | null
+          reply_body?: string | null
+          reply_email?: string | null
+          status?: string
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       vijuga_events: {
         Row: {
           created_at: string

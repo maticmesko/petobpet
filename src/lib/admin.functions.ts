@@ -1949,3 +1949,97 @@ export const adminDeleteDailyVisual = createServerFn({ method: "POST" })
     const { deleteDailyVisual } = await import("./visuals.server");
     return deleteDailyVisual(data.date);
   });
+
+/* ── Sporočila igralcev (prijave napak, povratne informacije) ───────────── */
+
+export type UserMessageRow = {
+  id: string;
+  kind: string;
+  message: string;
+  reply_email: string | null;
+  game_key: string | null;
+  edition_date: string | null;
+  puzzle_number: number | null;
+  page_path: string | null;
+  user_agent: string | null;
+  status: string;
+  admin_note: string | null;
+  reply_body: string | null;
+  replied_at: string | null;
+  created_at: string;
+};
+
+export const adminListMessages = createServerFn({ method: "POST" })
+  .inputValidator((data: { status?: "open" | "resolved" | "all" }) =>
+    z.object({ status: z.enum(["open", "resolved", "all"]).default("open") }).parse(data ?? {}))
+  .handler(async ({ data }): Promise<{ rows: UserMessageRow[]; openCount: number }> => {
+    await requireAdmin();
+    const sb = await adm();
+    let q = sb
+      .from("user_messages" as "praise_lines")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(300);
+    if (data.status !== "all") q = q.eq("status" as never, data.status as never);
+    const { data: rows, error } = await q;
+    if (error) throw error;
+    const { count } = await sb
+      .from("user_messages" as "praise_lines")
+      .select("id", { count: "exact", head: true })
+      .eq("status" as never, "open" as never);
+    return { rows: (rows ?? []) as unknown as UserMessageRow[], openCount: count ?? 0 };
+  });
+
+export const adminUpdateMessage = createServerFn({ method: "POST" })
+  .inputValidator((data: { id: string; status?: "open" | "resolved"; adminNote?: string | null }) =>
+    z.object({
+      id: z.string().uuid(),
+      status: z.enum(["open", "resolved"]).optional(),
+      adminNote: z.string().max(4000).nullable().optional(),
+    }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const patch: Record<string, unknown> = {};
+    if (data.status) patch["status"] = data.status;
+    if (data.adminNote !== undefined) patch["admin_note"] = data.adminNote;
+    const { error } = await sb
+      .from("user_messages" as "praise_lines")
+      .update(patch as never)
+      .eq("id" as never, data.id as never);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const adminReplyMessage = createServerFn({ method: "POST" })
+  .inputValidator((data: { id: string; body: string }) =>
+    z.object({ id: z.string().uuid(), body: z.string().trim().min(2).max(6000) }).parse(data))
+  .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
+    await requireAdmin();
+    const sb = await adm();
+    const { data: row, error } = await sb
+      .from("user_messages" as "praise_lines")
+      .select("*")
+      .eq("id" as never, data.id as never)
+      .single();
+    if (error) throw error;
+    const msg = row as unknown as UserMessageRow;
+    if (!msg.reply_email) return { ok: false, error: "Igralec ni pustil e-naslova." };
+
+    const { sendEmail } = await import("@/lib/email.server");
+    const html = `<p>${data.body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</p><hr/><p style="color:#888;font-size:12px">Tvoje sporočilo:<br/>${msg.message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</p>`;
+    const res = await sendEmail({
+      to: msg.reply_email,
+      subject: "Odgovor uredništva — Top5 ob 5",
+      html,
+      text: data.body,
+      kind: "odgovor",
+    });
+    if (!res.ok) return { ok: false, error: res.error };
+
+    await sb
+      .from("user_messages" as "praise_lines")
+      .update({ reply_body: data.body, replied_at: new Date().toISOString(), status: "resolved" } as never)
+      .eq("id" as never, data.id as never);
+    return { ok: true };
+  });
