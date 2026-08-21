@@ -10,7 +10,6 @@ import { CrosswordShell } from "@/components/crossword/CrosswordShell";
 import { NumberedGrid } from "@/components/crossword/NumberedGrid";
 import { SkandiGrid } from "@/components/crossword/SkandiGrid";
 import { useCompletion } from "@/components/completion/GameCompletion";
-import { OverlayCard } from "@/components/layout/OverlayCard";
 import { PageNav, PageShell } from "@/components/layout/PageShell";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
@@ -170,11 +169,6 @@ function CrosswordGame({
     meta.rows,
     meta.tagline,
   ]);
-
-  const wrongWords = state.showWrong
-    ? state.g.entries.filter((e) => e.cells.some(([r, c]) => state.grid[r][c] !== state.g.sol[r][c]))
-        .length
-    : 0;
 
   return (
     <>
