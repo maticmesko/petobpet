@@ -46,8 +46,8 @@ function deviceLabel(): string {
 
 type Step =
   | { kind: "password" }
-  | { kind: "totp" }
-  | { kind: "enroll"; secret: string; qr: string; uri: string };
+  | { kind: "totp"; ticket: string }
+  | { kind: "enroll"; secret: string; qr: string; uri: string; ticket: string };
 
 function LoginForm({ onLogin }: { onLogin: () => void }) {
   const [pw, setPw] = useState("");
@@ -68,9 +68,9 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
         return;
       }
       if (res.stage === "enroll") {
-        setStep({ kind: "enroll", secret: res.secret, qr: res.qr, uri: res.uri });
+        setStep({ kind: "enroll", secret: res.secret, qr: res.qr, uri: res.uri, ticket: res.ticket });
       } else {
-        setStep({ kind: "totp" });
+        setStep({ kind: "totp", ticket: res.ticket });
       }
     },
     onError: (e: Error) => setErr(e.message),
@@ -78,7 +78,14 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
 
   const verify = useMutation({
     mutationFn: (value: string) =>
-      adminVerifyTotp({ data: { code: value, deviceId: deviceId(), deviceLabel: deviceLabel() } }),
+      adminVerifyTotp({
+        data: {
+          code: value,
+          deviceId: deviceId(),
+          deviceLabel: deviceLabel(),
+          ticket: step.kind === "password" ? undefined : step.ticket,
+        },
+      }),
     onSuccess: (res) => {
       setCode("");
       if (!res.ok) {
@@ -97,6 +104,7 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
     },
     onError: (e: Error) => setErr(e.message),
   });
+
 
   return (
     <main className="admin-ui min-h-screen flex items-center justify-center p-6">
