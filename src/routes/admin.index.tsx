@@ -96,18 +96,21 @@ function TabUganke() {
 }
 
 function TabKomunikacija() {
-  const [sub, setSub] = useState<"epošta" | "misli">("epošta");
+  const [sub, setSub] = useState<"sporočila" | "epošta" | "misli">("sporočila");
   return (
     <div className="space-y-4">
       <SubTabs value={sub} onChange={setSub} options={[
+        { id: "sporočila", label: "Sporočila" },
         { id: "epošta", label: "E-pošta" },
         { id: "misli", label: "Pozitivne misli" },
       ]} />
+      {sub === "sporočila" && <MessagesTab />}
       {sub === "epošta" && <EmailTab />}
       {sub === "misli" && <TabEditorialNotes />}
     </div>
   );
 }
+
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>("pregled");
