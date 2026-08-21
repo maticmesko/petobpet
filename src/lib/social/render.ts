@@ -361,7 +361,7 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
           const x = gx + c * cell;
           const y = gy + r * cell;
           const p = art.pattern[r]?.[c] ?? "#";
-          const block = p === "#" || p === "." || p === " ";
+          const block = p === "#";
           ctx.fillStyle = block ? "#DFDBD2" : "#FFFFFF";
           ctx.fillRect(x, y, cell, cell);
           ctx.strokeStyle = BRAND.ink;
@@ -524,8 +524,8 @@ export function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: 
   }
 
   if (spec.art) {
-    const artTop = y + (wide ? 34 : 64 * scale);
-    const artBottom = footY - (wide ? 74 : 120 * scale);
+    const artTop = y + (wide ? 30 : 52 * scale);
+    const artBottom = footY - (wide ? 66 : 84 * scale);
     const box: Box = { x: pad, y: artTop, w: maxW, h: Math.max(80, artBottom - artTop) };
     drawArt(ctx, spec.art, box, spec.accent, scale);
   }
