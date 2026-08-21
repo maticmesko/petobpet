@@ -46,7 +46,9 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
                             ? `var(--${color}-soft)`
                             : "var(--color-card)",
                         color: active ? "#fff" : undefined,
-                        fontSize: `clamp(1rem, 5.2vw, ${1.6 * scale}rem)`,
+                        fontSize: denseGrid
+                          ? `calc(0.55 * ${cellSize})`
+                          : `clamp(1rem, 5.2vw, ${1.6 * scale}rem)`,
                       }
                 }
               >
