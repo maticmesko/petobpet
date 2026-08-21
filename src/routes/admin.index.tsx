@@ -26,6 +26,7 @@ import { UniversalImporter } from "@/components/admin/UniversalImporter";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { AvailabilityTab } from "@/components/admin/AvailabilityTab";
 import EmailTab from "@/components/admin/EmailTab";
+import MessagesTab from "@/components/admin/MessagesTab";
 import { OptionalVisibilityCard, CrosswordImportSection } from "@/components/admin/OptionalGamesTab";
 import { FluxMonthPlanner } from "@/components/admin/FluxMonthPlanner";
 import { CrosswordPlanner } from "@/components/admin/CrosswordPlanner";
