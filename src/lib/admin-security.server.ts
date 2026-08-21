@@ -273,7 +273,43 @@ function signPayload(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
+/* ------ vmesni žeton med geslom in TOTP (brez odvisnosti od piškotka) ------ */
+
+const PENDING_TTL_SEC = 10 * 60;
+
+export function createPendingTicket(enroll: boolean): string {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = Buffer.from(
+    JSON.stringify({ role: "pending", enroll, iat: now, exp: now + PENDING_TTL_SEC }),
+    "utf8",
+  ).toString("base64url");
+  return `${payload}.${signPayload(payload)}`;
+}
+
+export function verifyPendingTicket(ticket: string | undefined): { enroll: boolean } | null {
+  if (!ticket) return null;
+  const [payload, signature] = ticket.split(".");
+  if (!payload || !signature) return null;
+  const expected = signPayload(payload);
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      role?: string;
+      enroll?: boolean;
+      exp?: number;
+    };
+    if (parsed.role !== "pending") return null;
+    if (typeof parsed.exp !== "number" || parsed.exp <= Date.now() / 1000) return null;
+    return { enroll: parsed.enroll === true };
+  } catch {
+    return null;
+  }
+}
+
 export function createAdminToken(deviceHash: string | undefined): string {
+
   const now = Math.floor(Date.now() / 1000);
   const payload = Buffer.from(
     JSON.stringify({ role: "admin", iat: now, exp: now + ADMIN_SESSION_MAX_AGE, dev: deviceHash ?? null }),
