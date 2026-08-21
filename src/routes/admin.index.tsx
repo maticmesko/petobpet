@@ -145,51 +145,46 @@ function TabPregled() {
   const anyLow = coverage.data?.games.some((g) => !g.generative && g.unused < lowThreshold) ?? false;
 
   return (
-    <div className="space-y-5">
-      <TestEmailCard />
-
+    <div className="space-y-3">
       {audit.data && audit.data.violations.length > 0 ? (
-        <section className="rounded-2xl border-2 border-red-500 bg-red-50 text-red-900 p-4 text-sm">
-          <div className="font-extrabold uppercase tracking-wide text-xs mb-2">
-            ⚠︎ Napaka: podvojene uganke ({audit.data.violations.length})
-          </div>
-          <ul className="space-y-1 font-mono text-xs">
+        <Callout tone="danger" title={`Napaka: podvojene uganke (${audit.data.violations.length})`}>
+          <ul className="space-y-0.5 font-mono text-[0.6875rem]">
             {audit.data.violations.slice(0, 20).map((v, i) => (
               <li key={i}>
                 <b>{GAME_LABEL[v.game] ?? v.game}</b> · {v.eventId.slice(0, 8)}… · {v.dates.join(", ")}
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs">Ročno popravite v koledarju — vsaka uganka se sme pojaviti samo enkrat.</p>
-        </section>
+          <p className="mt-1.5">Ročno popravite v koledarju — vsaka uganka se sme pojaviti samo enkrat.</p>
+        </Callout>
       ) : null}
-      <section className="rounded-2xl bg-card border border-border p-4">
-        <div className="flex items-start justify-between flex-wrap gap-3">
-          <div>
-            <h2 className="font-bold">Baza ugank &amp; pokritost</h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              Planinka je generativna (potrebuje event za ime vrha + težavnost). Odmev potrebuje izbrano pesem dneva.
-            </p>
-          </div>
-          <button
+
+      {coverage.data && (
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          <StatCard label="Kompletno pokrito do" value={coverage.data.completeUntil ?? "—"} tone={coverage.data.completeUntil ? "ok" : "warn"} />
+          <StatCard label="Zaporedni polni dnevi" value={String(coverage.data.consecutiveFromToday)} />
+          <StatCard label="Zadnji polni dan" value={coverage.data.lastScheduled ?? "—"} />
+          <StatCard label="Misli v bazi" value={`${coverage.data.quotesTotal} / 365`} tone={coverage.data.quotesTotal >= 365 ? "ok" : "warn"} />
+        </div>
+      )}
+
+      <Panel
+        title="Baza ugank & pokritost"
+        description="Planinka je generativna (potrebuje event za ime vrha + težavnost). Odmev potrebuje izbrano pesem dneva."
+        actions={
+          <Btn
+            variant="primary"
             onClick={() => { if (confirm("Vse neuporabljene uganke bom razporedil na naslednje proste dni. Nadaljujem?")) autoPlan.mutate(); }}
             disabled={autoPlan.isPending}
-            className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground disabled:opacity-40"
           >
-            {autoPlan.isPending ? "Planiram…" : "🪄 Avtomatsko planiraj vse"}
-          </button>
-        </div>
-
+            {autoPlan.isPending ? "Planiram…" : "Avtomatsko planiraj vse"}
+          </Btn>
+        }
+      >
         {coverage.data && (
           <>
-            <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Stat label="Kompletno pokrito do" value={coverage.data.completeUntil ?? "—"} tone={coverage.data.completeUntil ? "ok" : "warn"} />
-              <Stat label="Zaporedni polni dnevi" value={String(coverage.data.consecutiveFromToday)} />
-              <Stat label="Zadnji polni dan" value={coverage.data.lastScheduled ?? "—"} />
-              <Stat label="Misli v bazi (min. 365)" value={`${coverage.data.quotesTotal} / 365`} tone={coverage.data.quotesTotal >= 365 ? "ok" : "warn"} />
-            </div>
+            <div className="grid gap-2 md:grid-cols-2">
 
-            <div className="mt-4 grid gap-2 md:grid-cols-2">
               {coverage.data.games.map((g) => {
                 const low = !g.generative && g.unused < lowThreshold;
                 const empty = !g.generative && g.total === 0;
