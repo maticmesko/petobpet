@@ -2,17 +2,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-async function sec() {
-  return import("@/lib/admin-security.server");
-}
-
 /** 1. korak: geslo. Vrne, ali je potrebna nastavitev TOTP ali le vnos kode. */
 export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((data: { password: string }) =>
     z.object({ password: z.string().min(1).max(200) }).parse(data),
   )
   .handler(async ({ data }) => {
-    const S = await sec();
+    const S = await import("@/lib/admin-security.server");
     const lock = await S.lockoutState();
     if (lock.locked) {
       return { ok: false as const, stage: "locked" as const, retryInSec: lock.retryInSec };
@@ -57,7 +53,7 @@ export const adminVerifyTotp = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data }) => {
-    const S = await sec();
+    const S = await import("@/lib/admin-security.server");
     const lock = await S.lockoutState();
     if (lock.locked) return { ok: false as const, stage: "locked" as const, retryInSec: lock.retryInSec };
 
@@ -94,14 +90,14 @@ export const adminVerifyTotp = createServerFn({ method: "POST" })
   });
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
-  const S = await sec();
+  const S = await import("@/lib/admin-security.server");
   const session = await S.adminSession();
   await session.clear();
   return { ok: true };
 });
 
 export const adminStatus = createServerFn({ method: "GET" }).handler(async () => {
-  const S = await sec();
+  const S = await import("@/lib/admin-security.server");
   const session = await S.adminSession();
   const lock = await S.lockoutState();
   return {
@@ -114,7 +110,7 @@ export const adminStatus = createServerFn({ method: "GET" }).handler(async () =>
 });
 
 async function requireAdmin() {
-  const S = await sec();
+  const S = await import("@/lib/admin-security.server");
   await S.requireAdminAccess();
 }
 
