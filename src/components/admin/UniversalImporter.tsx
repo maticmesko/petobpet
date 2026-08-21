@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminBulkImportEvents, adminSetDailyEvent, adminAutoAssignEvent } from "@/lib/admin.functions";
 import { adminImportCrosswords } from "@/lib/bonus.functions";
+import { Panel, Btn, Field, Callout, Badge } from "@/components/admin/ui";
 
 
 type EvTable = "povezave_events" | "casovnica_events" | "vijuga_events" | "planinka_events";
