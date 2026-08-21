@@ -42,20 +42,26 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
     onError: (e: Error) => setErr(e.message),
   });
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background p-6">
+    <main className="admin-ui min-h-screen flex items-center justify-center p-6">
       <form onSubmit={(e) => { e.preventDefault(); setErr(null); login.mutate(pw); }}
-        className="w-full max-w-sm rounded-2xl bg-card border border-border p-6">
-        <h1 className="text-xl font-extrabold">Admin</h1>
-        <p className="mt-1 text-xs text-muted-foreground">Vnesi geslo za dostop.</p>
+        className="admin-card w-full max-w-sm p-6">
+        <div className="flex items-center gap-2">
+          <div className="grid h-8 w-8 place-items-center rounded-md bg-foreground font-serif text-base font-black text-background">5</div>
+          <div>
+            <h1 className="text-[15px] font-bold leading-tight">Top5 ob 5 · Admin</h1>
+            <p className="text-[11px] uppercase tracking-widest text-[color:var(--admin-muted)]">Nadzorna plošča</p>
+          </div>
+        </div>
+        <p className="mt-4 text-[13px] text-[color:var(--admin-muted)]">Vnesi geslo za dostop.</p>
         <input type="password" value={pw} onChange={(e) => setPw(e.target.value)}
-          className="mt-4 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-          placeholder="Geslo" autoFocus />
-        {err && <div className="mt-2 text-xs text-red-600">{err}</div>}
+          className="mt-2 w-full" placeholder="Geslo" autoFocus />
+        {err && <div className="mt-2 text-[12px] font-semibold text-red-600">{err}</div>}
         <button type="submit" disabled={login.isPending}
-          className="mt-3 w-full rounded-full bg-primary py-2.5 text-sm font-bold text-primary-foreground">
+          className="mt-4 w-full bg-[color:var(--admin-accent)] py-2.5 text-[13px] text-white disabled:opacity-50">
           {login.isPending ? "Prijava…" : "Prijava"}
         </button>
       </form>
     </main>
   );
+
 }
