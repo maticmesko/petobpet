@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { adminLogin, adminStatus } from "@/lib/admin.functions";
+import { adminLogin, adminStatus, adminVerifyTotp } from "@/lib/admin.functions";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 
 export const Route = createFileRoute("/admin")({
