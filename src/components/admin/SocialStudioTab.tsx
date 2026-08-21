@@ -23,7 +23,7 @@ import {
   type Tone,
 } from "@/lib/social/spec";
 import { buildCaptions } from "@/lib/social/captions";
-import { canvasToBlob, downloadCanvas, renderAsset } from "@/lib/social/render";
+import { downloadCanvas, renderAsset } from "@/lib/social/render";
 import { AssetPreview } from "./social/AssetPreview";
 import { getPuzzleDate, puzzleNumber, formatDateSlovenian } from "@/lib/time";
 
