@@ -26,12 +26,6 @@ export function EditionLine({
 
   return (
     <div className="relative mt-4">
-      {stamp && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -top-2 left-1/2 h-px w-24 -translate-x-1/2 bg-foreground/40 t5-stamp-rule"
-        />
-      )}
       <p
         data-edition-title
         className="relative inline-block text-[10px] md:text-[11px] uppercase tracking-[0.24em] text-muted-foreground"
