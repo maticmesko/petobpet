@@ -21,13 +21,17 @@ function Page() {
       <PageHeader eyebrow="Uredništvo" title="Pišite nam" />
       <Prose>
         <p>
-          Predlogi, napake, ideje za nove uganke — vabljeni na{" "}
-          <a href="mailto:pozdrav@top5ob5.si" className="border-b border-foreground">
-            pozdrav@top5ob5.si
-          </a>
-          .
+          Predlogi, napake, ideje za nove uganke — napiši nam kar tukaj. Sporočilo pride
+          neposredno v uredništvo. E-naslov pripiši le, če želiš odgovor.
         </p>
       </Prose>
+      <div className="mt-6">
+        <FeedbackForm kind="general" />
+      </div>
+      <p className="mt-8 border-t border-border pt-4 eyebrow text-muted-foreground normal-case">
+        Pomembno (pravne zadeve, mediji): <span className="text-foreground">info@5ob5.si</span>
+      </p>
     </PageShell>
   );
 }
+
