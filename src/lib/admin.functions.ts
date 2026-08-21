@@ -31,24 +31,36 @@ export const adminLogin = createServerFn({ method: "POST" })
     if (!row.totp_secret || !row.totp_enrolled_at) {
       const secretB32 = row.totp_secret && !row.totp_enrolled_at ? row.totp_secret : S.generateTotpSecret();
       await S.saveTotpSecret(secretB32);
-      await session.update({ admin: false, pending: true, enroll: true, issuedAt: Date.now() });
+      try {
+        await session.update({ admin: false, pending: true, enroll: true, issuedAt: Date.now() });
+      } catch { /* piškotki niso nujni – uporabimo vmesni žeton */ }
       const uri = S.totpUri(secretB32);
       const QR = await import("qrcode");
       const qr = await QR.toDataURL(uri, { margin: 1, width: 240 });
-      return { ok: true as const, stage: "enroll" as const, secret: secretB32, uri, qr };
+      return {
+        ok: true as const,
+        stage: "enroll" as const,
+        secret: secretB32,
+        uri,
+        qr,
+        ticket: S.createPendingTicket(true),
+      };
     }
-    await session.update({ admin: false, pending: true, enroll: false, issuedAt: Date.now() });
-    return { ok: true as const, stage: "totp" as const };
+    try {
+      await session.update({ admin: false, pending: true, enroll: false, issuedAt: Date.now() });
+    } catch { /* ignore */ }
+    return { ok: true as const, stage: "totp" as const, ticket: S.createPendingTicket(false) };
   });
 
 /** 2. korak: koda iz aplikacije. Ob uspehu se seja odpre in naprava zaupa. */
 export const adminVerifyTotp = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string; deviceId: string; deviceLabel?: string }) =>
+  .inputValidator((data: { code: string; deviceId: string; deviceLabel?: string; ticket?: string }) =>
     z
       .object({
         code: z.string().trim().min(6).max(8),
         deviceId: z.string().trim().min(16).max(100),
         deviceLabel: z.string().trim().max(80).optional(),
+        ticket: z.string().trim().max(500).optional(),
       })
       .parse(data),
   )
@@ -58,7 +70,10 @@ export const adminVerifyTotp = createServerFn({ method: "POST" })
     if (lock.locked) return { ok: false as const, stage: "locked" as const, retryInSec: lock.retryInSec };
 
     const session = await S.adminSession();
-    if (!session.data.pending) return { ok: false as const, stage: "password" as const };
+    const ticket = S.verifyPendingTicket(data.ticket);
+    const pending = ticket !== null || session.data.pending === true;
+    if (!pending) return { ok: false as const, stage: "password" as const };
+    const enrolling = ticket ? ticket.enroll : session.data.enroll === true;
 
     const row = await S.securityRow();
     if (!row.totp_secret) return { ok: false as const, stage: "password" as const };
@@ -69,7 +84,7 @@ export const adminVerifyTotp = createServerFn({ method: "POST" })
       const after = await S.lockoutState();
       return {
         ok: false as const,
-        stage: session.data.enroll ? ("enroll" as const) : ("totp" as const),
+        stage: enrolling ? ("enroll" as const) : ("totp" as const),
         remaining: Math.max(0, S.MAX_FAILED_ATTEMPTS - after.failed),
       };
     }
@@ -79,15 +94,18 @@ export const adminVerifyTotp = createServerFn({ method: "POST" })
     const device = await S.trustDevice(data.deviceId, data.deviceLabel ?? null);
     if (device.isNew) await S.notifyNewDevice(data.deviceLabel ?? null);
 
-    await session.update({
-      admin: true,
-      pending: false,
-      enroll: false,
-      deviceHash: device.hash,
-      issuedAt: Date.now(),
-    });
+    try {
+      await session.update({
+        admin: true,
+        pending: false,
+        enroll: false,
+        deviceHash: device.hash,
+        issuedAt: Date.now(),
+      });
+    } catch { /* žeton v localStorage zadostuje */ }
     return { ok: true as const, token: S.createAdminToken(device.hash), newDevice: device.isNew };
   });
+
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
   const S = await import("@/lib/admin-security.server");
