@@ -27,6 +27,7 @@ import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { AvailabilityTab } from "@/components/admin/AvailabilityTab";
 import EmailTab from "@/components/admin/EmailTab";
 import MessagesTab from "@/components/admin/MessagesTab";
+import SocialStudioTab from "@/components/admin/SocialStudioTab";
 import { OptionalVisibilityCard, CrosswordImportSection } from "@/components/admin/OptionalGamesTab";
 import { FluxMonthPlanner } from "@/components/admin/FluxMonthPlanner";
 import { CrosswordPlanner } from "@/components/admin/CrosswordPlanner";
@@ -141,6 +142,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       {tab === "uganke" && <TabUganke />}
       {tab === "vidnost" && <AvailabilityTab />}
       {tab === "analitika" && <AnalyticsTab />}
+      {tab === "social" && <SocialStudioTab />}
       {tab === "komunikacija" && <TabKomunikacija />}
     </AdminShell>
   );
