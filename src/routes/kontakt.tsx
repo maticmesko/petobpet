@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader, PageNav, PageShell, Prose } from "@/components/layout/PageShell";
 import { pageHead } from "@/lib/seo";
+import { FeedbackForm } from "@/components/FeedbackForm";
 
 export const Route = createFileRoute("/kontakt")({
   head: () =>
