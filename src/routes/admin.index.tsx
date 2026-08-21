@@ -50,17 +50,6 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "analitika" | "komunikacija";
-
-const TAB_LABEL: Record<Tab, string> = {
-  pregled: "Pregled",
-  urnik: "Koledar",
-  uganke: "Uganke",
-  vidnost: "Vidnost",
-  analitika: "Analitika",
-  komunikacija: "Komunikacija",
-};
-
 function AdminIndexPage() {
   const navigate = useNavigate({ from: "/admin/" });
   return <Dashboard onLogout={() => adminLogout().finally(() => {
@@ -70,79 +59,40 @@ function AdminIndexPage() {
 }
 
 function SubTabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: Array<{ id: T; label: string }> }) {
-  return (
-    <div className="flex gap-1 overflow-x-auto rounded-full bg-muted p-1 text-xs font-bold">
-      {options.map((o) => (
-        <button key={o.id} onClick={() => onChange(o.id)}
-          className={`whitespace-nowrap rounded-full px-3 py-2 ${value === o.id ? "bg-card shadow" : "text-muted-foreground"}`}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
+  return <SegmentedNav value={value} onChange={onChange} options={options} />;
 }
-
-function TabUganke() {
-  const [sub, setSub] = useState<"eventi" | "arhiv">("eventi");
-  return (
-    <div className="space-y-4">
-      <SubTabs value={sub} onChange={setSub} options={[
-        { id: "eventi", label: "Uvoz & eventi" },
-        { id: "arhiv", label: "Arhiv" },
-      ]} />
-      {sub === "eventi" && <TabEventi />}
-      {sub === "arhiv" && <TabArhiv />}
-    </div>
-  );
-}
-
-function TabKomunikacija() {
-  const [sub, setSub] = useState<"sporočila" | "epošta" | "misli">("sporočila");
-  return (
-    <div className="space-y-4">
-      <SubTabs value={sub} onChange={setSub} options={[
-        { id: "sporočila", label: "Sporočila" },
-        { id: "epošta", label: "E-pošta" },
-        { id: "misli", label: "Pozitivne misli" },
-      ]} />
-      {sub === "sporočila" && <MessagesTab />}
-      {sub === "epošta" && <EmailTab />}
-      {sub === "misli" && <TabEditorialNotes />}
-    </div>
-  );
-}
-
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
-  const [tab, setTab] = useState<Tab>("pregled");
+  const [section, setSection] = useState<AdminSectionId>("pregled");
+  const coverage = useQuery({ queryKey: ["admin-coverage"], queryFn: () => adminCoverage() });
+  const today = getPuzzleDate();
+
   return (
-    <main className="min-h-screen bg-background pb-24">
-      <div className="mx-auto max-w-5xl px-4 pt-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <Link to="/" className="text-xs text-muted-foreground">← Nazaj v aplikacijo</Link>
-            <h1 className="mt-1 text-2xl font-extrabold">Top5 ob 5 · Admin</h1>
-          </div>
-          <button onClick={onLogout} className="text-xs font-bold text-muted-foreground underline">Odjava</button>
+    <AdminShell
+      active={section}
+      onNavigate={setSection}
+      onLogout={onLogout}
+      status={
+        <div className="hidden items-center gap-1.5 sm:flex">
+          <Badge tone="neutral">Danes {today}</Badge>
+          {coverage.data && (
+            <Badge tone={coverage.data.completeUntil ? "ok" : "warn"}>
+              Pokrito do {coverage.data.completeUntil ?? "—"}
+            </Badge>
+          )}
         </div>
-        <nav className="mt-5 flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
-          {(["pregled","urnik","uganke","vidnost","analitika","komunikacija"] as Tab[]).map((t) => (
-            <button key={t} onClick={() => setTab(t)}
-              className={`flex-1 rounded-full px-3 py-2 ${tab===t ? "bg-card shadow" : "text-muted-foreground"}`}>
-              {TAB_LABEL[t]}
-            </button>
-          ))}
-        </nav>
-        <div className="mt-5">
-          {tab === "pregled" && <TabPregled />}
-          {tab === "urnik" && <TabUrnik />}
-          {tab === "uganke" && <TabUganke />}
-          {tab === "vidnost" && <AvailabilityTab />}
-          {tab === "analitika" && <AnalyticsTab />}
-          {tab === "komunikacija" && <TabKomunikacija />}
-        </div>
-      </div>
-    </main>
+      }
+    >
+      {section === "pregled" && <TabPregled />}
+      {section === "koledar" && <TabUrnik />}
+      {section === "uvoz" && <TabEventi />}
+      {section === "arhiv" && <TabArhiv />}
+      {section === "vidnost" && <AvailabilityTab />}
+      {section === "analitika" && <AnalyticsTab />}
+      {section === "sporocila" && <MessagesTab />}
+      {section === "eposta" && <EmailTab />}
+      {section === "misli" && <TabEditorialNotes />}
+    </AdminShell>
   );
 }
 
