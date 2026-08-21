@@ -7,6 +7,8 @@ import {
   EyeOff,
   BarChart3,
   MessagesSquare,
+  Share2,
+
   PanelLeftClose,
   PanelLeftOpen,
   LogOut,
