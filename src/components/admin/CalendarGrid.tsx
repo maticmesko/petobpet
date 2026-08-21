@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Panel, Btn } from "@/components/admin/ui";
 
 type Row = {
   puzzle_date: string;
@@ -66,16 +65,13 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
   }, [year, month]);
 
   return (
-    <Panel
-      title={`${MONTHS[month]} ${year}`}
-      actions={
-        <div className="flex items-center gap-1">
-          <Btn variant="ghost" size="sm" onClick={onPrevMonth}>←</Btn>
-          <Btn variant="ghost" size="sm" onClick={onNextMonth}>→</Btn>
-        </div>
-      }
-    >
-      <div className="grid grid-cols-7 gap-1 pb-1 text-center text-[0.625rem] text-muted-foreground">
+    <div className="rounded-2xl bg-card border border-border p-3">
+      <div className="flex items-center justify-between px-1 pb-2">
+        <button onClick={onPrevMonth} className="rounded-full border border-border px-2 py-1 text-xs font-bold hover:bg-muted">←</button>
+        <div className="text-sm font-extrabold">{MONTHS[month]} {year}</div>
+        <button onClick={onNextMonth} className="rounded-full border border-border px-2 py-1 text-xs font-bold hover:bg-muted">→</button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-[10px] text-center text-muted-foreground pb-1">
         {WEEKDAYS.map((w) => <div key={w}>{w}</div>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
@@ -107,8 +103,8 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
                 isToday && !isSelected ? "border border-primary" : "border border-transparent",
               ].join(" ")}
             >
-              <div className={`text-[0.6875rem] font-bold ${complete ? "text-emerald-600" : ""}`}>{d.getDate()}</div>
-              <div className="flex flex-wrap items-center gap-[2px]">
+              <div className={`text-[11px] font-bold ${complete ? "text-emerald-600" : ""}`}>{d.getDate()}</div>
+              <div className="flex items-center gap-[2px] flex-wrap">
                 <Dot on={hasPov} color="bg-yellow-400" title="Povezave" />
                 <Dot on={hasCas} color="bg-sky-400" title="Časovnica" />
                 <Dot on={hasVij} color="bg-emerald-400" title="Vijuga" />
@@ -123,7 +119,7 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
           );
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-2 px-1 text-[0.625rem] text-muted-foreground">
+      <div className="mt-3 flex flex-wrap gap-2 text-[10px] text-muted-foreground px-1">
         <Legend color="bg-yellow-400" label="Povezave" />
         <Legend color="bg-sky-400" label="Časovnica" />
         <Legend color="bg-emerald-400" label="Vijuga" />
@@ -134,17 +130,18 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
         <Legend color="bg-teal-300" label="Midi" />
         <Legend color="bg-indigo-300" label="Skandi" />
       </div>
-    </Panel>
+
+    </div>
   );
 }
 
 function Dot({ on, color, title }: { on: boolean; color: string; title: string }) {
-  return <span title={title} className={`inline-block h-[6px] w-[6px] rounded-full ${on ? color : "bg-muted-foreground/20"}`} />;
+  return <span title={title} className={`inline-block w-[6px] h-[6px] rounded-full ${on ? color : "bg-muted-foreground/20"}`} />;
 }
 function Legend({ color, label }: { color: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-1">
-      <span className={`inline-block h-[8px] w-[8px] rounded-full ${color}`} /> {label}
+      <span className={`inline-block w-[8px] h-[8px] rounded-full ${color}`} /> {label}
     </span>
   );
 }
