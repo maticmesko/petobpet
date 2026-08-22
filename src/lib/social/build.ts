@@ -98,13 +98,15 @@ function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean): Asset
   }
   if (key === "odmev" && d.odmev && reveal) return { type: "song", title: d.odmev.title, artist: d.odmev.artist };
   if (key === "preklop" && d.flux) {
+    const flux = d.flux;
     return {
       type: "lightsGrid",
-      rows: Array.from({ length: d.flux.size }, (_, r) =>
-        Array.from({ length: d.flux.size }, (_, c) => d.flux!.initial[r * d.flux!.size + c] === true),
+      rows: Array.from({ length: flux.size }, (_, r) =>
+        Array.from({ length: flux.size }, (_, c) => flux.initial[r * flux.size + c] === true),
       ),
     };
   }
+
   const c = cw[key];
   if (c) return reveal ? { type: "crossword", pattern: c.pattern, solution: c.solution } : { type: "crossword", pattern: c.pattern };
   return undefined;
