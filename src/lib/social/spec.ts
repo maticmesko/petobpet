@@ -85,7 +85,8 @@ export type Art =
 export type AssetSpec = {
   id: string;
   /** Skupina v UI. */
-  section: "daily" | "solutions" | "feature" | "weekly";
+  section: "daily" | "solutions" | "feature" | "weekly" | "atoms" | "insights";
+
   label: string;
   kind: string;
   gameKey?: string;
