@@ -127,7 +127,7 @@ export const adminImportCrosswords = createServerFn({ method: "POST" })
   });
 
 export const adminDeleteCrossword = createServerFn({ method: "POST" })
-  .inputValidator((data: { id: string }) => z.object({ id: z.string().uuid() }).parse(data))
+  .inputValidator((data: { id: string }) => z.object({ id: z.string().trim().min(1).max(128) }).parse(data))
   .handler(async ({ data }) => {
     const { requireAdmin } = await import("./admin-auth.server");
     await requireAdmin();
@@ -137,7 +137,7 @@ export const adminDeleteCrossword = createServerFn({ method: "POST" })
 
 export const adminSetCrosswordDate = createServerFn({ method: "POST" })
   .inputValidator((data: { id: string; date: string | null }) =>
-    z.object({ id: z.string().uuid(), date: dateSchema.nullable() }).parse(data),
+    z.object({ id: z.string().trim().min(1).max(128), date: dateSchema.nullable() }).parse(data),
   )
   .handler(async ({ data }) => {
     const { requireAdmin } = await import("./admin-auth.server");
@@ -175,7 +175,7 @@ export const adminCrosswordMonth = createServerFn({ method: "POST" })
 
 /** Admin: cela križanka za urejanje. */
 export const adminGetCrossword = createServerFn({ method: "POST" })
-  .inputValidator((data: { id: string }) => z.object({ id: z.string().uuid() }).parse(data))
+  .inputValidator((data: { id: string }) => z.object({ id: z.string().trim().min(1).max(128) }).parse(data))
   .handler(async ({ data }) => {
     const { requireAdmin } = await import("./admin-auth.server");
     await requireAdmin();
@@ -194,7 +194,7 @@ export const adminSaveCrossword = createServerFn({ method: "POST" })
     publicationDate?: string | null;
   }) =>
     z.object({
-      id: z.string().uuid(),
+      id: z.string().trim().min(1).max(128),
       title: z.string().trim().min(1).max(120).optional(),
       pattern: z.array(z.string()).min(1).max(30).optional(),
       solution: z.array(z.string()).min(1).max(30).optional(),
