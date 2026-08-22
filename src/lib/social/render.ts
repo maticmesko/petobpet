@@ -483,7 +483,26 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
 
 /* ------------------------------ FRAME ------------------------------ */
 
+/** Značilni logotip: Top5 (serif, bold) + ob (italic light) + 5. */
+function drawWordmark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  ctx.save();
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = BRAND.ink;
+  let cx = x;
+  const part = (text: string, font: string) => {
+    ctx.font = font;
+    ctx.fillText(text, cx, y);
+    cx += ctx.measureText(text).width;
+  };
+  part("Top5", `800 ${size}px ${BRAND.serif}`);
+  part("ob", `italic 400 ${size}px ${BRAND.serif}`);
+  part("5", `800 ${size}px ${BRAND.serif}`);
+  ctx.restore();
+}
+
 /** Nariše cel asset v dani format. Kliči po document.fonts.ready. */
+
 export function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: FormatKey) {
   const F = FORMATS[format];
   canvas.width = F.w;
@@ -508,18 +527,14 @@ export function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: 
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
 
-  // wordmark
-  let y = top + barH + (wide ? 44 : 78 * scale);
-  ctx.fillStyle = BRAND.ink;
-  ctx.font = `800 ${(wide ? 24 : 34) * (wide ? 1 : scale)}px ${BRAND.sans}`;
-  ctx.letterSpacing = "3px";
-  ctx.fillText(BRAND.wordmark, pad, y);
-  ctx.letterSpacing = "0px";
+  // wordmark — značilni logotip Top5ob5 (majhen, diskreten)
+  let y = top + barH + (wide ? 40 : 70 * scale);
+  drawWordmark(ctx, pad, y, (wide ? 26 : 32) * (wide ? 1 : scale));
 
   // eyebrow
-  y += wide ? 40 : 62 * scale;
+  y += wide ? 44 : 70 * scale;
   ctx.fillStyle = spec.accent;
-  ctx.font = `700 ${(wide ? 20 : 28) * (wide ? 1 : scale)}px ${BRAND.sans}`;
+  ctx.font = `700 ${(wide ? 18 : 24) * (wide ? 1 : scale)}px ${BRAND.sans}`;
   ctx.letterSpacing = "2px";
   ctx.fillText(spec.eyebrow.toUpperCase(), pad, y);
   ctx.letterSpacing = "0px";
@@ -529,14 +544,16 @@ export function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: 
   const hl = fitLines(ctx, spec.headline, {
     maxWidth: maxW,
     maxLines: wide ? 2 : 3,
-    max: wide ? 68 : 96 * scale,
-    min: wide ? 30 : 40 * scale,
+    max: wide ? 48 : 64 * scale,
+    min: wide ? 26 : 34 * scale,
     family: BRAND.serif,
-    weight: "700",
+    weight: "600",
   });
   ctx.fillStyle = BRAND.ink;
-  y += (wide ? 34 : 42 * scale) + hl.size;
-  drawText(ctx, hl.lines, pad, y, hl.size * 1.1);
+  y += (wide ? 40 : 54 * scale) + hl.size;
+  drawText(ctx, hl.lines, pad, y, hl.size * 1.18);
+  y += hl.size * 1.18 * (hl.lines.length - 1);
+
   y += hl.size * 1.1 * (hl.lines.length - 1);
 
   if (spec.sub) {
@@ -587,10 +604,48 @@ export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   );
 }
 
-export function downloadCanvas(canvas: HTMLCanvasElement, filename: string) {
-  const url = canvas.toDataURL("image/png");
+function isIOS(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1);
+}
+
+/**
+ * Izvoz PNG. Na iOS Safari atribut `download` ne dela zanesljivo,
+ * zato uporabimo deljenje (Share sheet → Shrani v Slike), sicer nov zavihek.
+ */
+export async function downloadCanvas(canvas: HTMLCanvasElement, filename: string): Promise<void> {
+  const blob = await canvasToBlob(canvas);
+  const nav = navigator as Navigator & {
+    canShare?: (d: unknown) => boolean;
+    share?: (d: unknown) => Promise<void>;
+  };
+
+  if (isIOS()) {
+    try {
+      const file = new File([blob], filename, { type: "image/png" });
+      if (nav.canShare?.({ files: [file] }) && nav.share) {
+        await nav.share({ files: [file] });
+        return;
+      }
+    } catch (err) {
+      if ((err as { name?: string })?.name === "AbortError") return;
+    }
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, "_blank");
+    if (!win) window.location.href = url;
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return;
+  }
+
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
+  a.rel = "noopener";
+  document.body.appendChild(a);
   a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
+
