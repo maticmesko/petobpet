@@ -162,7 +162,8 @@ export function buildAtoms(ctx: BuildCtx, key: string): AssetSpec[] {
   const dateLabel = formatDateSlovenian(ctx.date);
   const accent = GAME_COLOR[key] ?? "#141414";
   const name = gameName(key);
-  const open = puzzleArt(d, cw, key, false);
+  const seed = dateSeed(ctx.date);
+  const open = puzzleArt(d, cw, key, false, seed);
   const solved = puzzleArt(d, cw, key, true);
   if (!open && !solved) return [];
 
@@ -372,7 +373,7 @@ export function buildSpecs(ctx: BuildCtx): AssetSpec[] {
       headline: "Štiri skupine. Šestnajst besed.",
       sub: "Ali jih znaš razvrstiti brez namiga?",
       footnote: `#${num}`,
-      art: { type: "wordGrid", words: d.povezave.flatMap((g) => g.words).slice(0, 16) },
+      art: { type: "wordGrid", words: shuffleSeeded(d.povezave.flatMap((g) => g.words), dateSeed(ctx.date)).slice(0, 16) },
       formats: ["story", "square", "feed"],
       aiContext: "Napovednik današnjih Povezav — brez razkritja skupin.",
     });
@@ -439,7 +440,7 @@ export function buildSpecs(ctx: BuildCtx): AssetSpec[] {
   /* --- uganka za skupno reševanje --- */
   const fg = ctx.featureGame;
   const accent = GAME_COLOR[fg] ?? "#141414";
-  const featureArt = puzzleArt(d, cw, fg, false);
+  const featureArt = puzzleArt(d, cw, fg, false, dateSeed(ctx.date));
   const revealArt = puzzleArt(d, cw, fg, true);
   if (featureArt) {
     list.push({
