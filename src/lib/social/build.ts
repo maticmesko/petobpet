@@ -11,6 +11,8 @@ export type DailyLike = {
     size: number;
     points: Array<{ n: number; r: number; c: number }>;
     solution: Array<[number, number]>;
+    blocked?: Array<[number, number]> | null;
+    walls?: Array<[number, number, number, number]> | null;
     peak_name?: string | null;
   } | null;
   odmev: { title: string; artist: string } | null;
