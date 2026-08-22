@@ -96,7 +96,7 @@ function gameName(key: string) {
 
 /* --------------------------- artwork po igri --------------------------- */
 
-function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean): AssetSpec["art"] | undefined {
+function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean, seed = 0): AssetSpec["art"] | undefined {
   if (key === "povezave" && d.povezave.length) {
     return reveal
       ? {
@@ -107,8 +107,9 @@ function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean): Asset
             color: CONN_COLOR[g.color] ?? GAME_COLOR.povezave!,
           })),
         }
-      : { type: "wordGrid", words: d.povezave.flatMap((g) => g.words) };
+      : { type: "wordGrid", words: shuffleSeeded(d.povezave.flatMap((g) => g.words), seed) };
   }
+
   if (key === "casovnica" && d.casovnica.length) {
     return reveal
       ? {
