@@ -75,7 +75,16 @@ export type Art =
   | { type: "povezaveGroups"; groups: Array<{ name: string; words: string[]; color: string }> }
   | { type: "timeline"; items: Array<{ label: string; year?: number }>; ordered: boolean }
   | { type: "letterGrid"; grid: string[]; paths?: Array<Array<[number, number]>> }
-  | { type: "peakGrid"; size: number; cells: Array<{ n: number; r: number; c: number }>; path?: Array<[number, number]> }
+  | {
+      type: "peakGrid";
+      size: number;
+      cells: Array<{ n: number; r: number; c: number }>;
+      path?: Array<[number, number]>;
+      /** Polja z gorami (nedostopna). */
+      blocked?: Array<[number, number]>;
+      /** Pregrade med sosednjima poljema: [r1,c1,r2,c2]. */
+      walls?: Array<[number, number, number, number]>;
+    }
   | { type: "lightsGrid"; rows: boolean[][] }
   | { type: "song"; title: string; artist: string }
   | { type: "crossword"; pattern: string[]; solution?: string[] }
