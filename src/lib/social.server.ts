@@ -253,3 +253,280 @@ export async function aiCaptions(args: { brief: string; tone: string; variants: 
     .filter((v) => v.ig.length > 0);
   return { variants };
 }
+
+/* ========================= DNEVNI INSIGHTI ========================= */
+
+const MIN_SIGNAL = 25;
+
+type AttemptRow = {
+  game_key: string;
+  status: string;
+  active_duration_ms: number | null;
+  identity_key: string;
+  edition_date: string;
+  early_exit: boolean | null;
+};
+
+export type GameDay = {
+  game: string;
+  attempts: number;
+  solved: number;
+  solveRate: number;
+  medianMs: number;
+  baseAttempts: number;
+  baseSolveRate: number;
+  baseMedianMs: number;
+  /** Razlika v odstotnih točkah (danes − 30-dnevno povprečje). */
+  deltaPp: number;
+  /** Delež igralcev, ki so igro odprli, glede na najbolj odprto igro dneva. */
+  reach: number;
+  enough: boolean;
+};
+
+export type Insight = {
+  id: string;
+  gameKey: string | null;
+  /** Kratek naslov za urednika. */
+  title: string;
+  /** Stavek za objavo (brez absolutnih številk). */
+  line: string;
+  strength: number;
+};
+
+export type Recommendation = {
+  action: "feature" | "stat" | "skip";
+  gameKey: string;
+  reason: string;
+};
+
+export type DailyInsights = {
+  date: string;
+  players: number;
+  attempts: number;
+  fiveOfFive: number;
+  perGame: GameDay[];
+  insights: Insight[];
+  recommendations: Recommendation[];
+  /** Vrstice za format „Kako je danes igrala Slovenija“. */
+  slovenia: string[];
+  /** Ali je dovolj signala za objavo. */
+  worthPosting: boolean;
+};
+
+const LABEL: Record<string, string> = {
+  povezave: "Povezave",
+  casovnica: "Časovnica",
+  vijuga: "Vijuga",
+  odmev: "Odmev",
+  planinka: "Planinka",
+  preklop: "Preklop",
+  mini: "Mini križanka",
+  midi: "Midi križanka",
+  skandi: "Velika skandinavka",
+};
+
+function median(list: number[]) {
+  const t = list.filter((x) => x > 0).sort((a, b) => a - b);
+  return t.length ? (t[Math.floor(t.length / 2)] ?? 0) : 0;
+}
+
+function pctS(x: number) {
+  return `${Math.round(x * 100)} %`;
+}
+
+async function fetchAttempts(from: string, to: string) {
+  const sb = await adm();
+  const { data } = await sb
+    .from("puzzle_attempts")
+    .select("game_key, status, active_duration_ms, identity_key, edition_date, early_exit")
+    .gte("edition_date", from)
+    .lte("edition_date", to)
+    .eq("environment", "production")
+    .eq("is_internal", false)
+    .eq("is_daily", true)
+    .limit(200000);
+  return (data ?? []) as AttemptRow[];
+}
+
+/** Dnevna analiza izdaje + samodejno iskanje zanimivih anomalij. */
+export async function dailyInsights(date: string): Promise<DailyInsights> {
+  const today = await fetchAttempts(date, date);
+  const base = await fetchAttempts(shiftDay(date, -30), shiftDay(date, -1));
+
+  const maxAttempts = Math.max(
+    1,
+    ...ALL_GAMES.map((g) => today.filter((r) => r.game_key === g).length),
+  );
+
+  const perGame: GameDay[] = ALL_GAMES.map((g) => {
+    const tr = today.filter((r) => r.game_key === g);
+    const br = base.filter((r) => r.game_key === g);
+    const tSolved = tr.filter((r) => r.status === "completed");
+    const bSolved = br.filter((r) => r.status === "completed");
+    const solveRate = tr.length ? tSolved.length / tr.length : 0;
+    const baseSolveRate = br.length ? bSolved.length / br.length : 0;
+    return {
+      game: g as string,
+      attempts: tr.length,
+      solved: tSolved.length,
+      solveRate,
+      medianMs: median(tSolved.map((r) => r.active_duration_ms ?? 0)),
+      baseAttempts: br.length,
+      baseSolveRate,
+      baseMedianMs: median(bSolved.map((r) => r.active_duration_ms ?? 0)),
+      deltaPp: Math.round((solveRate - baseSolveRate) * 1000) / 10,
+      reach: tr.length / maxAttempts,
+      enough: tr.length >= MIN_SIGNAL,
+    };
+  });
+
+  const measured = perGame.filter((g) => g.enough);
+  const byRate = [...measured].sort((a, b) => a.solveRate - b.solveRate);
+  const byTime = [...measured].filter((g) => g.medianMs > 0).sort((a, b) => b.medianMs - a.medianMs);
+
+  const insights: Insight[] = [];
+  const push = (i: Insight) => insights.push(i);
+
+  for (const g of measured) {
+    const name = LABEL[g.game] ?? g.game;
+    if (g.baseAttempts >= MIN_SIGNAL && g.deltaPp <= -8) {
+      push({
+        id: `drop-${g.game}`,
+        gameKey: g.game,
+        title: `${name}: uspešnost pod 30-dnevnim povprečjem`,
+        line: `${name} je danes reševalcem povzročala več težav kot običajno.`,
+        strength: Math.abs(g.deltaPp),
+      });
+    }
+    if (g.baseAttempts >= MIN_SIGNAL && g.deltaPp >= 10) {
+      push({
+        id: `up-${g.game}`,
+        gameKey: g.game,
+        title: `${name}: nenavadno visoka uspešnost`,
+        line: `${name} je bila danes prijaznejša kot ponavadi.`,
+        strength: g.deltaPp,
+      });
+    }
+    if (g.baseMedianMs > 0 && g.medianMs > g.baseMedianMs * 1.3) {
+      push({
+        id: `slow-${g.game}`,
+        gameKey: g.game,
+        title: `${name}: daljši povprečni čas`,
+        line: `${name} je danes vzela precej več časa kot običajno.`,
+        strength: 12,
+      });
+    }
+    if (g.reach < 0.6) {
+      push({
+        id: `reach-${g.game}`,
+        gameKey: g.game,
+        title: `${name}: največji osip današnje izdaje`,
+        line: `Do ${name} se je danes prebilo najmanj reševalcev.`,
+        strength: (1 - g.reach) * 10,
+      });
+    }
+  }
+  if (byRate[0]) {
+    const n = LABEL[byRate[0].game] ?? byRate[0].game;
+    push({
+      id: "hardest",
+      gameKey: byRate[0].game,
+      title: `Najtrša danes: ${n}`,
+      line: `${n} je bila danes najtrši oreh.`,
+      strength: 8,
+    });
+  }
+  if (byRate.at(-1) && byRate.length > 1) {
+    const g = byRate.at(-1)!;
+    const n = LABEL[g.game] ?? g.game;
+    push({
+      id: "easiest",
+      gameKey: g.game,
+      title: `Najbolj prijazna: ${n}`,
+      line: `${n} je bila danes najbolj prijazna.`,
+      strength: 6,
+    });
+  }
+  if (byRate.length > 1 && byRate[0] && byRate.at(-1)) {
+    const gap = (byRate.at(-1)!.solveRate - byRate[0].solveRate) * 100;
+    if (gap >= 35)
+      push({
+        id: "gap",
+        gameKey: null,
+        title: "Velik razkorak med igrama",
+        line: `Razkorak med najlažjo in najtežjo igro je bil danes nenavadno velik.`,
+        strength: gap / 4,
+      });
+  }
+  if (byTime[0]) {
+    const n = LABEL[byTime[0].game] ?? byTime[0].game;
+    push({
+      id: "longest",
+      gameKey: byTime[0].game,
+      title: `Največ časa: ${n}`,
+      line: `${n} je danes vzela največ časa.`,
+      strength: 5,
+    });
+  }
+
+  insights.sort((a, b) => b.strength - a.strength);
+
+  const recommendations: Recommendation[] = [];
+  if (byRate[0])
+    recommendations.push({
+      action: "feature",
+      gameKey: byRate[0].game,
+      reason: `Najnižja uspešnost dneva (${pctS(byRate[0].solveRate)}) — dobra za skupno reševanje.`,
+    });
+  const dropoff = [...measured].sort((a, b) => a.reach - b.reach)[0];
+  if (dropoff && dropoff.reach < 0.85)
+    recommendations.push({
+      action: "stat",
+      gameKey: dropoff.game,
+      reason: `Največji osip današnje izdaje — zanimiv podatek za Story.`,
+    });
+  for (const g of perGame) {
+    if (!g.enough && g.attempts > 0 && !insights.some((i) => i.gameKey === g.game))
+      recommendations.push({
+        action: "skip",
+        gameKey: g.game,
+        reason: "Premalo signala za zanimiv social kot.",
+      });
+  }
+
+  // 5/5 danes
+  const combo = new Map<string, Set<string>>();
+  for (const r of today) {
+    if (r.status !== "completed") continue;
+    if (!(MANDATORY as readonly string[]).includes(r.game_key)) continue;
+    const set = combo.get(r.identity_key) ?? new Set<string>();
+    set.add(r.game_key);
+    combo.set(r.identity_key, set);
+  }
+  const fiveOfFive = [...combo.values()].filter((s) => s.size >= 5).length;
+
+  const slovenia: string[] = [];
+  const mand = measured.filter((g) => (MANDATORY as readonly string[]).includes(g.game));
+  if (mand[0]) {
+    const top = [...mand].sort((a, b) => b.solveRate - a.solveRate)[0]!;
+    slovenia.push(`${pctS(top.solveRate)} je danes zaključilo ${LABEL[top.game] ?? top.game}.`);
+  }
+  if (byTime[0]) slovenia.push(`${LABEL[byTime[0].game] ?? byTime[0].game} je vzela največ časa.`);
+  if (byRate.at(-1) && byRate.length > 1) {
+    const g = byRate.at(-1)!;
+    slovenia.push(`${LABEL[g.game] ?? g.game} je bila danes najbolj prijazna.`);
+  }
+  if (byRate[0]) slovenia.push(`${LABEL[byRate[0].game] ?? byRate[0].game} je bila najtrši oreh.`);
+
+  return {
+    date,
+    players: new Set(today.map((r) => r.identity_key)).size,
+    attempts: today.length,
+    fiveOfFive,
+    perGame,
+    insights: insights.slice(0, 8),
+    recommendations,
+    slovenia: slovenia.slice(0, 4),
+    worthPosting: measured.length >= 2 && slovenia.length >= 2,
+  };
+}
