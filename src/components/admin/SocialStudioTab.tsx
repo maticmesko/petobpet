@@ -210,7 +210,7 @@ export function SocialStudioTab() {
   const downloadAll = async (spec: AssetSpec) => {
     for (const f of spec.formats) {
       const c = await canvasFor(spec, f);
-      downloadCanvas(c, fileName(spec, f));
+      await downloadCanvas(c, fileName(spec, f));
       await new Promise((r) => setTimeout(r, 220));
     }
   };
@@ -220,7 +220,7 @@ export function SocialStudioTab() {
       const spec = applyOverride(raw, overrides[raw.id]);
       const f = spec.formats[0]!;
       const c = await canvasFor(spec, f);
-      downloadCanvas(c, fileName(spec, f));
+      await downloadCanvas(c, fileName(spec, f));
       await new Promise((r) => setTimeout(r, 220));
     }
   };
@@ -393,7 +393,7 @@ export function SocialStudioTab() {
                         className="flex items-center gap-1.5 bg-[color:var(--admin-accent)] px-3 py-1.5 text-[12px] text-white"
                         onClick={async () => {
                           const c = await canvasFor(selected, format);
-                          downloadCanvas(c, fileName(selected, format));
+                          await downloadCanvas(c, fileName(selected, format));
                         }}
                       >
                         <Download className="h-3.5 w-3.5" /> PNG
