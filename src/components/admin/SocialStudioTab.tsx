@@ -31,6 +31,7 @@ import { getPuzzleDate, puzzleNumber, formatDateSlovenian } from "@/lib/time";
 
 const SECTIONS: Array<{ id: AssetSpec["section"]; label: string }> = [
   { id: "daily", label: "Dnevni paket" },
+  { id: "blank", label: "Prazni templati" },
   { id: "insights", label: "Podatki in zanimivosti" },
   { id: "atoms", label: "Content atomi" },
   { id: "solutions", label: "Rešitve" },
@@ -114,8 +115,9 @@ export function SocialStudioTab() {
         insights: insights.data?.insights ?? null,
         featureGame,
         quoteOverride: visual?.caption ?? null,
+        visual: visual ?? null,
       }),
-    [date, daily.data, cwList.data, weekly.data, insights.data, featureGame, visual?.caption],
+    [date, daily.data, cwList.data, weekly.data, insights.data, featureGame, visual],
   );
 
   const rawSelected = specs.find((s) => s.id === selectedId) ?? specs[0] ?? null;
@@ -162,7 +164,7 @@ export function SocialStudioTab() {
       /* ignore */
     }
     const c = document.createElement("canvas");
-    renderAsset(c, spec, f);
+    await renderAsset(c, spec, f);
     return c;
   };
 
