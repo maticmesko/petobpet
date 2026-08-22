@@ -91,3 +91,11 @@ export const socialAiCaptions = createServerFn({ method: "POST" })
     const { aiCaptions } = await import("./social.server");
     return aiCaptions({ brief: data.brief, tone: data.tone, variants: data.variants ?? 3 });
   });
+
+export const socialDailyInsights = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
+  .handler(async ({ data }) => {
+    await guard();
+    const { dailyInsights } = await import("./social.server");
+    return { insights: await dailyInsights(data.date) };
+  });
