@@ -54,9 +54,36 @@ export type BuildCtx = {
 };
 
 
+/** Deterministično mešanje (isti datum → ista razporeditev). */
+function shuffleSeeded<T>(arr: readonly T[], seed: number): T[] {
+  const a = [...arr];
+  let s = seed >>> 0;
+  const rnd = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j]!, a[i]!];
+  }
+  return a;
+}
+
+function dateSeed(date: string) {
+  let h = 2166136261;
+  for (let i = 0; i < date.length; i++) {
+    h ^= date.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 function pct(x: number) {
   return `${Math.round(x * 100)} %`;
 }
+
 
 function mmss(ms: number) {
   const s = Math.round(ms / 1000);
@@ -69,7 +96,7 @@ function gameName(key: string) {
 
 /* --------------------------- artwork po igri --------------------------- */
 
-function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean): AssetSpec["art"] | undefined {
+function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean, seed = 0): AssetSpec["art"] | undefined {
   if (key === "povezave" && d.povezave.length) {
     return reveal
       ? {
@@ -80,8 +107,9 @@ function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean): Asset
             color: CONN_COLOR[g.color] ?? GAME_COLOR.povezave!,
           })),
         }
-      : { type: "wordGrid", words: d.povezave.flatMap((g) => g.words) };
+      : { type: "wordGrid", words: shuffleSeeded(d.povezave.flatMap((g) => g.words), seed) };
   }
+
   if (key === "casovnica" && d.casovnica.length) {
     return reveal
       ? {
@@ -134,7 +162,8 @@ export function buildAtoms(ctx: BuildCtx, key: string): AssetSpec[] {
   const dateLabel = formatDateSlovenian(ctx.date);
   const accent = GAME_COLOR[key] ?? "#141414";
   const name = gameName(key);
-  const open = puzzleArt(d, cw, key, false);
+  const seed = dateSeed(ctx.date);
+  const open = puzzleArt(d, cw, key, false, seed);
   const solved = puzzleArt(d, cw, key, true);
   if (!open && !solved) return [];
 
@@ -344,7 +373,7 @@ export function buildSpecs(ctx: BuildCtx): AssetSpec[] {
       headline: "Štiri skupine. Šestnajst besed.",
       sub: "Ali jih znaš razvrstiti brez namiga?",
       footnote: `#${num}`,
-      art: { type: "wordGrid", words: d.povezave.flatMap((g) => g.words).slice(0, 16) },
+      art: { type: "wordGrid", words: shuffleSeeded(d.povezave.flatMap((g) => g.words), dateSeed(ctx.date)).slice(0, 16) },
       formats: ["story", "square", "feed"],
       aiContext: "Napovednik današnjih Povezav — brez razkritja skupin.",
     });
@@ -411,7 +440,7 @@ export function buildSpecs(ctx: BuildCtx): AssetSpec[] {
   /* --- uganka za skupno reševanje --- */
   const fg = ctx.featureGame;
   const accent = GAME_COLOR[fg] ?? "#141414";
-  const featureArt = puzzleArt(d, cw, fg, false);
+  const featureArt = puzzleArt(d, cw, fg, false, dateSeed(ctx.date));
   const revealArt = puzzleArt(d, cw, fg, true);
   if (featureArt) {
     list.push({
