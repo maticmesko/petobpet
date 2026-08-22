@@ -501,9 +501,53 @@ function drawWordmark(ctx: CanvasRenderingContext2D, x: number, y: number, size:
   ctx.restore();
 }
 
+/* ----------------------------- SLIKE ----------------------------- */
+
+const imgCache = new Map<string, HTMLImageElement>();
+
+/** Naloži sliko prek fetch → blob URL, da platno ostane "clean" za izvoz. */
+async function loadImage(url: string): Promise<HTMLImageElement | null> {
+  const hit = imgCache.get(url);
+  if (hit) return hit;
+  try {
+    const res = await fetch(url, { mode: "cors" });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    const objUrl = URL.createObjectURL(blob);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error("Slike ni bilo mogoče naložiti."));
+      i.src = objUrl;
+    });
+    imgCache.set(url, img);
+    return img;
+  } catch {
+    return null;
+  }
+}
+
+/** Nariše sliko v okvir po načinu "cover". */
+function drawCover(ctx: Ctx, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  const ar = img.width / img.height;
+  const boxAr = w / h;
+  let sw = img.width;
+  let sh = img.height;
+  let sx = 0;
+  let sy = 0;
+  if (ar > boxAr) {
+    sw = img.height * boxAr;
+    sx = (img.width - sw) / 2;
+  } else {
+    sh = img.width / boxAr;
+    sy = (img.height - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
 /** Nariše cel asset v dani format. Kliči po document.fonts.ready. */
 
-export function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: FormatKey) {
+export async function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: FormatKey): Promise<void> {
   const F = FORMATS[format];
   canvas.width = F.w;
   canvas.height = F.h;
@@ -514,6 +558,54 @@ export function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: 
 
   ctx.fillStyle = BRAND.paper;
   ctx.fillRect(0, 0, F.w, F.h);
+
+  /* --- full-screen slika: samo barvne črte, ostalo slika --- */
+  if (spec.layout === "fullPhoto") {
+    const barH = 12 * scale;
+    const segW = F.w / BAR_COLORS.length;
+    BAR_COLORS.forEach((c, i) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(i * segW, 0, segW, barH);
+    });
+
+    const top = barH;
+    const img = spec.photoUrl ? await loadImage(spec.photoUrl) : null;
+    if (img) drawCover(ctx, img, 0, top, F.w, F.h - top);
+    else {
+      ctx.fillStyle = "#EFEBE3";
+      ctx.fillRect(0, top, F.w, F.h - top);
+    }
+
+    const text = (spec.sub ?? "").trim();
+    if (text) {
+      const pad = 72 * scale;
+      const maxW = F.w - pad * 2;
+      const f = fitLines(ctx, text, {
+        maxWidth: maxW,
+        maxLines: 4,
+        max: 52 * scale,
+        min: 24 * scale,
+        family: BRAND.serif,
+        weight: "600",
+      });
+      const lh = f.size * 1.26;
+      const blockH = lh * f.lines.length;
+      const baseY = F.h - pad - blockH + f.size;
+      // temen preliv za berljivost
+      const gradTop = Math.max(top, F.h - pad * 2 - blockH);
+      const g = ctx.createLinearGradient(0, gradTop, 0, F.h);
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, "rgba(0,0,0,0.72)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, gradTop, F.w, F.h - gradTop);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#FFFFFF";
+      drawText(ctx, f.lines, pad, baseY, lh);
+    }
+    return;
+  }
+
 
   const pad = wide ? 56 : 84 * scale;
   const barH = wide ? 8 : 12 * scale;
