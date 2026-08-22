@@ -293,10 +293,12 @@ export async function crosswordMonth(variant: CrosswordVariant, month: string) {
 /** Cela križanka za urejanje. */
 export async function getCrossword(id: string) {
   const sb = await adm();
-  const { data, error } = await sb
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+  const query = sb
     .from("crossword_puzzles" as never)
-    .select("*")
-    .eq("id", id)
+    .select("*");
+  const { data, error } = await (isUuid ? query.eq("id", id) : query.eq("slug", id))
+    .limit(1)
     .maybeSingle();
   if (error) throw new Error(error.message);
   return (data ?? null) as unknown as DbCrossword | null;
