@@ -483,7 +483,26 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
 
 /* ------------------------------ FRAME ------------------------------ */
 
+/** Značilni logotip: Top5 (serif, bold) + ob (italic light) + 5. */
+function drawWordmark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  ctx.save();
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = BRAND.ink;
+  let cx = x;
+  const part = (text: string, font: string) => {
+    ctx.font = font;
+    ctx.fillText(text, cx, y);
+    cx += ctx.measureText(text).width;
+  };
+  part("Top5", `800 ${size}px ${BRAND.serif}`);
+  part("ob", `italic 400 ${size}px ${BRAND.serif}`);
+  part("5", `800 ${size}px ${BRAND.serif}`);
+  ctx.restore();
+}
+
 /** Nariše cel asset v dani format. Kliči po document.fonts.ready. */
+
 export function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: FormatKey) {
   const F = FORMATS[format];
   canvas.width = F.w;
