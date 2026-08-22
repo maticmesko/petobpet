@@ -49,7 +49,10 @@ export type BuildCtx = {
   insights?: InsightsLike | null;
   featureGame: string;
   quoteOverride?: string | null;
+  /** Slika dneva (če je naložena) — za full-screen objavo. */
+  visual?: { url?: string | null; caption?: string | null; alt?: string | null; occasion?: string | null } | null;
 };
+
 
 function pct(x: number) {
   return `${Math.round(x * 100)} %`;
