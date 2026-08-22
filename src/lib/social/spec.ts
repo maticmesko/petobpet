@@ -94,7 +94,7 @@ export type Art =
 export type AssetSpec = {
   id: string;
   /** Skupina v UI. */
-  section: "daily" | "solutions" | "feature" | "weekly" | "atoms" | "insights";
+  section: "daily" | "solutions" | "feature" | "weekly" | "atoms" | "insights" | "blank";
 
   label: string;
   kind: string;
@@ -106,9 +106,19 @@ export type AssetSpec = {
   footnote?: string;
   art?: Art;
   formats: FormatKey[];
+  /**
+   * Postavitev:
+   * - standard: običajna glava + naslov + art + noga
+   * - fullPhoto: samo barvne črte, nato slika do robov (besedilo čez sliko)
+   * - blank: glava in noga kot vedno, sredina prazna
+   */
+  layout?: "standard" | "fullPhoto" | "blank";
+  /** URL slike za fullPhoto postavitev. */
+  photoUrl?: string;
   /** Kontekst za AI besedila. */
   aiContext?: string;
 };
+
 
 export type Tone = "minimal" | "editorial" | "playful";
 
