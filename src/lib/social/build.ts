@@ -400,7 +400,7 @@ export function buildSpecs(ctx: BuildCtx): AssetSpec[] {
       accent: GAME_COLOR[key] ?? "#141414",
       eyebrow: `Rešitev · ${gameName(key)}`,
       headline,
-      sub: key === "vijuga" && d.wend ? d.wend.words.map((w) => w.word).join(" · ") : undefined,
+      sub: undefined,
       footnote: dateLabel,
       art,
       formats: ["square", "story", "feed"],
