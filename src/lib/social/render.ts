@@ -508,18 +508,14 @@ export function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: 
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
 
-  // wordmark
-  let y = top + barH + (wide ? 44 : 78 * scale);
-  ctx.fillStyle = BRAND.ink;
-  ctx.font = `800 ${(wide ? 24 : 34) * (wide ? 1 : scale)}px ${BRAND.sans}`;
-  ctx.letterSpacing = "3px";
-  ctx.fillText(BRAND.wordmark, pad, y);
-  ctx.letterSpacing = "0px";
+  // wordmark — značilni logotip Top5ob5 (majhen, diskreten)
+  let y = top + barH + (wide ? 40 : 70 * scale);
+  drawWordmark(ctx, pad, y, (wide ? 26 : 32) * (wide ? 1 : scale));
 
   // eyebrow
-  y += wide ? 40 : 62 * scale;
+  y += wide ? 44 : 70 * scale;
   ctx.fillStyle = spec.accent;
-  ctx.font = `700 ${(wide ? 20 : 28) * (wide ? 1 : scale)}px ${BRAND.sans}`;
+  ctx.font = `700 ${(wide ? 18 : 24) * (wide ? 1 : scale)}px ${BRAND.sans}`;
   ctx.letterSpacing = "2px";
   ctx.fillText(spec.eyebrow.toUpperCase(), pad, y);
   ctx.letterSpacing = "0px";
@@ -529,14 +525,16 @@ export function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: 
   const hl = fitLines(ctx, spec.headline, {
     maxWidth: maxW,
     maxLines: wide ? 2 : 3,
-    max: wide ? 68 : 96 * scale,
-    min: wide ? 30 : 40 * scale,
+    max: wide ? 48 : 64 * scale,
+    min: wide ? 26 : 34 * scale,
     family: BRAND.serif,
-    weight: "700",
+    weight: "600",
   });
   ctx.fillStyle = BRAND.ink;
-  y += (wide ? 34 : 42 * scale) + hl.size;
-  drawText(ctx, hl.lines, pad, y, hl.size * 1.1);
+  y += (wide ? 40 : 54 * scale) + hl.size;
+  drawText(ctx, hl.lines, pad, y, hl.size * 1.18);
+  y += hl.size * 1.18 * (hl.lines.length - 1);
+
   y += hl.size * 1.1 * (hl.lines.length - 1);
 
   if (spec.sub) {
