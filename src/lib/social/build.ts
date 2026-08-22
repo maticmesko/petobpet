@@ -93,7 +93,7 @@ function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean): Asset
   }
   if (key === "vijuga" && d.wend) {
     return reveal
-      ? { type: "letterGrid", grid: d.wend.grid, paths: d.wend.words.map((w) => w.path) }
+      ? { type: "letterGrid", grid: d.wend.grid, paths: d.wend.words.map((w) => w.path), words: d.wend.words.map((w) => w.word) }
       : { type: "letterGrid", grid: d.wend.grid };
   }
   if (key === "planinka" && d.zip) {
@@ -400,7 +400,7 @@ export function buildSpecs(ctx: BuildCtx): AssetSpec[] {
       accent: GAME_COLOR[key] ?? "#141414",
       eyebrow: `Rešitev · ${gameName(key)}`,
       headline,
-      sub: key === "vijuga" && d.wend ? d.wend.words.map((w) => w.word).join(" · ") : undefined,
+      sub: undefined,
       footnote: dateLabel,
       art,
       formats: ["square", "story", "feed"],
