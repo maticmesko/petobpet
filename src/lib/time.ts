@@ -67,7 +67,7 @@ export function formatDuration(ms: number): string {
 }
 
 const DAYS = ["nedelja", "ponedeljek", "torek", "sreda", "četrtek", "petek", "sobota"];
-const MONTHS = [
+export const MONTHS = [
   "januar", "februar", "marec", "april", "maj", "junij",
   "julij", "avgust", "september", "oktober", "november", "december",
 ];
