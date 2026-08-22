@@ -74,7 +74,7 @@ export type Art =
   | { type: "wordGrid"; words: string[] }
   | { type: "povezaveGroups"; groups: Array<{ name: string; words: string[]; color: string }> }
   | { type: "timeline"; items: Array<{ label: string; year?: number }>; ordered: boolean }
-  | { type: "letterGrid"; grid: string[]; paths?: Array<Array<[number, number]>> }
+  | { type: "letterGrid"; grid: string[]; paths?: Array<Array<[number, number]>>; words?: string[] }
   | {
       type: "peakGrid";
       size: number;

@@ -5,6 +5,12 @@ import { BRAND, BAR_COLORS, FORMATS, type Art, type AssetSpec, type FormatKey } 
 
 type Ctx = CanvasRenderingContext2D;
 
+/** Barve besed v Vijugi — enake kot v igri. */
+const WORD_COLORS = [
+  "#2F6E4E", "#B5651D", "#3A6EA5", "#8A3F8F",
+  "#B03A48", "#4B7A3E", "#1F6E75", "#8A6B1F", "#5A5A9E",
+];
+
 function rr(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
   const rad = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
@@ -174,7 +180,7 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
     case "timeline": {
       const n = art.items.length;
       const gap = 12 * scale;
-      const rowH = Math.min((b.h - gap * (n - 1)) / n, 150 * scale);
+      const rowH = Math.min((b.h - gap * (n - 1)) / n, 108 * scale);
       const total = rowH * n + gap * (n - 1);
       let y = b.y + (b.h - total) / 2;
       art.items.forEach((it, i) => {
@@ -185,7 +191,7 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
         ctx.lineWidth = 1.5 * scale;
         ctx.stroke();
         // številka / letnica
-        const badgeW = art.ordered ? 130 * scale : 62 * scale;
+        const badgeW = art.ordered ? 116 * scale : 58 * scale;
         ctx.fillStyle = accent;
         rr(ctx, b.x, y, badgeW, rowH, 6 * scale);
         ctx.fill();
