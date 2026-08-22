@@ -77,13 +77,14 @@ const MONTHS_GEN = [
   "julija", "avgusta", "septembra", "oktobra", "novembra", "decembra",
 ];
 
-/** e.g. "sreda, 22. julij" */
+/** e.g. "sobota, 22. avgusta" — vedno rodilnik. */
 export function formatDateSlovenian(dateStr: string): string {
   const [y, m, d] = dateStr.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d, 12));
   const dow = DAYS[dt.getUTCDay()];
-  return `${dow}, ${d}. ${MONTHS[m - 1]}`;
+  return `${dow}, ${d}. ${MONTHS_GEN[m - 1]}`;
 }
+
 
 /** e.g. "SOBOTA, 25. JULIJA" */
 export function formatDateSlovenianGenitiveUpper(dateStr: string): string {
