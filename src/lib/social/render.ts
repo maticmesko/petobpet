@@ -587,10 +587,48 @@ export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   );
 }
 
-export function downloadCanvas(canvas: HTMLCanvasElement, filename: string) {
-  const url = canvas.toDataURL("image/png");
+function isIOS(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1);
+}
+
+/**
+ * Izvoz PNG. Na iOS Safari atribut `download` ne dela zanesljivo,
+ * zato uporabimo deljenje (Share sheet → Shrani v Slike), sicer nov zavihek.
+ */
+export async function downloadCanvas(canvas: HTMLCanvasElement, filename: string): Promise<void> {
+  const blob = await canvasToBlob(canvas);
+  const nav = navigator as Navigator & {
+    canShare?: (d: unknown) => boolean;
+    share?: (d: unknown) => Promise<void>;
+  };
+
+  if (isIOS()) {
+    try {
+      const file = new File([blob], filename, { type: "image/png" });
+      if (nav.canShare?.({ files: [file] }) && nav.share) {
+        await nav.share({ files: [file] });
+        return;
+      }
+    } catch (err) {
+      if ((err as { name?: string })?.name === "AbortError") return;
+    }
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, "_blank");
+    if (!win) window.location.href = url;
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    return;
+  }
+
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
+  a.rel = "noopener";
+  document.body.appendChild(a);
   a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
+
