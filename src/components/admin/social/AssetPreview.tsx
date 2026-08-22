@@ -26,7 +26,8 @@ export function AssetPreview({
         /* fonts API ni obvezen */
       }
       if (cancelled || !ref.current) return;
-      renderAsset(ref.current, spec, format);
+      await renderAsset(ref.current, spec, format);
+      if (cancelled || !ref.current) return;
       onReady?.(ref.current);
     };
     void draw();

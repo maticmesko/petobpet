@@ -96,7 +96,7 @@ export function BulkFactory({
       for (const spec of day.specs) {
         const f: FormatKey = spec.formats[0]!;
         const c = document.createElement("canvas");
-        renderAsset(c, spec, f);
+        await renderAsset(c, spec, f);
         await downloadCanvas(c, `top5ob5-${day.date}-${spec.kind}${spec.gameKey ? `-${spec.gameKey}` : ""}-${f}.png`);
         await new Promise((res) => setTimeout(res, 200));
       }
