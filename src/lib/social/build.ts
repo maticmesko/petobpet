@@ -260,10 +260,45 @@ export function buildAtoms(ctx: BuildCtx, key: string): AssetSpec[] {
 export function buildSpecs(ctx: BuildCtx): AssetSpec[] {
   const d = ctx.daily;
   const list: AssetSpec[] = [];
-  if (!d) return list;
   const cw = ctx.cw ?? {};
   const num = puzzleNumber(ctx.date);
   const dateLabel = formatDateSlovenian(ctx.date);
+
+  /* --- slika dneva na cel format (samo barvne črte + slika) --- */
+  const vUrl = ctx.visual?.url ?? null;
+  if (vUrl)
+    list.push({
+      id: "visual-full",
+      section: "daily",
+      label: "Slika dneva (cel format)",
+      kind: "visual-full",
+      accent: "#141414",
+      eyebrow: "Slika dneva",
+      headline: " ",
+      sub: ctx.visual?.caption ?? ctx.visual?.occasion ?? "",
+      layout: "fullPhoto",
+      photoUrl: vUrl,
+      formats: ["story", "feed"],
+      aiContext: `Slika dneva${ctx.visual?.caption ? `: „${ctx.visual.caption}“` : ""} (${dateLabel}).`,
+    });
+
+  /* --- prazni templati (glava in noga kot vedno, sredina prazna) --- */
+  list.push({
+    id: "blank",
+    section: "blank",
+    label: "Prazen template",
+    kind: "blank",
+    accent: "#141414",
+    eyebrow: "",
+    headline: "",
+    layout: "blank",
+    footnote: `#${num}`,
+    formats: ["story", "feed"],
+    aiContext: "Prazen template za lastno vsebino.",
+  });
+
+  if (!d) return list;
+
 
   const has = {
     povezave: d.povezave.length > 0,
