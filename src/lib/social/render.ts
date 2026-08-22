@@ -281,6 +281,56 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) ctx.strokeRect(gx + c * cell, gy + r * cell, cell, cell);
       }
+      // Gore — nedostopna polja (kot v igri: sivo polje z ikono vrha).
+      for (const [r, c] of art.blocked ?? []) {
+        const x = gx + c * cell;
+        const y = gy + r * cell;
+        ctx.fillStyle = "#DCD7CD";
+        ctx.fillRect(x, y, cell, cell);
+        ctx.strokeStyle = "#9A948A";
+        ctx.lineWidth = 1.2 * scale;
+        ctx.strokeRect(x, y, cell, cell);
+        const s = cell * 0.52;
+        const bx = x + (cell - s) / 2;
+        const by = y + (cell + s * 0.85) / 2;
+        ctx.fillStyle = "rgba(20,20,20,0.55)";
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + s / 2, by - s * 0.85);
+        ctx.lineTo(bx + s, by);
+        ctx.closePath();
+        ctx.fill();
+        // snežna kapa
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.moveTo(bx + s / 2, by - s * 0.85);
+        ctx.lineTo(bx + s * 0.32, by - s * 0.54);
+        ctx.lineTo(bx + s / 2, by - s * 0.62);
+        ctx.lineTo(bx + s * 0.68, by - s * 0.54);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Pregrade med sosednjima poljema.
+      if (art.walls?.length) {
+        ctx.strokeStyle = BRAND.ink;
+        ctx.lineWidth = Math.max(3 * scale, cell * 0.09);
+        ctx.lineCap = "butt";
+        for (const [r1, c1, r2, c2] of art.walls) {
+          ctx.beginPath();
+          if (r1 === r2) {
+            const x = gx + (Math.max(c1, c2)) * cell;
+            const y = gy + r1 * cell;
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y + cell);
+          } else {
+            const x = gx + c1 * cell;
+            const y = gy + (Math.max(r1, r2)) * cell;
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + cell, y);
+          }
+          ctx.stroke();
+        }
+      }
       for (const k of art.cells) {
         const x = gx + k.c * cell;
         const y = gy + k.r * cell;
