@@ -217,46 +217,75 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
     case "letterGrid": {
       const rows = art.grid.length;
       const cols = Math.max(...art.grid.map((r) => r.length));
-      const cell = Math.min(b.w / cols, b.h / rows);
+      const names = art.words ?? [];
+      // rezerviran prostor za seznam besed (kot v igri, pod mrežo)
+      const listH = names.length ? Math.min(b.h * 0.24, (28 * scale) * Math.ceil(names.length / 3) + 24 * scale) : 0;
+      const gridH = b.h - listH;
+      const cell = Math.min(b.w / cols, gridH / rows);
       const gx = b.x + (b.w - cell * cols) / 2;
-      const gy = b.y + (b.h - cell * rows) / 2;
-      // poti
+      const gy = b.y + (gridH - cell * rows) / 2;
+      const colorOf = (i: number) => WORD_COLORS[i % WORD_COLORS.length]!;
+      // barva posamezne celice glede na besedo
+      const cellColor = new Map<string, string>();
       if (art.paths?.length) {
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        for (const p of art.paths) {
-          ctx.strokeStyle = `${accent}66`;
-          ctx.lineWidth = cell * 0.56;
+        art.paths.forEach((p, wi) => {
+          const col = colorOf(wi);
+          ctx.strokeStyle = `${col}44`;
+          ctx.lineWidth = cell * 0.6;
           ctx.beginPath();
           p.forEach(([r, c], i) => {
+            cellColor.set(`${r}:${c}`, col);
             const x = gx + c * cell + cell / 2;
             const y = gy + r * cell + cell / 2;
             if (i === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           });
           ctx.stroke();
-        }
+        });
       }
-      ctx.strokeStyle = BRAND.line;
-      ctx.lineWidth = 1.2 * scale;
+      ctx.lineWidth = 1.4 * scale;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const x = gx + c * cell;
           const y = gy + r * cell;
+          const col = cellColor.get(`${r}:${c}`);
+          ctx.strokeStyle = col ? `${col}88` : BRAND.line;
           ctx.strokeRect(x, y, cell, cell);
           const ch = art.grid[r]?.[c] ?? "";
           if (!ch) continue;
-          ctx.fillStyle = BRAND.ink;
+          ctx.fillStyle = col ?? BRAND.ink;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.font = `700 ${cell * 0.46}px ${BRAND.sans}`;
+          ctx.font = `${col ? "800" : "700"} ${cell * 0.46}px ${BRAND.sans}`;
           ctx.fillText(ch.toUpperCase(), x + cell / 2, y + cell / 2 + cell * 0.02);
           ctx.textAlign = "left";
           ctx.textBaseline = "alphabetic";
         }
       }
+      // seznam besed v barvah
+      if (names.length) {
+        const perRow = names.length <= 4 ? 2 : 3;
+        const lineH = Math.min(30 * scale, listH / Math.ceil(names.length / perRow));
+        const top = gy + cell * rows + 20 * scale;
+        ctx.textBaseline = "middle";
+        names.forEach((w, i) => {
+          const colIdx = i % perRow;
+          const rowIdx = Math.floor(i / perRow);
+          const colW = b.w / perRow;
+          const cx = b.x + colIdx * colW + colW / 2;
+          ctx.fillStyle = colorOf(i);
+          ctx.textAlign = "center";
+          fitOneLine(ctx, w.toUpperCase(), colW - 16 * scale, lineH * 0.62, 10 * scale, BRAND.sans, "800");
+          ctx.fillText(w.toUpperCase(), cx, top + rowIdx * lineH + lineH / 2);
+        });
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+      }
       break;
     }
+
     case "peakGrid": {
       const size = art.size;
       const cell = Math.min(b.w, b.h) / size;
