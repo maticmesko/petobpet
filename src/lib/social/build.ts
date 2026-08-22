@@ -11,6 +11,8 @@ export type DailyLike = {
     size: number;
     points: Array<{ n: number; r: number; c: number }>;
     solution: Array<[number, number]>;
+    blocked?: Array<[number, number]> | null;
+    walls?: Array<[number, number, number, number]> | null;
     peak_name?: string | null;
   } | null;
   odmev: { title: string; artist: string } | null;
@@ -92,9 +94,15 @@ function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean): Asset
       : { type: "letterGrid", grid: d.wend.grid };
   }
   if (key === "planinka" && d.zip) {
-    return reveal
-      ? { type: "peakGrid", size: d.zip.size, cells: d.zip.points, path: d.zip.solution }
-      : { type: "peakGrid", size: d.zip.size, cells: d.zip.points };
+    const z = d.zip;
+    return {
+      type: "peakGrid",
+      size: z.size,
+      cells: z.points,
+      blocked: z.blocked ?? [],
+      walls: z.walls ?? [],
+      ...(reveal ? { path: z.solution } : {}),
+    };
   }
   if (key === "odmev" && d.odmev && reveal) return { type: "song", title: d.odmev.title, artist: d.odmev.artist };
   if (key === "preklop" && d.flux) {
