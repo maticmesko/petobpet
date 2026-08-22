@@ -159,20 +159,25 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
     case "povezaveGroups": {
       const n = art.groups.length;
       const gap = 12 * scale;
-      const rowH = (b.h - gap * (n - 1)) / n;
+      // Story format ima veliko večjo višino od Feed-a; omejimo višino vrstice,
+      // da skupine ostanejo enake velikosti kot v postu (Feed ~160 px na vrstico).
+      const maxRowH = 160 * scale;
+      const rowH = Math.min((b.h - gap * (n - 1)) / n, maxRowH);
+      const total = rowH * n + gap * (n - 1);
+      let y = b.y + (b.h - total) / 2;
       art.groups.forEach((g, i) => {
-        const y = b.y + i * (rowH + gap);
+        const gy = y + i * (rowH + gap);
         ctx.fillStyle = g.color;
-        rr(ctx, b.x, y, b.w, rowH, 8 * scale);
+        rr(ctx, b.x, gy, b.w, rowH, 8 * scale);
         ctx.fill();
         ctx.fillStyle = "#FFFFFF";
         ctx.textAlign = "center";
         const name = g.name.toUpperCase();
         fitOneLine(ctx, name, b.w - 40 * scale, rowH * 0.26, 12 * scale, BRAND.sans, "800");
-        ctx.fillText(name, b.x + b.w / 2, y + rowH * 0.40);
+        ctx.fillText(name, b.x + b.w / 2, gy + rowH * 0.40);
         const words = g.words.join(" · ").toUpperCase();
         fitOneLine(ctx, words, b.w - 36 * scale, rowH * 0.23, 10 * scale, BRAND.sans, "600");
-        ctx.fillText(words, b.x + b.w / 2, y + rowH * 0.74);
+        ctx.fillText(words, b.x + b.w / 2, gy + rowH * 0.74);
         ctx.textAlign = "left";
       });
       break;
