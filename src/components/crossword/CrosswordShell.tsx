@@ -42,7 +42,7 @@ function useHardwareKeyboard() {
 }
 
 
-/** Skupna ovojnica v slogu Top5 ob 5: utility vrstica, uredniška glava, tipkovnica. */
+/** Skupna ovojnica v slogu Top5ob5: utility vrstica, uredniška glava, tipkovnica. */
 export function CrosswordShell({
   meta,
   state,

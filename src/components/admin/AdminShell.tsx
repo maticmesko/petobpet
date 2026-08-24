@@ -128,7 +128,7 @@ export function AdminShell<T extends string>({
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <div className="truncate text-[13px] font-bold leading-tight">Top5 ob 5</div>
+                <div className="truncate text-[13px] font-bold leading-tight">Top5ob5</div>
                 <div className="text-[10px] uppercase tracking-widest text-[color:var(--admin-muted)]">
                   Admin
                 </div>
@@ -185,7 +185,7 @@ export function AdminShell<T extends string>({
             />
             <div className="absolute inset-y-0 left-0 w-[250px] overflow-y-auto bg-[color:var(--admin-surface)] p-3">
               <div className="mb-3 flex items-center justify-between">
-                <div className="text-[13px] font-bold">Top5 ob 5 · Admin</div>
+                <div className="text-[13px] font-bold">Top5ob5 · Admin</div>
                 <button onClick={() => setMobileOpen(false)} className="p-1">
                   <X className="h-4 w-4" />
                 </button>

@@ -163,7 +163,7 @@ export function verifyTotp(secretB32: string, code: string): number | null {
 }
 
 export function totpUri(secretB32: string): string {
-  const label = encodeURIComponent("Top5 ob 5 (admin)");
+  const label = encodeURIComponent("Top5ob5 (admin)");
   return `otpauth://totp/${label}?secret=${secretB32}&issuer=Top5ob5&algorithm=SHA1&digits=6&period=30`;
 }
 

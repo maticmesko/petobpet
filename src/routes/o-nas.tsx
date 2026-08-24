@@ -6,12 +6,12 @@ export const Route = createFileRoute("/o-nas")({
   head: () =>
     pageHead({
       path: "/o-nas",
-      title: "O Top5 ob 5 — dnevne miselne uganke",
+      title: "O Top5ob5 — dnevne miselne uganke",
       description:
-        "Kdo smo in zakaj Top5 ob 5. Uredniška zgodba za dnevne slovenske uganke.",
-      ogTitle: "O Top5 ob 5",
+        "Kdo smo in zakaj Top5ob5. Uredniška zgodba za dnevne slovenske uganke.",
+      ogTitle: "O Top5ob5",
       ogDescription:
-        "Uredniška zgodba za Top5 ob 5 — pet dnevnih slovenskih ugank, enakih za vse igralce, vsak dan ob 5.00.",
+        "Uredniška zgodba za Top5ob5 — pet dnevnih slovenskih ugank, enakih za vse igralce, vsak dan ob 5.00.",
     }),
   component: Page,
 });
@@ -20,10 +20,10 @@ function Page() {
   return (
     <PageShell>
       <PageNav />
-      <PageHeader eyebrow="Uredništvo" title="O Top5 ob 5" />
+      <PageHeader eyebrow="Uredništvo" title="O Top5ob5" />
       <Prose>
         <p>
-          Top5 ob 5 je dnevna izdaja petih miselnih ugank v slovenščini. Nova različica izide vsak
+          Top5ob5 je dnevna izdaja petih miselnih ugank v slovenščini. Nova različica izide vsak
           dan ob peti uri zjutraj — enaka za vse igralce.
         </p>
         <p>

@@ -42,19 +42,19 @@ export const Route = createFileRoute("/igra/$game")({
     const g = getGame(params.game);
     return {
       meta: [
-        { title: g ? `${g.name} — Top5 ob 5` : "Uganka — Top5 ob 5" },
+        { title: g ? `${g.name} — Top5ob5` : "Uganka — Top5ob5" },
         {
           name: "description",
           content: g
-            ? `${g.name}: ${g.tagline} Nova uganka vsak dan ob 5.00 zjutraj na Top5 ob 5.`
-            : "Dnevna miselna uganka na Top5 ob 5 — nova vsak dan ob 5.00 zjutraj.",
+            ? `${g.name}: ${g.tagline} Nova uganka vsak dan ob 5.00 zjutraj na Top5ob5.`
+            : "Dnevna miselna uganka na Top5ob5 — nova vsak dan ob 5.00 zjutraj.",
         },
-        { property: "og:title", content: g ? `${g.name} — Top5 ob 5` : "Uganka — Top5 ob 5" },
+        { property: "og:title", content: g ? `${g.name} — Top5ob5` : "Uganka — Top5ob5" },
         {
           property: "og:description",
           content: g
             ? `${g.name}: ${g.tagline} Nova uganka vsak dan ob 5.00 zjutraj.`
-            : "Dnevna miselna uganka na Top5 ob 5.",
+            : "Dnevna miselna uganka na Top5ob5.",
         },
         { property: "og:type", content: "website" },
         { property: "og:url", content: `https://5ob5.si/igra/${params.game}` },

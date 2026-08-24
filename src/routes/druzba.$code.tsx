@@ -10,10 +10,10 @@ export const Route = createFileRoute("/druzba/$code")({
   head: ({ params }) =>
     pageHead({
       path: `/druzba/${params.code}`,
-      title: `Družba ${params.code} — Top5 ob 5`,
+      title: `Družba ${params.code} — Top5ob5`,
       description: "Pridruži se zasebni družbi in tekmuj s prijatelji, družino ali sodelavci.",
       ogTitle: `Pridruži se družbi ${params.code}`,
-      ogDescription: "Zasebno tekmovanje v dnevnih ugankah Top5 ob 5.",
+      ogDescription: "Zasebno tekmovanje v dnevnih ugankah Top5ob5.",
       noindex: true,
     }),
   component: InvitePage,

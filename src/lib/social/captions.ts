@@ -35,8 +35,8 @@ export function buildCaptions(ctx: CaptionCtx): { ig: string; fb: string } {
         playful: `Ura je 5. Pet ugank je na mizi ${e}\nKdo bo danes prvi pri 5/5?\n${site}`,
       }[ctx.tone];
       const fb = {
-        minimal: `Nova izdaja Top5 ob 5 ${e} je pripravljena. Pet novih ugank vas čaka na ${site}.`,
-        editorial: `Nova izdaja Top5 ob 5 ${e} je zunaj.\nPet ugank, ena izdaja, vsak dan ob 5.00 zjutraj — na ${site}.`,
+        minimal: `Nova izdaja Top5ob5 ${e} je pripravljena. Pet novih ugank vas čaka na ${site}.`,
+        editorial: `Nova izdaja Top5ob5 ${e} je zunaj.\nPet ugank, ena izdaja, vsak dan ob 5.00 zjutraj — na ${site}.`,
         playful: `Pet novih ugank ${e} je od 5.00 naprej na ${site}. Kako hitro boste pri 5/5?`,
       }[ctx.tone];
       return { ig: `${ig}\n\n${HASH}`, fb };
@@ -61,8 +61,8 @@ export function buildCaptions(ctx: CaptionCtx): { ig: string; fb: string } {
         playful: `Preden se lotite petih ugank — ena misel za pot.\n${site}`,
       }[ctx.tone];
       const fb = {
-        minimal: `Misel, ki pospremi današnjo izdajo Top5 ob 5. Pet ugank vas čaka na ${site}.`,
-        editorial: `Vsako izdajo Top5 ob 5 pospremi kratka misel.\nDanašnja izdaja in današnja misel sta na ${site}.`,
+        minimal: `Misel, ki pospremi današnjo izdajo Top5ob5. Pet ugank vas čaka na ${site}.`,
+        editorial: `Vsako izdajo Top5ob5 pospremi kratka misel.\nDanašnja izdaja in današnja misel sta na ${site}.`,
         playful: `Ena misel, pet ugank, ena kava. Vse ob 5.00 na ${site}.`,
       }[ctx.tone];
       return { ig, fb };
@@ -118,7 +118,7 @@ export function buildCaptions(ctx: CaptionCtx): { ig: string; fb: string } {
         editorial: `Kako ste reševali ta teden.\nNekatere igre so bile bolj prizanesljive kot druge.\n\n${lines}\n\n${site}`,
         playful: `Teden v številkah 👇\n\n${lines}\n\nNaslednji teden bolje? ${site}`,
       }[ctx.tone];
-      const fb = `Teden pri Top5 ob 5 v številkah:\n${lines}\n\nKatera igra je bila najtežja in katera najlažja — vse na ${site}.`;
+      const fb = `Teden pri Top5ob5 v številkah:\n${lines}\n\nKatera igra je bila najtežja in katera najlažja — vse na ${site}.`;
       return { ig: `${ig}\n\n${HASH}`, fb };
     }
     default:

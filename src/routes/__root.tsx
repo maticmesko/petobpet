@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Pet novih slovenskih miselnih ugank vsak dan ob 5.00 zjutraj — enakih za vse. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
       },
-      { name: "author", content: "Top5 ob 5" },
+      { name: "author", content: "Top5ob5" },
       { property: "og:title", content: "Top5ob5" },
       {
         property: "og:description",

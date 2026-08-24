@@ -8,9 +8,9 @@ import { PageHeader, PageNav, PageShell } from "@/components/layout/PageShell";
 export const Route = createFileRoute("/_authenticated/druzbe/")({
   head: () => ({
     meta: [
-      { title: "Moje družbe — Top5 ob 5" },
+      { title: "Moje družbe — Top5ob5" },
       { name: "description", content: "Zasebne družbe za tekmovanje s prijatelji in sodelavci." },
-      { property: "og:title", content: "Moje družbe — Top5 ob 5" },
+      { property: "og:title", content: "Moje družbe — Top5ob5" },
       { property: "og:description", content: "Zasebne družbe za tekmovanje s prijatelji in sodelavci." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -7,10 +7,10 @@ export const Route = createFileRoute("/kontakt")({
   head: () =>
     pageHead({
       path: "/kontakt",
-      title: "Kontakt — Top5 ob 5",
+      title: "Kontakt — Top5ob5",
       description:
-        "Predlogi, napake in ideje za nove uganke. Piši uredništvu Top5 ob 5 na pozdrav@top5ob5.si.",
-      ogTitle: "Pišite nam — Top5 ob 5",
+        "Predlogi, napake in ideje za nove uganke. Piši uredništvu Top5ob5 na pozdrav@top5ob5.si.",
+      ogTitle: "Pišite nam — Top5ob5",
     }),
   component: Page,
 });

@@ -59,7 +59,7 @@ function layout(opts: {
               : ""
           }
           <div style="margin-top:30px;border-top:1px solid #E6E2D8;padding-top:14px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:#9a9a9a;">
-            <b style="color:#6b6b6b;">Top5 ob 5</b> · pet dnevnih miselnih iger, vsak dan ob 5.00<br>
+            <b style="color:#6b6b6b;">Top5ob5</b> · pet dnevnih miselnih iger, vsak dan ob 5.00<br>
             <a href="${SITE}" style="color:#9a9a9a;">5ob5.si</a> · odgovori na info@5ob5.si
             ${opts.footerHtml ? `<br>${opts.footerHtml}` : ""}
           </div>
@@ -98,12 +98,12 @@ export function signupConfirmEmail(code: string): Rendered {
     subject: "Potrdi svoj račun — Top5ob5",
     html: layout({
       eyebrow: "Potrditev registracije",
-      title: "Dobrodošel v Top5 ob 5",
+      title: "Dobrodošel v Top5ob5",
       bodyHtml: `<p style="margin:0 0 8px;">Vpiši to potrditveno kodo v aplikaciji in tvoj račun bo aktiven:</p>
         ${codeBlock(code)}
         <p style="margin:0;">Koda velja 60 minut. Če registracije nisi zahteval, to sporočilo preprosto izbriši.</p>`,
     }),
-    text: `Dobrodošel v Top5 ob 5. Potrditvena koda: ${code} (velja 60 minut).`,
+    text: `Dobrodošel v Top5ob5. Potrditvena koda: ${code} (velja 60 minut).`,
   };
 }
 

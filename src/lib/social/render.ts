@@ -1,5 +1,5 @@
 // Canvas render engine za Social Studio.
-// Vse riše po Top5 ob 5 design systemu: papir, tanke črte, serifni naslovi,
+// Vse riše po Top5ob5 design systemu: papir, tanke črte, serifni naslovi,
 // pet barvnih črt v glavi. Brez gradientov, brez "Canva" efektov.
 import { BRAND, BAR_COLORS, FORMATS, type Art, type AssetSpec, type FormatKey } from "./spec";
 

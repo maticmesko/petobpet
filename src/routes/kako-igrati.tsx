@@ -8,11 +8,11 @@ export const Route = createFileRoute("/kako-igrati")({
   head: () =>
     pageHead({
       path: "/kako-igrati",
-      title: "Kako igrati — Top5 ob 5",
+      title: "Kako igrati — Top5ob5",
       description:
-        "Kratka navodila za vse igre Top5 ob 5: Povezave, Časovnica, Vijuga, Preklop, Planinka in Odmev — pravila, namigi in točkovanje.",
+        "Kratka navodila za vse igre Top5ob5: Povezave, Časovnica, Vijuga, Preklop, Planinka in Odmev — pravila, namigi in točkovanje.",
       ogDescription:
-        "Pravila, namigi in točkovanje za vseh šest iger Top5 ob 5 — v nekaj stavkih na igro.",
+        "Pravila, namigi in točkovanje za vseh šest iger Top5ob5 — v nekaj stavkih na igro.",
     }),
   component: Page,
 });

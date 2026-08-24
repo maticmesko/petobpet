@@ -11,9 +11,9 @@ import { getOrCreatePlayer } from "@/lib/player";
 export const Route = createFileRoute("/_authenticated/druzbe/$id")({
   head: () => ({
     meta: [
-      { title: "Družba — Top5 ob 5" },
+      { title: "Družba — Top5ob5" },
       { name: "description", content: "Rezultati vaše družbe pri dnevnih ugankah." },
-      { property: "og:title", content: "Družba — Top5 ob 5" },
+      { property: "og:title", content: "Družba — Top5ob5" },
       { property: "og:description", content: "Rezultati vaše družbe pri dnevnih ugankah." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

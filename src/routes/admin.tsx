@@ -7,9 +7,9 @@ import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin — Top5 ob 5" },
+      { title: "Admin — Top5ob5" },
       { name: "description", content: "Administracija dnevnih ugank." },
-      { property: "og:title", content: "Admin — Top5 ob 5" },
+      { property: "og:title", content: "Admin — Top5ob5" },
       { property: "og:description", content: "Administracija dnevnih ugank." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -120,7 +120,7 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
         <div className="flex items-center gap-2">
           <div className="grid h-8 w-8 place-items-center rounded-md bg-foreground font-serif text-base font-black text-background">5</div>
           <div>
-            <h1 className="text-[15px] font-bold leading-tight">Top5 ob 5 · Admin</h1>
+            <h1 className="text-[15px] font-bold leading-tight">Top5ob5 · Admin</h1>
             <p className="text-[11px] uppercase tracking-widest text-[color:var(--admin-muted)]">Nadzorna plošča</p>
           </div>
         </div>

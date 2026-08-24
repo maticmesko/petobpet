@@ -219,7 +219,7 @@ export async function aiCaptions(args: { brief: string; tone: string; variants: 
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) throw new Error("AI ni na voljo (manjka ključ).");
   const prompt = [
-    "Si urednik slovenske dnevne uganke Top5 ob 5 (5ob5.si).",
+    "Si urednik slovenske dnevne uganke Top5ob5 (5ob5.si).",
     "Piši v slovenščini, kratko, brez klišejev, brez pretiranih emojijev (največ eden).",
     `Ton: ${args.tone}. Nikoli ne razkrij rešitve uganke.`,
     `Naredi ${args.variants} različic. Vsaka različica: prva vrstica Instagram (do 300 znakov, lahko 2–3 vrstice), druga vrstica "FB:" in Facebook zapis (1–2 stavka).`,
