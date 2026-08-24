@@ -9,7 +9,7 @@ export const BRAND = {
   serif: "'Source Serif 4', Georgia, 'Times New Roman', serif",
   sans: "'Libre Franklin', 'Helvetica Neue', Arial, sans-serif",
   site: "5ob5.si",
-  wordmark: "TOP5 OB 5",
+  wordmark: "TOP5OB5",
 } as const;
 
 export const GAME_COLOR: Record<string, string> = {
