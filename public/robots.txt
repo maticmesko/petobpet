@@ -6,4 +6,4 @@ Disallow: /druzba/
 Disallow: /druzbe
 Disallow: /api/
 
-Sitemap: https://petobpet.lovable.app/sitemap.xml
+Sitemap: https://5ob5.si/sitemap.xml
