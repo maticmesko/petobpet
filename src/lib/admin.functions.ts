@@ -2063,7 +2063,7 @@ export const adminReplyMessage = createServerFn({ method: "POST" })
     const html = `<p>${data.body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</p><hr/><p style="color:#888;font-size:12px">Tvoje sporočilo:<br/>${msg.message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</p>`;
     const res = await sendEmail({
       to: msg.reply_email,
-      subject: "Odgovor uredništva — Top5 ob 5",
+      subject: "Odgovor uredništva — Top5ob5",
       html,
       text: data.body,
       kind: "odgovor",

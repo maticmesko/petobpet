@@ -17,7 +17,7 @@ export const Route = createFileRoute("/admin/preview/$game")({
   validateSearch: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }),
   head: ({ params }) => {
     const game = getGame(params.game);
-    const title = game ? `Predogled: ${game.name} — Top5 ob 5` : "Predogled uganke — Top5 ob 5";
+    const title = game ? `Predogled: ${game.name} — Top5ob5` : "Predogled uganke — Top5ob5";
     const description = game
       ? `Admin predogled igre ${game.name} pred objavo.`
       : "Admin predogled dnevne uganke pred objavo.";

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/prijava")({
   head: () =>
     pageHead({
       path: "/prijava",
-      title: "Prijava — Top5 ob 5",
+      title: "Prijava — Top5ob5",
       description: "Prijava za igranje v družbi s prijatelji ali sodelavci.",
       noindex: true,
     }),

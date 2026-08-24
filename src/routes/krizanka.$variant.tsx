@@ -20,10 +20,10 @@ import { useGameTracking } from "@/lib/analytics/hooks";
 export const Route = createFileRoute("/krizanka/$variant")({
   head: ({ params }) => {
     const meta = isCrosswordVariant(params.variant) ? CROSSWORDS[params.variant] : null;
-    const title = meta ? `${meta.name} — Top5 ob 5` : "Križanka — Top5 ob 5";
+    const title = meta ? `${meta.name} — Top5ob5` : "Križanka — Top5ob5";
     const description = meta
-      ? `${meta.tagline} Klasična slovenska križanka ${meta.cols}×${meta.rows} na Top5 ob 5.`
-      : "Slovenske križanke na Top5 ob 5 — mini, midi in vikend skandinavka.";
+      ? `${meta.tagline} Klasična slovenska križanka ${meta.cols}×${meta.rows} na Top5ob5.`
+      : "Slovenske križanke na Top5ob5 — mini, midi in vikend skandinavka.";
     return {
       meta: [
         { title },

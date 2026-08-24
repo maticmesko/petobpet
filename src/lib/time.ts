@@ -1,4 +1,4 @@
-// Time helpers for Top5 ob 5 — day rolls at 05:00 Europe/Ljubljana.
+// Time helpers for Top5ob5 — day rolls at 05:00 Europe/Ljubljana.
 
 const TZ = "Europe/Ljubljana";
 

@@ -13,10 +13,10 @@ import {
 export const Route = createFileRoute("/_authenticated/nastavitve")({
   head: () => ({
     meta: [
-      { title: "Nastavitve e-pošte — Top5 ob 5" },
-      { name: "description", content: "Uredi obvestila, dnevne opomnike in e-naslov svojega računa Top5 ob 5." },
-      { property: "og:title", content: "Nastavitve e-pošte — Top5 ob 5" },
-      { property: "og:description", content: "Uredi obvestila, dnevne opomnike in e-naslov svojega računa Top5 ob 5." },
+      { title: "Nastavitve e-pošte — Top5ob5" },
+      { name: "description", content: "Uredi obvestila, dnevne opomnike in e-naslov svojega računa Top5ob5." },
+      { property: "og:title", content: "Nastavitve e-pošte — Top5ob5" },
+      { property: "og:description", content: "Uredi obvestila, dnevne opomnike in e-naslov svojega računa Top5ob5." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://5ob5.si/nastavitve" },
       { name: "twitter:card", content: "summary" },

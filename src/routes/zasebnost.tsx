@@ -6,9 +6,9 @@ export const Route = createFileRoute("/zasebnost")({
   head: () =>
     pageHead({
       path: "/zasebnost",
-      title: "Zasebnost — Top5 ob 5",
+      title: "Zasebnost — Top5ob5",
       description:
-        "Kako Top5 ob 5 ravna s podatki igralcev: anonimni identifikator brskalnika, shranjevanje rezultatov in kaj vidijo člani zasebnih Družb.",
+        "Kako Top5ob5 ravna s podatki igralcev: anonimni identifikator brskalnika, shranjevanje rezultatov in kaj vidijo člani zasebnih Družb.",
       ogDescription:
         "Anonimni identifikator brskalnika, shranjeni rezultati in deljenje podatkov v zasebnih Družbah — na kratko in razumljivo.",
     }),

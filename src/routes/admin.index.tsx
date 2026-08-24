@@ -41,10 +41,10 @@ import { AdminShell, type AdminNavGroup } from "@/components/admin/AdminShell";
 export const Route = createFileRoute("/admin/")({
   head: () => ({
     meta: [
-      { title: "Admin nadzorna plošča — Top5 ob 5" },
-      { name: "description", content: "Urejanje dnevnih ugank, eventov, urnika in pozitivnih misli za Top5 ob 5." },
-      { property: "og:title", content: "Admin nadzorna plošča — Top5 ob 5" },
-      { property: "og:description", content: "Urejanje dnevnih ugank, eventov, urnika in pozitivnih misli za Top5 ob 5." },
+      { title: "Admin nadzorna plošča — Top5ob5" },
+      { name: "description", content: "Urejanje dnevnih ugank, eventov, urnika in pozitivnih misli za Top5ob5." },
+      { property: "og:title", content: "Admin nadzorna plošča — Top5ob5" },
+      { property: "og:description", content: "Urejanje dnevnih ugank, eventov, urnika in pozitivnih misli za Top5ob5." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
