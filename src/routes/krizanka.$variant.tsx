@@ -33,7 +33,7 @@ export const Route = createFileRoute("/krizanka/$variant")({
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
       ],
-      links: [{ rel: "canonical", href: `https://petobpet.lovable.app/krizanka/${params.variant}` }],
+      links: [{ rel: "canonical", href: `https://5ob5.si/krizanka/${params.variant}` }],
     };
   },
   component: CrosswordPage,

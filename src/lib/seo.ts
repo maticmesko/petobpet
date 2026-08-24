@@ -1,4 +1,4 @@
-export const SITE_URL = "https://petobpet.lovable.app";
+export const SITE_URL = "https://5ob5.si";
 
 /**
  * Enotna glava strani (meta + canonical). Vse strani jo uporabljajo,

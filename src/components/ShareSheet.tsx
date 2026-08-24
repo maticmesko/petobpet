@@ -7,7 +7,7 @@ interface Props {
 }
 
 /** Preprost izbirnik omrežij za deljenje (fallback, ko Web Share ni na voljo). */
-export function ShareSheet({ text, url = "https://petobpet.lovable.app", onClose }: Props) {
+export function ShareSheet({ text, url = "https://5ob5.si", onClose }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
