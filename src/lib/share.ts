@@ -4,7 +4,7 @@ import { computeScore, pluralizePoints } from "@/lib/scoring";
 import type { DayPlay } from "@/lib/game-flow";
 import { readStreakMirror } from "@/lib/streak-client";
 
-const SITE = "https://petobpet.lovable.app";
+const SITE = "https://5ob5.si";
 
 /** Sestavi besedilo za deljenje — brez razkritja rešitev. */
 export function buildShareText(

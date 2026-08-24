@@ -57,10 +57,10 @@ export const Route = createFileRoute("/igra/$game")({
             : "Dnevna miselna uganka na Top5 ob 5.",
         },
         { property: "og:type", content: "website" },
-        { property: "og:url", content: `https://petobpet.lovable.app/igra/${params.game}` },
+        { property: "og:url", content: `https://5ob5.si/igra/${params.game}` },
         { name: "twitter:card", content: "summary" },
       ],
-      links: [{ rel: "canonical", href: `https://petobpet.lovable.app/igra/${params.game}` }],
+      links: [{ rel: "canonical", href: `https://5ob5.si/igra/${params.game}` }],
     };
   },
   component: GamePage,

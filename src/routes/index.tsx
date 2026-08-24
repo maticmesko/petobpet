@@ -52,10 +52,10 @@ export const Route = createFileRoute("/")({
           "Vsak dan ob 5. uri zjutraj pet novih miselnih ugank. Enakih za vse igralce. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://petobpet.lovable.app/" },
+      { property: "og:url", content: "https://5ob5.si/" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "https://petobpet.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://5ob5.si/" }],
   }),
   component: HomePage,
 });
