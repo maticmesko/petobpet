@@ -116,11 +116,15 @@ export function GameShell({
     if (!el || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       setBox({ height: el.clientHeight, width: Math.max(0, Math.min(el.clientWidth, 768) - 40) });
+      const topGap = content
+        ? Math.max(0, content.getBoundingClientRect().top - el.getBoundingClientRect().top)
+        : 0;
       const needed = content?.scrollHeight ?? el.scrollHeight;
-      const slack = el.clientHeight - needed;
+      const available = Math.max(0, el.clientHeight - topGap - 2);
+      const slack = available - needed;
       const compactViewport = window.innerHeight < 860 || window.innerWidth < 430;
       setCollapsed((c) => compactViewport || (c ? slack < 72 : slack < 0));
-      setFitScale(needed > 0 ? Math.max(0.68, Math.min(1, (el.clientHeight - 2) / needed)) : 1);
+      setFitScale(needed > 0 ? Math.max(0.62, Math.min(1, available / needed)) : 1);
     };
     measure();
     const ro = new ResizeObserver(measure);
