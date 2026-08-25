@@ -525,9 +525,6 @@ export function FiveOfFiveCelebration({
             >
               Deli svoj 5/5 s prijatelji →
             </button>
-            <pre className="mt-2 mx-auto max-w-[19rem] whitespace-pre-wrap text-left font-sans text-[11px] leading-snug text-muted-foreground">
-              {shareText}
-            </pre>
 
             {/* odštevanje do 5.00 — poudarjeno */}
             <div className="mt-5 border-t border-border pt-4">
