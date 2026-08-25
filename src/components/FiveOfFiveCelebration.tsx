@@ -363,9 +363,20 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
             >
               5/5
             </div>
-            <p className="mt-2 font-serif text-base md:text-lg leading-snug">
-              Bravo — današnji Top5ob5 je rešen.
-            </p>
+            {streak > 0 && (
+              <div className="mt-2 inline-flex items-baseline gap-2 border-2 border-foreground px-4 py-1.5">
+                <span className="eyebrow text-muted-foreground">Niz</span>
+                <span
+                  className="font-serif font-black tabular-nums leading-none"
+                  style={{ fontSize: "clamp(1.5rem, 7vw, 2.2rem)" }}
+                >
+                  {streak}
+                </span>
+                <span className="eyebrow text-muted-foreground">
+                  {streak === 1 ? "dan" : "dni"}
+                </span>
+              </div>
+            )}
           </div>
 
           <div
@@ -374,42 +385,74 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
               animation: stage >= 6 ? "t5up 460ms ease 80ms both" : undefined,
             }}
           >
-            <div className="mt-3 eyebrow text-muted-foreground">
-              Skupni čas{" "}
-              <span className="text-foreground tabular-nums font-bold">
-                {formatDuration(totalMs)}
-              </span>
+            {/* dve ključni številki — skupni čas in skupne točke */}
+            <div className="mt-5 flex items-stretch justify-center gap-4">
+              <BigStat
+                label="Skupni čas"
+                target={totalMs}
+                format={(v) => formatDuration(Math.round(v))}
+                run={stage >= 6}
+                delay={120}
+              />
+              <div aria-hidden className="w-px bg-border" />
+              <BigStat
+                label="Točke"
+                target={totalPoints}
+                format={(v) => String(Math.round(v))}
+                run={stage >= 6}
+                delay={260}
+              />
             </div>
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+
+            {pct !== null && (
+              <p className="mt-3 font-serif text-[15px] md:text-base leading-snug">
+                {percentileLine(pct)}
+              </p>
+            )}
+
+            {/* barvne črtice petih iger kot podpis */}
+            <div aria-hidden className="mt-4 flex items-center justify-center gap-1.5">
               {DAILY_GAME_ORDER.map((k) => (
-                <span key={k} className="eyebrow text-muted-foreground normal-case">
-                  <span style={{ color: `var(--${k})` }}>■</span> {getGame(k)!.name}{" "}
-                  <span className="tabular-nums text-foreground">
-                    {plays[k]?.solved && plays[k]?.totalMs !== undefined
-                      ? formatDuration(plays[k].totalMs)
-                      : "—"}
-                  </span>
-                </span>
+                <span
+                  key={k}
+                  title={getGame(k)!.name}
+                  style={{
+                    width: 34,
+                    height: 6,
+                    borderRadius: 2,
+                    backgroundColor: `var(--${k})`,
+                  }}
+                />
               ))}
             </div>
+
+            {/* deljenje — glavno dejanje */}
             <button
               onClick={doShare}
-              className="mt-4 inline-flex items-center border-2 border-foreground bg-foreground text-background px-6 h-12 eyebrow"
+              className="mt-5 w-full inline-flex items-center justify-center border-2 border-foreground bg-foreground text-background px-6 h-14 eyebrow text-[13px]"
             >
-              Deli svoj 5/5 →
+              Deli svoj 5/5 s prijatelji →
             </button>
-            <div className="mt-4 eyebrow text-muted-foreground">
-              Nove uganke čez{" "}
-              <span className="text-foreground tabular-nums font-bold">
+            <pre className="mt-2 mx-auto max-w-[19rem] whitespace-pre-wrap text-left font-sans text-[11px] leading-snug text-muted-foreground">
+              {shareText}
+            </pre>
+
+            {/* odštevanje do 5.00 — poudarjeno */}
+            <div className="mt-5 border-t border-border pt-4">
+              <div className="eyebrow text-muted-foreground">Nove uganke čez</div>
+              <div
+                className="font-serif font-black tabular-nums leading-none mt-1"
+                style={{ fontSize: "clamp(2rem, 11vw, 3rem)" }}
+              >
                 {ms === null ? "--:--:--" : formatCountdown(ms)}
-              </span>
-            </div>
-            <StreakLine className="mt-2" />
-            <div className="mt-1 eyebrow text-muted-foreground normal-case">
-              Vidimo se jutri ob 5.00.
+              </div>
+              <div className="mt-1 eyebrow text-muted-foreground normal-case">
+                Vidimo se jutri ob 5.00.
+              </div>
             </div>
           </div>
         </div>
+
       </div>
 
       {sheetOpen && <ShareSheet text={shareText} onClose={() => setSheetOpen(false)} />}
