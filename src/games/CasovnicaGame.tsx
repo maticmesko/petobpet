@@ -283,7 +283,7 @@ export function CasovnicaGame({
                 key={itemIdx}
                 ref={(el) => { rowRefs.current[pos] = el; }}
                 onPointerDown={(e) => onPointerDown(e, pos)}
-                className={`flex items-center gap-3 border p-3 sm:p-3.5 transition-all ${
+                className={`flex items-center gap-3 border p-3.5 sm:p-4 transition-all ${
                   isLocked ? "border-foreground" : isWrong ? "bg-red-50 border-red-300" : "bg-card border-border"
                 } ${isDragging ? "opacity-50" : ""} ${isWrong && shake ? "animate-[shk_0.5s_ease]" : ""}`}
                 style={{
@@ -294,7 +294,7 @@ export function CasovnicaGame({
                 }}
               >
                 <div
-                  className="grid size-9 sm:size-10 shrink-0 place-items-center text-[15px] sm:text-[17px] font-extrabold tabular-nums"
+                  className="grid size-10 sm:size-11 shrink-0 place-items-center text-[17px] sm:text-[19px] font-extrabold tabular-nums"
                   style={{
                     backgroundColor: isLocked ? color : "transparent",
                     color: isLocked ? "white" : "var(--muted-foreground)",
@@ -304,12 +304,12 @@ export function CasovnicaGame({
                   {isLocked ? "✓" : pos + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[16px] sm:text-[18px] font-semibold leading-snug">{item.label}</div>
+                  <div className="font-serif text-[19px] sm:text-[22px] font-semibold leading-snug">{item.label}</div>
 
                   {(showYears || revealedYears.includes(itemIdx)) && (
-                    <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+                    <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5">
                       <span
-                        className="rounded px-2 py-0.5 text-[12px] font-extrabold tabular-nums text-white"
+                        className="rounded px-2 py-0.5 text-[14px] font-extrabold tabular-nums text-white"
                         style={{ backgroundColor: color }}
                       >
                         {item.year < 0 ? `${Math.abs(item.year)} pr. n. št.` : item.year}
@@ -317,9 +317,10 @@ export function CasovnicaGame({
                     </div>
                   )}
                   {showYears && item.fact && (
-                    <div className="mt-1 text-[13px] sm:text-[14px] leading-snug text-muted-foreground">{item.fact}</div>
+                    <div className="mt-1.5 text-[15px] sm:text-[16px] leading-snug text-muted-foreground">{item.fact}</div>
                   )}
                 </div>
+
                 {!solved && !isLocked && (
                   <div
                     aria-label="Vleci"
