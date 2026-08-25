@@ -100,6 +100,33 @@ export function GameShell({
 
   const showNudge = nudge && !!onHint && !cooling && !solutionView;
 
+  // ===== Fiksna postavitev: merimo drsno območje in zgoščujemo glavo =====
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [footerEl, setFooterEl] = useState<HTMLDivElement | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [box, setBox] = useState({ height: 0, width: 0 });
+
+  const onScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const top = el.scrollTop;
+    setCollapsed((c) => (c ? top > 4 : top > 24));
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () =>
+      setBox({ height: el.clientHeight, width: Math.min(el.clientWidth, 768) - 40 });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [footerEl, collapsed]);
+
+  const viewport: GameViewport = { footer: footerEl, height: box.height, width: box.width };
+
+
   return (
     <main className="flex h-[100dvh] flex-col overflow-hidden bg-background">
       {/* ===== Fiksna glava ===== */}
