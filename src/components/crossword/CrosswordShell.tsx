@@ -59,25 +59,49 @@ export function CrosswordShell({
   const clue = state.cur;
   const hwKeyboard = useHardwareKeyboard();
 
-  // Glava se zgosti takoj, ko zaslon ni dovolj visok; mreža ostane v vidnem delu.
+  // Glava/merilo se izbereta enkrat na velikost viewporta. Bannerji in posledična
+  // sprememba višine igralnega dela ne smejo povzročiti preklapljanja med stanji.
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [fitScale, setFitScale] = useState(1);
+  const fitRef = useRef<{ key: string; scale: number; collapsed: boolean; locked: boolean } | null>(null);
 
   useEffect(() => {
     const el = scrollRef.current;
     const content = contentRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
+    const viewportKey = () => {
+      const visual = window.visualViewport;
+      const width = Math.round(visual?.width ?? window.innerWidth);
+      const height = Math.round(visual?.height ?? window.innerHeight);
+      return `${width}x${height}:${hwKeyboard ? "hw" : "touch"}`;
+    };
     const measure = () => {
+      const key = viewportKey();
+      const prev = fitRef.current;
+      if (prev?.key === key && prev.locked) return;
+
       const topGap = content
         ? Math.max(0, content.getBoundingClientRect().top - el.getBoundingClientRect().top)
         : 0;
       const needed = content?.scrollHeight ?? el.scrollHeight;
       const available = Math.max(0, el.clientHeight - topGap - 18);
       const ratio = needed > 0 ? available / (needed + 12) : 1;
-      setCollapsed((c) => (c ? ratio < 0.95 : ratio < 0.82));
-      setFitScale(needed > 0 ? Math.max(0.58, Math.min(1, ratio)) : 1);
+      const scale = needed > 0 ? Math.max(0.58, Math.min(1, ratio)) : 1;
+      const firstForViewport = prev?.key !== key;
+      const wantCollapsed = firstForViewport ? ratio < 0.82 : prev.collapsed;
+
+      setCollapsed(wantCollapsed);
+      setFitScale(scale);
+
+      if (firstForViewport && wantCollapsed) {
+        fitRef.current = { key, scale, collapsed: true, locked: false };
+        window.requestAnimationFrame(measure);
+        return;
+      }
+
+      fitRef.current = { key, scale, collapsed: wantCollapsed, locked: true };
 
     };
     const scheduleMeasure = () => window.requestAnimationFrame(measure);
@@ -94,7 +118,7 @@ export function CrosswordShell({
       window.removeEventListener("resize", scheduleMeasure);
       window.removeEventListener("orientationchange", scheduleMeasure);
     };
-  }, [hwKeyboard, state.showWrong, state.locked]);
+  }, [hwKeyboard]);
 
   // Namigi so neomejeni, a z 10-sekundnim premorom — enako kot pri glavnih igrah.
   const [cooldownUntil, setCooldownUntil] = useState(0);
