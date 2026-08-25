@@ -485,23 +485,39 @@ export function VijugaGame({
             : "Vleci čez črke ali jih tapkaj eno za drugo."}
         </div>
 
-        <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-2 eyebrow">
+        <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-2">
           {wordsFlat.map((w, i) => {
             const isFound = found.includes(i);
             const col = WORD_COLORS[i % WORD_COLORS.length];
+            if (isFound) {
+              return (
+                <span
+                  key={i}
+                  className="eyebrow tracking-widest"
+                  style={{ color: col }}
+                >
+                  {w.word}
+                </span>
+              );
+            }
             return (
-              <span
-                key={i}
-                className="tracking-widest"
-                style={{
-                  color: isFound ? col : "var(--muted-foreground)",
-                }}
-              >
-                {isFound ? w.word : "•".repeat(w.word.length)}
+              <span key={i} className="flex items-center gap-1.5">
+                <span className="flex items-end gap-[3px]" aria-hidden>
+                  {Array.from({ length: w.word.length }).map((_, k) => (
+                    <span
+                      key={k}
+                      className="block h-[2px] w-3 bg-foreground/70"
+                    />
+                  ))}
+                </span>
+                <span className="text-[11px] font-extrabold tabular-nums text-muted-foreground">
+                  {w.word.length}
+                </span>
               </span>
             );
           })}
         </div>
+
 
         <GameActionBar>
           <button

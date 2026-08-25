@@ -108,25 +108,32 @@ export function GameShell({
   const [box, setBox] = useState({ height: 0, width: 0 });
   const [fitScale, setFitScale] = useState(1);
 
-  // Glava se zgosti, ko vsebina ne gre več na zaslon (ne glede na drsenje),
-  // s histerezo, da ne utripa med zgoščeno/razširjeno.
+  // Merilo je odvisno SAMO od velikosti zaslona: ko je enkrat izmerjeno,
+  // se med igranjem ne spreminja (obvestila in namigi ne premikajo plošče).
+  const fitRef = useRef<{ key: string; scale: number; collapsed: boolean } | null>(null);
   useEffect(() => {
     const el = scrollRef.current;
     const content = contentRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       setBox({ height: el.clientHeight, width: Math.max(0, Math.min(el.clientWidth, 768) - 40) });
+      const key = `${el.clientWidth}x${el.clientHeight}`;
+      const prev = fitRef.current;
       const topGap = content
         ? Math.max(0, content.getBoundingClientRect().top - el.getBoundingClientRect().top)
         : 0;
       const needed = content?.scrollHeight ?? el.scrollHeight;
       const available = Math.max(0, el.clientHeight - topGap - 18);
       const ratio = needed > 0 ? available / (needed + 12) : 1;
+      const scale = needed > 0 ? Math.max(0.58, Math.min(1, ratio)) : 1;
       // Naslov ostane velik, dokler je na zaslonu dovolj prostora.
-      // Zgostimo ga šele, ko bi se vsebina morala močno pomanjšati.
-      setCollapsed((c) => (c ? ratio < 0.95 : ratio < 0.82));
-      setFitScale(needed > 0 ? Math.max(0.58, Math.min(1, ratio)) : 1);
-
+      const wantCollapsed = prev && prev.key === key ? prev.collapsed : ratio < 0.82;
+      // Pri isti velikosti zaslona merilo lahko le pade (npr. če se vsebina
+      // res ne prilega), nikoli pa se ne vrne nazaj gor med igranjem.
+      const nextScale = prev && prev.key === key ? Math.min(prev.scale, scale) : scale;
+      fitRef.current = { key, scale: nextScale, collapsed: !!wantCollapsed };
+      setCollapsed(!!wantCollapsed);
+      setFitScale(nextScale);
     };
     const scheduleMeasure = () => window.requestAnimationFrame(measure);
     measure();
@@ -144,6 +151,7 @@ export function GameShell({
       window.removeEventListener("orientationchange", scheduleMeasure);
     };
   }, [footerEl]);
+
 
   const viewport: GameViewport = { footer: footerEl, height: box.height, width: box.width };
 
@@ -234,8 +242,36 @@ export function GameShell({
       {/* ===== Drsno igralno območje ===== */}
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-hidden overscroll-contain"
+        className="relative min-h-0 flex-1 overflow-hidden overscroll-contain"
       >
+        {/* Obvestila plavajo NAD igro, zato ne premikajo in ne skrčijo plošče. */}
+        {(solutionView || showNudge) && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
+            {solutionView && (
+              <div
+                className="mt-3 border border-foreground bg-background px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
+                role="status"
+              >
+                Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
+              </div>
+            )}
+
+            {showNudge && (
+              <div
+                className="pointer-events-auto mt-3 flex items-center justify-between gap-3 border border-foreground bg-background px-3 py-2 animate-fade-in"
+                role="status"
+              >
+                <span className="eyebrow normal-case text-muted-foreground">
+                  Se je zataknilo? Namig ti odkrije naslednji korak.
+                </span>
+                <button onClick={triggerHint} className="eyebrow border-b border-foreground shrink-0">
+                  Uporabi namig
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         <div
           ref={contentRef}
           className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-2"
@@ -244,30 +280,6 @@ export function GameShell({
             transformOrigin: "top center",
           }}
         >
-
-          {solutionView && (
-            <div
-              className="mt-3 border border-foreground px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
-              role="status"
-            >
-              Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
-            </div>
-          )}
-
-          {showNudge && (
-            <div
-              className="mt-3 flex items-center justify-between gap-3 border border-foreground px-3 py-2 animate-fade-in"
-              role="status"
-            >
-              <span className="eyebrow normal-case text-muted-foreground">
-                Se je zataknilo? Namig ti odkrije naslednji korak.
-              </span>
-              <button onClick={triggerHint} className="eyebrow border-b border-foreground shrink-0">
-                Uporabi namig
-              </button>
-            </div>
-          )}
-
           {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
           <div
             className="mt-4 space-y-4"
@@ -280,14 +292,9 @@ export function GameShell({
               {children}
             </GameViewportContext.Provider>
           </div>
-
-          {hintsUsed > 0 && !solutionView && (
-            <div className="mt-2 mb-2 text-center eyebrow text-muted-foreground">
-              {hintsUsed} {hintsUsed === 1 ? "namig" : "namigov"} porabljenih
-            </div>
-          )}
         </div>
       </div>
+
 
       {/* ===== Fiksna noga (portal za GameActionBar) ===== */}
       <div ref={setFooterEl} className="shrink-0 bg-background" />
