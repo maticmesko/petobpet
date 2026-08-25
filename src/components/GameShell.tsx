@@ -215,10 +215,13 @@ export function GameShell({
       {/* ===== Drsno igralno območje ===== */}
       <div
         ref={scrollRef}
-        onScroll={onScroll}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
-        <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-2">
+        <div
+          ref={contentRef}
+          className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-2"
+        >
+
           {solutionView && (
             <div
               className="mt-3 border border-foreground px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
