@@ -108,25 +108,32 @@ export function GameShell({
   const [box, setBox] = useState({ height: 0, width: 0 });
   const [fitScale, setFitScale] = useState(1);
 
-  // Glava se zgosti, ko vsebina ne gre več na zaslon (ne glede na drsenje),
-  // s histerezo, da ne utripa med zgoščeno/razširjeno.
+  // Merilo je odvisno SAMO od velikosti zaslona: ko je enkrat izmerjeno,
+  // se med igranjem ne spreminja (obvestila in namigi ne premikajo plošče).
+  const fitRef = useRef<{ key: string; scale: number; collapsed: boolean } | null>(null);
   useEffect(() => {
     const el = scrollRef.current;
     const content = contentRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const measure = () => {
       setBox({ height: el.clientHeight, width: Math.max(0, Math.min(el.clientWidth, 768) - 40) });
+      const key = `${el.clientWidth}x${el.clientHeight}`;
+      const prev = fitRef.current;
       const topGap = content
         ? Math.max(0, content.getBoundingClientRect().top - el.getBoundingClientRect().top)
         : 0;
       const needed = content?.scrollHeight ?? el.scrollHeight;
       const available = Math.max(0, el.clientHeight - topGap - 18);
       const ratio = needed > 0 ? available / (needed + 12) : 1;
+      const scale = needed > 0 ? Math.max(0.58, Math.min(1, ratio)) : 1;
       // Naslov ostane velik, dokler je na zaslonu dovolj prostora.
-      // Zgostimo ga šele, ko bi se vsebina morala močno pomanjšati.
-      setCollapsed((c) => (c ? ratio < 0.95 : ratio < 0.82));
-      setFitScale(needed > 0 ? Math.max(0.58, Math.min(1, ratio)) : 1);
-
+      const wantCollapsed = prev && prev.key === key ? prev.collapsed : ratio < 0.82;
+      // Pri isti velikosti zaslona merilo lahko le pade (npr. če se vsebina
+      // res ne prilega), nikoli pa se ne vrne nazaj gor med igranjem.
+      const nextScale = prev && prev.key === key ? Math.min(prev.scale, scale) : scale;
+      fitRef.current = { key, scale: nextScale, collapsed: !!wantCollapsed };
+      setCollapsed(!!wantCollapsed);
+      setFitScale(nextScale);
     };
     const scheduleMeasure = () => window.requestAnimationFrame(measure);
     measure();
@@ -144,6 +151,7 @@ export function GameShell({
       window.removeEventListener("orientationchange", scheduleMeasure);
     };
   }, [footerEl]);
+
 
   const viewport: GameViewport = { footer: footerEl, height: box.height, width: box.width };
 
