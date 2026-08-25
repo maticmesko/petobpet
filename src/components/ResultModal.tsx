@@ -134,18 +134,6 @@ function useCountUp(target: number, duration = 1100, delay = 250): number {
   return value;
 }
 
-function StatCell({
-  label,
-  value,
-  delay,
-}: {
-  label: string;
-  value: (v: number) => string;
-  delay: number;
-} & { raw: number }) {
-  return null as never;
-}
-
 function Stat({
   label,
   target,
@@ -389,7 +377,7 @@ export function ResultModal({
                 onClick={primaryAction}
                 className="w-full border-2 border-foreground bg-foreground text-background py-3 eyebrow"
               >
-                {surveyDue ? nextLabel.replace("→", "→") : nextLabel}
+                {nextLabel}
               </button>
               <div className="flex items-baseline justify-between">
                 {daily ? (
