@@ -176,7 +176,7 @@ export function GameShell({
       window.removeEventListener("resize", scheduleMeasure);
       window.removeEventListener("orientationchange", scheduleMeasure);
     };
-  }, [footerEl]);
+  }, [footerEl, freeScroll]);
 
 
   const viewport: GameViewport = { footer: footerEl, height: box.height, width: box.width };
