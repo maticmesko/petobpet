@@ -243,32 +243,6 @@ export function CrosswordShell({
             {!collapsed && <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>}
           </header>
 
-          {state.showWrong && !state.locked && (
-            <div
-              className="mt-3 flex items-center justify-between gap-3 border border-foreground px-3 py-2 animate-fade-in"
-              role="status"
-            >
-              <span className="eyebrow normal-case text-muted-foreground">
-                Križanka vsebuje napake — napačne črke so označene rdeče.
-              </span>
-              <button
-                onClick={triggerHint}
-                disabled={!state.cur || cooling}
-                className="eyebrow shrink-0 underline underline-offset-4 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                {cooling ? `Namig ${remaining}s` : "Namig"}
-              </button>
-            </div>
-          )}
-
-          {state.locked && (
-            <div
-              className="mt-3 border border-foreground px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
-              role="status"
-            >
-              Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
-            </div>
-          )}
 
           <div className="mt-3 h-[2px] w-full bg-border">
             <div
