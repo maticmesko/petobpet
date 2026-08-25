@@ -489,6 +489,8 @@ export const submitPlay = createServerFn({ method: "POST" })
       hintsUsed: locked ? (existing!.hints_used ?? 0) : data.hintsUsed,
       solvedCount,
       percentileFaster,
+      percentileSampleSize,
+
       slowerCount,
       rank,
       fastestMs,
