@@ -119,7 +119,16 @@ export function GameShell({
     const el = scrollRef.current;
     const content = contentRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
+    if (freeScroll) {
+      // Po rešeni uganki ne skaliramo — odgovori naj bodo berljivi in drsni.
+      fitRef.current = null;
+      setFitScale(1);
+      setBox({ height: el.clientHeight, width: Math.max(0, Math.min(el.clientWidth, 768) - 40) });
+      return;
+    }
     const viewportKey = () => {
+      const visual = window.visualViewport;
+      const width = Math.round(visual?.width ?? window.innerWidth);
       const visual = window.visualViewport;
       const width = Math.round(visual?.width ?? window.innerWidth);
       const height = Math.round(visual?.height ?? window.innerHeight);
