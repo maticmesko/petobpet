@@ -5,7 +5,8 @@ import { formatDuration, formatCountdown, msUntilNextRelease } from "@/lib/time"
 import type { DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
 import { ShareSheet } from "@/components/ShareSheet";
-import { StreakLine } from "@/components/StreakLine";
+import { readStreakMirror } from "@/lib/streak-client";
+import { getDayTotalPercentile } from "@/lib/games.functions";
 import {
   isCelebrationMuted,
   setCelebrationMuted,
@@ -21,6 +22,7 @@ interface Props {
   origins: BarOrigin[];
   date: string;
   totalMs: number;
+  totalPoints: number;
   plays: Partial<Record<GameKey, DayPlay>>;
   onClose: () => void;
 }
@@ -42,12 +44,79 @@ function prefersReduced() {
   );
 }
 
-export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }: Props) {
+/** Vedno pozitivna primerjava z drugimi igralci. */
+function percentileLine(pct: number): string {
+  const top = Math.max(1, 100 - pct);
+  if (pct >= top) return `Boljši rezultat od ${pct} % današnjih igralcev.`;
+  return `Med najboljših ${top} % današnjih igralcev.`;
+}
+
+/** Luksuzno naraščanje števila (ease-out). */
+function BigStat({
+  label,
+  target,
+  format,
+  run,
+  delay,
+}: {
+  label: string;
+  target: number;
+  format: (v: number) => string;
+  run: boolean;
+  delay: number;
+}) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    let raf = 0;
+    let start = 0;
+    let cancelled = false;
+    const dur = 1200;
+    const tick = (t: number) => {
+      if (cancelled) return;
+      if (!start) start = t;
+      const p = Math.min(1, (t - start) / dur);
+      setValue(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else setValue(target);
+    };
+    const timer = window.setTimeout(() => {
+      raf = requestAnimationFrame(tick);
+    }, delay);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [run, target, delay]);
+  return (
+    <div className="flex-1 min-w-0 px-2">
+      <div
+        className="font-serif font-black leading-none tabular-nums"
+        style={{ fontSize: "clamp(1.7rem, 8vw, 2.6rem)" }}
+      >
+        {format(value)}
+      </div>
+      <div className="mt-1.5 eyebrow text-[10px] text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+export function FiveOfFiveCelebration({
+  origins,
+  date,
+  totalMs,
+  totalPoints,
+  plays,
+  onClose,
+}: Props) {
   const reduced = prefersReduced();
   const [muted, setMuted] = useState(false);
   const [stage, setStage] = useState(0); // 0 flight, 1 line, 2 mark, 3 confetti, 4 logo, 5 text, 6 stats
   const [sheetOpen, setSheetOpen] = useState(false);
   const [ms, setMs] = useState<number | null>(null);
+  const [streak, setStreak] = useState(0);
+  const [pct, setPct] = useState<number | null>(null);
 
   const cloneRefs = useRef<(HTMLDivElement | null)[]>([]);
   const burstRef = useRef<HTMLDivElement | null>(null);
@@ -62,6 +131,29 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
     const t = window.setInterval(() => setMs(msUntilNextRelease()), 1000);
     return () => clearInterval(t);
   }, []);
+  useEffect(() => {
+    const m = readStreakMirror();
+    if (m) setStreak(m.current);
+    function onState(e: Event) {
+      setStreak(((e as CustomEvent).detail as { current: number }).current);
+    }
+    window.addEventListener("top5:streak-state", onState as EventListener);
+    return () => window.removeEventListener("top5:streak-state", onState as EventListener);
+  }, []);
+  useEffect(() => {
+    let alive = true;
+    getDayTotalPercentile({ data: { date, totalMs: Math.max(0, Math.round(totalMs)) } })
+      .then((r) => {
+        if (alive && typeof r.percentileFaster === "number") setPct(r.percentileFaster);
+      })
+      .catch(() => {
+        /* percentil ni obvezen */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [date, totalMs]);
+
 
   // Geometrija — vse merjeno relativno na dejansko postavitev (flex, centrirano).
   const vw = typeof window === "undefined" ? 390 : window.innerWidth;
