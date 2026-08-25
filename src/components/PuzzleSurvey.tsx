@@ -33,12 +33,15 @@ export function PuzzleSurvey({
   date,
   puzzleId,
   puzzleNumber,
+  big,
   onFinished,
 }: {
   game: { key: string; name: string };
   date: string;
   puzzleId?: string | null;
   puzzleNumber?: number | null;
+  /** Velika različica: anketa je samostojen zaslon z velikimi gumbi. */
+  big?: boolean;
   /** Sporoči, da anketa ne potrebuje več pozornosti (odgovorjena ali skrita). */
   onFinished?: () => void;
 }) {
@@ -77,17 +80,25 @@ export function PuzzleSurvey({
   }
 
 
+  const btnClass = big
+    ? "w-full border-2 border-foreground px-4 py-4 text-left font-serif text-lg font-bold hover:bg-foreground hover:text-background"
+    : "border border-foreground px-3 py-1.5 eyebrow";
+  const headClass = big
+    ? "font-serif text-2xl font-black leading-tight text-center"
+    : "font-serif text-base font-bold leading-snug";
+  const listClass = big ? "mt-5 grid gap-3" : "mt-3 flex flex-wrap gap-2";
+
   const difficultyBlock = (isFirst: boolean) => (
     <>
-      <div className="font-serif text-base font-bold leading-snug">
+      <div className={headClass}>
         Kakšna se ti je zdela današnja {game.name}?
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className={listClass}>
         {DIFFICULTY.map((o) => (
           <button
             key={o.value}
             onClick={() => answerDifficulty(o.value, isFirst)}
-            className="border border-foreground px-3 py-1.5 eyebrow"
+            className={btnClass}
           >
             {o.label}
           </button>
@@ -98,19 +109,19 @@ export function PuzzleSurvey({
 
   const enjoymentBlock = (isFirst: boolean) => (
     <>
-      <div className="font-serif text-base font-bold leading-snug">
+      <div className={headClass}>
         Ti je bila današnja igra {game.name} všeč?
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className={listClass}>
         <button
           onClick={() => answerEnjoyment("love", isFirst)}
-          className="border border-foreground px-3 py-1.5 eyebrow"
+          className={btnClass}
         >
           👍 Da
         </button>
         <button
           onClick={() => answerEnjoyment("dislike", isFirst)}
-          className="border border-foreground px-3 py-1.5 eyebrow"
+          className={btnClass}
         >
           👎 Ne
         </button>
@@ -121,22 +132,30 @@ export function PuzzleSurvey({
   const enjoymentFirst = plan.enjoymentFirst;
 
   return (
-    <div className="mt-6 border-t border-b border-foreground py-4">
-      <div className="eyebrow text-muted-foreground normal-case">Neobvezno · anonimno</div>
-      <div className="mt-2">
+    <div className={big ? "" : "mt-6 border-t border-b border-foreground py-4"}>
+      <div
+        className={
+          big
+            ? "eyebrow text-[10px] text-muted-foreground normal-case text-center"
+            : "eyebrow text-muted-foreground normal-case"
+        }
+      >
+        Neobvezno · anonimno
+      </div>
+      <div className={big ? "mt-4" : "mt-2"}>
         {step === "first" &&
           (enjoymentFirst ? enjoymentBlock(true) : difficultyBlock(true))}
         {step === "second" &&
           (enjoymentFirst ? difficultyBlock(false) : enjoymentBlock(false))}
         {step === "reason" && (
           <>
-            <div className="font-serif text-base font-bold leading-snug">Kaj ni bilo v redu?</div>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className={headClass}>Kaj ni bilo v redu?</div>
+            <div className={listClass}>
               {REASONS.map((o) => (
                 <button
                   key={o.value}
                   onClick={() => answerReason(o.value)}
-                  className="border border-foreground px-3 py-1.5 eyebrow"
+                  className={btnClass}
                 >
                   {o.label}
                 </button>
@@ -151,7 +170,7 @@ export function PuzzleSurvey({
           </>
         )}
         {step === "done" && (
-          <div className="font-serif text-base font-bold leading-snug">Hvala za oceno.</div>
+          <div className={headClass}>Hvala za oceno.</div>
         )}
       </div>
     </div>
