@@ -126,11 +126,21 @@ export function GameShell({
       setCollapsed((c) => compactViewport || (c ? slack < 72 : slack < 0));
       setFitScale(needed > 0 ? Math.max(0.58, Math.min(1, available / (needed + 12))) : 1);
     };
+    const scheduleMeasure = () => window.requestAnimationFrame(measure);
     measure();
+    const timers = [80, 240, 700].map((ms) => window.setTimeout(measure, ms));
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     if (content) ro.observe(content);
-    return () => ro.disconnect();
+    if (footerEl) ro.observe(footerEl);
+    window.addEventListener("resize", scheduleMeasure);
+    window.addEventListener("orientationchange", scheduleMeasure);
+    return () => {
+      ro.disconnect();
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.removeEventListener("resize", scheduleMeasure);
+      window.removeEventListener("orientationchange", scheduleMeasure);
+    };
   }, [footerEl]);
 
   const viewport: GameViewport = { footer: footerEl, height: box.height, width: box.width };
