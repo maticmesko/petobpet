@@ -268,14 +268,14 @@ export function GameShell({
       {/* ===== Drsno igralno območje ===== */}
       <div
         ref={scrollRef}
-        className="relative min-h-0 flex-1 overflow-hidden overscroll-contain"
+        className={`relative min-h-0 flex-1 overscroll-contain ${freeScroll ? "overflow-y-auto" : "overflow-hidden"}`}
       >
-        {/* Obvestila plavajo NAD igro, zato ne premikajo in ne skrčijo plošče. */}
+        {/* Obvestila plavajo NAD igro pri DNU, da ne prekrivajo igralne površine. */}
         {(solutionView || showNudge) && (
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
             {solutionView && (
               <div
-                className="mt-3 border border-foreground bg-background px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
+                className="mb-3 border border-foreground bg-background px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
                 role="status"
               >
                 Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
@@ -284,7 +284,7 @@ export function GameShell({
 
             {showNudge && (
               <div
-                className="pointer-events-auto mt-3 flex items-center justify-between gap-3 border border-foreground bg-background px-3 py-2 animate-fade-in"
+                className="pointer-events-auto mb-3 flex items-center justify-between gap-3 border border-foreground bg-background px-3 py-2 animate-fade-in"
                 role="status"
               >
                 <span className="eyebrow normal-case text-muted-foreground">
@@ -297,6 +297,7 @@ export function GameShell({
             )}
           </div>
         )}
+
 
         <div
           ref={contentRef}
