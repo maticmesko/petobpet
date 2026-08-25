@@ -268,9 +268,11 @@ export function CasovnicaGame({
         onHint={useHint}
         onGiveUp={reveal}
         puzzleTitle={puzzleTitle ?? undefined}
+        freeScroll={solved || solutionView}
       >
         <div className="text-[12px] sm:text-[13px] font-bold uppercase tracking-widest text-muted-foreground">▲ najstarejše</div>
-        <div className="mt-1.5 space-y-2 touch-none select-none">
+        <div className="mt-2 space-y-2.5 touch-none select-none">
+
           {order.map((itemIdx, pos) => {
             const item = items[itemIdx];
             const isLocked = locked[pos];
