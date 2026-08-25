@@ -1,21 +1,17 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import type { GameKey } from "@/lib/game-config";
 import { formatDuration } from "@/lib/time";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { BrandBars } from "@/components/BrandBars";
 import { DAILY_GAME_ORDER, isDailyGame, nextDailyGame } from "@/lib/game-config";
-import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
-import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import { useGameFlow, type DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
-import { computeScore, pluralizePoints } from "@/lib/scoring";
-import { StreakLine } from "@/components/StreakLine";
+import { computeScore } from "@/lib/scoring";
 import { PuzzleSurvey } from "@/components/PuzzleSurvey";
 import { surveyPlan } from "@/lib/analytics/survey";
 import { FeedbackForm } from "@/components/FeedbackForm";
-
-
+import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
 
 function playSuccessSound() {
   try {
@@ -97,7 +93,6 @@ export interface ResultInfo {
   hideTimeFacts?: boolean;
   /** Rezultat ni bil shranjen (igra za vajo). */
   practice?: boolean;
-
 }
 
 /** Skupni opis igre za zaključni zaslon (dnevne igre in križanke). */
@@ -109,6 +104,66 @@ export interface CompletionMeta {
   icon?: ReactNode;
   /** Ali igra spada v dnevni peterček (peterček napredka, "Nadaljuj"). */
   daily?: boolean;
+}
+
+/** Luksuzno naraščanje števila (ease-out) ob prikazu rezultata. */
+function useCountUp(target: number, duration = 1100, delay = 250): number {
+  const [value, setValue] = useState(0);
+  const raf = useRef<number | null>(null);
+  useEffect(() => {
+    let start = 0;
+    let cancelled = false;
+    const tick = (t: number) => {
+      if (cancelled) return;
+      if (!start) start = t;
+      const p = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setValue(target * eased);
+      if (p < 1) raf.current = requestAnimationFrame(tick);
+      else setValue(target);
+    };
+    const timer = setTimeout(() => {
+      raf.current = requestAnimationFrame(tick);
+    }, delay);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (raf.current) cancelAnimationFrame(raf.current);
+    };
+  }, [target, duration, delay]);
+  return value;
+}
+
+function Stat({
+  label,
+  target,
+  format,
+  delay,
+}: {
+  label: string;
+  target: number;
+  format: (v: number) => string;
+  delay: number;
+}) {
+  const v = useCountUp(target, 1100, delay);
+  return (
+    <div
+      className="flex-1 min-w-0 text-center animate-fade-in"
+      style={{ animationDelay: `${delay}ms`, animationFillMode: "both" }}
+    >
+      <div className="font-serif text-[clamp(1.6rem,7vw,2.4rem)] font-black leading-none tabular-nums">
+        {format(v)}
+      </div>
+      <div className="mt-1.5 eyebrow text-[10px] text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+/** Vedno pozitivna primerjava z drugimi igralci. */
+function percentileLine(pct: number): string {
+  const top = Math.max(1, 100 - pct);
+  if (pct >= top) return `Boljši rezultat od ${pct} % današnjih igralcev.`;
+  return `Med najboljših ${top} % današnjih igralcev.`;
 }
 
 export function ResultModal({
@@ -129,6 +184,7 @@ export function ResultModal({
   const puzzleNumberForSurvey = useCurrentPuzzleNumber();
   const navigate = useNavigate();
   const [shareMsg, setShareMsg] = useState<string | null>(null);
+  const [slide, setSlide] = useState<1 | 2>(1);
 
   // Današnje stanje z upoštevanjem pravkar zaključene igre.
   const plays = useMemo(() => {
@@ -152,23 +208,17 @@ export function ResultModal({
   const allDone = daily && solvedCount === DAILY_GAME_ORDER.length;
   const next = daily ? nextDailyGame(game.key, solvedKeys) : null;
 
+  const netMs = Math.max(0, result.totalMs - result.hintsUsed * 30_000);
   const score = useMemo(
     () =>
       computeScore({
         solved: result.solved,
         gaveUp: result.gaveUp,
-        durationMs: Math.max(0, result.totalMs - result.hintsUsed * 30_000),
+        durationMs: netMs,
         hintsUsed: result.hintsUsed,
       }),
-    [result],
+    [result, netMs],
   );
-
-  const facts = useMemo(
-    () => buildFacts(result, `${flow.date}:${game.key}`, game.key),
-    [result, flow.date, game.key],
-  );
-
-
 
   useEffect(() => {
     if (quiet) return;
@@ -193,13 +243,13 @@ export function ResultModal({
     }
   }, [result.solved, quiet]);
 
-  // Anketa se pokaže v rezultatu — zaključna animacija dneva jo ne sme prekiniti.
-  const [surveyPending, setSurveyPending] = useState(false);
-  useEffect(() => {
-    if (quiet) return;
-    if (!(result.solved && !result.practice)) return;
-    setSurveyPending(!!surveyPlan(game.key, flow.date));
-  }, [result.solved, result.practice, game.key, flow.date, quiet]);
+  // Anketa je drugi zaslon (slide 2) — pokaže se šele ob "Nadaljuj".
+  const surveyDue =
+    !quiet &&
+    daily &&
+    result.solved &&
+    !result.practice &&
+    !!surveyPlan(game.key, flow.date);
 
   // Zaključna animacija dneva se sproži samo enkrat, ob pravem prehodu na 5/5.
   useEffect(() => {
@@ -217,20 +267,14 @@ export function ResultModal({
     } catch {
       /* ignore */
     }
-    if (surveyPending) return;
-    const t = setTimeout(() => {
-      navigate({ to: "/", state: { celebrateDailyComplete: true } as never });
-    }, 850);
-    return () => clearTimeout(t);
-  }, [allDone, result.solved, result.practice, flow.date, navigate, surveyPending, quiet]);
-
+  }, [allDone, result.solved, result.practice, flow.date, quiet]);
 
   async function doShare() {
     const text = daily
       ? buildShareText(flow.date, plays)
-      : `Top5ob5 · ${game.name}\n${formatDuration(Math.max(0, result.totalMs - result.hintsUsed * 30_000))}` +
+      : `Top5ob5 · ${game.name}\n${formatDuration(netMs)}` +
         (result.hintsUsed === 0 ? " · brez namigov" : ` · ${result.hintsUsed} namigov`) +
-        `\n${pluralizePoints(score)}`;
+        `\n${score} točk`;
     const res = await shareResult(text);
     if (res === "copied") setShareMsg("Kopirano v odložišče");
     else if (res === "failed") setShareMsg("Deljenje ni uspelo");
@@ -239,159 +283,160 @@ export function ResultModal({
 
   function goNext() {
     if (next) navigate({ to: "/igra/$game", params: { game: next.key } });
+    else if (allDone) navigate({ to: "/", state: { celebrateDailyComplete: true } as never });
     else navigate({ to: "/" });
   }
 
+  function primaryAction() {
+    if (slide === 1 && surveyDue) {
+      setSlide(2);
+      return;
+    }
+    goNext();
+  }
+
   const title = result.solved ? "Rešeno" : result.gaveUp ? "Rešitev razkrita" : "Zaključeno";
+  const nextLabel = allDone
+    ? "Poglej današnji dan →"
+    : next
+      ? `Nadaljuj: ${next.name} →`
+      : "Nazaj domov →";
+
+  const pct = typeof result.percentileFaster === "number" ? result.percentileFaster : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 animate-fade-in">
-      <div className="w-full max-w-md sm:max-w-lg rounded-[var(--r-card)] border-2 border-foreground shadow-none bg-background p-6 animate-scale-in relative">
-        <div className="text-center border-t border-b border-foreground py-4">
-          <div className="flex justify-center animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
-            {meta.icon ?? (
-              <GameIcon game={game.key as GameKey} size={64} className="text-foreground" />
-            )}
-          </div>
-
-          <h2
-            className="mt-3 font-serif text-4xl font-black tracking-tight leading-[0.95] animate-fade-in"
-            style={{ animationDelay: "0.15s", animationFillMode: "both" }}
-          >
-            {title}
-          </h2>
-          <div
-            className="mt-2 eyebrow text-muted-foreground animate-fade-in"
-            style={{ animationDelay: "0.25s", animationFillMode: "both" }}
-          >
-            {game.name}
-            <PuzzleNumberSuffix />
-          </div>
-          <div className="mt-3 font-serif text-3xl font-bold tabular-nums leading-none">
-            {pluralizePoints(score)}
-          </div>
-
-          {result.solved &&
-            !result.practice &&
-            (result.solvedCount ?? 0) >= 10 &&
-            typeof result.percentileFaster === "number" &&
-            result.percentileFaster > 40 && (
-              <div
-                className="mt-3 inline-flex items-center gap-2 border-[1.5px] border-foreground px-3 py-1.5 animate-fade-in"
-                style={{ animationDelay: "0.35s", animationFillMode: "both" }}
-              >
-                <span aria-hidden>⚡</span>
-                <span className="text-[13px] font-bold">
-                  Hitrejši od <span className="tabular-nums">{result.percentileFaster} %</span> igralcev
-                </span>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 animate-fade-in">
+      <div className="flex w-full max-w-md sm:max-w-lg max-h-[calc(100dvh-1.5rem)] min-h-[min(30rem,calc(100dvh-1.5rem))] flex-col rounded-[var(--r-card)] border-2 border-foreground bg-background p-5 sm:p-6 animate-scale-in overflow-y-auto">
+        {slide === 1 ? (
+          <>
+            <div className="flex flex-1 flex-col justify-center">
+              <div className="flex justify-center animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
+                {meta.icon ?? (
+                  <GameIcon game={game.key as GameKey} size={52} className="text-foreground" />
+                )}
               </div>
-            )}
 
-          <StreakLine className="mt-2" />
-
-
-          {result.practice && (
-            <div className="mt-2 eyebrow text-muted-foreground normal-case">
-              Igra za vajo — rezultat ni shranjen.
-            </div>
-          )}
-        </div>
-
-        {isDailyGame(game.key) && (
-          <div
-            className="mt-4 flex flex-col items-center gap-2 animate-fade-in"
-            style={{ animationDelay: "0.3s", animationFillMode: "both" }}
-          >
-            <BrandBars variant="progress" solved={[...solvedKeys] as never} size="md" />
-            <div className="eyebrow text-muted-foreground tabular-nums">
-              {solvedCount} / {DAILY_GAME_ORDER.length} danes
-            </div>
-          </div>
-        )}
-
-        {facts.length > 0 && (
-          <ul className="mt-6 divide-y divide-border border-t border-b border-border">
-            {facts.map((f, i) => (
-              <li
-                key={i}
-                className="flex items-baseline gap-4 py-3 animate-fade-in"
-                style={{ animationDelay: `${0.4 + i * 0.08}s`, animationFillMode: "both" }}
+              <h2
+                className="mt-3 text-center font-serif text-[clamp(1.9rem,9vw,2.75rem)] font-black tracking-tight leading-[0.95] animate-fade-in"
+                style={{ animationDelay: "0.12s", animationFillMode: "both" }}
               >
-                <span className="eyebrow tabular-nums text-muted-foreground w-6 shrink-0">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="flex-1 leading-snug">
-                  <div className="font-serif text-base font-bold leading-tight">{f.title}</div>
-                  {f.body && (
-                    <div className="mt-1 eyebrow text-muted-foreground normal-case">{f.body}</div>
-                  )}
+                {title}
+              </h2>
+
+              <div className="mt-5 flex items-start justify-between gap-3 border-t border-b border-foreground py-5">
+                <Stat
+                  label="točke"
+                  target={score}
+                  format={(v) => String(Math.round(v))}
+                  delay={250}
+                />
+                <Stat
+                  label="čas"
+                  target={netMs}
+                  format={(v) => formatDuration(v)}
+                  delay={420}
+                />
+                <Stat
+                  label={result.hintsUsed === 1 ? "namig" : "namigi"}
+                  target={result.hintsUsed}
+                  format={(v) => String(Math.round(v))}
+                  delay={590}
+                />
+              </div>
+
+              {result.solved && !result.practice && pct !== null && (
+                <div
+                  className="mt-4 text-center text-[13px] font-bold leading-snug animate-fade-in"
+                  style={{ animationDelay: "0.8s", animationFillMode: "both" }}
+                >
+                  {percentileLine(pct)}
                 </div>
-              </li>
-            ))}
-          </ul>
-        )}
+              )}
 
-        {daily && result.solved && !result.practice && !quiet && (
-          <PuzzleSurvey
-            game={game}
-            date={flow.date}
-            puzzleNumber={puzzleNumberForSurvey}
-            onFinished={() => setSurveyPending(false)}
-          />
+              {result.practice && (
+                <div className="mt-4 text-center eyebrow text-muted-foreground normal-case">
+                  Igra za vajo — rezultat ni shranjen.
+                </div>
+              )}
 
-        )}
-
-        <div className="mt-6 space-y-3">
-          <button
-            onClick={goNext}
-            className="w-full border-2 border-foreground bg-foreground text-background py-3 eyebrow"
-          >
-            {allDone
-              ? "Poglej današnji dan →"
-              : next
-                ? `Nadaljuj: ${next.name} →`
-                : "Nazaj domov →"}
-          </button>
-          <div className="flex items-baseline justify-between">
-            {daily ? (
-              <button
-                onClick={() => {
-                  flow.viewSolution();
-                  onClose();
-                }}
-                className="eyebrow text-muted-foreground hover:text-foreground"
-              >
-                Poglej rešitev
-              </button>
-            ) : (
-              <span />
-            )}
-
-
-            <button
-              onClick={doShare}
-              className="eyebrow border-b border-foreground text-foreground"
-            >
-              Deli
-            </button>
-          </div>
-          {shareMsg && (
-            <div className="text-center eyebrow text-muted-foreground normal-case" role="status">
-              {shareMsg}
+              {daily && (
+                <div
+                  className="mt-5 flex flex-col items-center gap-2 animate-fade-in"
+                  style={{ animationDelay: "0.9s", animationFillMode: "both" }}
+                >
+                  <BrandBars variant="progress" solved={[...solvedKeys] as never} size="md" />
+                  <div className="eyebrow text-[10px] text-muted-foreground tabular-nums">
+                    {solvedCount} / {DAILY_GAME_ORDER.length} danes
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-          <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-border pt-3">
-            <ReportIssueLink game={game} date={flow.date} />
-            <button
-              onClick={onClose}
-              className="eyebrow text-muted-foreground hover:text-foreground"
-            >
-              Zapri
-            </button>
-          </div>
 
-
-        </div>
+            <div className="mt-6 space-y-3">
+              <button
+                onClick={primaryAction}
+                className="w-full border-2 border-foreground bg-foreground text-background py-3 eyebrow"
+              >
+                {nextLabel}
+              </button>
+              <div className="flex items-baseline justify-between">
+                {daily ? (
+                  <button
+                    onClick={() => {
+                      flow.viewSolution();
+                      onClose();
+                    }}
+                    className="eyebrow text-muted-foreground hover:text-foreground"
+                  >
+                    Poglej rešitev
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <button
+                  onClick={doShare}
+                  className="eyebrow border-b border-foreground text-foreground"
+                >
+                  Deli
+                </button>
+              </div>
+              {shareMsg && (
+                <div className="text-center eyebrow text-muted-foreground normal-case" role="status">
+                  {shareMsg}
+                </div>
+              )}
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-border pt-3">
+                <ReportIssueLink game={game} date={flow.date} />
+                <button
+                  onClick={onClose}
+                  className="eyebrow text-muted-foreground hover:text-foreground"
+                >
+                  Zapri
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-1 flex-col justify-center">
+              <PuzzleSurvey
+                game={game}
+                date={flow.date}
+                puzzleNumber={puzzleNumberForSurvey}
+                big
+                onFinished={() => {}}
+              />
+            </div>
+            <div className="mt-6">
+              <button
+                onClick={goNext}
+                className="w-full border-2 border-foreground bg-foreground text-background py-3 eyebrow"
+              >
+                {nextLabel}
+              </button>
+            </div>
+          </>
+        )}
 
         <style>{`
           @keyframes popIn {
@@ -406,136 +451,6 @@ export function ResultModal({
 }
 
 type GameFlowPlays = Partial<Record<(typeof DAILY_GAME_ORDER)[number], DayPlay>>;
-
-interface Fact {
-  icon: ReactNode;
-  title: string;
-  body?: string;
-}
-
-/** Determinističen "naključni" vrstni red, da se dejstva ne premikajo ob vsakem renderju. */
-function seededShuffle<T>(items: T[], seed: string): T[] {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  const rand = () => {
-    h = Math.imul(h ^ (h >>> 15), h | 1);
-    h ^= h + Math.imul(h ^ (h >>> 7), h | 61);
-    return ((h ^ (h >>> 14)) >>> 0) / 4294967296;
-  };
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function metricBody(r: ResultInfo, key: string): string | undefined {
-  const n = r.mistakes ?? 0;
-  if (key === "povezave") return `${n} ${n === 1 ? "napačna potrditev" : "napačnih potrditev"}`;
-  if (key === "casovnica") return `${n} ${n === 1 ? "preverjanje" : "preverjanj"}`;
-  if (key === "planinka") return `${n} ${n === 1 ? "napačen korak" : "napačnih korakov"}`;
-  return undefined;
-}
-
-/** Ali je bila igra rešena v nočnih urah (po 22.00 ali pred 5.00). */
-function isNightOwl(): boolean {
-  const h = new Date().getHours();
-  return h >= 22 || h < 5;
-}
-
-function buildFacts(r: ResultInfo, seed: string, key: string): Fact[] {
-  const pinned: Fact[] = [];
-  const pool: Fact[] = [];
-
-  // Vsebinska dejstva iz uganke imajo vedno prednost.
-  if (r.extraFacts) pinned.push(...r.extraFacts);
-
-  if (!r.solved) {
-    if (r.hintsUsed > 0) {
-      pinned.push({
-        icon: "💡",
-        title: `${r.hintsUsed} ${r.hintsUsed === 1 ? "namig" : "namigov"}`,
-        body: "Jutri nova priložnost.",
-      });
-    }
-    return pinned.slice(0, 4);
-  }
-
-  if (r.metric) {
-    pinned.push({ icon: "◆", title: r.metric.title, body: r.metric.body });
-  } else {
-    pinned.push({
-      icon: "⏱️",
-      title: `Čas: ${formatDuration(r.totalMs)}`,
-      body: metricBody(r, key),
-    });
-  }
-
-  const enough = (r.solvedCount ?? 0) >= 10;
-
-  if (r.earlyBird) {
-    pool.push({
-      icon: "🐦",
-      title: "Zgodnja ptica",
-      body: "Med prvimi, ki so danes rešili to uganko.",
-    });
-  }
-  if (isNightOwl()) {
-    pool.push({
-      icon: "🦉",
-      title: "Nočna ptica",
-      body: "Rešeno takrat, ko večina že spi.",
-    });
-  }
-  // Percentil pokažemo le, kadar je res pohvala (nad 40 %).
-  if (enough && typeof r.percentileFaster === "number" && r.percentileFaster > 40) {
-    pool.push({
-      icon: "⚡",
-      title: `Rešil/a si hitreje od ${r.percentileFaster} % igralcev`,
-      body: r.slowerCount ? `Prehitel/a si ${r.slowerCount} rešitev.` : undefined,
-    });
-  }
-  if (r.usedNoHints && !r.hideHintFacts) {
-    pool.push({
-      icon: "🧠",
-      title: "Brez namigov",
-      body:
-        enough && typeof r.noHintsPct === "number" && r.noHintsPct > 0 && r.noHintsPct < 100
-          ? `Le ${r.noHintsPct} % igralcev je rešilo brez pomoči.`
-          : "Rešeno povsem samostojno.",
-    });
-  }
-  if (!r.hideTimeFacts && r.totalMs < 90_000) {
-    pool.push({ icon: "🔥", title: "Pod minuto in pol", body: "Hitra roka, jasna glava." });
-  }
-  if (r.hintsUsed > 0 && !r.hideHintFacts) {
-    pool.push({
-      icon: "🎯",
-      title: "Namige si izkoristil/a pametno",
-      body: "Pomoč sprejeta, uganka rešena.",
-    });
-  }
-
-  // Vedno imamo dovolj pozitivnih dejstev za štiri vrstice.
-  const fallback: Fact[] = [
-    { icon: "✅", title: "Uganka premagana", body: "Brez razkritja rešitve." },
-    { icon: "💪", title: "Vztrajnost se obrestuje", body: "Rešeno do konca, brez predaje." },
-    { icon: "📚", title: "Še ena v zbirki", body: "Nova uganka te čaka ob 5.00." },
-    { icon: "✨", title: "Možgani ogreti", body: "Odlična vaja za današnji dan." },
-  ];
-
-  const facts = [...pinned, ...seededShuffle(pool, seed)];
-  for (const f of seededShuffle(fallback, seed)) {
-    if (facts.length >= 4) break;
-    facts.push(f);
-  }
-  return facts.slice(0, 4);
-}
-
 
 function ReportIssueLink({ game, date }: { game: { key?: string; name: string }; date: string }) {
   const n = useCurrentPuzzleNumber();
@@ -571,13 +486,4 @@ function ReportIssueLink({ game, date }: { game: { key?: string; name: string };
       Prijavi napako
     </button>
   );
-}
-
-
-
-
-function PuzzleNumberSuffix() {
-  const n = useCurrentPuzzleNumber();
-  if (!n) return null;
-  return <span className="tabular-nums"> · {formatPuzzleNumber(n)}</span>;
 }
