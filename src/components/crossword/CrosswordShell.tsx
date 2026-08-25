@@ -75,10 +75,10 @@ export function CrosswordShell({
         : 0;
       const needed = content?.scrollHeight ?? el.scrollHeight;
       const available = Math.max(0, el.clientHeight - topGap - 18);
-      const slack = available - needed;
-      const compactViewport = window.innerHeight < 860 || window.innerWidth < 430;
-      setCollapsed((c) => compactViewport || (c ? slack < 72 : slack < 0));
-      setFitScale(needed > 0 ? Math.max(0.58, Math.min(1, available / (needed + 12))) : 1);
+      const ratio = needed > 0 ? available / (needed + 12) : 1;
+      setCollapsed((c) => (c ? ratio < 0.95 : ratio < 0.82));
+      setFitScale(needed > 0 ? Math.max(0.58, Math.min(1, ratio)) : 1);
+
     };
     const scheduleMeasure = () => window.requestAnimationFrame(measure);
     measure();
