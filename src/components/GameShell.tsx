@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { DAILY_GAME_KEYS } from "@/lib/game-config";
 import { ElapsedTimer } from "@/components/ElapsedTimer";
@@ -10,6 +10,8 @@ import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import { useGameTracker } from "@/lib/analytics/game-context";
 import { track } from "@/lib/analytics/client";
 import { useSolutionView } from "@/lib/solution-view";
+import { GameViewportContext, type GameViewport } from "@/lib/game-viewport";
+
 
 const HINT_COOLDOWN_MS = 10_000;
 const IDLE_NUDGE_MS = 15_000;
