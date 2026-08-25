@@ -271,7 +271,7 @@ export function CasovnicaGame({
         freeScroll={solved || solutionView}
       >
         <div className="text-[12px] sm:text-[13px] font-bold uppercase tracking-widest text-muted-foreground">▲ najstarejše</div>
-        <div className="mt-2 space-y-2.5 touch-none select-none">
+        <div className={`mt-2 space-y-2.5 select-none ${solved ? "" : "touch-none"}`}>
 
           {order.map((itemIdx, pos) => {
             const item = items[itemIdx];
