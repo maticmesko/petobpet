@@ -307,7 +307,7 @@ export function CasovnicaGame({
                   {(showYears || revealedYears.includes(itemIdx)) && (
                     <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
                       <span
-                        className="rounded px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-white"
+                        className="rounded px-2 py-0.5 text-[12px] font-extrabold tabular-nums text-white"
                         style={{ backgroundColor: color }}
                       >
                         {item.year < 0 ? `${Math.abs(item.year)} pr. n. št.` : item.year}
@@ -315,7 +315,7 @@ export function CasovnicaGame({
                     </div>
                   )}
                   {showYears && item.fact && (
-                    <div className="mt-1 text-[11px] sm:text-[13px] leading-snug text-muted-foreground">{item.fact}</div>
+                    <div className="mt-1 text-[13px] sm:text-[14px] leading-snug text-muted-foreground">{item.fact}</div>
                   )}
                 </div>
                 {!solved && !isLocked && (
@@ -336,7 +336,7 @@ export function CasovnicaGame({
             );
           })}
         </div>
-        <div className="mt-1 text-[10px] sm:text-[12px] font-bold uppercase tracking-widest text-muted-foreground">▼ najnovejše</div>
+        <div className="mt-1.5 text-[12px] sm:text-[13px] font-bold uppercase tracking-widest text-muted-foreground">▼ najnovejše</div>
 
         <GameActionBar
           hint={
