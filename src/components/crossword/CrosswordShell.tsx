@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CrosswordKeyboard } from "./CrosswordKeyboard";
 import { QWERTZ_ROWS } from "@/lib/crossword/engine";
 import type { CrosswordState } from "@/lib/crossword/use-crossword";
@@ -59,15 +59,29 @@ export function CrosswordShell({
   const clue = state.cur;
   const hwKeyboard = useHardwareKeyboard();
 
-  // Glava se ob drsenju zgosti, mreža pa je edini drsni del.
+  // Glava se zgosti takoj, ko zaslon ni dovolj visok; mreža ostane v vidnem delu.
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
-  const onScroll = useCallback(() => {
+  const [fitScale, setFitScale] = useState(1);
+
+  useEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
-    const top = el.scrollTop;
-    setCollapsed((c) => (c ? top > 4 : top > 24));
-  }, []);
+    const content = contentRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const needed = content?.scrollHeight ?? el.scrollHeight;
+      const slack = el.clientHeight - needed;
+      const compactViewport = window.innerHeight < 860 || window.innerWidth < 430;
+      setCollapsed((c) => compactViewport || (c ? slack < 72 : slack < 0));
+      setFitScale(needed > 0 ? Math.max(0.62, Math.min(1, (el.clientHeight - 2) / needed)) : 1);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    if (content) ro.observe(content);
+    return () => ro.disconnect();
+  }, [hwKeyboard, state.showWrong, state.locked]);
 
   // Namigi so neomejeni, a z 10-sekundnim premorom — enako kot pri glavnih igrah.
   const [cooldownUntil, setCooldownUntil] = useState(0);
@@ -231,10 +245,18 @@ export function CrosswordShell({
       {/* ===== Mreža — edini drsni del ===== */}
       <div
         ref={scrollRef}
-        onScroll={onScroll}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+        className="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain"
       >
-        {children}
+        <div
+          ref={contentRef}
+          className="flex min-h-full flex-1 flex-col"
+          style={{
+            transform: fitScale < 0.999 ? `scale(${fitScale})` : undefined,
+            transformOrigin: "top center",
+          }}
+        >
+          {children}
+        </div>
       </div>
 
       {/* ===== Fiksna noga: geslo + tipkovnica ===== */}

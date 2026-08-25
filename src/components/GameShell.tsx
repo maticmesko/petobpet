@@ -106,6 +106,7 @@ export function GameShell({
   const [footerEl, setFooterEl] = useState<HTMLDivElement | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [box, setBox] = useState({ height: 0, width: 0 });
+  const [fitScale, setFitScale] = useState(1);
 
   // Glava se zgosti, ko vsebina ne gre več na zaslon (ne glede na drsenje),
   // s histerezo, da ne utripa med zgoščeno/razširjeno.
@@ -114,10 +115,12 @@ export function GameShell({
     const content = contentRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const measure = () => {
-      setBox({ height: el.clientHeight, width: Math.min(el.clientWidth, 768) - 40 });
+      setBox({ height: el.clientHeight, width: Math.max(0, Math.min(el.clientWidth, 768) - 40) });
       const needed = content?.scrollHeight ?? el.scrollHeight;
       const slack = el.clientHeight - needed;
-      setCollapsed((c) => (c ? slack < 72 : slack < 0));
+      const compactViewport = window.innerHeight < 860 || window.innerWidth < 430;
+      setCollapsed((c) => compactViewport || (c ? slack < 72 : slack < 0));
+      setFitScale(needed > 0 ? Math.max(0.68, Math.min(1, (el.clientHeight - 2) / needed)) : 1);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -215,11 +218,15 @@ export function GameShell({
       {/* ===== Drsno igralno območje ===== */}
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className="min-h-0 flex-1 overflow-hidden overscroll-contain"
       >
         <div
           ref={contentRef}
           className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-2"
+          style={{
+            transform: fitScale < 0.999 ? `scale(${fitScale})` : undefined,
+            transformOrigin: "top center",
+          }}
         >
 
           {solutionView && (
