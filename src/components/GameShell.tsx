@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { DAILY_GAME_KEYS } from "@/lib/game-config";
 import { ElapsedTimer } from "@/components/ElapsedTimer";
