@@ -471,6 +471,7 @@ function HomePage() {
           origins={celebration}
           date={date}
           totalMs={totalDailyMs}
+          totalPoints={totalPoints}
           plays={celebrationPlays}
           onClose={() => {
             setCelebration(null);

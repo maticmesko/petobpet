@@ -700,3 +700,46 @@ export const getPlayResult = createServerFn({ method: "POST" })
       usedNoHints: (play.hints_used ?? 0) === 0,
     };
   });
+
+/**
+ * Percentil za celoten dan (5/5): kolikšen delež igralcev, ki so danes rešili vse
+ * dnevne igre, je bil počasnejši od podanega skupnega časa.
+ */
+export const getDayTotalPercentile = createServerFn({ method: "POST" })
+  .inputValidator((data: { date: string; totalMs: number }) =>
+    z.object({ date: dateSchema, totalMs: z.number().int().nonnegative() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const sb = await admin();
+    const { data: rows } = await sb
+      .from("plays")
+      .select("player_id, game, solved, duration_ms, penalty_ms")
+      .eq("puzzle_date", data.date)
+      .eq("solved", true);
+
+    const byPlayer = new Map<string, Map<string, number>>();
+    for (const r of rows ?? []) {
+      const pid = r.player_id as string;
+      let m = byPlayer.get(pid);
+      if (!m) {
+        m = new Map();
+        byPlayer.set(pid, m);
+      }
+      m.set(r.game as string, (r.duration_ms ?? 0) + (r.penalty_ms ?? 0));
+    }
+
+    const totals: number[] = [];
+    for (const m of byPlayer.values()) {
+      if (!DAILY_GAMES.every((g) => m.has(g))) continue;
+      let sum = 0;
+      for (const g of DAILY_GAMES) sum += m.get(g) ?? 0;
+      totals.push(sum);
+    }
+
+    if (totals.length < 5) return { percentileFaster: null as number | null, sampleSize: totals.length };
+    const slower = totals.filter((t) => t > data.totalMs).length;
+    return {
+      percentileFaster: Math.round((slower / totals.length) * 100),
+      sampleSize: totals.length,
+    };
+  });

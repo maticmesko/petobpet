@@ -5,7 +5,8 @@ import { formatDuration, formatCountdown, msUntilNextRelease } from "@/lib/time"
 import type { DayPlay } from "@/lib/game-flow";
 import { buildShareText, shareResult } from "@/lib/share";
 import { ShareSheet } from "@/components/ShareSheet";
-import { StreakLine } from "@/components/StreakLine";
+import { readStreakMirror } from "@/lib/streak-client";
+import { getDayTotalPercentile } from "@/lib/games.functions";
 import {
   isCelebrationMuted,
   setCelebrationMuted,
@@ -21,6 +22,7 @@ interface Props {
   origins: BarOrigin[];
   date: string;
   totalMs: number;
+  totalPoints: number;
   plays: Partial<Record<GameKey, DayPlay>>;
   onClose: () => void;
 }
@@ -42,12 +44,79 @@ function prefersReduced() {
   );
 }
 
-export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }: Props) {
+/** Vedno pozitivna primerjava z drugimi igralci. */
+function percentileLine(pct: number): string {
+  const top = Math.max(1, 100 - pct);
+  if (pct >= top) return `Boljši rezultat od ${pct} % današnjih igralcev.`;
+  return `Med najboljših ${top} % današnjih igralcev.`;
+}
+
+/** Luksuzno naraščanje števila (ease-out). */
+function BigStat({
+  label,
+  target,
+  format,
+  run,
+  delay,
+}: {
+  label: string;
+  target: number;
+  format: (v: number) => string;
+  run: boolean;
+  delay: number;
+}) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    let raf = 0;
+    let start = 0;
+    let cancelled = false;
+    const dur = 1200;
+    const tick = (t: number) => {
+      if (cancelled) return;
+      if (!start) start = t;
+      const p = Math.min(1, (t - start) / dur);
+      setValue(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else setValue(target);
+    };
+    const timer = window.setTimeout(() => {
+      raf = requestAnimationFrame(tick);
+    }, delay);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [run, target, delay]);
+  return (
+    <div className="flex-1 min-w-0 px-2">
+      <div
+        className="font-serif font-black leading-none tabular-nums"
+        style={{ fontSize: "clamp(1.7rem, 8vw, 2.6rem)" }}
+      >
+        {format(value)}
+      </div>
+      <div className="mt-1.5 eyebrow text-[10px] text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+export function FiveOfFiveCelebration({
+  origins,
+  date,
+  totalMs,
+  totalPoints,
+  plays,
+  onClose,
+}: Props) {
   const reduced = prefersReduced();
   const [muted, setMuted] = useState(false);
   const [stage, setStage] = useState(0); // 0 flight, 1 line, 2 mark, 3 confetti, 4 logo, 5 text, 6 stats
   const [sheetOpen, setSheetOpen] = useState(false);
   const [ms, setMs] = useState<number | null>(null);
+  const [streak, setStreak] = useState(0);
+  const [pct, setPct] = useState<number | null>(null);
 
   const cloneRefs = useRef<(HTMLDivElement | null)[]>([]);
   const burstRef = useRef<HTMLDivElement | null>(null);
@@ -62,6 +131,29 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
     const t = window.setInterval(() => setMs(msUntilNextRelease()), 1000);
     return () => clearInterval(t);
   }, []);
+  useEffect(() => {
+    const m = readStreakMirror();
+    if (m) setStreak(m.current);
+    function onState(e: Event) {
+      setStreak(((e as CustomEvent).detail as { current: number }).current);
+    }
+    window.addEventListener("top5:streak-state", onState as EventListener);
+    return () => window.removeEventListener("top5:streak-state", onState as EventListener);
+  }, []);
+  useEffect(() => {
+    let alive = true;
+    getDayTotalPercentile({ data: { date, totalMs: Math.max(0, Math.round(totalMs)) } })
+      .then((r) => {
+        if (alive && typeof r.percentileFaster === "number") setPct(r.percentileFaster);
+      })
+      .catch(() => {
+        /* percentil ni obvezen */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [date, totalMs]);
+
 
   // Geometrija — vse merjeno relativno na dejansko postavitev (flex, centrirano).
   const vw = typeof window === "undefined" ? 390 : window.innerWidth;
@@ -363,9 +455,20 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
             >
               5/5
             </div>
-            <p className="mt-2 font-serif text-base md:text-lg leading-snug">
-              Bravo — današnji Top5ob5 je rešen.
-            </p>
+            {streak > 0 && (
+              <div className="mt-2 inline-flex items-baseline gap-2 border-2 border-foreground px-4 py-1.5">
+                <span className="eyebrow text-muted-foreground">Niz</span>
+                <span
+                  className="font-serif font-black tabular-nums leading-none"
+                  style={{ fontSize: "clamp(1.5rem, 7vw, 2.2rem)" }}
+                >
+                  {streak}
+                </span>
+                <span className="eyebrow text-muted-foreground">
+                  {streak === 1 ? "dan" : "dni"}
+                </span>
+              </div>
+            )}
           </div>
 
           <div
@@ -374,42 +477,74 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, plays, onClose }
               animation: stage >= 6 ? "t5up 460ms ease 80ms both" : undefined,
             }}
           >
-            <div className="mt-3 eyebrow text-muted-foreground">
-              Skupni čas{" "}
-              <span className="text-foreground tabular-nums font-bold">
-                {formatDuration(totalMs)}
-              </span>
+            {/* dve ključni številki — skupni čas in skupne točke */}
+            <div className="mt-5 flex items-stretch justify-center gap-4">
+              <BigStat
+                label="Skupni čas"
+                target={totalMs}
+                format={(v) => formatDuration(Math.round(v))}
+                run={stage >= 6}
+                delay={120}
+              />
+              <div aria-hidden className="w-px bg-border" />
+              <BigStat
+                label="Točke"
+                target={totalPoints}
+                format={(v) => String(Math.round(v))}
+                run={stage >= 6}
+                delay={260}
+              />
             </div>
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+
+            {pct !== null && (
+              <p className="mt-3 font-serif text-[15px] md:text-base leading-snug">
+                {percentileLine(pct)}
+              </p>
+            )}
+
+            {/* barvne črtice petih iger kot podpis */}
+            <div aria-hidden className="mt-4 flex items-center justify-center gap-1.5">
               {DAILY_GAME_ORDER.map((k) => (
-                <span key={k} className="eyebrow text-muted-foreground normal-case">
-                  <span style={{ color: `var(--${k})` }}>■</span> {getGame(k)!.name}{" "}
-                  <span className="tabular-nums text-foreground">
-                    {plays[k]?.solved && plays[k]?.totalMs !== undefined
-                      ? formatDuration(plays[k].totalMs)
-                      : "—"}
-                  </span>
-                </span>
+                <span
+                  key={k}
+                  title={getGame(k)!.name}
+                  style={{
+                    width: 34,
+                    height: 6,
+                    borderRadius: 2,
+                    backgroundColor: `var(--${k})`,
+                  }}
+                />
               ))}
             </div>
+
+            {/* deljenje — glavno dejanje */}
             <button
               onClick={doShare}
-              className="mt-4 inline-flex items-center border-2 border-foreground bg-foreground text-background px-6 h-12 eyebrow"
+              className="mt-5 w-full inline-flex items-center justify-center border-2 border-foreground bg-foreground text-background px-6 h-14 eyebrow text-[13px]"
             >
-              Deli svoj 5/5 →
+              Deli svoj 5/5 s prijatelji →
             </button>
-            <div className="mt-4 eyebrow text-muted-foreground">
-              Nove uganke čez{" "}
-              <span className="text-foreground tabular-nums font-bold">
+            <pre className="mt-2 mx-auto max-w-[19rem] whitespace-pre-wrap text-left font-sans text-[11px] leading-snug text-muted-foreground">
+              {shareText}
+            </pre>
+
+            {/* odštevanje do 5.00 — poudarjeno */}
+            <div className="mt-5 border-t border-border pt-4">
+              <div className="eyebrow text-muted-foreground">Nove uganke čez</div>
+              <div
+                className="font-serif font-black tabular-nums leading-none mt-1"
+                style={{ fontSize: "clamp(2rem, 11vw, 3rem)" }}
+              >
                 {ms === null ? "--:--:--" : formatCountdown(ms)}
-              </span>
-            </div>
-            <StreakLine className="mt-2" />
-            <div className="mt-1 eyebrow text-muted-foreground normal-case">
-              Vidimo se jutri ob 5.00.
+              </div>
+              <div className="mt-1 eyebrow text-muted-foreground normal-case">
+                Vidimo se jutri ob 5.00.
+              </div>
             </div>
           </div>
         </div>
+
       </div>
 
       {sheetOpen && <ShareSheet text={shareText} onClose={() => setSheetOpen(false)} />}
