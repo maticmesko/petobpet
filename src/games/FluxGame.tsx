@@ -3,6 +3,7 @@ import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
+import { useBoardCell } from "@/lib/use-board-scale";
 import { useSolutionView } from "@/lib/solution-view";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import {
@@ -111,6 +112,8 @@ export function FluxGame({
   }
 
   const color = `var(--${game.color})`;
+  // Plošča se prilagodi razpoložljivi višini, da ni treba drsati.
+  const CELL = useBoardCell({ dim: size, base: size <= 5 ? 58 : size <= 7 ? 46 : 36, gap: 6, reserve: 96 });
   const litCount = board.flat().filter(Boolean).length;
   const total = size * size;
   const offCount = total - litCount;
@@ -136,8 +139,12 @@ export function FluxGame({
         </div>
 
         <div
-          className="mx-auto mt-4 grid gap-1.5 max-w-xs"
-          style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
+          className="mx-auto mt-4 grid gap-1.5"
+          style={{
+            gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
+            width: size * CELL + (size - 1) * 6,
+            maxWidth: "100%",
+          }}
         >
           {board.flatMap((row, r) =>
             row.map((on, c) => {

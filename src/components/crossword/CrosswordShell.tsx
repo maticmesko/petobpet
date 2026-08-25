@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CrosswordKeyboard } from "./CrosswordKeyboard";
 import { QWERTZ_ROWS } from "@/lib/crossword/engine";
 import type { CrosswordState } from "@/lib/crossword/use-crossword";
@@ -58,6 +58,16 @@ export function CrosswordShell({
   const pct = Math.round((state.filledCount / state.totalCount) * 100);
   const clue = state.cur;
   const hwKeyboard = useHardwareKeyboard();
+
+  // Glava se ob drsenju zgosti, mreža pa je edini drsni del.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const onScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const top = el.scrollTop;
+    setCollapsed((c) => (c ? top > 4 : top > 24));
+  }, []);
 
   // Namigi so neomejeni, a z 10-sekundnim premorom — enako kot pri glavnih igrah.
   const [cooldownUntil, setCooldownUntil] = useState(0);
@@ -118,140 +128,169 @@ export function CrosswordShell({
   }, [state]);
 
   return (
-    <main className="flex min-h-[100dvh] flex-col bg-background">
-      <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4">
-        {/* Utility bar — enaka kot pri glavnih petih igrah */}
-        <div className="flex items-baseline justify-between gap-3 eyebrow">
-          <div className="flex items-baseline gap-3">
-            <Link to="/" className="text-muted-foreground hover:text-foreground">
-              ← Domov
-            </Link>
+    <main className="flex h-[100dvh] flex-col overflow-hidden bg-background">
+      {/* ===== Fiksna glava ===== */}
+      <div className="shrink-0 bg-background">
+        <div
+          className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8"
+          style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+        >
+          {/* Utility bar — enaka kot pri glavnih petih igrah */}
+          <div className="flex items-baseline justify-between gap-3 eyebrow">
+            <div className="flex items-baseline gap-3">
+              <Link to="/" className="text-muted-foreground hover:text-foreground">
+                ← Domov
+              </Link>
+            </div>
+            <div className="flex items-baseline gap-3">
+              {!state.locked && (
+                <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
+              )}
+              {state.locked ? (
+                <span className="text-muted-foreground">Rešitev</span>
+              ) : (
+                <button
+                  onClick={triggerHint}
+                  disabled={!state.cur || state.done || cooling}
+                  className={`eyebrow disabled:opacity-40 disabled:cursor-not-allowed ${
+                    state.showWrong && !cooling
+                      ? "text-foreground border-b-2 border-foreground pulse"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                  title={cooling ? `Še ${remaining} s` : "Namig"}
+                >
+                  {cooling ? `Namig ${remaining}s` : "Namig"}
+                </button>
+              )}
+              <button
+                onClick={onHelp}
+                aria-label="Kako igrati"
+                title="Kako igrati"
+                className="eyebrow text-muted-foreground hover:text-foreground"
+              >
+                Kako igrati
+              </button>
+            </div>
           </div>
-          <div className="flex items-baseline gap-3">
-            {!state.locked && (
-              <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
-            )}
-            {state.locked ? (
-              <span className="text-muted-foreground">Rešitev</span>
-            ) : (
+
+          <header
+            className={`border-t border-b border-foreground transition-all duration-200 ${
+              collapsed ? "mt-2 py-1.5" : "mt-4 py-3.5"
+            }`}
+          >
+            <div className="flex items-center gap-2 eyebrow" style={{ color }}>
+              <CrosswordIcon
+                variant={meta.variant}
+                size={collapsed ? 16 : 20}
+                className="shrink-0 text-foreground"
+              />
+              <span>Križanka</span>
+              {collapsed && (
+                <span className="min-w-0 truncate text-muted-foreground">· {meta.name}</span>
+              )}
+            </div>
+            {!collapsed && <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>}
+          </header>
+
+          {state.showWrong && !state.locked && (
+            <div
+              className="mt-3 flex items-center justify-between gap-3 border border-foreground px-3 py-2 animate-fade-in"
+              role="status"
+            >
+              <span className="eyebrow normal-case text-muted-foreground">
+                Križanka vsebuje napake — napačne črke so označene rdeče.
+              </span>
               <button
                 onClick={triggerHint}
-                disabled={!state.cur || state.done || cooling}
-                className={`eyebrow disabled:opacity-40 disabled:cursor-not-allowed ${
-                  state.showWrong && !cooling
-                    ? "text-foreground border-b-2 border-foreground pulse"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-                title={cooling ? `Še ${remaining} s` : "Namig"}
+                disabled={!state.cur || cooling}
+                className="eyebrow shrink-0 underline underline-offset-4 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {cooling ? `Namig ${remaining}s` : "Namig"}
               </button>
-            )}
-            <button
-              onClick={onHelp}
-              aria-label="Kako igrati"
-              title="Kako igrati"
-              className="eyebrow text-muted-foreground hover:text-foreground"
+            </div>
+          )}
+
+          {state.locked && (
+            <div
+              className="mt-3 border border-foreground px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
+              role="status"
             >
-              Kako igrati
+              Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
+            </div>
+          )}
+
+          <div className="mt-3 h-[2px] w-full bg-border">
+            <div
+              className="h-full transition-[width] duration-300"
+              style={{ width: `${pct}%`, backgroundColor: color }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* ===== Mreža — edini drsni del ===== */}
+      <div
+        ref={scrollRef}
+        onScroll={onScroll}
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+      >
+        {children}
+      </div>
+
+      {/* ===== Fiksna noga: geslo + tipkovnica ===== */}
+      <div
+        className="shrink-0 bg-background"
+        style={{ paddingBottom: hwKeyboard ? undefined : "env(safe-area-inset-bottom)" }}
+      >
+        <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
+          <div className="flex items-center gap-2 rule-top py-2.5">
+            <button
+              onClick={() => state.stepWord(-1)}
+              aria-label="Prejšnje geslo"
+              className="h-10 w-8 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
+            >
+              ‹
+            </button>
+            <div className="min-w-0 flex-1 text-center">
+              <div className="eyebrow text-muted-foreground">
+                {clue
+                  ? `${clue.num ? `${clue.num} · ` : ""}${clue.dir === "H" ? "Vodoravno" : "Navpično"} · ${clue.len} črk`
+                  : "Geslo"}
+              </div>
+              <div className="mt-1 font-serif text-[17px] md:text-lg leading-snug">
+                {clue ? clue.clue : hwKeyboard ? "Kliknite v mrežo in tipkajte" : "Dotaknite se mreže"}
+              </div>
+            </div>
+            <button
+              onClick={() => state.stepWord(1)}
+              aria-label="Naslednje geslo"
+              className="h-10 w-8 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
+            >
+              ›
             </button>
           </div>
         </div>
 
-        <header className="mt-5 border-t border-b border-foreground py-4">
-          <div className="flex items-center gap-2 eyebrow" style={{ color }}>
-            <CrosswordIcon variant={meta.variant} size={20} className="text-foreground" />
-            <span>Križanka</span>
-          </div>
-          <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>
-        </header>
-
-        {state.showWrong && !state.locked && (
-          <div
-            className="mt-3 flex items-center justify-between gap-3 border border-foreground px-3 py-2 animate-fade-in"
-            role="status"
-          >
-            <span className="eyebrow normal-case text-muted-foreground">
-              Križanka vsebuje napake — napačne črke so označene rdeče.
-            </span>
-            <button
-              onClick={triggerHint}
-              disabled={!state.cur || cooling}
-              className="eyebrow shrink-0 underline underline-offset-4 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {cooling ? `Namig ${remaining}s` : "Namig"}
-            </button>
-          </div>
-        )}
-
-        {state.locked && (
-          <div
-            className="mt-3 border border-foreground px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
-            role="status"
-          >
-            Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
-          </div>
-        )}
-
-        <div className="mt-4 h-[2px] w-full bg-border">
-          <div
-            className="h-full transition-[width] duration-300"
-            style={{ width: `${pct}%`, backgroundColor: color }}
+        {!hwKeyboard && (
+          <CrosswordKeyboard
+            onLetter={state.typeLetter}
+            onDelete={state.backspace}
+            disabled={state.done}
           />
-        </div>
-      </div>
-
-
-      <div className="flex min-h-0 flex-col">{children}</div>
-
-      <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
-        <div className="flex items-center gap-2 rule-top py-3">
-          <button
-            onClick={() => state.stepWord(-1)}
-            aria-label="Prejšnje geslo"
-            className="h-10 w-8 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
-          >
-            ‹
-          </button>
-          <div className="min-w-0 flex-1 text-center">
-            <div className="eyebrow text-muted-foreground">
-              {clue
-                ? `${clue.num ? `${clue.num} · ` : ""}${clue.dir === "H" ? "Vodoravno" : "Navpično"} · ${clue.len} črk`
-                : "Geslo"}
-            </div>
-            <div className="mt-1 font-serif text-[17px] md:text-lg leading-snug">
-              {clue ? clue.clue : hwKeyboard ? "Kliknite v mrežo in tipkajte" : "Dotaknite se mreže"}
-            </div>
+        )}
+        {state.hintsUsed > 0 && !state.locked && (
+          <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-1 text-center eyebrow text-muted-foreground">
+            {state.hintsUsed} {state.hintsUsed === 1 ? "namig" : "namigov"} porabljenih
           </div>
-          <button
-            onClick={() => state.stepWord(1)}
-            aria-label="Naslednje geslo"
-            className="h-10 w-8 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
-          >
-            ›
-          </button>
-        </div>
+        )}
 
+        {hwKeyboard && (
+          <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-4 pt-1 eyebrow normal-case tracking-normal text-muted-foreground">
+            Tipkajte s tipkovnico · Tab za naslednje geslo · ⌫ za popravek
+          </div>
+        )}
       </div>
-
-      {!hwKeyboard && (
-        <CrosswordKeyboard
-          onLetter={state.typeLetter}
-          onDelete={state.backspace}
-          disabled={state.done}
-        />
-      )}
-      {state.hintsUsed > 0 && !state.locked && (
-        <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-1 text-center eyebrow text-muted-foreground">
-          {state.hintsUsed} {state.hintsUsed === 1 ? "namig" : "namigov"} porabljenih
-        </div>
-      )}
-
-      {hwKeyboard && (
-        <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-6 pt-2 eyebrow normal-case tracking-normal text-muted-foreground">
-          Tipkajte s tipkovnico · Tab za naslednje geslo · ⌫ za popravek
-        </div>
-      )}
     </main>
   );
 }
+

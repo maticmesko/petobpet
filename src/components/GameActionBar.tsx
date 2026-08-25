@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useGameViewport } from "@/lib/game-viewport";
 
 /**
- * Sticky spodnja akcijska vrstica.
- * Ostane nad Safarijevo spodnjo vrstico dank env(safe-area-inset-bottom).
+ * Spodnja akcijska vrstica. Znotraj GameShell se portalira v fiksno nogo,
+ * zato ostane vidna, kakorkoli igralec drsa. Ostane nad Safarijevo spodnjo
+ * vrstico dank env(safe-area-inset-bottom).
  */
 export function GameActionBar({
   children,
@@ -11,13 +14,27 @@ export function GameActionBar({
   children: ReactNode;
   hint?: ReactNode;
 }) {
-  return (
+  const { footer } = useGameViewport();
+
+  const content = (
     <div
-      className="sticky bottom-0 z-40 mt-4 -mx-5 md:-mx-8 px-5 md:px-8 pt-2 bg-gradient-to-t from-background via-background to-background/0 backdrop-blur-[2px]"
-      style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+      className="px-5 md:px-8 pt-2 bg-background"
+      style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
       {hint && <div className="mb-2 text-center text-xs text-muted-foreground">{hint}</div>}
       <div className="border-t border-border pt-3">{children}</div>
     </div>
   );
+
+  if (footer) {
+    return createPortal(
+      <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl">
+        {content}
+      </div>,
+      footer,
+    );
+  }
+
+  // Zasilna različica (izven GameShell): klasična sticky vrstica.
+  return <div className="sticky bottom-0 z-40 mt-4 -mx-5 md:-mx-8">{content}</div>;
 }
