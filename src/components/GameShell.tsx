@@ -129,8 +129,6 @@ export function GameShell({
     const viewportKey = () => {
       const visual = window.visualViewport;
       const width = Math.round(visual?.width ?? window.innerWidth);
-      const visual = window.visualViewport;
-      const width = Math.round(visual?.width ?? window.innerWidth);
       const height = Math.round(visual?.height ?? window.innerHeight);
       return `${width}x${height}:${footerEl ? "footer" : "no-footer"}`;
     };
