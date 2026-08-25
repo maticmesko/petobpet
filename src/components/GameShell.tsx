@@ -234,8 +234,36 @@ export function GameShell({
       {/* ===== Drsno igralno območje ===== */}
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-hidden overscroll-contain"
+        className="relative min-h-0 flex-1 overflow-hidden overscroll-contain"
       >
+        {/* Obvestila plavajo NAD igro, zato ne premikajo in ne skrčijo plošče. */}
+        {(solutionView || showNudge) && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
+            {solutionView && (
+              <div
+                className="mt-3 border border-foreground bg-background px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
+                role="status"
+              >
+                Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
+              </div>
+            )}
+
+            {showNudge && (
+              <div
+                className="pointer-events-auto mt-3 flex items-center justify-between gap-3 border border-foreground bg-background px-3 py-2 animate-fade-in"
+                role="status"
+              >
+                <span className="eyebrow normal-case text-muted-foreground">
+                  Se je zataknilo? Namig ti odkrije naslednji korak.
+                </span>
+                <button onClick={triggerHint} className="eyebrow border-b border-foreground shrink-0">
+                  Uporabi namig
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         <div
           ref={contentRef}
           className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-2"
@@ -244,30 +272,6 @@ export function GameShell({
             transformOrigin: "top center",
           }}
         >
-
-          {solutionView && (
-            <div
-              className="mt-3 border border-foreground px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
-              role="status"
-            >
-              Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
-            </div>
-          )}
-
-          {showNudge && (
-            <div
-              className="mt-3 flex items-center justify-between gap-3 border border-foreground px-3 py-2 animate-fade-in"
-              role="status"
-            >
-              <span className="eyebrow normal-case text-muted-foreground">
-                Se je zataknilo? Namig ti odkrije naslednji korak.
-              </span>
-              <button onClick={triggerHint} className="eyebrow border-b border-foreground shrink-0">
-                Uporabi namig
-              </button>
-            </div>
-          )}
-
           {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
           <div
             className="mt-4 space-y-4"
@@ -280,14 +284,9 @@ export function GameShell({
               {children}
             </GameViewportContext.Provider>
           </div>
-
-          {hintsUsed > 0 && !solutionView && (
-            <div className="mt-2 mb-2 text-center eyebrow text-muted-foreground">
-              {hintsUsed} {hintsUsed === 1 ? "namig" : "namigov"} porabljenih
-            </div>
-          )}
         </div>
       </div>
+
 
       {/* ===== Fiksna noga (portal za GameActionBar) ===== */}
       <div ref={setFooterEl} className="shrink-0 bg-background" />
