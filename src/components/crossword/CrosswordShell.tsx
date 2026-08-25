@@ -70,17 +70,30 @@ export function CrosswordShell({
     const content = contentRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const measure = () => {
+      const topGap = content
+        ? Math.max(0, content.getBoundingClientRect().top - el.getBoundingClientRect().top)
+        : 0;
       const needed = content?.scrollHeight ?? el.scrollHeight;
-      const slack = el.clientHeight - needed;
+      const available = Math.max(0, el.clientHeight - topGap - 18);
+      const slack = available - needed;
       const compactViewport = window.innerHeight < 860 || window.innerWidth < 430;
       setCollapsed((c) => compactViewport || (c ? slack < 72 : slack < 0));
-      setFitScale(needed > 0 ? Math.max(0.62, Math.min(1, (el.clientHeight - 2) / needed)) : 1);
+      setFitScale(needed > 0 ? Math.max(0.58, Math.min(1, available / (needed + 12))) : 1);
     };
+    const scheduleMeasure = () => window.requestAnimationFrame(measure);
     measure();
+    const timers = [80, 240, 700].map((ms) => window.setTimeout(measure, ms));
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     if (content) ro.observe(content);
-    return () => ro.disconnect();
+    window.addEventListener("resize", scheduleMeasure);
+    window.addEventListener("orientationchange", scheduleMeasure);
+    return () => {
+      ro.disconnect();
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.removeEventListener("resize", scheduleMeasure);
+      window.removeEventListener("orientationchange", scheduleMeasure);
+    };
   }, [hwKeyboard, state.showWrong, state.locked]);
 
   // Namigi so neomejeni, a z 10-sekundnim premorom — enako kot pri glavnih igrah.
