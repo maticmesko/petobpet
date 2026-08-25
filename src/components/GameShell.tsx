@@ -27,6 +27,7 @@ export function GameShell({
   onGiveUp,
   hideTimer,
   puzzleTitle,
+  freeScroll,
   children,
 }: {
   game: GameMeta;
@@ -39,6 +40,8 @@ export function GameShell({
   onGiveUp?: () => void;
   hideTimer?: boolean;
   puzzleTitle?: string;
+  /** Uganka je rešena: vsebina se ne stiska več, dovoljeno je normalno drsenje. */
+  freeScroll?: boolean;
   children: ReactNode;
 }) {
   const solutionView = useSolutionView();
