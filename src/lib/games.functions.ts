@@ -466,6 +466,16 @@ export const submitPlay = createServerFn({ method: "POST" })
         (rows.filter((r) => (r.hints_used ?? 0) === 0).length / rows.length) * 100,
       );
     }
+    const { peerPercentile } = await import("./percentile.server");
+    const pct = await peerPercentile(sb, {
+      date: data.date,
+      game: data.game,
+      totalMs,
+      todayTimes: times,
+    });
+    percentileFaster = pct.percentileFaster;
+    const percentileSampleSize = pct.sampleSize;
+
     // Total attempts today (any player) for this game
     const { count: attempts } = await sb
       .from("plays")
