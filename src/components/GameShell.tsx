@@ -108,17 +108,26 @@ export function GameShell({
   const [box, setBox] = useState({ height: 0, width: 0 });
   const [fitScale, setFitScale] = useState(1);
 
-  // Merilo je odvisno SAMO od velikosti zaslona: ko je enkrat izmerjeno,
-  // se med igranjem ne spreminja (obvestila in namigi ne premikajo plošče).
-  const fitRef = useRef<{ key: string; scale: number; collapsed: boolean } | null>(null);
+  // Merilo je odvisno SAMO od dejanske velikosti viewporta, ne od višine glave,
+  // footerja ali obvestil. S tem preprečimo preklapljanje med dvema velikostma,
+  // ko zgoščena glava spremeni razpoložljivo višino in sproži nov ResizeObserver.
+  const fitRef = useRef<{ key: string; scale: number; collapsed: boolean; locked: boolean } | null>(null);
   useEffect(() => {
     const el = scrollRef.current;
     const content = contentRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
+    const viewportKey = () => {
+      const visual = window.visualViewport;
+      const width = Math.round(visual?.width ?? window.innerWidth);
+      const height = Math.round(visual?.height ?? window.innerHeight);
+      return `${width}x${height}:${footerEl ? "footer" : "no-footer"}`;
+    };
     const measure = () => {
-      setBox({ height: el.clientHeight, width: Math.max(0, Math.min(el.clientWidth, 768) - 40) });
-      const key = `${el.clientWidth}x${el.clientHeight}`;
+      const key = viewportKey();
       const prev = fitRef.current;
+      if (prev?.key === key && prev.locked) return;
+
+      const nextBox = { height: el.clientHeight, width: Math.max(0, Math.min(el.clientWidth, 768) - 40) };
       const topGap = content
         ? Math.max(0, content.getBoundingClientRect().top - el.getBoundingClientRect().top)
         : 0;
@@ -127,13 +136,20 @@ export function GameShell({
       const ratio = needed > 0 ? available / (needed + 12) : 1;
       const scale = needed > 0 ? Math.max(0.58, Math.min(1, ratio)) : 1;
       // Naslov ostane velik, dokler je na zaslonu dovolj prostora.
-      const wantCollapsed = prev && prev.key === key ? prev.collapsed : ratio < 0.82;
-      // Pri isti velikosti zaslona merilo lahko le pade (npr. če se vsebina
-      // res ne prilega), nikoli pa se ne vrne nazaj gor med igranjem.
-      const nextScale = prev && prev.key === key ? Math.min(prev.scale, scale) : scale;
-      fitRef.current = { key, scale: nextScale, collapsed: !!wantCollapsed };
-      setCollapsed(!!wantCollapsed);
-      setFitScale(nextScale);
+      const firstForViewport = prev?.key !== key;
+      const wantCollapsed = firstForViewport ? ratio < 0.82 : prev.collapsed;
+
+      setBox(nextBox);
+      setCollapsed(wantCollapsed);
+      setFitScale(scale);
+
+      if (firstForViewport && wantCollapsed) {
+        fitRef.current = { key, scale, collapsed: true, locked: false };
+        window.requestAnimationFrame(measure);
+        return;
+      }
+
+      fitRef.current = { key, scale, collapsed: wantCollapsed, locked: true };
     };
     const scheduleMeasure = () => window.requestAnimationFrame(measure);
     measure();
