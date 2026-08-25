@@ -99,117 +99,144 @@ export function GameShell({
   const showNudge = nudge && !!onHint && !cooling && !solutionView;
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4">
-        {/* Utility bar */}
-        <div className="flex items-baseline justify-between gap-3 eyebrow">
-          <div className="flex items-baseline gap-3">
-            <Link to="/" className="text-muted-foreground hover:text-foreground">
-              ← Domov
-            </Link>
-          </div>
-          <div className="flex items-baseline gap-3">
-            {!hideTimer && !solutionView && (
-              <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
-            )}
-            {solutionView && <span className="text-muted-foreground">Rešitev</span>}
-            {!solutionView && (
-            <button
-              onClick={triggerHint}
-              disabled={!onHint || cooling}
-              className={`eyebrow transition-opacity ${showNudge ? "text-foreground border-b-2 border-foreground pulse" : "text-muted-foreground hover:text-foreground"} ${hintPulse ? "underline underline-offset-4 decoration-foreground" : ""} disabled:opacity-40 disabled:cursor-not-allowed`}
-              title={!onHint ? "Ta igra nima namigov" : cooling ? `Počakaj ${remaining}s` : "Namig"}
-            >
-              {cooling ? `Namig ${remaining}s` : "Namig"}
-            </button>
-            )}
-
-            <button
-              onClick={() => {
-                track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
-                window.dispatchEvent(
-                  new CustomEvent("top5:explainer-reopen", { detail: { game: game.key } }),
-                );
-              }}
-              aria-label="Kako igrati"
-              title="Kako igrati"
-              className="eyebrow text-muted-foreground hover:text-foreground"
-            >
-              Kako igrati
-            </button>
-          </div>
-
-        </div>
-
-        <header className="mt-5 border-t border-b border-foreground py-4">
-          <div className="flex items-center gap-2 eyebrow" style={{ color }}>
-            <GameIcon game={game.key} size={20} className="text-foreground" />
-            {puzzleTitle ? (
-              <span>{game.name}</span>
-            ) : (
-              <h1 className="m-0 p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
-                {game.name}
-              </h1>
-            )}
-            <PuzzleNumberBadge />
-          </div>
-          {puzzleTitle && (
-            <h1 className="mt-2 game-title animate-fade-in">
-              {puzzleTitle}
-            </h1>
-          )}
-          {(DAILY_GAME_KEYS as readonly string[]).includes(game.key) && (
-            <div className="mt-3">
-              <BrandBars variant="single" active={game.key} size="sm" />
-            </div>
-          )}
-        </header>
-
-        {solutionView && (
-          <div
-            className="mt-3 border border-foreground px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
-            role="status"
-          >
-            Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
-          </div>
-        )}
-
-        {showNudge && (
-          <div
-            className="mt-3 flex items-center justify-between gap-3 border border-foreground px-3 py-2 animate-fade-in"
-            role="status"
-          >
-            <span className="eyebrow normal-case text-muted-foreground">
-              Se je zataknilo? Namig ti odkrije naslednji korak.
-            </span>
-            <button onClick={triggerHint} className="eyebrow border-b border-foreground shrink-0">
-              Uporabi namig
-            </button>
-          </div>
-        )}
-
-        {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
+    <main className="flex h-[100dvh] flex-col overflow-hidden bg-background">
+      {/* ===== Fiksna glava ===== */}
+      <div className="shrink-0 bg-background">
         <div
-          className="mt-7 space-y-6 pb-2"
-          onPointerDownCapture={() => {
-            markActivity();
-            tracker?.trackAction("interaction");
-          }}
+          className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8"
+          style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
         >
+          {/* Utility bar */}
+          <div className="flex items-baseline justify-between gap-3 eyebrow">
+            <div className="flex items-baseline gap-3">
+              <Link to="/" className="text-muted-foreground hover:text-foreground">
+                ← Domov
+              </Link>
+            </div>
+            <div className="flex items-baseline gap-3">
+              {!hideTimer && !solutionView && (
+                <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
+              )}
+              {solutionView && <span className="text-muted-foreground">Rešitev</span>}
+              {!solutionView && (
+              <button
+                onClick={triggerHint}
+                disabled={!onHint || cooling}
+                className={`eyebrow transition-opacity ${showNudge ? "text-foreground border-b-2 border-foreground pulse" : "text-muted-foreground hover:text-foreground"} ${hintPulse ? "underline underline-offset-4 decoration-foreground" : ""} disabled:opacity-40 disabled:cursor-not-allowed`}
+                title={!onHint ? "Ta igra nima namigov" : cooling ? `Počakaj ${remaining}s` : "Namig"}
+              >
+                {cooling ? `Namig ${remaining}s` : "Namig"}
+              </button>
+              )}
 
-          {children}
-        </div>
-
-        {hintsUsed > 0 && !solutionView && (
-          <div className="mt-2 mb-4 text-center eyebrow text-muted-foreground">
-            {hintsUsed} {hintsUsed === 1 ? "namig" : "namigov"} porabljenih
+              <button
+                onClick={() => {
+                  track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
+                  window.dispatchEvent(
+                    new CustomEvent("top5:explainer-reopen", { detail: { game: game.key } }),
+                  );
+                }}
+                aria-label="Kako igrati"
+                title="Kako igrati"
+                className="eyebrow text-muted-foreground hover:text-foreground"
+              >
+                Kako igrati
+              </button>
+            </div>
           </div>
-        )}
+
+          <header
+            className={`border-t border-b border-foreground transition-all duration-200 ${
+              collapsed ? "mt-2 py-1.5" : "mt-4 py-3.5"
+            }`}
+          >
+            <div className="flex items-center gap-2 eyebrow" style={{ color }}>
+              <GameIcon
+                game={game.key}
+                size={collapsed ? 16 : 20}
+                className="shrink-0 text-foreground"
+              />
+              {puzzleTitle ? (
+                <span>{game.name}</span>
+              ) : (
+                <h1 className="m-0 p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
+                  {game.name}
+                </h1>
+              )}
+              <PuzzleNumberBadge />
+              {collapsed && puzzleTitle && (
+                <span className="min-w-0 truncate text-muted-foreground">· {puzzleTitle}</span>
+              )}
+            </div>
+            {puzzleTitle && !collapsed && (
+              <h1 className="mt-2 game-title animate-fade-in">{puzzleTitle}</h1>
+            )}
+            {!collapsed && (DAILY_GAME_KEYS as readonly string[]).includes(game.key) && (
+              <div className="mt-3">
+                <BrandBars variant="single" active={game.key} size="sm" />
+              </div>
+            )}
+          </header>
+        </div>
       </div>
 
+      {/* ===== Drsno igralno območje ===== */}
+      <div
+        ref={scrollRef}
+        onScroll={onScroll}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+      >
+        <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-2">
+          {solutionView && (
+            <div
+              className="mt-3 border border-foreground px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
+              role="status"
+            >
+              Ogled rešitve — tvoj rezultat je zaklenjen in se ne spreminja.
+            </div>
+          )}
+
+          {showNudge && (
+            <div
+              className="mt-3 flex items-center justify-between gap-3 border border-foreground px-3 py-2 animate-fade-in"
+              role="status"
+            >
+              <span className="eyebrow normal-case text-muted-foreground">
+                Se je zataknilo? Namig ti odkrije naslednji korak.
+              </span>
+              <button onClick={triggerHint} className="eyebrow border-b border-foreground shrink-0">
+                Uporabi namig
+              </button>
+            </div>
+          )}
+
+          {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
+          <div
+            className="mt-4 space-y-4"
+            onPointerDownCapture={() => {
+              markActivity();
+              tracker?.trackAction("interaction");
+            }}
+          >
+            <GameViewportContext.Provider value={viewport}>
+              {children}
+            </GameViewportContext.Provider>
+          </div>
+
+          {hintsUsed > 0 && !solutionView && (
+            <div className="mt-2 mb-2 text-center eyebrow text-muted-foreground">
+              {hintsUsed} {hintsUsed === 1 ? "namig" : "namigov"} porabljenih
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ===== Fiksna noga (portal za GameActionBar) ===== */}
+      <div ref={setFooterEl} className="shrink-0 bg-background" />
     </main>
   );
 }
+
 
 function PuzzleNumberBadge() {
   const n = useCurrentPuzzleNumber();
