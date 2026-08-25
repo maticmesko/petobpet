@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CrosswordKeyboard } from "./CrosswordKeyboard";
 import { QWERTZ_ROWS } from "@/lib/crossword/engine";
 import type { CrosswordState } from "@/lib/crossword/use-crossword";
@@ -58,6 +58,16 @@ export function CrosswordShell({
   const pct = Math.round((state.filledCount / state.totalCount) * 100);
   const clue = state.cur;
   const hwKeyboard = useHardwareKeyboard();
+
+  // Glava se ob drsenju zgosti, mreža pa je edini drsni del.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const onScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const top = el.scrollTop;
+    setCollapsed((c) => (c ? top > 4 : top > 24));
+  }, []);
 
   // Namigi so neomejeni, a z 10-sekundnim premorom — enako kot pri glavnih igrah.
   const [cooldownUntil, setCooldownUntil] = useState(0);
