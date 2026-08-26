@@ -357,7 +357,7 @@ export function VijugaGame({
     dim: MAX_DIM,
     base: MAX_DIM <= 5 ? 58 : MAX_DIM === 6 ? 50 : MAX_DIM === 7 ? 44 : 38,
     gap: GAP,
-    reserve: 132,
+    reserve: 178,
   });
   const STEP = CELL + GAP;
   const BOARD_W = COLS * CELL + (COLS - 1) * GAP;

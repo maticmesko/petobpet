@@ -294,7 +294,7 @@ export function CasovnicaGame({
                 }}
               >
                 <div
-                  className="grid size-10 sm:size-11 shrink-0 place-items-center text-[17px] sm:text-[19px] font-extrabold tabular-nums"
+                  className="grid size-10 sm:size-11 lg:size-12 shrink-0 place-items-center text-[17px] sm:text-[19px] lg:text-[23px] font-extrabold tabular-nums"
                   style={{
                     backgroundColor: isLocked ? color : "transparent",
                     color: isLocked ? "white" : "var(--muted-foreground)",
@@ -304,7 +304,7 @@ export function CasovnicaGame({
                   {isLocked ? "✓" : pos + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-serif text-[19px] sm:text-[22px] font-semibold leading-snug">{item.label}</div>
+                  <div className="font-serif text-[19px] sm:text-[22px] lg:text-[27px] font-semibold leading-snug">{item.label}</div>
 
                   {(showYears || revealedYears.includes(itemIdx)) && (
                     <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5">
@@ -317,7 +317,7 @@ export function CasovnicaGame({
                     </div>
                   )}
                   {showYears && item.fact && (
-                    <div className="mt-1.5 text-[15px] sm:text-[16px] leading-snug text-muted-foreground">{item.fact}</div>
+                    <div className="mt-1.5 text-[15px] sm:text-[16px] lg:text-[19px] leading-snug text-muted-foreground">{item.fact}</div>
                   )}
                 </div>
 

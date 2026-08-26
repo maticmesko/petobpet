@@ -23,8 +23,9 @@ export function useBoardScale() {
 }
 
 /**
- * Velikost celice, ki zagotovi, da je plošča v celoti vidna brez drsenja:
- * omejimo jo z razpoložljivo višino in širino igralnega območja.
+ * Velikost celice, ki ZAPOLNI razpoložljivo igralno območje: raste, dokler
+ * plošča ne zadene meje po višini ali širini. Na velikih zaslonih so uganke
+ * tako bistveno večje, na mobilnih pa ni več praznega prostora.
  */
 export function useBoardCell({
   dim,
@@ -32,15 +33,18 @@ export function useBoardCell({
   gap = 4,
   reserve = 0,
   min = 22,
+  maxFactor = 3,
 }: {
   /** Največje število vrstic/stolpcev. */
   dim: number;
-  /** Želena velikost celice pri merilu 1. */
+  /** Želena velikost celice pri merilu 1 (spodnja referenca). */
   base: number;
   gap?: number;
   /** Prostor (px), ki ga v igralnem območju zavzame vse ostalo. */
   reserve?: number;
   min?: number;
+  /** Najvišji dovoljeni faktor rasti glede na `base`. */
+  maxFactor?: number;
 }) {
   const bp = useBoardScale();
   const { height, width } = useGameViewport();
@@ -48,5 +52,7 @@ export function useBoardCell({
   if (!height || !width) return target;
   const fromH = Math.floor((height - reserve - (dim - 1) * gap) / dim);
   const fromW = Math.floor((width - (dim - 1) * gap) / dim);
-  return Math.max(min, Math.min(target, fromH, fromW));
+  const ceiling = Math.round(base * maxFactor);
+  return Math.max(min, Math.min(ceiling, fromH, fromW));
 }
+
