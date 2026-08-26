@@ -262,6 +262,11 @@ export function PovezaveGame({
     availH > 0 ? ((availH - (rows - 1) * GAP) / rows) * 1.5 * 4 + 3 * GAP : byWidth;
   const gridWidth = Math.max(240, Math.min(byWidth, byHeight));
   const tileW = (gridWidth - 3 * GAP) / 4;
+  // Višina ploščice: privzeto 3:2, a na ozkih zaslonih zapolni razpoložljivo
+  // višino, da mreža ne pusti velike prazne površine.
+  const tileH = Math.round(
+    Math.max(tileW / 1.5, Math.min(tileW * 1.2, (availH - (rows - 1) * GAP) / rows)),
+  );
 
   function fontFor(w: string) {
     const byLen = (tileW - 16) / (Math.max(3, w.length) * 0.85);
@@ -321,7 +326,7 @@ export function PovezaveGame({
                 <button
                   key={w}
                   onClick={() => toggle(w)}
-                  className={`grid aspect-[3/2] place-items-center px-1 text-center font-extrabold uppercase leading-tight transition-transform ${
+                  className={`grid place-items-center px-1 text-center font-extrabold uppercase leading-tight transition-transform ${
                     isSel ? "scale-95" : ""
                   } ${isSel && shake ? "animate-[shk_0.5s_ease]" : ""}`}
                   style={{
