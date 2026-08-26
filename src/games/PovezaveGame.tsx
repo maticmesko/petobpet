@@ -255,7 +255,7 @@ export function PovezaveGame({
   // da so ploščice na velikih zaslonih res velike, na mobilnih pa brez praznin.
   const rows = Math.max(1, Math.ceil(tiles.length / 4));
   const GAP = 6;
-  const solvedReserve = sortedSolved.length * 58 + 44;
+  const solvedReserve = sortedSolved.length * 58 + 92;
   const availH = Math.max(0, boardHeight - solvedReserve);
   const byWidth = boardWidth > 0 ? boardWidth : 360;
   const byHeight =
