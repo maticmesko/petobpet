@@ -265,7 +265,7 @@ export function PovezaveGame({
   // Višina ploščice: privzeto 3:2, a na ozkih zaslonih zapolni razpoložljivo
   // višino, da mreža ne pusti velike prazne površine.
   const tileH = Math.round(
-    Math.max(tileW / 1.5, Math.min(tileW * 1.2, (availH - (rows - 1) * GAP) / rows)),
+    Math.max(tileW / 1.5, Math.min(tileW * 1.55, (availH - (rows - 1) * GAP) / rows)),
   );
 
   function fontFor(w: string) {
