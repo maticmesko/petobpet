@@ -330,6 +330,7 @@ export function PovezaveGame({
                     isSel ? "scale-95" : ""
                   } ${isSel && shake ? "animate-[shk_0.5s_ease]" : ""}`}
                   style={{
+                    height: tileH,
                     fontSize: fontFor(w),
                     backgroundColor: bg,
                     color: isSel || isPop || isRev ? "white" : "var(--foreground)",
