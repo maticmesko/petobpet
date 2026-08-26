@@ -18,7 +18,7 @@ export function GameActionBar({
 
   const content = (
     <div
-      className="px-5 md:px-8 pt-2 bg-background"
+      className="px-4 sm:px-5 md:px-8 pt-2 bg-background"
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
       {hint && <div className="mb-2 text-center text-xs text-muted-foreground">{hint}</div>}
@@ -28,7 +28,7 @@ export function GameActionBar({
 
   if (footer) {
     return createPortal(
-      <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl">
+      <div className="mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl">
         {content}
       </div>,
       footer,

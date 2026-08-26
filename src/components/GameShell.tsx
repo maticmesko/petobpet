@@ -10,11 +10,20 @@ import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import { useGameTracker } from "@/lib/analytics/game-context";
 import { track } from "@/lib/analytics/client";
 import { useSolutionView } from "@/lib/solution-view";
-import { GameViewportContext, type GameViewport } from "@/lib/game-viewport";
+import { GameViewportContext, setGameViewport, type GameViewport } from "@/lib/game-viewport";
 
 
 const HINT_COOLDOWN_MS = 10_000;
 const IDLE_NUDGE_MS = 15_000;
+
+/** Dejanska notranja širina igralne površine (brez robov vsebnika). */
+function measureWidth(scroll: HTMLElement, content: HTMLElement | null) {
+  const el = content ?? scroll;
+  const cs = typeof window !== "undefined" ? window.getComputedStyle(el) : null;
+  const pad = cs ? parseFloat(cs.paddingLeft || "0") + parseFloat(cs.paddingRight || "0") : 40;
+  return Math.max(0, el.clientWidth - pad);
+}
+
 
 
 export function GameShell({
@@ -123,7 +132,7 @@ export function GameShell({
       // Po rešeni uganki ne skaliramo — odgovori naj bodo berljivi in drsni.
       fitRef.current = null;
       setFitScale(1);
-      setBox({ height: el.clientHeight, width: Math.max(0, Math.min(el.clientWidth, 768) - 40) });
+      setBox({ height: el.clientHeight, width: measureWidth(el, content) });
       return;
     }
     const viewportKey = () => {
@@ -135,9 +144,8 @@ export function GameShell({
     const measure = () => {
       const key = viewportKey();
       const prev = fitRef.current;
-      if (prev?.key === key && prev.locked) return;
 
-      const nextBox = { height: el.clientHeight, width: Math.max(0, Math.min(el.clientWidth, 768) - 40) };
+      const nextBox = { height: el.clientHeight, width: measureWidth(el, content) };
       const topGap = content
         ? Math.max(0, content.getBoundingClientRect().top - el.getBoundingClientRect().top)
         : 0;
@@ -145,6 +153,17 @@ export function GameShell({
       const available = Math.max(0, el.clientHeight - topGap - 18);
       const ratio = needed > 0 ? available / (needed + 12) : 1;
       const scale = needed > 0 ? Math.max(0.58, Math.min(1, ratio)) : 1;
+
+      // Ko je merilo zaklenjeno, ga ne spreminjamo več — razen če vsebina
+      // vseeno ne bi bila v celoti vidna (npr. naložene pisave, daljša mreža).
+      if (prev?.key === key && prev.locked) {
+        if (scale < prev.scale - 0.01) {
+          setFitScale(scale);
+          fitRef.current = { ...prev, scale };
+        }
+        return;
+      }
+
       // Naslov ostane velik, dokler je na zaslonu dovolj prostora.
       const firstForViewport = prev?.key !== key;
       const wantCollapsed = firstForViewport ? ratio < 0.82 : prev.collapsed;
@@ -161,6 +180,7 @@ export function GameShell({
 
       fitRef.current = { key, scale, collapsed: wantCollapsed, locked: true };
     };
+
     const scheduleMeasure = () => window.requestAnimationFrame(measure);
     measure();
     const timers = [80, 240, 700].map((ms) => window.setTimeout(measure, ms));
@@ -180,6 +200,10 @@ export function GameShell({
 
 
   const viewport: GameViewport = { footer: footerEl, height: box.height, width: box.width };
+  useEffect(() => {
+    setGameViewport(viewport);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [footerEl, box.height, box.width]);
 
 
 
@@ -188,7 +212,7 @@ export function GameShell({
       {/* ===== Fiksna glava ===== */}
       <div className="shrink-0 bg-background">
         <div
-          className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8"
+          className="mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8"
           style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
         >
           {/* Utility bar */}
@@ -272,7 +296,7 @@ export function GameShell({
       >
         {/* Obvestila plavajo NAD igro pri DNU, da ne prekrivajo igralne površine. */}
         {(solutionView || showNudge) && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8">
             {solutionView && (
               <div
                 className="mb-3 border border-foreground bg-background px-3 py-2 eyebrow normal-case text-muted-foreground animate-fade-in"
@@ -301,7 +325,7 @@ export function GameShell({
 
         <div
           ref={contentRef}
-          className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-2"
+          className="mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8 pb-2"
           style={{
             transform: fitScale < 0.999 ? `scale(${fitScale})` : undefined,
             transformOrigin: "top center",

@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 
 /**
  * Podatki o igralnem okviru: kam portalirati spodnjo akcijsko vrstico in
@@ -12,12 +12,44 @@ export type GameViewport = {
   width: number;
 };
 
-export const GameViewportContext = createContext<GameViewport>({
-  footer: null,
-  height: 0,
-  width: 0,
-});
+const EMPTY: GameViewport = { footer: null, height: 0, width: 0 };
 
-export function useGameViewport() {
-  return useContext(GameViewportContext);
+export const GameViewportContext = createContext<GameViewport>(EMPTY);
+
+/**
+ * Igre same renderirajo GameShell, zato so njihovi hooki NAD ponudnikom
+ * konteksta. Meritve zato hranimo tudi v majhni globalni shrambi, da lahko
+ * vsaka igra prilagodi velikost plošče razpoložljivemu prostoru.
+ */
+let current: GameViewport = EMPTY;
+const listeners = new Set<() => void>();
+
+export function setGameViewport(next: GameViewport) {
+  if (
+    current.footer === next.footer &&
+    current.height === next.height &&
+    current.width === next.width
+  )
+    return;
+  current = next;
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+function getSnapshot() {
+  return current;
+}
+
+function getServerSnapshot() {
+  return EMPTY;
+}
+
+export function useGameViewport(): GameViewport {
+  const ctx = useContext(GameViewportContext);
+  const store = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return ctx.height > 0 || ctx.width > 0 ? ctx : store;
 }

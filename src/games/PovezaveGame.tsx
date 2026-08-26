@@ -5,6 +5,7 @@ import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
 import { useSolutionView } from "@/lib/solution-view";
 import { GameActionBar } from "@/components/GameActionBar";
+import { useGameViewport } from "@/lib/game-viewport";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import {
   useGameProgress,
@@ -248,14 +249,30 @@ export function PovezaveGame({
     .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
 
   const color = `var(--${game.color})`;
+  const { height: boardHeight, width: boardWidth } = useGameViewport();
+
+  // Mreža zapolni razpoložljivo površino: omejimo jo s širino IN višino,
+  // da so ploščice na velikih zaslonih res velike, na mobilnih pa brez praznin.
+  const rows = Math.max(1, Math.ceil(tiles.length / 4));
+  const GAP = 6;
+  const solvedReserve = sortedSolved.length * 58 + 92;
+  const availH = Math.max(0, boardHeight - solvedReserve);
+  const byWidth = boardWidth > 0 ? boardWidth : 360;
+  const byHeight =
+    availH > 0 ? ((availH - (rows - 1) * GAP) / rows) * 1.5 * 4 + 3 * GAP : byWidth;
+  const gridWidth = Math.max(240, Math.min(byWidth, byHeight));
+  const tileW = (gridWidth - 3 * GAP) / 4;
+  // Višina ploščice: privzeto 3:2, a na ozkih zaslonih zapolni razpoložljivo
+  // višino, da mreža ne pusti velike prazne površine.
+  const tileH = Math.round(
+    Math.max(tileW / 1.5, Math.min(tileW * 1.55, (availH - (rows - 1) * GAP) / rows)),
+  );
 
   function fontFor(w: string) {
-    if (w.length <= 4) return "0.95rem";
-    if (w.length <= 6) return "0.85rem";
-    if (w.length <= 8) return "0.75rem";
-    if (w.length <= 10) return "0.65rem";
-    return "0.6rem";
+    const byLen = (tileW - 16) / (Math.max(3, w.length) * 0.85);
+    return `${Math.round(Math.max(11, Math.min(tileW * 0.17, byLen)))}px`;
   }
+
 
   return (
     <>
@@ -289,7 +306,10 @@ export function PovezaveGame({
         )}
 
         {tiles.length > 0 && (
-          <div className={`mt-2 grid grid-cols-4 gap-1.5`}>
+          <div
+            className="mx-auto mt-2 grid grid-cols-4"
+            style={{ width: gridWidth, maxWidth: "100%", gap: GAP }}
+          >
             {tiles.map((w) => {
               const isSel = selected.includes(w);
               const isPop = popId !== null && wordToGroup.get(w)?.id === popId;
@@ -306,10 +326,11 @@ export function PovezaveGame({
                 <button
                   key={w}
                   onClick={() => toggle(w)}
-                  className={`grid aspect-[3/2] place-items-center px-1 text-center font-extrabold uppercase leading-tight transition-transform ${
+                  className={`grid place-items-center px-1 text-center font-extrabold uppercase leading-tight transition-transform ${
                     isSel ? "scale-95" : ""
                   } ${isSel && shake ? "animate-[shk_0.5s_ease]" : ""}`}
                   style={{
+                    height: tileH,
                     fontSize: fontFor(w),
                     backgroundColor: bg,
                     color: isSel || isPop || isRev ? "white" : "var(--foreground)",
