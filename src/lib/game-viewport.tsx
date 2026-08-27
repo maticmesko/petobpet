@@ -10,9 +10,11 @@ export type GameViewport = {
   height: number;
   /** Razpoložljiva širina drsnega območja. 0 = še ni izmerjeno. */
   width: number;
+  /** Nizek/položen zaslon (npr. tablica v landscape) — višina je ozko grlo. */
+  short: boolean;
 };
 
-const EMPTY: GameViewport = { footer: null, height: 0, width: 0 };
+const EMPTY: GameViewport = { footer: null, height: 0, width: 0, short: false };
 
 export const GameViewportContext = createContext<GameViewport>(EMPTY);
 
@@ -28,7 +30,8 @@ export function setGameViewport(next: GameViewport) {
   if (
     current.footer === next.footer &&
     current.height === next.height &&
-    current.width === next.width
+    current.width === next.width &&
+    current.short === next.short
   )
     return;
   current = next;

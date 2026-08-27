@@ -1,22 +1,27 @@
 import { cellKey } from "@/lib/crossword/engine";
-import { useBoardScale } from "@/lib/use-board-scale";
+import { useBoardScale, useViewportShape } from "@/lib/use-board-scale";
 import type { CrosswordState } from "@/lib/crossword/use-crossword";
 
 /** Klasična oštevilčena mreža (mini, midi) — vedno v celoti na zaslonu. */
 export function NumberedGrid({ state, color }: { state: CrosswordState; color: string }) {
   const { g } = state;
   const scale = useBoardScale();
+  // Na položnih zaslonih je višina ozko grlo, zato mreži dovolimo večji delež
+  // višine — sicer je uganka na tablici v landscape po nepotrebnem majhna.
+  const { short } = useViewportShape();
+  const vhShare = short ? 78 : 58;
+  const remCap = 3.4 * (scale > 1 ? scale * 1.2 : 1) * (short ? 1.35 : 1);
   // Pri gostejših mrežah (midi 7×7) so polja manjša, zato črko vežemo na
   // velikost polja (~55 % višine), da ni videti prevelika kot pri mini 5×5.
   const denseGrid = g.cols > 5;
-  const cellSize = `min(92vw / ${g.cols}, ${3.4 * (scale > 1 ? scale * 1.2 : 1)}rem, ${58 / g.rows}vh)`;
+  const cellSize = `min(92vw / ${g.cols}, ${remCap}rem, ${vhShare / g.rows}dvh)`;
   return (
-    <div className="flex justify-center px-5 pt-6 pb-6 md:px-8">
+    <div className={`flex justify-center md:px-8 ${short ? "px-4 pt-2 pb-2" : "px-5 pt-6 pb-6"}`}>
       <div
         className="grid w-full border-[1.5px] border-foreground bg-border gap-[1px]"
         style={{
           gridTemplateColumns: `repeat(${g.cols}, minmax(0, 1fr))`,
-          maxWidth: `min(100%, ${g.cols * 3.4 * (scale > 1 ? scale * 1.2 : 1)}rem, ${g.cols * (58 / g.rows)}vh)`,
+          maxWidth: `min(100%, ${g.cols * remCap}rem, ${g.cols * (vhShare / g.rows)}dvh)`,
         }}
       >
         {g.pat.map((row, r) =>

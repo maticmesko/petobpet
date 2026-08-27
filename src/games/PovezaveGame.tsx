@@ -249,13 +249,17 @@ export function PovezaveGame({
     .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
 
   const color = `var(--${game.color})`;
-  const { height: boardHeight, width: boardWidth } = useGameViewport();
+  const { height: boardHeight, width: boardWidth, short } = useGameViewport();
 
   // Mreža zapolni razpoložljivo površino: omejimo jo s širino IN višino,
   // da so ploščice na velikih zaslonih res velike, na mobilnih pa brez praznin.
   const rows = Math.max(1, Math.ceil(tiles.length / 4));
   const GAP = 6;
-  const solvedReserve = sortedSolved.length * 58 + 92;
+  // Na položnih zaslonih (tablica v landscape) je višina ozko grlo — rezerviramo
+  // manj prostora za pomožne elemente, da so ploščice čim večje.
+  const solvedReserve = short
+    ? sortedSolved.length * 44 + 44
+    : sortedSolved.length * 58 + 92;
   const availH = Math.max(0, boardHeight - solvedReserve);
   const byWidth = boardWidth > 0 ? boardWidth : 360;
   const byHeight =

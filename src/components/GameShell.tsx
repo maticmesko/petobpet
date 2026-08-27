@@ -11,6 +11,7 @@ import { useGameTracker } from "@/lib/analytics/game-context";
 import { track } from "@/lib/analytics/client";
 import { useSolutionView } from "@/lib/solution-view";
 import { GameViewportContext, setGameViewport, type GameViewport } from "@/lib/game-viewport";
+import { isShortViewport } from "@/lib/use-board-scale";
 
 
 const HINT_COOLDOWN_MS = 10_000;
@@ -118,6 +119,7 @@ export function GameShell({
   const [footerEl, setFooterEl] = useState<HTMLDivElement | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [box, setBox] = useState({ height: 0, width: 0 });
+  const [short, setShort] = useState(false);
   const [fitScale, setFitScale] = useState(1);
 
   // Merilo je odvisno SAMO od dejanske velikosti viewporta, ne od višine glave,
@@ -132,6 +134,7 @@ export function GameShell({
       // Po rešeni uganki ne skaliramo — odgovori naj bodo berljivi in drsni.
       fitRef.current = null;
       setFitScale(1);
+      setShort(isShortViewport());
       setBox({ height: el.clientHeight, width: measureWidth(el, content) });
       return;
     }
@@ -144,6 +147,8 @@ export function GameShell({
     const measure = () => {
       const key = viewportKey();
       const prev = fitRef.current;
+      const isShort = isShortViewport();
+      setShort(isShort);
 
       const nextBox = { height: el.clientHeight, width: measureWidth(el, content) };
       const topGap = content
@@ -164,9 +169,10 @@ export function GameShell({
         return;
       }
 
-      // Naslov ostane velik, dokler je na zaslonu dovolj prostora.
+      // Naslov ostane velik, dokler je na zaslonu dovolj prostora. Na položnih
+      // zaslonih je glava vedno zgoščena — višina je tam dragocena.
       const firstForViewport = prev?.key !== key;
-      const wantCollapsed = firstForViewport ? ratio < 0.82 : prev.collapsed;
+      const wantCollapsed = isShort || (firstForViewport ? ratio < 0.82 : prev.collapsed);
 
       setBox(nextBox);
       setCollapsed(wantCollapsed);
@@ -182,28 +188,41 @@ export function GameShell({
     };
 
     const scheduleMeasure = () => window.requestAnimationFrame(measure);
+    // Ob rotaciji zavržemo zaklenjeno merilo, da se plošča takoj prilagodi.
+    const remeasureFresh = () => {
+      fitRef.current = null;
+      scheduleMeasure();
+      [60, 200, 420].forEach((ms) => window.setTimeout(measure, ms));
+    };
     measure();
     const timers = [80, 240, 700].map((ms) => window.setTimeout(measure, ms));
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     if (content) ro.observe(content);
     if (footerEl) ro.observe(footerEl);
-    window.addEventListener("resize", scheduleMeasure);
-    window.addEventListener("orientationchange", scheduleMeasure);
+    window.addEventListener("resize", remeasureFresh);
+    window.addEventListener("orientationchange", remeasureFresh);
+    window.visualViewport?.addEventListener("resize", scheduleMeasure);
     return () => {
       ro.disconnect();
       timers.forEach((timer) => window.clearTimeout(timer));
-      window.removeEventListener("resize", scheduleMeasure);
-      window.removeEventListener("orientationchange", scheduleMeasure);
+      window.removeEventListener("resize", remeasureFresh);
+      window.removeEventListener("orientationchange", remeasureFresh);
+      window.visualViewport?.removeEventListener("resize", scheduleMeasure);
     };
   }, [footerEl, freeScroll]);
 
 
-  const viewport: GameViewport = { footer: footerEl, height: box.height, width: box.width };
+  const viewport: GameViewport = {
+    footer: footerEl,
+    height: box.height,
+    width: box.width,
+    short,
+  };
   useEffect(() => {
     setGameViewport(viewport);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [footerEl, box.height, box.width]);
+  }, [footerEl, box.height, box.width, short]);
 
 
 
@@ -213,7 +232,7 @@ export function GameShell({
       <div className="shrink-0 bg-background">
         <div
           className="mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8"
-          style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+          style={{ paddingTop: short ? "max(0.25rem, env(safe-area-inset-top))" : "max(0.75rem, env(safe-area-inset-top))" }}
         >
           {/* Utility bar */}
           <div className="flex items-baseline justify-between gap-3 eyebrow">
@@ -256,7 +275,7 @@ export function GameShell({
 
           <header
             className={`border-t border-b border-foreground transition-all duration-200 ${
-              collapsed ? "mt-2 py-1.5" : "mt-4 py-3.5"
+              short ? "mt-1 py-1" : collapsed ? "mt-2 py-1.5" : "mt-4 py-3.5"
             }`}
           >
             <div className="flex items-center gap-2 eyebrow" style={{ color }}>
@@ -333,7 +352,7 @@ export function GameShell({
         >
           {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
           <div
-            className="mt-4 space-y-4"
+            className={short ? "mt-1 space-y-2" : "mt-4 space-y-4"}
             onPointerDownCapture={() => {
               markActivity();
               tracker?.trackAction("interaction");
