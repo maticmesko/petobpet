@@ -187,28 +187,41 @@ export function GameShell({
     };
 
     const scheduleMeasure = () => window.requestAnimationFrame(measure);
+    // Ob rotaciji zavržemo zaklenjeno merilo, da se plošča takoj prilagodi.
+    const remeasureFresh = () => {
+      fitRef.current = null;
+      scheduleMeasure();
+      [60, 200, 420].forEach((ms) => window.setTimeout(measure, ms));
+    };
     measure();
     const timers = [80, 240, 700].map((ms) => window.setTimeout(measure, ms));
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     if (content) ro.observe(content);
     if (footerEl) ro.observe(footerEl);
-    window.addEventListener("resize", scheduleMeasure);
-    window.addEventListener("orientationchange", scheduleMeasure);
+    window.addEventListener("resize", remeasureFresh);
+    window.addEventListener("orientationchange", remeasureFresh);
+    window.visualViewport?.addEventListener("resize", scheduleMeasure);
     return () => {
       ro.disconnect();
       timers.forEach((timer) => window.clearTimeout(timer));
-      window.removeEventListener("resize", scheduleMeasure);
-      window.removeEventListener("orientationchange", scheduleMeasure);
+      window.removeEventListener("resize", remeasureFresh);
+      window.removeEventListener("orientationchange", remeasureFresh);
+      window.visualViewport?.removeEventListener("resize", scheduleMeasure);
     };
   }, [footerEl, freeScroll]);
 
 
-  const viewport: GameViewport = { footer: footerEl, height: box.height, width: box.width };
+  const viewport: GameViewport = {
+    footer: footerEl,
+    height: box.height,
+    width: box.width,
+    short,
+  };
   useEffect(() => {
     setGameViewport(viewport);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [footerEl, box.height, box.width]);
+  }, [footerEl, box.height, box.width, short]);
 
 
 
