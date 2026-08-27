@@ -133,6 +133,7 @@ export function GameShell({
       // Po rešeni uganki ne skaliramo — odgovori naj bodo berljivi in drsni.
       fitRef.current = null;
       setFitScale(1);
+      setShort(isShortViewport());
       setBox({ height: el.clientHeight, width: measureWidth(el, content) });
       return;
     }
@@ -145,6 +146,8 @@ export function GameShell({
     const measure = () => {
       const key = viewportKey();
       const prev = fitRef.current;
+      const isShort = isShortViewport();
+      setShort(isShort);
 
       const nextBox = { height: el.clientHeight, width: measureWidth(el, content) };
       const topGap = content
