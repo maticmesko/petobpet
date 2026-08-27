@@ -75,6 +75,7 @@ export function PlaninkaGame({
   const [solved, setSolved] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [revealedSteps, setRevealedSteps] = useState(saved?.revealedSteps ?? 0); // hint: reveal N cells of solution
+  const [hintNote, setHintNote] = useState<string | null>(null);
   const completion = useCompletion(game);
 
   useProgressAutosave<Omit<Saved, "elapsedMs">>(
@@ -150,6 +151,7 @@ export function PlaninkaGame({
       return;
     }
     const np = [...p, cell];
+    setHintNote(null);
     setPath(np);
     if (np.length >= 2) markStreakAction("planinka");
     if (np.length === TOTAL) {
@@ -212,7 +214,7 @@ export function PlaninkaGame({
   async function useHint() {
     if (solved) return;
     // Namig gradi na TRENUTNI poti: ohrani čim daljši še rešljiv del in doda
-    // en pravilen korak naprej. Napačne korake odstrani sam.
+    // naslednje pravilne korake. Napačne korake odstrani sam.
     const board = {
       n: N,
       blocked: blockedSet,
@@ -221,7 +223,15 @@ export function PlaninkaGame({
       total: TOTAL,
       maxCheck: maxChk,
     };
+    const before = path.length;
     const next = planinkaHintPath(board, path, solutionFlat);
+    let common = 0;
+    while (common < before && common < next.length && path[common] === next[common]) common++;
+    setHintNote(
+      common < before
+        ? `Namig: pot od ${common}. polja naprej ni vodila do cilja — popravljena je in nadaljevana.`
+        : "Namig: pot je nadaljevana po pravilni smeri.",
+    );
     setRevealedSteps(next.length);
     setPath(next);
     setHints((h) => h + 1);
@@ -234,6 +244,7 @@ export function PlaninkaGame({
         completion.finish(withPeak(r));
     }
   }
+
 
 
   function applySolution() {
@@ -448,7 +459,7 @@ export function PlaninkaGame({
               ? showSolution ? "Prikazana je rešitev." : `Vrh ${peakName} osvojen.`
               : path.length === 0
               ? "Začni pri koči 1 in vleci markacijo."
-              : `Naslednja postojanka: ${Math.min(nextChk, maxChk)}`
+              : hintNote ?? `Naslednja postojanka: ${Math.min(nextChk, maxChk)}`
           }
         >
           <div className="flex items-center justify-center gap-2">
