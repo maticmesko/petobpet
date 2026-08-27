@@ -118,6 +118,7 @@ export function GameShell({
   const [footerEl, setFooterEl] = useState<HTMLDivElement | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [box, setBox] = useState({ height: 0, width: 0 });
+  const [short, setShort] = useState(false);
   const [fitScale, setFitScale] = useState(1);
 
   // Merilo je odvisno SAMO od dejanske velikosti viewporta, ne od višine glave,
