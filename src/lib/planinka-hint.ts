@@ -218,7 +218,7 @@ export function planinkaHintPath(
       reveal++;
       // Ustavimo se, ko ima igralec spet resnično izbiro.
       if (opts.length > 1 && reveal >= 1) break;
-      if (reveal >= 6) break;
+      if (reveal >= 4) break;
     }
     return Math.max(1, reveal);
   };
