@@ -212,7 +212,7 @@ export function PlaninkaGame({
   async function useHint() {
     if (solved) return;
     // Namig gradi na TRENUTNI poti: ohrani čim daljši še rešljiv del in doda
-    // en pravilen korak naprej. Napačne korake odstrani sam.
+    // naslednje pravilne korake. Napačne korake odstrani sam.
     const board = {
       n: N,
       blocked: blockedSet,
@@ -221,7 +221,15 @@ export function PlaninkaGame({
       total: TOTAL,
       maxCheck: maxChk,
     };
+    const before = path.length;
     const next = planinkaHintPath(board, path, solutionFlat);
+    let common = 0;
+    while (common < before && common < next.length && path[common] === next[common]) common++;
+    setHintNote(
+      common < before
+        ? `Namig: pot od ${common}. polja naprej ni vodila do cilja — popravljena je in nadaljevana.`
+        : "Namig: pot je nadaljevana po pravilni smeri.",
+    );
     setRevealedSteps(next.length);
     setPath(next);
     setHints((h) => h + 1);
@@ -234,6 +242,7 @@ export function PlaninkaGame({
         completion.finish(withPeak(r));
     }
   }
+
 
 
   function applySolution() {
