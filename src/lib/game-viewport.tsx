@@ -30,7 +30,8 @@ export function setGameViewport(next: GameViewport) {
   if (
     current.footer === next.footer &&
     current.height === next.height &&
-    current.width === next.width
+    current.width === next.width &&
+    current.short === next.short
   )
     return;
   current = next;
