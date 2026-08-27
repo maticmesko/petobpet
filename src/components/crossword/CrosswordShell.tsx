@@ -64,6 +64,7 @@ export function CrosswordShell({
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const [short, setShort] = useState(false);
   const [fitScale, setFitScale] = useState(1);
   const fitRef = useRef<{ key: string; scale: number; collapsed: boolean; locked: boolean } | null>(null);
 
@@ -80,6 +81,8 @@ export function CrosswordShell({
     const measure = () => {
       const key = viewportKey();
       const prev = fitRef.current;
+      const isShort = isShortViewport();
+      setShort(isShort);
       if (prev?.key === key && prev.locked) return;
 
       const topGap = content
@@ -90,7 +93,7 @@ export function CrosswordShell({
       const ratio = needed > 0 ? available / (needed + 12) : 1;
       const scale = needed > 0 ? Math.max(0.58, Math.min(1, ratio)) : 1;
       const firstForViewport = prev?.key !== key;
-      const wantCollapsed = firstForViewport ? ratio < 0.82 : prev.collapsed;
+      const wantCollapsed = isShort || (firstForViewport ? ratio < 0.82 : prev.collapsed);
 
       setCollapsed(wantCollapsed);
       setFitScale(scale);
@@ -105,18 +108,26 @@ export function CrosswordShell({
 
     };
     const scheduleMeasure = () => window.requestAnimationFrame(measure);
+    // Ob rotaciji zavržemo zaklenjeno merilo, da se mreža takoj prilagodi.
+    const remeasureFresh = () => {
+      fitRef.current = null;
+      scheduleMeasure();
+      [60, 200, 420].forEach((ms) => window.setTimeout(measure, ms));
+    };
     measure();
     const timers = [80, 240, 700].map((ms) => window.setTimeout(measure, ms));
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     if (content) ro.observe(content);
-    window.addEventListener("resize", scheduleMeasure);
-    window.addEventListener("orientationchange", scheduleMeasure);
+    window.addEventListener("resize", remeasureFresh);
+    window.addEventListener("orientationchange", remeasureFresh);
+    window.visualViewport?.addEventListener("resize", scheduleMeasure);
     return () => {
       ro.disconnect();
       timers.forEach((timer) => window.clearTimeout(timer));
-      window.removeEventListener("resize", scheduleMeasure);
-      window.removeEventListener("orientationchange", scheduleMeasure);
+      window.removeEventListener("resize", remeasureFresh);
+      window.removeEventListener("orientationchange", remeasureFresh);
+      window.visualViewport?.removeEventListener("resize", scheduleMeasure);
     };
   }, [hwKeyboard]);
 
@@ -226,7 +237,7 @@ export function CrosswordShell({
 
           <header
             className={`border-t border-b border-foreground transition-all duration-200 ${
-              collapsed ? "mt-2 py-1.5" : "mt-4 py-3.5"
+              short ? "mt-1 py-1" : collapsed ? "mt-2 py-1.5" : "mt-4 py-3.5"
             }`}
           >
             <div className="flex items-center gap-2 eyebrow" style={{ color }}>
