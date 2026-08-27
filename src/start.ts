@@ -1,7 +1,8 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+// Namesto generiranega attachSupabaseAuth (ta vrže napako pri zamiku ure).
+import { attachSupabaseAuthSafe } from "./lib/supabase-auth-middleware";
 import { attachAdminToken } from "./lib/admin-token-middleware";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
@@ -20,6 +21,6 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 });
 
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth, attachAdminToken],
+  functionMiddleware: [attachSupabaseAuthSafe, attachAdminToken],
   requestMiddleware: [errorMiddleware],
 }));
