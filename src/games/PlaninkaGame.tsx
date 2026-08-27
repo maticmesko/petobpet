@@ -75,6 +75,7 @@ export function PlaninkaGame({
   const [solved, setSolved] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [revealedSteps, setRevealedSteps] = useState(saved?.revealedSteps ?? 0); // hint: reveal N cells of solution
+  const [hintNote, setHintNote] = useState<string | null>(null);
   const completion = useCompletion(game);
 
   useProgressAutosave<Omit<Saved, "elapsedMs">>(
@@ -150,6 +151,7 @@ export function PlaninkaGame({
       return;
     }
     const np = [...p, cell];
+    setHintNote(null);
     setPath(np);
     if (np.length >= 2) markStreakAction("planinka");
     if (np.length === TOTAL) {
@@ -457,7 +459,7 @@ export function PlaninkaGame({
               ? showSolution ? "Prikazana je rešitev." : `Vrh ${peakName} osvojen.`
               : path.length === 0
               ? "Začni pri koči 1 in vleci markacijo."
-              : `Naslednja postojanka: ${Math.min(nextChk, maxChk)}`
+              : hintNote ?? `Naslednja postojanka: ${Math.min(nextChk, maxChk)}`
           }
         >
           <div className="flex items-center justify-center gap-2">
