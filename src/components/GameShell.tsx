@@ -168,9 +168,10 @@ export function GameShell({
         return;
       }
 
-      // Naslov ostane velik, dokler je na zaslonu dovolj prostora.
+      // Naslov ostane velik, dokler je na zaslonu dovolj prostora. Na položnih
+      // zaslonih je glava vedno zgoščena — višina je tam dragocena.
       const firstForViewport = prev?.key !== key;
-      const wantCollapsed = firstForViewport ? ratio < 0.82 : prev.collapsed;
+      const wantCollapsed = isShort || (firstForViewport ? ratio < 0.82 : prev.collapsed);
 
       setBox(nextBox);
       setCollapsed(wantCollapsed);
