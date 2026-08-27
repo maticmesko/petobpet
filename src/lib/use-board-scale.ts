@@ -1,6 +1,44 @@
 import { useGameViewport } from "@/lib/game-viewport";
 import { useEffect, useState } from "react";
 
+/** Nizek/položen zaslon: višina je ozko grlo (tablica ali telefon v landscape). */
+export function isShortViewport() {
+  if (typeof window === "undefined") return false;
+  const vv = window.visualViewport;
+  const w = vv?.width ?? window.innerWidth;
+  const h = vv?.height ?? window.innerHeight;
+  return w > h && h < 900;
+}
+
+/**
+ * Oblika viewporta z takojšnjim odzivom na rotacijo, spremembo okna in
+ * pojav zaslonske tipkovnice.
+ */
+export function useViewportShape() {
+  const [shape, setShape] = useState({ short: false, width: 0, height: 0 });
+  useEffect(() => {
+    const apply = () => {
+      const vv = window.visualViewport;
+      setShape({
+        short: isShortViewport(),
+        width: Math.round(vv?.width ?? window.innerWidth),
+        height: Math.round(vv?.height ?? window.innerHeight),
+      });
+    };
+    apply();
+    const raf = () => window.requestAnimationFrame(apply);
+    window.addEventListener("resize", raf);
+    window.addEventListener("orientationchange", raf);
+    window.visualViewport?.addEventListener("resize", raf);
+    return () => {
+      window.removeEventListener("resize", raf);
+      window.removeEventListener("orientationchange", raf);
+      window.visualViewport?.removeEventListener("resize", raf);
+    };
+  }, []);
+  return shape;
+}
+
 /**
  * Igralne površine so v pikslih, zato jih na tablicah in računalnikih
  * povečamo — starejši igralci berejo z večje razdalje in ne vidijo dobro.
@@ -47,12 +85,15 @@ export function useBoardCell({
   maxFactor?: number;
 }) {
   const bp = useBoardScale();
-  const { height, width } = useGameViewport();
+  const { height, width, short } = useGameViewport();
   const target = Math.round(base * bp);
   if (!height || !width) return target;
-  const fromH = Math.floor((height - reserve - (dim - 1) * gap) / dim);
+  // Na položnih zaslonih je višina ozko grlo: rezerviramo manj prostora za
+  // pomožno vsebino in dovolimo večjo rast, da uganka ni po nepotrebnem majhna.
+  const effReserve = short ? Math.round(reserve * 0.45) : reserve;
+  const effMaxFactor = short ? maxFactor + 0.6 : maxFactor;
+  const fromH = Math.floor((height - effReserve - (dim - 1) * gap) / dim);
   const fromW = Math.floor((width - (dim - 1) * gap) / dim);
-  const ceiling = Math.round(base * maxFactor);
+  const ceiling = Math.round(base * effMaxFactor);
   return Math.max(min, Math.min(ceiling, fromH, fromW));
 }
-
