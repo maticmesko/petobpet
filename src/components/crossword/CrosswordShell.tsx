@@ -5,6 +5,7 @@ import { QWERTZ_ROWS } from "@/lib/crossword/engine";
 import type { CrosswordState } from "@/lib/crossword/use-crossword";
 import type { CrosswordMeta } from "@/lib/crossword/config";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import { isShortViewport } from "@/lib/use-board-scale";
 
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
