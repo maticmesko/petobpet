@@ -11,6 +11,7 @@ import { useGameTracker } from "@/lib/analytics/game-context";
 import { track } from "@/lib/analytics/client";
 import { useSolutionView } from "@/lib/solution-view";
 import { GameViewportContext, setGameViewport, type GameViewport } from "@/lib/game-viewport";
+import { isShortViewport } from "@/lib/use-board-scale";
 
 
 const HINT_COOLDOWN_MS = 10_000;
@@ -231,7 +232,7 @@ export function GameShell({
       <div className="shrink-0 bg-background">
         <div
           className="mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8"
-          style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+          style={{ paddingTop: short ? "max(0.25rem, env(safe-area-inset-top))" : "max(0.75rem, env(safe-area-inset-top))" }}
         >
           {/* Utility bar */}
           <div className="flex items-baseline justify-between gap-3 eyebrow">
@@ -274,7 +275,7 @@ export function GameShell({
 
           <header
             className={`border-t border-b border-foreground transition-all duration-200 ${
-              collapsed ? "mt-2 py-1.5" : "mt-4 py-3.5"
+              short ? "mt-1 py-1" : collapsed ? "mt-2 py-1.5" : "mt-4 py-3.5"
             }`}
           >
             <div className="flex items-center gap-2 eyebrow" style={{ color }}>
@@ -351,7 +352,7 @@ export function GameShell({
         >
           {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
           <div
-            className="mt-4 space-y-4"
+            className={short ? "mt-1 space-y-2" : "mt-4 space-y-4"}
             onPointerDownCapture={() => {
               markActivity();
               tracker?.trackAction("interaction");
