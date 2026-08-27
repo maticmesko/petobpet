@@ -21,7 +21,7 @@ export interface PlaninkaBoard {
   maxCheck: number;
 }
 
-const NODE_LIMIT = 400_000;
+const NODE_LIMIT = 1_500_000;
 
 function neighbors(board: PlaninkaBoard, cell: number): number[] {
   const { n, blocked, walls } = board;
@@ -80,28 +80,80 @@ export function completePath(board: PlaninkaBoard, prefix: readonly number[]): n
   if (prefix.length === 0) return null;
   if (!isValidPrefix(board, prefix)) return null;
 
-  const visited = new Uint8Array(board.n * board.n);
+  const cellCount = board.n * board.n;
+  const visited = new Uint8Array(cellCount);
   for (const c of prefix) visited[c] = 1;
+
+  // Predizračunani sosedi — bistveno hitreje kot sproten izračun v DFS.
+  const adj: number[][] = new Array(cellCount);
+  const free: number[] = [];
+  for (let i = 0; i < cellCount; i++) {
+    if (board.blocked.has(i)) {
+      adj[i] = [];
+      continue;
+    }
+    adj[i] = neighbors(board, i);
+    free.push(i);
+  }
+
+  // Ciljno polje (najvišja kontrolna točka) — pot se mora končati tam.
+  let endCell = -1;
+  for (const i of free) if (board.checks[i] === board.maxCheck) endCell = i;
+
   const path = [...prefix];
   let nodes = 0;
   let expect = nextCheckpointFor(board, prefix);
 
-  // Preveri, ali so vsa neobiskana polja še dosegljiva iz trenutnega polja.
+  const freeDeg = (cell: number) => {
+    let d = 0;
+    for (const nb of adj[cell]) if (!visited[nb]) d++;
+    return d;
+  };
+
+  /** Vsa neobiskana polja morajo biti dosegljiva iz trenutnega polja. */
   const reachableAll = (from: number, remaining: number): boolean => {
     if (remaining === 0) return true;
     const stack = [from];
-    const seen = new Set<number>([from]);
+    const seen = new Uint8Array(cellCount);
+    seen[from] = 1;
     let count = 0;
+    let sawEnd = false;
     while (stack.length) {
       const cur = stack.pop()!;
-      for (const nb of neighbors(board, cur)) {
-        if (visited[nb] || seen.has(nb)) continue;
-        seen.add(nb);
+      for (const nb of adj[cur]) {
+        if (visited[nb] || seen[nb]) continue;
+        seen[nb] = 1;
         count++;
+        if (nb === endCell) sawEnd = true;
         stack.push(nb);
       }
     }
-    return count >= remaining;
+    if (count < remaining) return false;
+    if (endCell >= 0 && !visited[endCell] && !sawEnd) return false;
+    return true;
+  };
+
+  /**
+   * Stopnjevanje: nobeno neobiskano polje ne sme ostati brez izhoda,
+   * največ eno (ciljno) ima lahko samo eno povezavo.
+   */
+  const degreesOk = (current: number): boolean => {
+    let deadEnds = 0;
+    for (const cell of free) {
+      if (visited[cell]) continue;
+      let d = 0;
+      for (const nb of adj[cell]) if (!visited[nb]) d++;
+      const touchesCurrent = adj[cell].includes(current) ? 1 : 0;
+      const total = d + touchesCurrent;
+      if (total === 0) return false;
+      if (total === 1) {
+        // Polje z eno samo povezavo je lahko le zaključek poti.
+        if (cell !== endCell) return false;
+        deadEnds++;
+        if (deadEnds > 1) return false;
+      }
+    }
+    return true;
   };
 
   const dfs = (cell: number): boolean => {
@@ -111,8 +163,9 @@ export function completePath(board: PlaninkaBoard, prefix: readonly number[]): n
     if (++nodes > NODE_LIMIT) return false;
     const remaining = board.total - path.length;
     if (!reachableAll(cell, remaining)) return false;
+    if (!degreesOk(cell)) return false;
 
-    const cands = neighbors(board, cell).filter((nb) => {
+    const cands = adj[cell].filter((nb) => {
       if (visited[nb]) return false;
       const chk = board.checks[nb];
       if (chk && chk !== expect) return false;
@@ -138,14 +191,13 @@ export function completePath(board: PlaninkaBoard, prefix: readonly number[]): n
     return false;
   };
 
-  const freeDeg = (cell: number) =>
-    neighbors(board, cell).reduce((acc, nb) => acc + (visited[nb] ? 0 : 1), 0);
-
   return dfs(prefix[prefix.length - 1]) ? path : null;
 }
 
 /**
- * Namig: ohrani čim več igralčeve poti in dodaj EN pravilen korak naprej.
+ * Namig: ohrani čim več igralčeve poti in dodaj naslednje pravilne korake.
+ * Da je namig res uporaben, razkrijemo korake do naslednjega odločitvenega
+ * mesta (vse vsiljene korake, kjer je pot enolična), najmanj enega.
  * `fallbackSolution` (shranjena rešitev) se uporabi le, če dopolnitve ne najdemo.
  */
 export function planinkaHintPath(
@@ -154,16 +206,37 @@ export function planinkaHintPath(
   fallbackSolution: readonly number[],
 ): number[] {
   const start = fallbackSolution[0] ?? -1;
+
+  /** Koliko korakov naprej razkrijemo: vsi enolični (vsiljeni) koraki. */
+  const revealCount = (full: readonly number[], from: number): number => {
+    const visited = new Set(full.slice(0, from));
+    let reveal = 0;
+    for (let i = from; i < full.length; i++) {
+      const prev = full[i - 1];
+      visited.add(full[i - 1]);
+      const opts = neighbors(board, prev).filter((nb) => !visited.has(nb));
+      reveal++;
+      // Ustavimo se, ko ima igralec spet resnično izbiro.
+      if (opts.length > 1 && reveal >= 1) break;
+      if (reveal >= 6) break;
+    }
+    return Math.max(1, reveal);
+  };
+
   if (path.length === 0) {
-    // Prvi namig pokaže dve polji, da je vidna tudi črta med njima.
+    // Prvi namig pokaže vsaj dve polji, da je vidna tudi črta med njima.
     const done = completePath(board, [start]);
-    return (done ?? fallbackSolution).slice(0, 2);
+    const full = done ?? fallbackSolution;
+    return full.slice(0, Math.max(2, 1 + revealCount(full, 1)));
   }
 
   for (let k = path.length; k >= 1; k--) {
     const prefix = path.slice(0, k);
     const done = completePath(board, prefix);
-    if (done) return done.slice(0, Math.min(k + 1, done.length));
+    if (done) {
+      const reveal = revealCount(done, k);
+      return done.slice(0, Math.min(k + reveal, done.length));
+    }
   }
 
   // Zasilna možnost: obreži na najdaljšo skupno predpono s shranjeno rešitvijo.
