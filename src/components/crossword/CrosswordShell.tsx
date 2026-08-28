@@ -199,13 +199,11 @@ export function CrosswordShell({
           style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
         >
           {/* Utility bar — enaka kot pri glavnih petih igrah */}
-          <div className="flex items-baseline justify-between gap-3 eyebrow">
-            <div className="flex items-baseline gap-3">
-              <Link to="/" className="text-muted-foreground hover:text-foreground">
-                ← Domov
-              </Link>
-            </div>
-            <div className="flex items-baseline gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 eyebrow">
+            <Link to="/" className="min-w-0 truncate text-muted-foreground hover:text-foreground">
+              ← Domov
+            </Link>
+            <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
               {!state.locked && (
                 <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
               )}
@@ -231,7 +229,8 @@ export function CrosswordShell({
                 title="Kako igrati"
                 className="eyebrow text-muted-foreground hover:text-foreground"
               >
-                Kako igrati
+                <span className="sm:hidden">Pravila</span>
+                <span className="hidden sm:inline">Kako igrati</span>
               </button>
             </div>
           </div>
@@ -247,12 +246,16 @@ export function CrosswordShell({
                 size={collapsed ? 16 : 20}
                 className="shrink-0 text-foreground"
               />
-              <span>Križanka</span>
-              {collapsed && (
-                <span className="min-w-0 truncate text-muted-foreground">· {meta.name}</span>
-              )}
+              <span className="whitespace-nowrap">Križanka</span>
             </div>
-            {!collapsed && <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>}
+            {collapsed ? (
+              <h1 className="mt-0.5 truncate eyebrow normal-case tracking-normal text-muted-foreground">
+                {meta.name}
+              </h1>
+            ) : (
+              <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>
+            )}
+
           </header>
 
 

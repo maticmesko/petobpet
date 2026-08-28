@@ -234,14 +234,15 @@ export function GameShell({
           className="mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8"
           style={{ paddingTop: short ? "max(0.25rem, env(safe-area-inset-top))" : "max(0.75rem, env(safe-area-inset-top))" }}
         >
-          {/* Utility bar */}
-          <div className="flex items-baseline justify-between gap-3 eyebrow">
-            <div className="flex items-baseline gap-3">
-              <Link to="/" className="text-muted-foreground hover:text-foreground">
-                ← Domov
-              </Link>
-            </div>
-            <div className="flex items-baseline gap-3">
+          {/* Utility bar — nikoli se ne prelomi ali odreže na ozkih zaslonih */}
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 eyebrow">
+            <Link
+              to="/"
+              className="min-w-0 truncate text-muted-foreground hover:text-foreground"
+            >
+              ← Domov
+            </Link>
+            <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
               {!hideTimer && !solutionView && (
                 <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
               )}
@@ -268,7 +269,8 @@ export function GameShell({
                 title="Kako igrati"
                 className="eyebrow text-muted-foreground hover:text-foreground"
               >
-                Kako igrati
+                <span className="sm:hidden">Pravila</span>
+                <span className="hidden sm:inline">Kako igrati</span>
               </button>
             </div>
           </div>
@@ -285,20 +287,23 @@ export function GameShell({
                 className="shrink-0 text-foreground"
               />
               {puzzleTitle ? (
-                <span>{game.name}</span>
+                <span className="whitespace-nowrap">{game.name}</span>
               ) : (
-                <h1 className="m-0 p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
+                <h1 className="m-0 whitespace-nowrap p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
                   {game.name}
                 </h1>
               )}
               <PuzzleNumberBadge />
-              {collapsed && puzzleTitle && (
-                <span className="min-w-0 truncate text-muted-foreground">· {puzzleTitle}</span>
-              )}
             </div>
-            {puzzleTitle && !collapsed && (
-              <h1 className="mt-2 game-title animate-fade-in">{puzzleTitle}</h1>
-            )}
+            {puzzleTitle &&
+              (collapsed ? (
+                <h1 className="mt-0.5 truncate eyebrow normal-case tracking-normal text-muted-foreground">
+                  {puzzleTitle}
+                </h1>
+              ) : (
+                <h1 className="mt-2 game-title animate-fade-in">{puzzleTitle}</h1>
+              ))}
+
             {!collapsed && (DAILY_GAME_KEYS as readonly string[]).includes(game.key) && (
               <div className="mt-3">
                 <BrandBars variant="single" active={game.key} size="sm" />
@@ -376,5 +381,9 @@ export function GameShell({
 function PuzzleNumberBadge() {
   const n = useCurrentPuzzleNumber();
   if (!n) return null;
-  return <span className="text-muted-foreground tabular-nums">· {formatPuzzleNumber(n)}</span>;
+  return (
+    <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+      · {formatPuzzleNumber(n)}
+    </span>
+  );
 }
