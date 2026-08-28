@@ -381,5 +381,9 @@ export function GameShell({
 function PuzzleNumberBadge() {
   const n = useCurrentPuzzleNumber();
   if (!n) return null;
-  return <span className="text-muted-foreground tabular-nums">· {formatPuzzleNumber(n)}</span>;
+  return (
+    <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+      · {formatPuzzleNumber(n)}
+    </span>
+  );
 }
