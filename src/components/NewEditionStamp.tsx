@@ -32,10 +32,9 @@ export function EditionLine({
     <div className="relative mt-4">
       <p
         data-edition-title
-        className="relative inline-block text-[10px] md:text-[11px] uppercase tracking-[0.24em] text-muted-foreground"
+        className="relative inline-block text-[10px] md:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.24em] text-muted-foreground"
       >
-        <span className="hidden sm:inline">{formatDateSlovenianGenitiveUpper(date)}</span>
-        <span className="sm:hidden">{formatDayMonthShortUpper(date)}</span>
+        <span>{formatDateSlovenianGenitiveUpper(date)}</span>
         &nbsp;&nbsp;·&nbsp;&nbsp;
         <span className={stamp ? "t5-stamp-num inline-block text-foreground font-semibold" : undefined}>
           ŠT.&nbsp;{number}
