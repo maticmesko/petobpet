@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  formatDateSlovenianGenitiveUpper,
-  formatDayMonthShortUpper,
-} from "@/lib/time";
+import { formatDateSlovenianGenitiveUpper } from "@/lib/time";
 
 /**
  * Vrstica datuma in številke izdaje s subtilnim pečatom NOVA IZDAJA.
