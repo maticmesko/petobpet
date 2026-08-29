@@ -34,6 +34,7 @@ import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 import { useScrollDepthTracking } from "@/lib/analytics/hooks";
 import { track } from "@/lib/analytics/client";
 import type { GameKey } from "@/lib/game-config";
+import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -318,22 +319,30 @@ function HomePage() {
     <main className="min-h-screen bg-background pb-24">
       <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4 md:pt-6">
         {/* Top utility bar */}
-        <div className="flex items-center justify-end gap-3 eyebrow">
-          {signedIn && (
-            <Link to="/nastavitve" className="text-muted-foreground shrink-0">
-              Nastavitve
-            </Link>
-          )}
-          <Link to={signedIn ? "/druzbe" : "/prijava"} className="text-foreground shrink-0 whitespace-nowrap">
-            {signedIn ? (
-              <>
-                <span className="sm:hidden">Družbe →</span>
-                <span className="hidden sm:inline">Moje družbe →</span>
-              </>
-            ) : (
-              "Družbe →"
-            )}
+        <div className="flex items-center justify-between gap-3 eyebrow">
+          <Link to="/kako-igrati" className="text-muted-foreground shrink-0 whitespace-nowrap">
+            Kako igrati
           </Link>
+          <div className="flex items-center gap-3">
+            {signedIn && (
+              <Link to="/nastavitve" className="text-muted-foreground shrink-0">
+                Nastavitve
+              </Link>
+            )}
+            <Link
+              to={signedIn ? "/druzbe" : "/prijava"}
+              aria-label="Družbe"
+              className="flex items-center gap-1.5 text-foreground shrink-0 whitespace-nowrap"
+            >
+              <img src={druzbeIcon.url} alt="" aria-hidden className="h-5 w-5 sm:h-[22px] sm:w-[22px] object-contain" />
+              {!signedIn && (
+                <>
+                  <span>Družbe</span>
+                  <span aria-hidden className="text-muted-foreground">›</span>
+                </>
+              )}
+            </Link>
+          </div>
         </div>
 
 
