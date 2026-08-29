@@ -109,6 +109,12 @@ export function formatDayMonthGenitive(dateStr: string): string {
   return `${d}. ${MONTHS_GEN[m - 1]}`;
 }
 
+/** e.g. "30. AVG" — kratek zapis za ozke zaslone. */
+export function formatDayMonthShortUpper(dateStr: string): string {
+  const [, m, d] = dateStr.split("-").map(Number);
+  return `${d}. ${MONTHS_GEN[m - 1].slice(0, 3)}`.toUpperCase();
+}
+
 /** e.g. "sobota, 30. julija" */
 export function formatDateGenitive(dateStr: string): string {
   const [y, m, d] = dateStr.split("-").map(Number);
