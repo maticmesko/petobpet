@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
+import {
+  formatDateSlovenianGenitiveUpper,
+  formatDayMonthShortUpper,
+} from "@/lib/time";
 
 /**
- * Vrstica "Dnevna izdaja · ŠT. XX" s subtilnim pečatom nove izdaje:
- * tanka črta se izriše pod glavo, številka se rahlo poveča in usede,
- * čeznjo potuje kratek lesk, pod njo za ~2 s zasije oznaka NOVA IZDAJA.
+ * Vrstica datuma in številke izdaje s subtilnim pečatom NOVA IZDAJA.
  */
 export function EditionLine({
+  date,
   number,
   stamp,
 }: {
+  date: string;
   number: number;
   stamp: boolean;
 }) {
@@ -30,7 +34,9 @@ export function EditionLine({
         data-edition-title
         className="relative inline-block text-[10px] md:text-[11px] uppercase tracking-[0.24em] text-muted-foreground"
       >
-        Dnevna izdaja&nbsp;&nbsp;·&nbsp;&nbsp;
+        <span className="hidden sm:inline">{formatDateSlovenianGenitiveUpper(date)}</span>
+        <span className="sm:hidden">{formatDayMonthShortUpper(date)}</span>
+        &nbsp;&nbsp;·&nbsp;&nbsp;
         <span className={stamp ? "t5-stamp-num inline-block text-foreground font-semibold" : undefined}>
           ŠT.&nbsp;{number}
         </span>
