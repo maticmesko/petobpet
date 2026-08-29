@@ -5,7 +5,6 @@ import { getDailyBundle, getDayStats, ensurePlayer } from "@/lib/games.functions
 import { getOrCreatePlayer } from "@/lib/player";
 import {
   getPuzzleDate,
-  formatDateSlovenianGenitiveUpper,
   puzzleNumber,
   formatCountdown,
   msUntilNextRelease,
@@ -343,7 +342,7 @@ function HomePage() {
           <h1 className="font-serif text-[2.6rem] leading-[0.88] md:text-6xl lg:text-7xl font-black tracking-[-0.03em]">
             Top5<span className="italic font-normal tracking-[-0.01em]">ob</span>5
           </h1>
-          <EditionLine number={puzzleNumber(date)} stamp={editionStamp.active && !rollover} />
+          <EditionLine date={date} number={puzzleNumber(date)} stamp={editionStamp.active && !rollover} />
 
           {editorName && (
             <p className="mt-3 font-serif text-[13px] md:text-sm italic text-muted-foreground">
