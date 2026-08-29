@@ -319,19 +319,29 @@ function HomePage() {
     <main className="min-h-screen bg-background pb-24">
       <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4 md:pt-6">
         {/* Top utility bar */}
-        <div className="flex items-center justify-between eyebrow">
-          <span className="text-muted-foreground">{formatDateSlovenianGenitiveUpper(date)}</span>
-          <span className="flex items-center gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 eyebrow">
+          <span className="min-w-0 truncate text-muted-foreground">
+            {formatDateSlovenianGenitiveUpper(date)}
+          </span>
+          <span className="flex shrink-0 items-center gap-3 whitespace-nowrap">
             {signedIn && (
               <Link to="/nastavitve" className="text-muted-foreground">
                 Nastavitve
               </Link>
             )}
             <Link to={signedIn ? "/druzbe" : "/prijava"} className="text-foreground">
-              {signedIn ? "Moje družbe →" : "Družbe →"}
+              {signedIn ? (
+                <>
+                  <span className="sm:hidden">Družbe →</span>
+                  <span className="hidden sm:inline">Moje družbe →</span>
+                </>
+              ) : (
+                "Družbe →"
+              )}
             </Link>
           </span>
         </div>
+
 
         {/* Masthead — uredniška glava izdaje */}
         <header className="mt-3 border-t-2 border-b border-foreground pt-6 pb-5 md:pt-8 md:pb-6 text-center">
