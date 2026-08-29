@@ -34,7 +34,9 @@ export function EditionLine({
         data-edition-title
         className="relative inline-block text-[10px] md:text-[11px] uppercase tracking-[0.24em] text-muted-foreground"
       >
-        Dnevna izdaja&nbsp;&nbsp;·&nbsp;&nbsp;
+        <span className="hidden sm:inline">{formatDateSlovenianGenitiveUpper(date)}</span>
+        <span className="sm:hidden">{formatDayMonthShortUpper(date)}</span>
+        &nbsp;&nbsp;·&nbsp;&nbsp;
         <span className={stamp ? "t5-stamp-num inline-block text-foreground font-semibold" : undefined}>
           ŠT.&nbsp;{number}
         </span>
