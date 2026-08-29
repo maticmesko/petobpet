@@ -34,6 +34,7 @@ import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 import { useScrollDepthTracking } from "@/lib/analytics/hooks";
 import { track } from "@/lib/analytics/client";
 import type { GameKey } from "@/lib/game-config";
+import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
