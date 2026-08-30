@@ -262,11 +262,10 @@ export function OdmevGame({
     setResults([]);
     if (correct) {
       await finish(true, false, newGuesses.filter((g) => !g.correct).length);
-    } else if (stage + 1 >= MAX_TRIES) {
-      await finish(false, false, newGuesses.length);
-    } else {
+    } else if (stage + 1 < MAX_TRIES) {
       setStage(stage + 1);
     }
+    // Ko so vsi odlomki odprti, igra ostane odprta — rešitve ne razkrijemo.
   }
 
   /** Odpre daljši odlomek — poskus se porabi, a ni "izpuščen". */
@@ -274,8 +273,8 @@ export function OdmevGame({
     if (done) return;
     markStreakAction("odmev");
     if (stage + 1 >= MAX_TRIES) {
-      setLongerUsed((h) => Math.min(h + 1, MAX_TRIES - 1));
-      await finish(false, false, guesses.length);
+      // Zadnja stopnja: samo ponovno predvajanje, brez razkritja in brez novega namiga.
+      play(STAGES[MAX_TRIES - 1]);
       return;
     }
     const next = stage + 1;
@@ -367,13 +366,15 @@ export function OdmevGame({
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                   <path d="M13 5v14l9-7z" /><path d="M2 5v14l9-7z" />
                 </svg>
-                {nextSec ? `Poslušaj daljši odlomek · ${formatSec(nextSec)}` : "Zaključi igro"}
+                {nextSec
+                  ? `Poslušaj daljši odlomek · ${formatSec(nextSec)}`
+                  : `Poslušaj še enkrat · ${formatSec(STAGES[MAX_TRIES - 1])}`}
               </button>
-              {nextSec && (
-                <p className="mt-2 text-center text-[11px] text-muted-foreground">
-                  Daljši odlomek porabi en poskus in šteje kot namig (+30 s).
-                </p>
-              )}
+              <p className="mt-2 text-center text-[11px] text-muted-foreground">
+                {nextSec
+                  ? "Daljši odlomek porabi en poskus in šteje kot namig (+30 s)."
+                  : "To je najdaljši odlomek. Ugibaš lahko, dokler velja današnja izdaja."}
+              </p>
             </div>
           )}
         </div>
