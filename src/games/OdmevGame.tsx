@@ -262,11 +262,10 @@ export function OdmevGame({
     setResults([]);
     if (correct) {
       await finish(true, false, newGuesses.filter((g) => !g.correct).length);
-    } else if (stage + 1 >= MAX_TRIES) {
-      await finish(false, false, newGuesses.length);
-    } else {
+    } else if (stage + 1 < MAX_TRIES) {
       setStage(stage + 1);
     }
+    // Ko so vsi odlomki odprti, igra ostane odprta — rešitve ne razkrijemo.
   }
 
   /** Odpre daljši odlomek — poskus se porabi, a ni "izpuščen". */
@@ -274,8 +273,8 @@ export function OdmevGame({
     if (done) return;
     markStreakAction("odmev");
     if (stage + 1 >= MAX_TRIES) {
-      setLongerUsed((h) => Math.min(h + 1, MAX_TRIES - 1));
-      await finish(false, false, guesses.length);
+      // Zadnja stopnja: samo ponovno predvajanje, brez razkritja in brez novega namiga.
+      play(STAGES[MAX_TRIES - 1]);
       return;
     }
     const next = stage + 1;
