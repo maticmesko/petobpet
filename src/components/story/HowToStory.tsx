@@ -73,9 +73,12 @@ function useReducedMotion() {
 
 export function HowToStory({
   startAt,
+  inline,
   onClose,
   onFinish,
 }: {
+  /** Renderiraj brez portala (SSR-varno) — za samostojno stran /kako-igrati. */
+  inline?: boolean;
   /** Skoči na učno uganko določene igre. */
   startAt?: GameKey;
   onClose: () => void;
@@ -282,6 +285,7 @@ export function HowToStory({
     </div>
   );
 
+  if (inline) return node;
   if (!mounted || typeof document === "undefined") return null;
   return createPortal(node, document.body);
 }
