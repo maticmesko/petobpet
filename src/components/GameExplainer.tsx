@@ -29,7 +29,12 @@ export function GameExplainer({ game, onStart }: { game: GameMeta; onStart: () =
   const startAt: GameKey | undefined = isDailyGame(game.key) ? game.key : undefined;
 
   return (
-    <HowToStory startAt={startAt} onClose={() => setOpen(false)} onFinish={() => setOpen(false)} />
+    <HowToStory
+      startAt={startAt}
+      single={Boolean(startAt)}
+      onClose={() => setOpen(false)}
+      onFinish={() => setOpen(false)}
+    />
   );
 }
 
