@@ -35,6 +35,9 @@ import { useScrollDepthTracking } from "@/lib/analytics/hooks";
 import { track } from "@/lib/analytics/client";
 import type { GameKey } from "@/lib/game-config";
 import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
+import { HowToStory } from "@/components/story/HowToStory";
+
+const STORY_SEEN_KEY = "top5ob5.howto-story.v1";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -65,7 +68,9 @@ function HomePage() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [ms, setMs] = useState<number | null>(null);
   const [labelIdx, setLabelIdx] = useState(0);
+  const [story, setStory] = useState(false);
   const date = getPuzzleDate();
+  const navigate = Route.useNavigate();
   useScrollDepthTracking();
   const editionStamp = useNewEditionStamp();
   const {
@@ -87,6 +92,18 @@ function HomePage() {
     });
     const sub = supabase.auth.onAuthStateChange((_, s) => setSignedIn(!!s));
     return () => sub.data.subscription.unsubscribe();
+  }, []);
+
+  // Prvi obisk: vodena predstavitev se odpre enkrat.
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(STORY_SEEN_KEY)) {
+        localStorage.setItem(STORY_SEEN_KEY, "1");
+        setStory(true);
+      }
+    } catch {
+      /* ignore */
+    }
   }, []);
 
   useEffect(() => {
@@ -317,12 +334,24 @@ function HomePage() {
 
   return (
     <main className="min-h-screen bg-background pb-24">
+      {story && (
+        <HowToStory
+          onClose={() => setStory(false)}
+          onFinish={() => {
+            setStory(false);
+            navigate({ to: "/igra/$game", params: { game: "povezave" } });
+          }}
+        />
+      )}
       <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4 md:pt-6">
         {/* Top utility bar */}
         <div className="flex items-center justify-between gap-3 eyebrow">
-          <Link to="/kako-igrati" className="text-muted-foreground shrink-0 whitespace-nowrap">
+          <button
+            onClick={() => setStory(true)}
+            className="text-muted-foreground shrink-0 whitespace-nowrap"
+          >
             Kako igrati
-          </Link>
+          </button>
           <div className="flex items-center gap-3">
             {signedIn && (
               <Link to="/nastavitve" className="text-muted-foreground shrink-0">
