@@ -90,6 +90,7 @@ export function HowToStory({
   const [solvedKeys, setSolvedKeys] = useState<GameKey[]>([]);
   const [slideSolved, setSlideSolved] = useState(false);
   const lockRef = useRef(0);
+  const [mounted, setMounted] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
   const slide = SLIDES[index];
 
@@ -103,6 +104,7 @@ export function HowToStory({
 
   // Zaklep drsenja + fokus + tipkovnica
   useEffect(() => {
+    setMounted(true);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     hostRef.current?.focus();
@@ -280,7 +282,7 @@ export function HowToStory({
     </div>
   );
 
-  if (typeof document === "undefined") return null;
+  if (!mounted || typeof document === "undefined") return null;
   return createPortal(node, document.body);
 }
 
