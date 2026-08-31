@@ -111,6 +111,14 @@ export function HowToStory({
     };
   }, []);
 
+  // Po pravilni potezi: uspeh ~800 ms, nato samodejno naprej.
+  const solveCurrent = useCallback(() => {
+    if (!isGame(slide) || slideSolved) return;
+    setSlideSolved(true);
+    setSolvedKeys((s) => (s.includes(slide) ? s : [...s, slide]));
+    window.setTimeout(() => advance(), reduce ? 400 : 850);
+  }, [slide, slideSolved, advance, reduce]);
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -133,14 +141,6 @@ export function HowToStory({
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slide, slideSolved, advance, onClose, onFinish]);
-
-  // Po pravilni potezi: uspeh ~800 ms, nato samodejno naprej.
-  const solveCurrent = useCallback(() => {
-    if (!isGame(slide) || slideSolved) return;
-    setSlideSolved(true);
-    setSolvedKeys((s) => (s.includes(slide) ? s : [...s, slide]));
-    window.setTimeout(() => advance(), reduce ? 400 : 850);
-  }, [slide, slideSolved, advance, reduce]);
 
   const bars = useMemo(
     () =>
