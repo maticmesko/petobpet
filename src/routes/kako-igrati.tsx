@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { HowToStory } from "@/components/story/HowToStory";
 import { pageHead } from "@/lib/seo";
 
@@ -20,10 +20,12 @@ function Page() {
   return (
     <main className="min-h-screen bg-background">
       <h1 className="sr-only">Kako igrati Top5ob5</h1>
-      <HowToStory
-        onClose={() => navigate({ to: "/" })}
-        onFinish={() => navigate({ to: "/igra/$game", params: { game: "povezave" } })}
-      />
+      <ClientOnly>
+        <HowToStory
+          onClose={() => navigate({ to: "/" })}
+          onFinish={() => navigate({ to: "/igra/$game", params: { game: "povezave" } })}
+        />
+      </ClientOnly>
     </main>
   );
 }
