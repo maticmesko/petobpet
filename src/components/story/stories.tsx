@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import audio from "@/assets/furelise.mp3.asset.json";
 
 /**
@@ -119,7 +119,7 @@ export function CasovnicaStory({
               style={{
                 borderRadius: "var(--r-cell)",
                 border: pending ? `1.5px dashed ${color}` : `1.5px solid ${color}`,
-                backgroundColor: pending ? "var(--card)" : `var(--${"muted"})`,
+                backgroundColor: pending ? "var(--card)" : "var(--muted)",
                 opacity: pending ? 0.75 : 1,
               }}
             >
@@ -397,16 +397,3 @@ function StoryBoard({
     </div>
   );
 }
-
-/** Kratek uvodni napis vsake učne igre. */
-export function useOnce(fn: () => void) {
-  const done = useRef(false);
-  useEffect(() => {
-    if (done.current) return;
-    done.current = true;
-    fn();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-}
-
-export const _unusedState = useState;
