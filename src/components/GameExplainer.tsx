@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import type { GameMeta } from "@/lib/game-config";
-import { InteractiveGameExplainer, type ExplainerMode } from "./explainer/InteractiveGameExplainer";
+import { isDailyGame, type GameKey, type GameMeta } from "@/lib/game-config";
+import { HowToStory } from "./story/HowToStory";
 
 /**
  * Tutorial se NIKOLI ne odpre samodejno — samo na zahtevo uporabnika
  * (gumb "Kako igrati" oz. globalni `top5:explainer-reopen` event).
+ * Odpre vodeno zgodbo in skoči na del za to igro.
  */
 export function GameExplainer({ game, onStart }: { game: GameMeta; onStart: () => void }) {
-  const [mode, setMode] = useState<ExplainerMode | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     onStart();
@@ -17,21 +18,18 @@ export function GameExplainer({ game, onStart }: { game: GameMeta; onStart: () =
   useEffect(() => {
     function reopen(e: Event) {
       const detail = (e as CustomEvent).detail as { game?: string } | undefined;
-      if (!detail || detail.game === game.key) setMode("help");
+      if (!detail || detail.game === game.key) setOpen(true);
     }
     window.addEventListener("top5:explainer-reopen", reopen as EventListener);
     return () => window.removeEventListener("top5:explainer-reopen", reopen as EventListener);
   }, [game.key]);
 
-  if (!mode) return null;
+  if (!open) return null;
+
+  const startAt: GameKey | undefined = isDailyGame(game.key) ? game.key : undefined;
 
   return (
-    <InteractiveGameExplainer
-      game={game}
-      mode={mode}
-      onClose={() => setMode(null)}
-      onStartGame={() => setMode(null)}
-    />
+    <HowToStory startAt={startAt} onClose={() => setOpen(false)} onFinish={() => setOpen(false)} />
   );
 }
 
