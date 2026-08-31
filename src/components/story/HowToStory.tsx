@@ -283,7 +283,20 @@ export function HowToStory({
                   <PlaninkaStory color={color} solved={slideSolved} onSolve={solveCurrent} />
                 )}
               </div>
+              {single && slideSolved && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onFinish();
+                  }}
+                  className="st-rise mt-6 w-full border-2 border-foreground bg-foreground py-3 eyebrow text-background"
+                  style={{ animationDelay: "300ms" }}
+                >
+                  Nazaj k igri
+                </button>
+              )}
             </div>
+
           ) : slide === "konec" ? (
             <Finale bars={bars} onFinish={onFinish} />
           ) : (
