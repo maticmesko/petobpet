@@ -55,6 +55,27 @@ const GAME_HINT: Record<string, string> = {
   planinka: "Še korak do vrha.",
 };
 
+
+const STORY_CSS = `
+.st-root[data-motion="off"] *{animation:none!important;transition:none!important}
+@keyframes st-in{from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}
+.st-slide{animation:st-in .52s cubic-bezier(.22,1,.36,1) both}
+@keyframes st-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.st-rise{animation:st-rise .46s cubic-bezier(.22,1,.36,1) both}
+@keyframes st-pop{0%{opacity:0;transform:scale(.72)}62%{transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+.st-pop{animation:st-pop .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes st-grow{from{transform:scaleX(0);opacity:.4}to{transform:scaleX(1);opacity:1}}
+.st-grow{transform-origin:left;animation:st-grow .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes st-sweep{0%{background-position:-140% 0}100%{background-position:240% 0}}
+.st-active{background-image:linear-gradient(90deg,transparent,color-mix(in oklch,var(--background) 75%,transparent),transparent);background-size:55% 100%;background-repeat:no-repeat;animation:st-sweep 1.7s linear infinite}
+@keyframes st-breathe{0%,100%{opacity:.55;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+.st-breathe{animation:st-breathe 1.9s ease-in-out infinite}
+@keyframes st-ring{0%{box-shadow:0 0 0 0 color-mix(in oklch, var(--st-c) 42%, transparent)}100%{box-shadow:0 0 0 26px transparent}}
+.st-ring{animation:st-ring .9s ease-out both}
+@keyframes st-tick{0%{transform:translateY(60%) rotate(-3deg);opacity:0}100%{transform:none;opacity:1}}
+.st-tick{animation:st-tick .5s cubic-bezier(.22,1,.36,1) both}
+`;
+
 function isGame(id: SlideId): id is GameKey {
   return (DAILY_GAME_KEYS as string[]).includes(id);
 }
@@ -167,7 +188,8 @@ export function HowToStory({
       role="dialog"
       aria-modal="true"
       aria-label="Kako igrati Top5ob5"
-      className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-background"
+      data-motion={reduce ? "off" : "on"}
+      className="st-root fixed inset-0 z-[60] flex flex-col overflow-hidden bg-background"
       style={{
         height: "100dvh",
         backgroundImage:
@@ -176,13 +198,15 @@ export function HowToStory({
         paddingBottom: "env(safe-area-inset-bottom)",
       }}
     >
+      <style>{STORY_CSS}</style>
+
       {/* Napredek + zapri */}
       <div className="flex items-center gap-3 px-5 pt-3 md:px-8">
         <div className="flex min-w-0 flex-1 items-center gap-1" aria-hidden>
           {SLIDES.map((s, i) => (
             <span
               key={s}
-              className="h-[3px] flex-1 rounded-sm"
+              className={`h-[3px] flex-1 rounded-sm${i === index ? " st-active" : ""}`}
               style={{
                 backgroundColor:
                   i < index
@@ -217,7 +241,7 @@ export function HowToStory({
       >
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-4">
           {gameMeta ? (
-            <div key={slide} className="animate-fade-in">
+            <div key={slide} className="st-slide">
               <div className="flex items-center justify-between gap-3">
                 <span className="eyebrow text-muted-foreground">Vaja</span>
                 <span className="eyebrow" style={{ color }}>
@@ -230,7 +254,10 @@ export function HowToStory({
                   {gameMeta.name}
                 </h2>
               </div>
-              <div className="mt-4">
+              <div
+                className={`mt-4 rounded-[var(--r-card)]${slideSolved ? " st-ring" : ""}`}
+                style={{ ["--st-c" as string]: color }}
+              >
                 {slide === "povezave" && (
                   <PovezaveStory color={color} solved={slideSolved} onSolve={solveCurrent} />
                 )}
@@ -271,7 +298,12 @@ export function HowToStory({
               />
             ))}
           </div>
-          <div className="min-h-4 text-right text-[11px] text-muted-foreground">
+          <div
+            key={`${slide}-${slideSolved}`}
+            className={`min-h-4 text-right text-[11px] text-muted-foreground ${
+              gameMeta ? (slideSolved ? "st-pop" : "st-rise") : "st-breathe"
+            }`}
+          >
             {gameMeta
               ? slideSolved
                 ? GAME_SUCCESS[slide]
@@ -307,7 +339,7 @@ function Sub({ children }: { children: React.ReactNode }) {
 function IntroSlide({ id }: { id: SlideId }) {
   if (id === "kaj") {
     return (
-      <div className="animate-fade-in text-center">
+      <div className="st-slide text-center">
         <h2 className="font-serif text-5xl font-black tracking-[-0.03em] md:text-7xl">
           Top5<span className="font-normal italic tracking-[-0.01em]">ob</span>5
         </h2>
@@ -315,7 +347,7 @@ function IntroSlide({ id }: { id: SlideId }) {
           {DAILY_GAME_KEYS.map((k, i) => (
             <span
               key={k}
-              className="animate-fade-in h-1.5 w-8 rounded-sm md:w-12"
+              className="st-grow h-1.5 w-8 rounded-sm md:w-12"
               style={{ backgroundColor: `var(--${k})`, animationDelay: `${150 + i * 130}ms` }}
             />
           ))}
@@ -330,7 +362,7 @@ function IntroSlide({ id }: { id: SlideId }) {
 
   if (id === "pet") {
     return (
-      <div className="animate-fade-in">
+      <div className="st-slide">
         <Title>Pet novih ugank. Vsak dan.</Title>
         <ul className="mt-5 divide-y divide-border border-t border-b border-border">
           {DAILY_GAME_KEYS.map((k, i) => {
@@ -338,7 +370,7 @@ function IntroSlide({ id }: { id: SlideId }) {
             return (
               <li
                 key={k}
-                className="animate-fade-in grid grid-cols-[3px_auto_minmax(0,1fr)] items-center gap-3 py-2.5"
+                className="st-rise grid grid-cols-[3px_auto_minmax(0,1fr)] items-center gap-3 py-2.5"
                 style={{ animationDelay: `${i * 140}ms` }}
               >
                 <span
@@ -362,13 +394,13 @@ function IntroSlide({ id }: { id: SlideId }) {
   if (id === "uredništvo") {
     const steps = ["Izbor", "Preverjanje", "Podpis"];
     return (
-      <div className="animate-fade-in">
+      <div className="st-slide">
         <Title>Vsaka izdaja gre skozi uredniške roke.</Title>
         <ul className="mt-5 divide-y divide-border border-t border-b border-border">
           {steps.map((s, i) => (
             <li
               key={s}
-              className="animate-fade-in flex items-baseline justify-between gap-3 py-3"
+              className="st-rise flex items-baseline justify-between gap-3 py-3"
               style={{ animationDelay: `${i * 320}ms` }}
             >
               <span className="text-sm">{s}</span>
@@ -379,7 +411,7 @@ function IntroSlide({ id }: { id: SlideId }) {
           ))}
         </ul>
         <p
-          className="animate-fade-in mt-4 font-serif text-[13px] italic text-muted-foreground"
+          className="st-rise mt-4 font-serif text-[13px] italic text-muted-foreground"
           style={{ animationDelay: "980ms" }}
         >
           Danes pripravilo{" "}
@@ -393,7 +425,7 @@ function IntroSlide({ id }: { id: SlideId }) {
   // jezik
   const word = "ČEŠNJA".split("");
   return (
-    <div className="animate-fade-in">
+    <div className="st-slide">
       <Title>V slovenščini.</Title>
       <div className="mt-6 flex justify-center gap-1" aria-hidden>
         {word.map((ch, i) => {
@@ -401,7 +433,7 @@ function IntroSlide({ id }: { id: SlideId }) {
           return (
             <span
               key={i}
-              className="animate-scale-in font-serif text-4xl font-black md:text-5xl"
+              className="st-pop font-serif text-4xl font-black md:text-5xl"
               style={{
                 animationDelay: `${i * 120}ms`,
                 color: special ? "var(--vijuga)" : "var(--foreground)",
@@ -426,16 +458,15 @@ function ClockSlide() {
     return () => window.clearTimeout(t);
   }, []);
   return (
-    <div className="animate-fade-in text-center">
+    <div className="st-slide text-center">
       <Title>Vsak dan ob 5.00.</Title>
-      <div
-        className="mt-6 font-serif text-6xl font-black tabular-nums tracking-tight md:text-7xl"
-        style={{ transition: "opacity 300ms ease" }}
-      >
-        {tick ? "5.00" : "4.59"}
+      <div className="mt-6 overflow-hidden font-serif text-6xl font-black tabular-nums tracking-tight md:text-7xl">
+        <span key={tick ? "on" : "off"} className="st-tick inline-block">
+          {tick ? "5.00" : "4.59"}
+        </span>
       </div>
       {tick && (
-        <div className="animate-fade-in mt-4 border-t-2 border-b border-foreground py-3">
+        <div className="st-rise mt-4 border-t-2 border-b border-foreground py-3">
           <span className="eyebrow" style={{ color: "var(--casovnica)" }}>
             Nova dnevna izdaja
           </span>
@@ -456,16 +487,16 @@ function Finale({
   onFinish: () => void;
 }) {
   return (
-    <div className="animate-fade-in text-center">
+    <div className="st-slide text-center">
       <div className="space-y-2">
         {bars.map((b, i) => (
           <div
             key={b.key}
-            className="animate-fade-in flex items-center gap-3"
+            className="st-rise flex items-center gap-3"
             style={{ animationDelay: `${i * 120}ms` }}
           >
             <span
-              className="h-2 flex-1 rounded-sm"
+              className="st-grow h-2 flex-1 rounded-sm"
               style={{ backgroundColor: `var(--${b.key})` }}
               aria-hidden
             />
@@ -475,7 +506,12 @@ function Finale({
       </div>
 
       <div className="mt-7 border-t-2 border-b border-foreground py-5">
-        <h2 className="font-serif text-5xl font-black tracking-[-0.03em] md:text-6xl">To je to!</h2>
+        <h2
+          className="st-pop font-serif text-5xl font-black tracking-[-0.03em] md:text-6xl"
+          style={{ animationDelay: "560ms" }}
+        >
+          To je to!
+        </h2>
       </div>
       <p className="mt-4 text-sm leading-snug text-muted-foreground">
         Uspešno si rešil vseh pet uvodnih ugank.
@@ -487,7 +523,8 @@ function Finale({
           e.stopPropagation();
           onFinish();
         }}
-        className="mt-6 w-full border-2 border-foreground bg-foreground py-3 eyebrow text-background"
+        className="st-rise mt-6 w-full border-2 border-foreground bg-foreground py-3 eyebrow text-background"
+        style={{ animationDelay: "900ms" }}
       >
         Zdaj gremo zares.
       </button>
