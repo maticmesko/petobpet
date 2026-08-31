@@ -94,6 +94,7 @@ function useReducedMotion() {
 
 export function HowToStory({
   startAt,
+  single,
   inline,
   onClose,
   onFinish,
@@ -102,13 +103,19 @@ export function HowToStory({
   inline?: boolean;
   /** Skoči na učno uganko določene igre. */
   startAt?: GameKey;
+  /** Prikaži SAMO vajo te igre (gumb »Pravila« v igri) — brez ostalih zgodb. */
+  single?: boolean;
   onClose: () => void;
   /** Klik na »Zdaj gremo zares.« */
   onFinish: () => void;
 }) {
   const reduce = useReducedMotion();
+  const slides = useMemo<SlideId[]>(
+    () => (single && startAt ? [startAt] : SLIDES),
+    [single, startAt],
+  );
   const [index, setIndex] = useState(() => {
-    const i = startAt ? SLIDES.indexOf(startAt) : 0;
+    const i = single ? 0 : startAt ? SLIDES.indexOf(startAt) : 0;
     return i < 0 ? 0 : i;
   });
   const [solvedKeys, setSolvedKeys] = useState<GameKey[]>([]);
@@ -116,15 +123,15 @@ export function HowToStory({
   const lockRef = useRef(0);
   const [mounted, setMounted] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
-  const slide = SLIDES[index];
+  const slide = slides[index];
 
   const advance = useCallback(() => {
     const now = Date.now();
     if (now - lockRef.current < 420) return;
     lockRef.current = now;
     setSlideSolved(false);
-    setIndex((i) => Math.min(i + 1, SLIDES.length - 1));
-  }, []);
+    setIndex((i) => Math.min(i + 1, slides.length - 1));
+  }, [slides.length]);
 
   // Zaklep drsenja + fokus + tipkovnica
   useEffect(() => {
@@ -142,8 +149,9 @@ export function HowToStory({
     if (!isGame(slide) || slideSolved) return;
     setSlideSolved(true);
     setSolvedKeys((s) => (s.includes(slide) ? s : [...s, slide]));
+    if (single) return; // ostanemo na vaji; uporabnik se sam vrne v igro
     window.setTimeout(() => advance(), reduce ? 400 : 850);
-  }, [slide, slideSolved, advance, reduce]);
+  }, [slide, slideSolved, advance, reduce, single]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -156,6 +164,7 @@ export function HowToStory({
         e.preventDefault();
         if (isGame(slide)) {
           if (!slideSolved) solveCurrent();
+          else if (single) onFinish();
         } else if (slide !== "konec") {
           advance();
         } else {
@@ -203,7 +212,7 @@ export function HowToStory({
       {/* Napredek + zapri */}
       <div className="flex items-center gap-3 px-5 pt-3 md:px-8">
         <div className="flex min-w-0 flex-1 items-center gap-1" aria-hidden>
-          {SLIDES.map((s, i) => (
+          {slides.map((s, i) => (
             <span
               key={s}
               className={`h-[3px] flex-1 rounded-sm${i === index ? " st-active" : ""}`}
