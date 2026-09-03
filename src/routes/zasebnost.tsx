@@ -29,6 +29,13 @@ function Page() {
           Če se prijaviš z e-pošto ali Googlom (za Družbe), obdržimo tvoj e-naslov in ime, ki ga
           prikažemo članom tvojih družb. Ne prodajamo in ne delimo podatkov.
         </p>
+        <p>
+          <strong>Piškotki.</strong> Ne uporabljamo oglaševalskih ali sledilnih piškotkov tretjih
+          oseb. Uporabljamo le tehnično nujne piškotke za prijavo ter shrambo v brskalniku
+          (localStorage) za tvoj napredek, nastavitve in anonimno merjenje uporabe naše strani.
+          Zato tudi ne prikazujemo okna za soglasje.
+        </p>
+
       </Prose>
     </PageShell>
   );
