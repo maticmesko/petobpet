@@ -75,8 +75,10 @@ export function formatMmSs(totalSeconds: number): string {
   return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Najlažja igra dneva (Planinka je vedno najtežja). */
-const EASY_POOL: GameKey[] = ["casovnica", "povezave", "odmev"];
+/** Najlažji igri dneva (planinka in odmev). */
+const EASY_POOL: GameKey[] = ["planinka", "odmev"];
+/** Najtežje igre dneva (vijuga, povezave, časovnica). */
+const HARD_POOL: GameKey[] = ["vijuga", "povezave", "casovnica"];
 
 export function buildPulseFacts(opts: {
   date: string;
