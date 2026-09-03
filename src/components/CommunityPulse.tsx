@@ -30,8 +30,8 @@ function trackActiveDay(date: string, solved: number): number {
 }
 
 /**
- * Rotirajoč pas statistik pod odštevanjem. Številke so simulirane in se
- * spreminjajo na uro; skupina statistik se zamenja vsakih 5 sekund.
+ * Rotirajoč pas statistik pod odštevanjem. Vsak fanfakt se predstavi
+ * samostojno (3 sekunde), z animiranim vstopom in izstopom.
  */
 export function CommunityPulse({
   date,
@@ -53,51 +53,64 @@ export function CommunityPulse({
     return () => clearInterval(t);
   }, [date, solvedToday]);
 
-  const sets = useMemo(
+  const facts = useMemo(
     () =>
       hour === null
         ? []
-        : buildPulseStats({ date, hour, solvedToday, totalToday, activeDays7 }),
+        : buildPulseStats({ date, hour, solvedToday, totalToday, activeDays7 }).flat(),
     [date, hour, solvedToday, totalToday, activeDays7],
   );
 
   useEffect(() => {
-    if (sets.length < 2) return;
-    const t = setInterval(() => setIdx((v) => (v + 1) % sets.length), 5000);
+    if (facts.length < 2) return;
+    const t = setInterval(() => setIdx((v) => (v + 1) % facts.length), 3000);
     return () => clearInterval(t);
-  }, [sets.length]);
+  }, [facts.length]);
 
-  if (hour === null || sets.length === 0) return null;
-  const stats = sets[idx % sets.length];
+  if (hour === null || facts.length === 0) return null;
+  const i = idx % facts.length;
+  const fact = facts[i];
 
   return (
     <section
-      className="border-b border-border py-4"
+      className="border-b border-border py-5"
       aria-label="Utrip skupnosti"
       aria-live="polite"
     >
-      <div key={idx} className="grid grid-cols-3 gap-3 animate-fade-in">
-        {stats.map((s) => (
-          <div key={s.label} className="text-center min-w-0">
-            <div className="eyebrow text-[10px] text-muted-foreground truncate">{s.label}</div>
-            <div className="mt-1 font-serif text-xl md:text-2xl font-black tabular-nums leading-none">
-              {s.value}
-            </div>
-            {s.note && (
-              <div className="mt-1 text-[11px] leading-tight text-muted-foreground">{s.note}</div>
-            )}
-          </div>
-        ))}
+      <style>{`
+        @keyframes t5PulseIn {
+          0% { opacity: 0; transform: translateY(10px) scale(0.97); filter: blur(6px); }
+          100% { opacity: 1; transform: none; filter: blur(0); }
+        }
+        @keyframes t5PulseValue {
+          0% { opacity: 0; transform: translateY(14px) scale(0.9); letter-spacing: 0.12em; }
+          55% { opacity: 1; transform: translateY(0) scale(1.06); letter-spacing: 0; }
+          100% { transform: scale(1); }
+        }
+        @keyframes t5PulseRule {
+          0% { transform: scaleX(0); opacity: 0; }
+          100% { transform: scaleX(1); opacity: 1; }
+        }
+        .t5-pulse-in { animation: t5PulseIn 460ms cubic-bezier(.22,1,.36,1) both; }
+        .t5-pulse-value { animation: t5PulseValue 700ms cubic-bezier(.22,1,.36,1) 60ms both; }
+        .t5-pulse-rule { animation: t5PulseRule 2900ms linear both; transform-origin: left; }
+        @media (prefers-reduced-motion: reduce) {
+          .t5-pulse-in, .t5-pulse-value, .t5-pulse-rule { animation: none; }
+        }
+      `}</style>
+
+      <div key={i} className="t5-pulse-in text-center px-2">
+        <div className="eyebrow text-[10px] text-muted-foreground">{fact.label}</div>
+        <div className="t5-pulse-value mt-1 font-serif text-4xl md:text-5xl font-black tabular-nums leading-none">
+          {fact.value}
+        </div>
+        {fact.note && (
+          <div className="mt-2 text-[12px] leading-tight text-muted-foreground">{fact.note}</div>
+        )}
       </div>
-      <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
-        {sets.map((_, i) => (
-          <span
-            key={i}
-            className={`h-1 w-4 rounded-full transition-colors ${
-              i === idx % sets.length ? "bg-foreground" : "bg-border"
-            }`}
-          />
-        ))}
+
+      <div className="mt-4 mx-auto h-[2px] w-24 overflow-hidden bg-border" aria-hidden>
+        <div key={`r-${i}`} className="t5-pulse-rule h-full w-full bg-foreground" />
       </div>
     </section>
   );
