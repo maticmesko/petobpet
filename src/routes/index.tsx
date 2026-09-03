@@ -38,7 +38,6 @@ import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
 import { HowToStory } from "@/components/story/HowToStory";
 import { CommunityPulse } from "@/components/CommunityPulse";
 
-const STORY_SEEN_KEY = "top5ob5.howto-story.v1";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -95,17 +94,9 @@ function HomePage() {
     return () => sub.data.subscription.unsubscribe();
   }, []);
 
-  // Prvi obisk: vodena predstavitev se odpre enkrat.
-  useEffect(() => {
-    try {
-      if (!localStorage.getItem(STORY_SEEN_KEY)) {
-        localStorage.setItem(STORY_SEEN_KEY, "1");
-        setStory(true);
-      }
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  // Vodena predstavitev se NIKOLI ne odpre samodejno — samo prek gumba "Kako igrati"
+  // oz. ob prvem vstopu v igro (glej GameExplainer).
+
 
   useEffect(() => {
     setMs(msUntilNextRelease());
