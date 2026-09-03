@@ -440,7 +440,11 @@ function HomePage() {
             </>
           ) : (
             <>
-              <div className="eyebrow text-muted-foreground">{countdownLabel}</div>
+              <div className="grid h-4 place-items-center overflow-hidden">
+                <div key={countdownLabel} className="t5-pulse-in eyebrow text-muted-foreground">
+                  {countdownLabel}
+                </div>
+              </div>
               <div className="mt-2 tabular-nums font-serif font-black text-4xl md:text-5xl tracking-tight">
                 {ms === null ? "--:--:--" : formatCountdown(ms)}
               </div>
