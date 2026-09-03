@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { buildPulseStats, type PulseStat } from "@/lib/community-pulse";
+import { buildPulseFacts, formatMmSs, type PulseFact } from "@/lib/community-pulse";
+import { GAMES } from "@/lib/game-config";
+import { GameIcon } from "@/components/icons/GameIcon";
 
 const ACTIVE_DAYS_KEY = "t5:activeDays";
 
@@ -12,7 +14,7 @@ function ljubljanaHour(): number {
   return parseInt(s, 10) % 24;
 }
 
-/** Beleži dneve, ko je igralec kaj rešil (samo lokalno, za osebni pas). */
+/** Beleži dneve, ko je igralec kaj rešil (samo lokalno, za osebne fanfakte). */
 function trackActiveDay(date: string, solved: number): number {
   try {
     const raw = localStorage.getItem(ACTIVE_DAYS_KEY);
@@ -29,137 +31,176 @@ function trackActiveDay(date: string, solved: number): number {
   }
 }
 
-/* ---------- razčlenitev vrednosti v infografično obliko ---------- */
-
-type Shape =
-  | { kind: "percent"; pct: number; text: string }
-  | { kind: "fraction"; a: number; b: number; text: string }
-  | { kind: "count"; n: number; text: string }
-  | { kind: "text"; text: string };
-
-function parseStat(v: string): Shape {
-  const pct = v.match(/^(\d+)\s*%$/);
-  if (pct) return { kind: "percent", pct: Number(pct[1]), text: v };
-  const fr = v.match(/^(\d+)\s*\/\s*(\d+)$/);
-  if (fr) return { kind: "fraction", a: Number(fr[1]), b: Number(fr[2]), text: v };
-  const num = v.replace(/[^\d]/g, "");
-  if (num && /^[\d.\s\u00a0]+$/.test(v.trim())) return { kind: "count", n: Number(num), text: v };
-  return { kind: "text", text: v };
-}
-
-/** Odštevalno animiran števec (ease-out). */
-function useCountUp(target: number, run: boolean, ms = 900) {
-  const [n, setN] = useState(run ? 0 : target);
+/** Animiran števec (ease-out). */
+function useCountUp(target: number, ms = 800) {
+  const [n, setN] = useState(0);
   useEffect(() => {
-    if (!run) {
-      setN(target);
-      return;
-    }
     let raf = 0;
     const t0 = performance.now();
     const tick = (t: number) => {
       const p = Math.min(1, (t - t0) / ms);
-      setN(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      setN(target * (1 - Math.pow(1 - p, 3)));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [target, run, ms]);
+  }, [target, ms]);
   return n;
 }
 
-function Ring({ pct }: { pct: number }) {
-  const r = 46;
-  const c = 2 * Math.PI * r;
-  const n = useCountUp(pct, true, 900);
+/** Enotna velikost glavne vrednosti — enaka kot odštevalnik. */
+const BIG = "font-serif font-black tracking-tight leading-none text-4xl md:text-5xl tabular-nums";
+
+/** Uredniški merilnik: hairline s tanko oznako in tremi zarezami. */
+function Meter({ pct, accent = "var(--color-foreground)" }: { pct: number; accent?: string }) {
+  const w = useCountUp(Math.min(100, Math.max(0, pct)));
   return (
-    <div className="relative mx-auto h-28 w-28">
-      <svg viewBox="0 0 110 110" className="h-full w-full -rotate-90">
-        <circle cx="55" cy="55" r={r} fill="none" stroke="var(--color-border)" strokeWidth="7" />
-        <circle
-          cx="55"
-          cy="55"
-          r={r}
-          fill="none"
-          stroke="var(--color-foreground)"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - Math.min(100, pct) / 100)}
-          style={{ transition: "stroke-dashoffset 900ms cubic-bezier(.22,1,.36,1)" }}
+    <div className="mt-4 w-full max-w-[240px]">
+      <div className="relative h-[3px] w-full bg-border">
+        <div className="h-full" style={{ width: `${w}%`, backgroundColor: accent }} />
+        <span
+          aria-hidden
+          className="absolute -top-[5px] h-[13px] w-[2px]"
+          style={{ left: `calc(${w}% - 1px)`, backgroundColor: accent }}
         />
-      </svg>
-      <div className="absolute inset-0 grid place-items-center">
-        <span className="font-serif text-2xl font-black tabular-nums leading-none">{n} %</span>
+      </div>
+      <div className="mt-1.5 flex justify-between text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+        <span>0</span>
+        <span>50</span>
+        <span>100 %</span>
       </div>
     </div>
   );
 }
 
-function Dots({ a, b }: { a: number; b: number }) {
-  const total = Math.max(1, Math.min(24, b));
+function PercentFact({ fact }: { fact: Extract<PulseFact, { kind: "percent" }> }) {
+  const n = useCountUp(fact.pct);
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="flex flex-wrap justify-center gap-1.5" aria-hidden>
+    <>
+      <div className={BIG}>
+        {Math.round(n)}
+        <span className="text-2xl md:text-3xl font-normal italic"> %</span>
+      </div>
+      <Meter pct={fact.pct} />
+    </>
+  );
+}
+
+function DurationFact({ fact }: { fact: Extract<PulseFact, { kind: "duration" }> }) {
+  const s = useCountUp(fact.seconds);
+  // Lestvica 0–20 min za občuten kontekst.
+  const pct = Math.min(100, (fact.seconds / 1200) * 100);
+  const w = useCountUp(pct);
+  return (
+    <>
+      <div className={BIG}>{formatMmSs(s)}</div>
+      <div className="mt-4 w-full max-w-[240px]">
+        <div className="relative h-[3px] w-full bg-border">
+          <div className="h-full bg-foreground" style={{ width: `${w}%` }} />
+          {[0, 25, 50, 75, 100].map((t) => (
+            <span
+              key={t}
+              aria-hidden
+              className="absolute top-[-3px] h-[9px] w-[1px] bg-border"
+              style={{ left: `${t}%` }}
+            />
+          ))}
+        </div>
+        <div className="mt-1.5 flex justify-between text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+          <span>0:00</span>
+          <span>10:00</span>
+          <span>20:00</span>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function RatioFact({ fact }: { fact: Extract<PulseFact, { kind: "ratio" }> }) {
+  const total = Math.max(1, Math.min(12, fact.b));
+  return (
+    <>
+      <div className={BIG}>
+        {fact.a}
+        <span className="text-muted-foreground font-normal">/{fact.b}</span>
+      </div>
+      <div className="mt-4 flex justify-center gap-2" aria-hidden>
         {Array.from({ length: total }).map((_, i) => (
           <span
             key={i}
-            className={`t5-pulse-dot h-4 w-4 rounded-full border-2 border-foreground ${
-              i < a ? "bg-foreground" : "bg-transparent"
+            className={`t5-pulse-dot h-[10px] w-[10px] rounded-full border border-foreground ${
+              i < fact.a ? "bg-foreground" : "bg-transparent"
             }`}
-            style={{ animationDelay: `${i * 70}ms` }}
+            style={{ animationDelay: `${i * 60}ms` }}
           />
         ))}
       </div>
-      <span className="font-serif text-2xl font-black tabular-nums leading-none">
-        {a}<span className="text-muted-foreground">/{b}</span>
-      </span>
-    </div>
+    </>
   );
 }
 
-function Bars({ n, text }: { n: number; text: string }) {
-  const shown = useCountUp(n, true, 900);
-  // Stolpci ponazarjajo dnevno krivuljo — zadnji je "zdaj".
-  const heights = [22, 34, 30, 46, 58, 52, 72, 88];
+function ClockFact({ fact }: { fact: Extract<PulseFact, { kind: "clock" }> }) {
+  // 24 tankih stolpcev — poudarjeni so tisti v priljubljenem razponu.
+  const heights = [
+    8, 6, 5, 5, 5, 10, 18, 26, 34, 38, 42, 46, 52, 50, 54, 58, 64, 70, 78, 86, 100, 96, 74, 40,
+  ];
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="flex h-16 items-end gap-1.5" aria-hidden>
+    <>
+      <div className={BIG}>
+        {fact.from}
+        <span className="font-normal">–</span>
+        {fact.to}
+        <span className="text-2xl md:text-3xl font-normal italic"> h</span>
+      </div>
+      <div className="mt-4 flex h-12 w-full max-w-[260px] items-end justify-center gap-[3px]" aria-hidden>
         {heights.map((h, i) => (
           <span
             key={i}
-            className="t5-pulse-bar w-3 bg-foreground/25 last:bg-foreground"
-            style={{ height: `${h}%`, animationDelay: `${i * 60}ms` }}
+            className={`t5-pulse-bar w-[6px] ${
+              i >= fact.from && i <= fact.to ? "bg-foreground" : "bg-foreground/20"
+            }`}
+            style={{ height: `${h}%`, animationDelay: `${i * 22}ms` }}
           />
         ))}
       </div>
-      <span className="font-serif text-4xl font-black tabular-nums leading-none">
-        {text.includes("≈") ? text : shown.toLocaleString("sl-SI")}
-      </span>
-    </div>
+    </>
   );
 }
 
-function Badge({ text }: { text: string }) {
+function GameFact({ fact }: { fact: Extract<PulseFact, { kind: "game" }> }) {
+  const meta = GAMES.find((g) => g.key === fact.game);
+  if (!meta) return null;
   return (
-    <div className="mx-auto inline-flex items-center gap-2 border-2 border-foreground px-4 py-2">
-      <span className="h-2.5 w-2.5 rounded-full bg-foreground" aria-hidden />
-      <span className="font-serif text-2xl font-black leading-none">{text}</span>
+    <div className="flex items-center justify-center gap-3 sm:gap-4">
+      <span
+        aria-hidden
+        className="h-12 w-[3px] rounded-sm"
+        style={{ backgroundColor: `var(--${meta.color})` }}
+      />
+      <GameIcon game={meta.key} size={44} className="text-foreground" />
+      <div className="text-left">
+        <div className="font-serif text-3xl md:text-4xl font-black tracking-tight leading-none">
+          {meta.name}
+        </div>
+        <div className="mt-1.5 text-[11px] leading-tight text-muted-foreground">
+          {meta.shortHow}
+        </div>
+      </div>
     </div>
   );
 }
 
-function FactGraphic({ stat }: { stat: PulseStat }) {
-  const shape = useMemo(() => parseStat(stat.value), [stat.value]);
-  if (shape.kind === "percent") return <Ring pct={shape.pct} />;
-  if (shape.kind === "fraction") return <Dots a={shape.a} b={shape.b} />;
-  if (shape.kind === "count") return <Bars n={shape.n} text={shape.text} />;
-  return <Badge text={shape.text} />;
+function FactGraphic({ fact }: { fact: PulseFact }) {
+  if (fact.kind === "percent") return <PercentFact fact={fact} />;
+  if (fact.kind === "duration") return <DurationFact fact={fact} />;
+  if (fact.kind === "ratio") return <RatioFact fact={fact} />;
+  if (fact.kind === "clock") return <ClockFact fact={fact} />;
+  return <GameFact fact={fact} />;
 }
 
 /**
- * Rotirajoč pas statistik pod odštevanjem. Vsak fanfakt se predstavi
- * samostojno (3 sekunde), infografično in animirano.
+ * Rotirajoč pas fanfaktov pod odštevanjem. Vsak fanfakt se predstavi
+ * samostojno (3 sekunde) v fiksni višini, da postavitev ne skače.
  */
 export function CommunityPulse({
   date,
@@ -185,7 +226,7 @@ export function CommunityPulse({
     () =>
       hour === null
         ? []
-        : buildPulseStats({ date, hour, solvedToday, totalToday, activeDays7 }).flat(),
+        : buildPulseFacts({ date, hour, solvedToday, totalToday, activeDays7 }),
     [date, hour, solvedToday, totalToday, activeDays7],
   );
 
@@ -200,49 +241,23 @@ export function CommunityPulse({
   const fact = facts[i];
 
   return (
-    <section
-      className="border-b border-border py-6"
-      aria-label="Utrip skupnosti"
-      aria-live="polite"
-    >
-      <style>{`
-        @keyframes t5PulseIn {
-          0% { opacity: 0; transform: translateY(10px) scale(0.97); filter: blur(6px); }
-          100% { opacity: 1; transform: none; filter: blur(0); }
-        }
-        @keyframes t5PulseBar {
-          0% { transform: scaleY(0); opacity: 0; }
-          100% { transform: scaleY(1); opacity: 1; }
-        }
-        @keyframes t5PulseDot {
-          0% { transform: scale(0.2); opacity: 0; }
-          70% { transform: scale(1.15); }
-          100% { transform: scale(1); opacity: 1; }
-        }
-        @keyframes t5PulseRule {
-          0% { transform: scaleX(0); }
-          100% { transform: scaleX(1); }
-        }
-        .t5-pulse-in { animation: t5PulseIn 460ms cubic-bezier(.22,1,.36,1) both; }
-        .t5-pulse-bar { animation: t5PulseBar 520ms cubic-bezier(.22,1,.36,1) both; transform-origin: bottom; }
-        .t5-pulse-dot { animation: t5PulseDot 380ms cubic-bezier(.22,1,.36,1) both; }
-        .t5-pulse-rule { animation: t5PulseRule 2900ms linear both; transform-origin: left; }
-        @media (prefers-reduced-motion: reduce) {
-          .t5-pulse-in, .t5-pulse-bar, .t5-pulse-dot, .t5-pulse-rule { animation: none; }
-        }
-      `}</style>
-
-      <div key={i} className="t5-pulse-in px-2 text-center">
-        <div className="eyebrow text-[10px] text-muted-foreground">{fact.label}</div>
-        <div className="mt-3 flex justify-center">
-          <FactGraphic stat={fact} />
+    <section className="border-b border-border py-5" aria-label="Utrip skupnosti" aria-live="polite">
+      <div className="grid h-[210px] place-items-center overflow-hidden px-2">
+        <div key={i} className="t5-pulse-in flex w-full flex-col items-center text-center">
+          <div className="eyebrow text-[10px] text-muted-foreground">{fact.label}</div>
+          <div className="mt-3 flex w-full flex-col items-center">
+            <FactGraphic fact={fact} />
+          </div>
+          {fact.note && fact.kind !== "game" && (
+            <div className="mt-3 text-[12px] leading-tight text-muted-foreground">{fact.note}</div>
+          )}
+          {fact.note && fact.kind === "game" && (
+            <div className="mt-3 eyebrow text-[10px] text-muted-foreground">{fact.note}</div>
+          )}
         </div>
-        {fact.note && (
-          <div className="mt-3 text-[12px] leading-tight text-muted-foreground">{fact.note}</div>
-        )}
       </div>
 
-      <div className="mx-auto mt-4 h-[2px] w-24 overflow-hidden bg-border" aria-hidden>
+      <div className="mx-auto mt-1 h-[2px] w-24 overflow-hidden bg-border" aria-hidden>
         <div key={`r-${i}`} className="t5-pulse-rule h-full w-full bg-foreground" />
       </div>
     </section>
