@@ -131,20 +131,19 @@ export function buildPulseFacts(opts: {
     note: "obiskovalcev",
   });
 
-  // Najbolj priljubljen čas — vikendi se začnejo prej.
-  const from = 18 + (hash(day + "peak") % 3);
+  // Najbolj priljubljen čas — vedno med 20. in 22. uro, ko rešuje največ ljudi.
   facts.push({
     kind: "clock",
     label: "Najbolj priljubljen čas",
-    from,
-    to: Math.min(23, from + 2),
+    from: 20,
+    to: 22,
     note: "takrat rešuje največ ugankarjev",
   });
 
   facts.push({
     kind: "game",
     label: "Najtežja igra",
-    game: "planinka",
+    game: HARD_POOL[hash(day + "hard") % HARD_POOL.length],
     note: "danes",
   });
 
