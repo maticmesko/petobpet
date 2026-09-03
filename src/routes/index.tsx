@@ -447,6 +447,8 @@ function HomePage() {
           )}
         </section>
 
+        <CommunityPulse date={date} solvedToday={solvedDaily} totalToday={activeDailyKeys.length} />
+
         {/* Poskusi tudi — občasne uganke */}
         {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (
           <div className="mt-8 flex items-baseline justify-between border-b border-foreground pb-2">
