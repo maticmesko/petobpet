@@ -5,14 +5,17 @@ import { GameIcon } from "@/components/icons/GameIcon";
 
 const ACTIVE_DAYS_KEY = "t5:activeDays";
 
-function ljubljanaHour(): number {
+function ljubljanaClock(): { hour: number; minute: number } {
   const s = new Intl.DateTimeFormat("sl-SI", {
     timeZone: "Europe/Ljubljana",
     hour: "2-digit",
+    minute: "2-digit",
     hour12: false,
   }).format(new Date());
-  return parseInt(s, 10) % 24;
+  const [h, m] = s.split(":").map((v) => parseInt(v, 10));
+  return { hour: (h || 0) % 24, minute: m || 0 };
 }
+
 
 /** Beleži dneve, ko je igralec kaj rešil (samo lokalno, za osebne fanfakte). */
 function trackActiveDay(date: string, solved: number): number {
