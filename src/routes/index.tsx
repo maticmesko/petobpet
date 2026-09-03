@@ -36,6 +36,7 @@ import { track } from "@/lib/analytics/client";
 import type { GameKey } from "@/lib/game-config";
 import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
 import { HowToStory } from "@/components/story/HowToStory";
+import { CommunityPulse } from "@/components/CommunityPulse";
 
 const STORY_SEEN_KEY = "top5ob5.howto-story.v1";
 
@@ -446,6 +447,8 @@ function HomePage() {
             </>
           )}
         </section>
+
+        <CommunityPulse date={date} solvedToday={solvedDaily} totalToday={activeDailyKeys.length} />
 
         {/* Poskusi tudi — občasne uganke */}
         {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (
