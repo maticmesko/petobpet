@@ -381,3 +381,19 @@ body[data-fiveam-active] main > *:not([data-fiveam]) {
   letter-spacing: 0.08em;
   color: var(--admin-muted);
 }
+
+/* --- Utrip skupnosti / animirani napisi odštevalnika --- */
+@keyframes t5PulseIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.97); filter: blur(6px); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes t5PulseBar { 0% { transform: scaleY(0); opacity: 0; } 100% { transform: scaleY(1); opacity: 1; } }
+@keyframes t5PulseDot { 0% { transform: scale(0.2); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes t5PulseRule { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+.t5-pulse-in { animation: t5PulseIn 460ms cubic-bezier(.22,1,.36,1) both; }
+.t5-pulse-bar { animation: t5PulseBar 520ms cubic-bezier(.22,1,.36,1) both; transform-origin: bottom; }
+.t5-pulse-dot { animation: t5PulseDot 380ms cubic-bezier(.22,1,.36,1) both; }
+.t5-pulse-rule { animation: t5PulseRule 2900ms linear both; transform-origin: left; }
+@media (prefers-reduced-motion: reduce) {
+  .t5-pulse-in, .t5-pulse-bar, .t5-pulse-dot, .t5-pulse-rule { animation: none; }
+}
