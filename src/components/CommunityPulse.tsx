@@ -80,7 +80,7 @@ function PercentFact({ fact }: { fact: Extract<PulseFact, { kind: "percent" }> }
   const n = useCountUp(fact.pct);
   return (
     <>
-      <div className={BIG}>
+      <div className={`${BIG} whitespace-nowrap`}>
         {Math.round(n)}
         <span className="text-2xl md:text-3xl font-normal italic"> %</span>
       </div>
