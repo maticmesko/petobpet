@@ -214,23 +214,31 @@ export function CommunityPulse({
   solvedToday: number;
   totalToday: number;
 }) {
-  const [hour, setHour] = useState<number | null>(null);
+  const [clock, setClock] = useState<{ hour: number; minute: number } | null>(null);
   const [activeDays7, setActiveDays7] = useState(0);
   const [idx, setIdx] = useState(0);
 
   useEffect(() => {
-    setHour(ljubljanaHour());
+    setClock(ljubljanaClock());
     setActiveDays7(trackActiveDay(date, solvedToday));
-    const t = setInterval(() => setHour(ljubljanaHour()), 60_000);
+    // Podatki se osvežujejo vsako minuto; vrednosti rastejo v 10-minutnih korakih.
+    const t = setInterval(() => setClock(ljubljanaClock()), 60_000);
     return () => clearInterval(t);
   }, [date, solvedToday]);
 
   const facts = useMemo(
     () =>
-      hour === null
+      clock === null
         ? []
-        : buildPulseFacts({ date, hour, solvedToday, totalToday, activeDays7 }),
-    [date, hour, solvedToday, totalToday, activeDays7],
+        : buildPulseFacts({
+            date,
+            hour: clock.hour,
+            minute: clock.minute,
+            solvedToday,
+            totalToday,
+            activeDays7,
+          }),
+    [date, clock, solvedToday, totalToday, activeDays7],
   );
 
   useEffect(() => {
@@ -239,7 +247,8 @@ export function CommunityPulse({
     return () => clearInterval(t);
   }, [facts.length]);
 
-  if (hour === null || facts.length === 0) return null;
+  if (clock === null || facts.length === 0) return null;
+
   const i = idx % facts.length;
   const fact = facts[i];
 
