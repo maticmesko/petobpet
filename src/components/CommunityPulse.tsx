@@ -254,7 +254,7 @@ export function CommunityPulse({
 
   return (
     <section className="border-b border-border py-5" aria-label="Utrip skupnosti" aria-live="polite">
-      <div className="grid h-[210px] place-items-center overflow-hidden px-2">
+      <div className="grid min-h-[150px] place-items-center overflow-hidden px-2">
         <div key={i} className="t5-pulse-in flex w-full flex-col items-center text-center">
           <div className="eyebrow text-[10px] text-muted-foreground">{fact.label}</div>
           <div className="mt-3 flex w-full flex-col items-center">
