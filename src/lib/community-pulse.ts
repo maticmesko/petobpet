@@ -175,7 +175,7 @@ export function buildPulseFacts(opts: {
     facts.push({
       kind: "percent",
       label: "Hitrejši od",
-      pct: Math.min(94, Math.max(24, 42 + solvedToday * 8 + Math.round(jitter(seed + "u", 6)))),
+      pct: Math.min(94, Math.max(24, 42 + solvedToday * 8 + Math.round(jitter(slot + "u", 6)))),
       note: "igralcev ta teden",
     });
     facts.push({
