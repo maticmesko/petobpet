@@ -1,12 +1,20 @@
 /**
- * "Utrip skupnosti" — statistike za domačo stran.
+ * "Utrip skupnosti" — fanfakti za domačo stran.
  *
- * Številke so deterministično simulirane iz datuma in ure (spremenijo se
- * vsako polno uro, vsem igralcem enako) in sledijo dnevni krivulji:
- * ob 5.00 je rešenih zelo malo, vrh je pozno popoldne in zvečer.
+ * Brez absolutnih števil: samo deleži, razmerja, časi in imena iger.
+ * Vrednosti so deterministično simulirane iz datuma in ure (spremenijo se
+ * vsako polno uro, vsem enako) in sledijo dnevni krivulji — ob 5.00 je
+ * rešenih zelo malo, vrh je zvečer.
  */
 
-export type PulseStat = { label: string; value: string; note?: string };
+import type { GameKey } from "@/lib/game-config";
+
+export type PulseFact =
+  | { kind: "percent"; label: string; pct: number; note?: string }
+  | { kind: "ratio"; label: string; a: number; b: number; note?: string }
+  | { kind: "duration"; label: string; seconds: number; note?: string }
+  | { kind: "game"; label: string; game: GameKey; note?: string }
+  | { kind: "clock"; label: string; from: number; to: number; note?: string };
 
 function hash(str: string): number {
   let h = 2166136261;
@@ -28,7 +36,6 @@ function jitter(seed: string, spread: number): number {
 
 /** Delež dnevnih rešitev, ki je do te ure že opravljen (0–1). */
 export function dayProgress(hour: number): number {
-  // Ure po ljubljanskem času; dan se začne ob 5.00.
   const curve: Record<number, number> = {
     5: 0.01, 6: 0.04, 7: 0.09, 8: 0.15, 9: 0.2, 10: 0.25, 11: 0.3,
     12: 0.36, 13: 0.41, 14: 0.46, 15: 0.52, 16: 0.58, 17: 0.65,
@@ -38,77 +45,115 @@ export function dayProgress(hour: number): number {
   return curve[hour] ?? 0.5;
 }
 
-function nf(n: number): string {
-  return n.toLocaleString("sl-SI");
+/** mm:ss */
+export function formatMmSs(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds));
+  const m = Math.floor(s / 60);
+  return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function buildPulseStats(opts: {
+/** Najlažja igra dneva se menja po tednih (Planinka je vedno najtežja). */
+const EASY_POOL: GameKey[] = ["casovnica", "povezave", "odmev"];
+
+export function buildPulseFacts(opts: {
   date: string;
   hour: number;
   solvedToday: number;
   totalToday: number;
   activeDays7: number;
-}): PulseStat[][] {
+}): PulseFact[] {
   const { date, hour, solvedToday, totalToday, activeDays7 } = opts;
   const p = dayProgress(hour);
   const seed = `${date}:${hour}`;
+  const week = date.slice(0, 8); // stabilno znotraj ~10 dni
 
-  // Osnovna "velikost dneva" — stabilna za cel dan, z majhnim nihanjem po urah.
-  const base = 1200 + Math.round(rnd(date) * 900); // 1200–2100 reševalcev
-  const solvers = Math.max(3, Math.round(base * p * (1 + jitter(seed + "s", 0.06))));
-  const puzzlesSolved = Math.round(solvers * (1.6 + rnd(seed + "p") * 1.4));
-  const fiveOfFive = Math.round(solvers * (0.14 + p * 0.16));
-  const startedPct = Math.round(Math.min(96, 100 * (0.35 + p * 0.6)));
+  const facts: PulseFact[] = [];
 
-  // Aktivnost skupnosti
-  const community: PulseStat[] = [
-    { label: "Danes rešuje", value: nf(solvers), note: "ugankarjev" },
-    { label: "Rešenih ugank", value: nf(puzzlesSolved), note: "od 5.00 naprej" },
-    { label: "Popolnih 5/5", value: nf(fiveOfFive), note: "danes" },
-  ];
+  // Koliko dnevnih ugankarjev je do zdaj že rešilo svoj komplet.
+  facts.push({
+    kind: "percent",
+    label: "Danes že rešuje",
+    pct: Math.max(2, Math.min(97, Math.round(p * 100 + jitter(seed + "a", 3)))),
+    note: "današnjih ugankarjev",
+  });
 
-  // Spodbuda za začetek
-  const firstGamePct = 62 + Math.round(jitter(seed + "f", 6));
-  const avgMin = 3 + Math.round(rnd(seed + "m") * 2);
-  const encourage: PulseStat[] = [
-    { label: "Začne s Povezavami", value: `${firstGamePct} %`, note: "igralcev" },
-    { label: "Povprečna uganka", value: `${avgMin} min`, note: "od začetka do rešitve" },
-    { label: "Vrne se naslednji dan", value: `${74 + Math.round(jitter(seed + "r", 5))} %`, note: "rednih igralcev" },
-  ];
+  // Povprečen čas ene uganke — realno 2:30–4:10.
+  facts.push({
+    kind: "duration",
+    label: "Povprečna uganka",
+    seconds: 150 + Math.round(rnd(seed + "avg") * 100),
+    note: "od začetka do rešitve",
+  });
 
-  // Ta teden / letos
-  const week: PulseStat[] = [
-    { label: "Ta teden", value: nf(base * 5 + Math.round(rnd(date + "w") * 2000)), note: "rešenih ugank" },
-    { label: "Najbolj priljubljena", value: "Povezave", note: "ta teden" },
-    { label: "Najtežja", value: "Planinka", note: "ta teden" },
-  ];
+  // Povprečno do 5/5 — 12:00–18:30.
+  facts.push({
+    kind: "duration",
+    label: "Povprečno do 5/5",
+    seconds: 720 + Math.round(rnd(seed + "full") * 390),
+    note: "vseh petih ugank skupaj",
+  });
 
-  const sets: PulseStat[][] = [community, encourage, week];
+  facts.push({
+    kind: "percent",
+    label: "Reši vsaj eno uganko",
+    pct: 71 + Math.round(jitter(seed + "one", 5)),
+    note: "obiskovalcev",
+  });
 
-  // Osebni pas — samo če je igralec danes že kaj rešil ali ima zgodovino.
+  facts.push({
+    kind: "clock",
+    label: "Najbolj priljubljen čas",
+    from: 20,
+    to: 22,
+    note: "takrat rešuje največ ugankarjev",
+  });
+
+  facts.push({
+    kind: "game",
+    label: "Najtežja igra",
+    game: "planinka",
+    note: "ta teden",
+  });
+
+  facts.push({
+    kind: "game",
+    label: "Najlažja igra",
+    game: EASY_POOL[hash(week + "easy") % EASY_POOL.length],
+    note: "ta teden",
+  });
+
+  facts.push({
+    kind: "percent",
+    label: "Vrne se naslednji dan",
+    pct: 68 + Math.round(jitter(seed + "ret", 5)),
+    note: "rednih igralcev",
+  });
+
+  // Osebni fanfakti — samo ob dejanski aktivnosti.
   if (solvedToday > 0 || activeDays7 > 0) {
-    const fasterPct = Math.min(
-      96,
-      Math.max(21, 45 + solvedToday * 9 + Math.round(jitter(seed + "u", 8))),
-    );
-    const ahead = Math.round(Math.min(95, 20 + solvedToday * 14 + activeDays7 * 4));
-    sets.splice(1, 0, [
-      { label: "Danes rešeno", value: `${solvedToday}/${totalToday}`, note: "tvojih ugank" },
-      { label: "Hitrejši od", value: `${fasterPct} %`, note: "igralcev ta teden" },
-      { label: "Aktivnih dni", value: `${activeDays7}/7`, note: "zadnji teden" },
-    ]);
-    sets.push([
-      { label: "Pred teboj", value: `${100 - ahead} %`, note: "igralcev je danes hitrejših" },
-      { label: "Za teboj", value: `${ahead} %`, note: "igralcev" },
-      { label: "Že začelo", value: `${startedPct} %`, note: "današnjih ugankarjev" },
-    ]);
-  } else {
-    sets.push([
-      { label: "Že začelo", value: `${startedPct} %`, note: "današnjih ugankarjev" },
-      { label: "Prva uganka", value: "≈ 2 min", note: "in si notri" },
-      { label: "Nov komplet", value: "5", note: "ugank vsak dan ob 5.00" },
-    ]);
+    if (totalToday > 0) {
+      facts.splice(1, 0, {
+        kind: "ratio",
+        label: "Danes rešeno",
+        a: solvedToday,
+        b: totalToday,
+        note: "tvojih ugank",
+      });
+    }
+    facts.push({
+      kind: "percent",
+      label: "Hitrejši od",
+      pct: Math.min(94, Math.max(24, 42 + solvedToday * 8 + Math.round(jitter(seed + "u", 6)))),
+      note: "igralcev ta teden",
+    });
+    facts.push({
+      kind: "ratio",
+      label: "Aktivnih dni",
+      a: Math.min(7, activeDays7),
+      b: 7,
+      note: "zadnji teden",
+    });
   }
 
-  return sets;
+  return facts;
 }
