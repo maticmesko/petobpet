@@ -293,7 +293,13 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       const withTitle = (key: string, kind: ArchiveGameKind) =>
         titles[key] ? { key, kind, title: titles[key] } : { key, kind };
       if (!future && hasEdition) {
-        for (const k of DAILY) if (!blocked.has(k)) games.push(withTitle(k, "daily"));
+        for (const k of DAILY) {
+          if (blocked.has(k)) continue;
+          // Odmev brez pesmi dneva ni igriv — v arhivu ga sploh ne ponudimo.
+          if (k === "odmev" && !odmevDays.has(d)) continue;
+          games.push(withTitle(k, "daily"));
+        }
+
         if (!blocked.has("flux")) games.push(withTitle("flux", "bonus"));
         for (const v of CROSSWORD_VARIANTS) {
           if (blocked.has(v)) continue;
