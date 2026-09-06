@@ -171,7 +171,7 @@ export const getArchiveRange = createServerFn({ method: "POST" })
     const [songRes, fluxRes] = await Promise.all([
       sb
         .from("daily_song" as never)
-        .select("puzzle_date, category")
+        .select("puzzle_date, category, title")
         .gte("puzzle_date", from)
         .lte("puzzle_date", to),
       sb
@@ -180,17 +180,26 @@ export const getArchiveRange = createServerFn({ method: "POST" })
         .gte("puzzle_date", from)
         .lte("puzzle_date", to),
     ]);
+    /** Dnevi, ki res imajo pesem dneva — brez nje Odmeva ni mogoče igrati. */
+    const odmevDays = new Set<string>();
+    /** Naslov pesmi je rešitev — nikoli ga ne uporabimo kot naslov uganke. */
+    const songTitles = new Map<string, string>();
     for (const row of (songRes.data ?? []) as unknown as Array<{
       puzzle_date: string;
       category: string | null;
+      title: string | null;
     }>) {
       const key = String(row.puzzle_date).slice(0, 10);
+      odmevDays.add(key);
+      const st = (row.title ?? "").trim();
+      if (st) songTitles.set(key, st.toLowerCase());
       const cat = (row.category ?? "").trim();
       if (!cat) continue;
       const entry = titlesByDate.get(key) ?? {};
       entry["odmev"] = cat;
       titlesByDate.set(key, entry);
     }
+
     const fluxIds = Array.from(
       new Set(
         ((fluxRes.data ?? []) as unknown as Array<{ flux_board_id: string | null }>)
@@ -243,9 +252,12 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       const t = (r.title ?? "").trim();
       if (!t || !r.publication_date) continue;
       const key = String(r.publication_date).slice(0, 10);
+      // Varovalka: pri Odmevu naslov pesmi ne sme razkriti rešitve.
+      if (r.game_type === "odmev" && songTitles.get(key) === t.toLowerCase()) continue;
       const entry = titlesByDate.get(key) ?? {};
       entry[r.game_type] = t;
       titlesByDate.set(key, entry);
+
     }
 
 
@@ -281,7 +293,13 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       const withTitle = (key: string, kind: ArchiveGameKind) =>
         titles[key] ? { key, kind, title: titles[key] } : { key, kind };
       if (!future && hasEdition) {
-        for (const k of DAILY) if (!blocked.has(k)) games.push(withTitle(k, "daily"));
+        for (const k of DAILY) {
+          if (blocked.has(k)) continue;
+          // Odmev brez pesmi dneva ni igriv — v arhivu ga sploh ne ponudimo.
+          if (k === "odmev" && !odmevDays.has(d)) continue;
+          games.push(withTitle(k, "daily"));
+        }
+
         if (!blocked.has("flux")) games.push(withTitle("flux", "bonus"));
         for (const v of CROSSWORD_VARIANTS) {
           if (blocked.has(v)) continue;

@@ -1218,13 +1218,15 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
     const { error } = await sb.from("daily_song" as "praise_lines").upsert(row as never, { onConflict: "puzzle_date" } as never);
     if (error) throw error;
     const puzzleId = data.itunesId ? String(data.itunesId) : `date:${data.date}`;
+    // Naslov uganke NIKOLI ni naslov pesmi (to je rešitev) — uporabimo namig/kategorijo.
     await assignArchiveNumber({
       game: "odmev",
       puzzleId,
       date: data.date,
-      title: data.title,
-      theme: data.artist,
+      title: (data.category ?? "").trim() || "Odmev",
+      theme: null,
     });
+
     return { ok: true };
   });
 
