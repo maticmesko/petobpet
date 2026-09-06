@@ -210,8 +210,13 @@ function ContinueCard({ item, index }: { item: CardItem; index: number }) {
       </div>
 
       <div className="px-1 pt-3">
-        <h3 className="font-serif text-[15px] font-black leading-tight">{name}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">Igraj ›</p>
+        <h3 className="line-clamp-2 font-serif text-[15px] font-black leading-tight">{heading}</h3>
+        {heading !== name && (
+          <p className="mt-[2px] truncate text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            {name}
+          </p>
+        )}
+        <p className="mt-1 text-xs text-muted-foreground">{item.started ? "Nadaljuj ›" : "Igraj ›"}</p>
       </div>
     </>
   );
