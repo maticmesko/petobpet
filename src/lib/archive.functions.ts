@@ -252,9 +252,12 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       const t = (r.title ?? "").trim();
       if (!t || !r.publication_date) continue;
       const key = String(r.publication_date).slice(0, 10);
+      // Varovalka: pri Odmevu naslov pesmi ne sme razkriti rešitve.
+      if (r.game_type === "odmev" && songTitles.get(key) === t.toLowerCase()) continue;
       const entry = titlesByDate.get(key) ?? {};
       entry[r.game_type] = t;
       titlesByDate.set(key, entry);
+
     }
 
 
