@@ -12,6 +12,8 @@ import { track } from "@/lib/analytics/client";
 import { useSolutionView } from "@/lib/solution-view";
 import { GameViewportContext, setGameViewport, type GameViewport } from "@/lib/game-viewport";
 import { isShortViewport } from "@/lib/use-board-scale";
+import { useGameFlow } from "@/lib/game-flow";
+import { formatDayMonthShortUpper } from "@/lib/time";
 
 
 const HINT_COOLDOWN_MS = 10_000;
