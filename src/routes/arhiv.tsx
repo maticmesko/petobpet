@@ -262,9 +262,8 @@ function ArchivePage() {
 }
 
 function monthLabel(start: string, end: string): string {
-  const { MONTHS } = { MONTHS: MONTH_NAMES };
-  const a = MONTHS[Number(start.slice(5, 7)) - 1];
-  const b = MONTHS[Number(end.slice(5, 7)) - 1];
+  const a = MONTH_NAMES[Number(start.slice(5, 7)) - 1];
+  const b = MONTH_NAMES[Number(end.slice(5, 7)) - 1];
   return a === b ? a : `${a}/${b}`;
 }
 

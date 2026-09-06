@@ -16,6 +16,7 @@ import { Route as PogojiRouteImport } from './routes/pogoji'
 import { Route as ONasRouteImport } from './routes/o-nas'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as KakoIgratiRouteImport } from './routes/kako-igrati'
+import { Route as ArhivRouteImport } from './routes/arhiv'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -68,6 +69,11 @@ const KontaktRoute = KontaktRouteImport.update({
 const KakoIgratiRoute = KakoIgratiRouteImport.update({
   id: '/kako-igrati',
   path: '/kako-igrati',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArhivRoute = ArhivRouteImport.update({
+  id: '/arhiv',
+  path: '/arhiv',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -164,6 +170,7 @@ const AuthenticatedDruzbeIdRoute = AuthenticatedDruzbeIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/arhiv': typeof ArhivRoute
   '/kako-igrati': typeof KakoIgratiRoute
   '/kontakt': typeof KontaktRoute
   '/o-nas': typeof ONasRoute
@@ -189,6 +196,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/arhiv': typeof ArhivRoute
   '/kako-igrati': typeof KakoIgratiRoute
   '/kontakt': typeof KontaktRoute
   '/o-nas': typeof ONasRoute
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
+  '/arhiv': typeof ArhivRoute
   '/kako-igrati': typeof KakoIgratiRoute
   '/kontakt': typeof KontaktRoute
   '/o-nas': typeof ONasRoute
@@ -245,6 +254,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/arhiv'
     | '/kako-igrati'
     | '/kontakt'
     | '/o-nas'
@@ -270,6 +280,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/arhiv'
     | '/kako-igrati'
     | '/kontakt'
     | '/o-nas'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/admin'
+    | '/arhiv'
     | '/kako-igrati'
     | '/kontakt'
     | '/o-nas'
@@ -325,6 +337,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
+  ArhivRoute: typeof ArhivRoute
   KakoIgratiRoute: typeof KakoIgratiRoute
   KontaktRoute: typeof KontaktRoute
   ONasRoute: typeof ONasRoute
@@ -393,6 +406,13 @@ declare module '@tanstack/react-router' {
       path: '/kako-igrati'
       fullPath: '/kako-igrati'
       preLoaderRoute: typeof KakoIgratiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arhiv': {
+      id: '/arhiv'
+      path: '/arhiv'
+      fullPath: '/arhiv'
+      preLoaderRoute: typeof ArhivRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -555,6 +575,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
+  ArhivRoute: ArhivRoute,
   KakoIgratiRoute: KakoIgratiRoute,
   KontaktRoute: KontaktRoute,
   ONasRoute: ONasRoute,
