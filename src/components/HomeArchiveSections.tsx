@@ -51,13 +51,13 @@ function buildSuggestions(today: string, limit = 5): RecentArchiveGame[] {
   for (let offset = -1; offset >= -30; offset--) {
     const date = shift(today, offset);
     for (const key of DAILY_KEYS) {
-      if (!done(date).includes(key)) candidates.push({ date, gameKey: key, openedAt: 0 });
+      if (!isDone(date, key)) candidates.push({ date, gameKey: key, openedAt: 0 });
     }
     for (const key of BONUS_KEYS) {
-      if (!done(date).includes(key)) candidates.push({ date, gameKey: key, openedAt: 0 });
+      if (!isDone(date, key)) candidates.push({ date, gameKey: key, openedAt: 0 });
     }
     for (const key of CROSSWORD_KEYS) {
-      if (!done(date).includes(key)) candidates.push({ date, gameKey: key, openedAt: 0 });
+      if (!isDone(date, key)) candidates.push({ date, gameKey: key, openedAt: 0 });
     }
   }
 
