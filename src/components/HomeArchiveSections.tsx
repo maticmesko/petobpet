@@ -86,6 +86,11 @@ function buildSuggestions(
   return seededShuffle(picked, today + "-mix").slice(0, limit);
 }
 
+interface CardItem extends RecentArchiveGame {
+  started: boolean;
+  title?: string;
+}
+
 export function HomeArchiveSections({ today, playerId }: { today: string; playerId?: string }) {
   const latestPast = shift(today, -1);
   const [recent, setRecent] = useState<RecentArchiveGame[]>([]);
@@ -96,7 +101,7 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
     return subscribeArchiveProgress(refresh);
   }, []);
 
-  const from = shift(today, -30);
+  const from = shift(today, -90);
   const archive = useQuery({
     queryKey: ["archive-suggestions", from, latestPast, playerId ?? ""],
     queryFn: () =>
@@ -104,26 +109,34 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
     staleTime: 10 * 60 * 1000,
   });
 
-  const items = useMemo<RecentArchiveGame[]>(() => {
+  const items = useMemo<CardItem[]>(() => {
     const days = archive.data?.days ?? [];
     if (days.length === 0) return [];
 
     // Kaj je resnično na voljo (in še ni rešeno na strežniku).
-    const available = new Map<string, Set<string>>();
+    const available = new Map<string, Map<string, string | undefined>>();
     for (const day of days) {
       const solved = new Set([...(day.solved ?? []), ...archiveDoneFor(day.date)]);
-      const keys = day.games.map((g) => g.key).filter((k) => !solved.has(k));
-      if (keys.length > 0) available.set(day.date, new Set(keys));
+      const entries = day.games.filter((g) => !solved.has(g.key));
+      if (entries.length > 0) {
+        available.set(day.date, new Map(entries.map((g) => [g.key, g.title])));
+      }
     }
+    const titleFor = (date: string, key: string) => available.get(date)?.get(key);
 
-    const started = recent.filter((r) => available.get(r.date)?.has(r.gameKey));
+    const started: CardItem[] = recent
+      .filter((r) => available.get(r.date)?.has(r.gameKey))
+      .map((r) => ({ ...r, started: true, title: titleFor(r.date, r.gameKey) }));
+
     const suggestions = buildSuggestions(
       today,
       days.map((d) => ({
         date: d.date,
-        games: [...(available.get(d.date) ?? [])].map((key) => ({ key })),
+        games: [...(available.get(d.date)?.keys() ?? [])].map((key) => ({ key })),
       })),
-    ).filter((s) => !started.some((r) => r.date === s.date && r.gameKey === s.gameKey));
+    )
+      .filter((s) => !started.some((r) => r.date === s.date && r.gameKey === s.gameKey))
+      .map((s) => ({ ...s, started: false, title: titleFor(s.date, s.gameKey) }));
 
     return [...started, ...suggestions].slice(0, 15);
   }, [recent, today, archive.data]);
@@ -153,11 +166,13 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
   );
 }
 
-function ContinueCard({ item, index }: { item: RecentArchiveGame; index: number }) {
+
+function ContinueCard({ item, index }: { item: CardItem; index: number }) {
   const crosswordVariant = isCrosswordVariant(item.gameKey) ? item.gameKey : null;
   const game = crosswordVariant ? null : getGame(item.gameKey);
   if (!crosswordVariant && !game) return null;
   const name = crosswordVariant ? CROSSWORDS[crosswordVariant].name : game?.name;
+  const heading = item.title?.trim() || name;
   const color = crosswordVariant ? CROSSWORDS[crosswordVariant].color : game?.color;
   const tint = `var(--${color})`;
 
@@ -195,8 +210,13 @@ function ContinueCard({ item, index }: { item: RecentArchiveGame; index: number 
       </div>
 
       <div className="px-1 pt-3">
-        <h3 className="font-serif text-[15px] font-black leading-tight">{name}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">Igraj ›</p>
+        <h3 className="line-clamp-2 font-serif text-[15px] font-black leading-tight">{heading}</h3>
+        {heading !== name && (
+          <p className="mt-[2px] truncate text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            {name}
+          </p>
+        )}
+        <p className="mt-1 text-xs text-muted-foreground">{item.started ? "Nadaljuj ›" : "Igraj ›"}</p>
       </div>
     </>
   );

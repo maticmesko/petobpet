@@ -13,7 +13,7 @@ export interface ArchiveDay {
   date: string;
   future: boolean;
   hasEdition: boolean;
-  games: Array<{ key: string; kind: ArchiveGameKind }>;
+  games: Array<{ key: string; kind: ArchiveGameKind; title?: string }>;
   /** Rešene uganke tega dne (iz shranjenih rezultatov). */
   solved: string[];
   /** Uganke, kjer je igralec razkril rešitev. */
@@ -61,10 +61,10 @@ export const getArchiveRange = createServerFn({ method: "POST" })
     const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
     const { loadGameSwitches, loadDisabledDays } = await import("./availability.server");
 
-    // Varovalka: nikoli več kot 31 dni naenkrat.
+    // Varovalka: nikoli več kot 92 dni naenkrat.
     let last = data.from;
     let span = 1;
-    while (last < data.to && span < 31) {
+    while (last < data.to && span < 92) {
       last = nextDate(last);
       span += 1;
     }
@@ -74,12 +74,14 @@ export const getArchiveRange = createServerFn({ method: "POST" })
     const [dailyRes, cwRes, playsRes, switches, disabledDays, firstRes] = await Promise.all([
       sb
         .from("daily_puzzles")
-        .select("puzzle_date")
+        .select(
+          "puzzle_date, povezave_event_id, casovnica_event_id, vijuga_event_id, planinka_event_id",
+        )
         .gte("puzzle_date", from)
         .lte("puzzle_date", to),
       sb
         .from("crossword_schedule" as never)
-        .select("puzzle_date, variant")
+        .select("puzzle_date, variant, crossword_id")
         .gte("puzzle_date", from)
         .lte("puzzle_date", to),
       data.playerId
@@ -100,20 +102,80 @@ export const getArchiveRange = createServerFn({ method: "POST" })
         .maybeSingle(),
     ]);
 
-    const editions = new Set(
-      ((dailyRes.data ?? []) as Array<{ puzzle_date: string }>).map((r) =>
-        String(r.puzzle_date).slice(0, 10),
-      ),
-    );
-    const crosswords = new Map<string, Set<string>>();
+    const dailyRows = (dailyRes.data ?? []) as unknown as Array<{
+      puzzle_date: string;
+      povezave_event_id: string | null;
+      casovnica_event_id: string | null;
+      vijuga_event_id: string | null;
+      planinka_event_id: string | null;
+    }>;
+    const editions = new Set(dailyRows.map((r) => String(r.puzzle_date).slice(0, 10)));
+    const crosswords = new Map<string, Map<string, string>>();
     for (const row of (cwRes.data ?? []) as unknown as Array<{
       puzzle_date: string;
       variant: string;
+      crossword_id: string | null;
     }>) {
       const key = String(row.puzzle_date).slice(0, 10);
-      if (!crosswords.has(key)) crosswords.set(key, new Set());
-      crosswords.get(key)!.add(row.variant);
+      if (!crosswords.has(key)) crosswords.set(key, new Map());
+      crosswords.get(key)!.set(row.variant, row.crossword_id ?? "");
     }
+
+    // Naslovi ugank (tema/ime) za lepše kartice v pasu »Poskusi tudi te«.
+    const ids = (key: keyof (typeof dailyRows)[number]) =>
+      Array.from(new Set(dailyRows.map((r) => r[key]).filter((v): v is string => !!v)));
+    const cwIds = Array.from(
+      new Set(
+        [...crosswords.values()].flatMap((m) => [...m.values()]).filter((v) => v.length > 0),
+      ),
+    );
+    const fetchTitles = async (
+      table: string,
+      column: "name" | "title" | "theme",
+      list: string[],
+    ) => {
+      if (list.length === 0) return new Map<string, string>();
+      const { data: rows } = await sb
+        .from(table as never)
+        .select(`id, ${column}`)
+        .in("id", list);
+      const map = new Map<string, string>();
+      for (const r of (rows ?? []) as unknown as Array<Record<string, string | null>>) {
+        const value = (r[column] ?? "").trim();
+        if (r.id && value) map.set(r.id, value);
+      }
+      return map;
+    };
+    const [povTitles, casTitles, vijTitles, planTitles, cwTitles] = await Promise.all([
+      fetchTitles("povezave_events", "name", ids("povezave_event_id")),
+      fetchTitles("casovnica_events", "theme", ids("casovnica_event_id")),
+      fetchTitles("vijuga_events", "theme", ids("vijuga_event_id")),
+      fetchTitles("planinka_events", "name", ids("planinka_event_id")),
+      fetchTitles("crossword_puzzles", "title", cwIds),
+    ]);
+    const titlesByDate = new Map<string, Record<string, string>>();
+    for (const r of dailyRows) {
+      const key = String(r.puzzle_date).slice(0, 10);
+      const entry: Record<string, string> = {};
+      const put = (game: string, id: string | null, map: Map<string, string>) => {
+        const t = id ? map.get(id) : undefined;
+        if (t) entry[game] = t;
+      };
+      put("povezave", r.povezave_event_id, povTitles);
+      put("casovnica", r.casovnica_event_id, casTitles);
+      put("vijuga", r.vijuga_event_id, vijTitles);
+      put("planinka", r.planinka_event_id, planTitles);
+      titlesByDate.set(key, entry);
+    }
+    for (const [date, variants] of crosswords) {
+      const entry = titlesByDate.get(date) ?? {};
+      for (const [variant, id] of variants) {
+        const t = id ? cwTitles.get(id) : undefined;
+        if (t) entry[variant] = t;
+      }
+      titlesByDate.set(date, entry);
+    }
+
     const solvedByDate = new Map<string, Set<string>>();
     const revealedByDate = new Map<string, Set<string>>();
     for (const p of (playsRes.data ?? []) as unknown as Array<{
@@ -141,12 +203,15 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       for (const x of disabledDays) if (x.puzzle_date === d) blocked.add(x.game_key);
 
       const games: ArchiveDay["games"] = [];
+      const titles = titlesByDate.get(d) ?? {};
+      const withTitle = (key: string, kind: ArchiveGameKind) =>
+        titles[key] ? { key, kind, title: titles[key] } : { key, kind };
       if (!future && hasEdition) {
-        for (const k of DAILY) if (!blocked.has(k)) games.push({ key: k, kind: "daily" });
-        if (!blocked.has("flux")) games.push({ key: "flux", kind: "bonus" });
+        for (const k of DAILY) if (!blocked.has(k)) games.push(withTitle(k, "daily"));
+        if (!blocked.has("flux")) games.push(withTitle("flux", "bonus"));
         for (const v of CROSSWORD_VARIANTS) {
           if (blocked.has(v)) continue;
-          if (crosswords.get(d)?.has(v)) games.push({ key: v, kind: "crossword" });
+          if (crosswords.get(d)?.has(v)) games.push(withTitle(v, "crossword"));
         }
       }
 
