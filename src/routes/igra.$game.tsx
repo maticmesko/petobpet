@@ -284,7 +284,8 @@ function GamePage() {
 
 
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
-  const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
+  // V arhivu se vedno igra na novo (za vajo), zato stari rezultat ne zaklene uganke.
+  const alreadyDone = !archiveDate && !!(existingPlay?.solved || existingPlay?.gave_up);
   alreadyDoneRef.current = alreadyDone;
 
   const lockedResult: ResultInfo | null =
