@@ -338,12 +338,20 @@ function HomePage() {
       <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4 md:pt-6">
         {/* Top utility bar */}
         <div className="flex items-center justify-between gap-3 eyebrow">
-          <button
-            onClick={() => setStory(true)}
-            className="text-muted-foreground shrink-0 whitespace-nowrap"
-          >
-            Kako igrati
-          </button>
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              onClick={() => setStory(true)}
+              className="text-muted-foreground shrink-0 whitespace-nowrap"
+            >
+              Kako igrati
+            </button>
+            <Link
+              to="/arhiv"
+              className="text-muted-foreground shrink-0 whitespace-nowrap hover:text-foreground"
+            >
+              Arhiv
+            </Link>
+          </div>
           <div className="flex items-center gap-3">
             {signedIn && (
               <Link to="/nastavitve" className="text-muted-foreground shrink-0">
