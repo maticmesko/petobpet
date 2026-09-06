@@ -44,6 +44,7 @@ const CROSSWORD_KEYS: string[] = ["mini", "midi", "skandi"];
  *  nato bonus, nato križanke. Izključi današnji dan in že rešene uganke. */
 function buildSuggestions(today: string, limit = 5): RecentArchiveGame[] {
   const done = archiveDoneFor;
+  const isDone = (date: string, key: string) => done(date).includes(key);
   const candidates: RecentArchiveGame[] = [];
 
   // Pogledamo zadnjih 30 dni (brez današnjega).
