@@ -86,6 +86,11 @@ function buildSuggestions(
   return seededShuffle(picked, today + "-mix").slice(0, limit);
 }
 
+interface CardItem extends RecentArchiveGame {
+  started: boolean;
+  title?: string;
+}
+
 export function HomeArchiveSections({ today, playerId }: { today: string; playerId?: string }) {
   const latestPast = shift(today, -1);
   const [recent, setRecent] = useState<RecentArchiveGame[]>([]);
