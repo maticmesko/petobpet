@@ -166,7 +166,7 @@ function ContinueCard({ item, index }: { item: RecentArchiveGame; index: number 
   );
 
   const className =
-    "t5-continue-card flex w-[9.5rem] shrink-0 snap-start flex-col rounded-[var(--r-card)] border border-border bg-card p-2 pb-3 sm:w-[10.5rem]";
+    "t5-continue-card flex h-[14rem] w-[9.5rem] shrink-0 snap-start flex-col rounded-[var(--r-card)] border border-border bg-card p-2 pb-3 sm:w-[10.5rem]";
   const style = { animationDelay: `${Math.min(index, 10) * 45}ms` } as const;
 
   return crosswordVariant ? (
