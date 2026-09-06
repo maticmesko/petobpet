@@ -13,7 +13,7 @@ export interface ArchiveDay {
   date: string;
   future: boolean;
   hasEdition: boolean;
-  games: Array<{ key: string; kind: ArchiveGameKind }>;
+  games: Array<{ key: string; kind: ArchiveGameKind; title?: string }>;
   /** Rešene uganke tega dne (iz shranjenih rezultatov). */
   solved: string[];
   /** Uganke, kjer je igralec razkril rešitev. */
