@@ -16,8 +16,15 @@ import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { CrosswordSkeleton } from "@/components/GameSkeleton";
 
 import { useGameTracking } from "@/lib/analytics/hooks";
+import { markArchiveDone } from "@/lib/archive-progress";
 
 export const Route = createFileRoute("/krizanka/$variant")({
+  validateSearch: (search: Record<string, unknown>): { d?: string } => ({
+    d:
+      typeof search.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search.d)
+        ? search.d
+        : undefined,
+  }),
   head: ({ params }) => {
     const meta = isCrosswordVariant(params.variant) ? CROSSWORDS[params.variant] : null;
     const title = meta ? `${meta.name} — Top5ob5` : "Križanka — Top5ob5";
@@ -43,7 +50,10 @@ export const Route = createFileRoute("/krizanka/$variant")({
 function CrosswordPage() {
   const { variant } = Route.useParams();
   if (!isCrosswordVariant(variant)) throw notFound();
-  const date = getPuzzleDate();
+  const search = Route.useSearch();
+  const today = getPuzzleDate();
+  const archiveDate = search.d && search.d < today ? search.d : null;
+  const date = archiveDate ?? today;
 
   const q = useQuery({
     queryKey: ["crossword", variant, date],
@@ -89,17 +99,25 @@ function CrosswordPage() {
     );
   }
 
-  return <CrosswordGame variant={variant} date={date} puzzle={q.data.puzzle} />;
-
+  return (
+    <CrosswordGame
+      variant={variant}
+      date={date}
+      archiveDate={archiveDate}
+      puzzle={q.data.puzzle}
+    />
+  );
 }
 
 function CrosswordGame({
   variant,
   date,
+  archiveDate,
   puzzle,
 }: {
   variant: "mini" | "midi" | "skandi";
   date: string;
+  archiveDate?: string | null;
   puzzle: CrosswordPuzzle;
 }) {
   const meta = CROSSWORDS[variant];
@@ -143,6 +161,7 @@ function CrosswordGame({
   useEffect(() => {
     if (state.done && !state.locked && !completed.current) {
       completed.current = true;
+      if (archiveDate) markArchiveDone(archiveDate, variant);
       trackComplete({
         hint_count: state.hintsUsed,
         used_hint: state.hintsUsed > 0,

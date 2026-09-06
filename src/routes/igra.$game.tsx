@@ -27,6 +27,7 @@ import { getDisabledGames } from "@/lib/availability.functions";
 import { DailyNoteGate } from "@/components/DailyNoteGate";
 import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
 import { GameProgressProvider, pruneOldProgress } from "@/lib/game-progress";
+import { markArchiveDone } from "@/lib/archive-progress";
 
 
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
@@ -38,6 +39,12 @@ import { useGameTracking } from "@/lib/analytics/hooks";
 import { GameTrackingValueProvider } from "@/lib/analytics/game-context";
 
 export const Route = createFileRoute("/igra/$game")({
+  validateSearch: (search: Record<string, unknown>): { d?: string } => ({
+    d:
+      typeof search.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search.d)
+        ? search.d
+        : undefined,
+  }),
   head: ({ params }) => {
     const g = getGame(params.game);
     return {
@@ -73,17 +80,26 @@ function GamePage() {
   if (!game) throw notFound();
 
   const [playerId, setPlayerId] = useState("");
-  const date = getPuzzleDate();
+  const search = Route.useSearch();
+  const today = getPuzzleDate();
+  /** Uganka iz arhiva: pretekli dan, igra se za vajo. */
+  const archiveDate = search.d && search.d < today ? search.d : null;
+  const date = archiveDate ?? today;
   const qc = useQueryClient();
 
   useEffect(() => {
-    pruneOldProgress(date);
+    pruneOldProgress(today);
     const rec = getOrCreatePlayer();
     setPlayerId(rec.id);
-    ensurePlayer({ data: { playerId: rec.id } })
+    const ready = ensurePlayer({ data: { playerId: rec.id } });
+    if (archiveDate) {
+      ready.catch(() => {});
+      return;
+    }
+    ready
       .then(() => startPlay({ data: { playerId: rec.id, date, game: gameKey } }))
       .catch(() => {});
-  }, [gameKey, date]);
+  }, [gameKey, date, today, archiveDate]);
 
 
   const availability = useQuery({
@@ -103,7 +119,7 @@ function GamePage() {
   const playResult = useQuery({
     queryKey: ["play-result", date, gameKey, playerId],
     queryFn: () => getPlayResult({ data: { playerId, date, game: gameKey } }),
-    enabled: !!playerId,
+    enabled: !!playerId && !archiveDate,
   });
 
   const navigate = useNavigate();
@@ -164,8 +180,8 @@ function GamePage() {
       reported_duration_ms: durationMs,
       penalty_ms: penaltyMs,
     });
-    if (viewing || alreadyDoneRef.current) {
-
+    if (archiveDate || viewing || alreadyDoneRef.current) {
+      if (archiveDate && input.solved) markArchiveDone(archiveDate, gameKey);
       return {
         solved: input.solved,
         gaveUp: input.gaveUp,
@@ -269,7 +285,8 @@ function GamePage() {
 
 
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
-  const alreadyDone = !!(existingPlay?.solved || existingPlay?.gave_up);
+  // V arhivu se vedno igra na novo (za vajo), zato stari rezultat ne zaklene uganke.
+  const alreadyDone = !archiveDate && !!(existingPlay?.solved || existingPlay?.gave_up);
   alreadyDoneRef.current = alreadyDone;
 
   const lockedResult: ResultInfo | null =
@@ -367,50 +384,49 @@ function GamePage() {
     };
   }
 
-  return (
-    <DailyNoteGate date={date}>
-      <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
-        <GameTrackingValueProvider tracker={tracker}>
-          <GameProgressProvider
-            value={{ gameKey, date, enabled: !viewing && !alreadyDone }}
+  const body = (
+    <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
+      <GameTrackingValueProvider tracker={tracker}>
+        <GameProgressProvider
+          value={{ gameKey, date, enabled: !archiveDate && !viewing && !alreadyDone }}
+        >
+          <GameFlowProvider
+            value={{
+              date,
+              plays: dayPlays,
+              archiveDate,
+              viewSolution: () => {
+                goingToSolution.current = true;
+                setViewing(true);
+                setViewKey((k) => k + 1);
+                setStarted(true);
+              },
+            }}
           >
-            <GameFlowProvider
-              value={{
-                date,
-                plays: dayPlays,
-                viewSolution: () => {
-                  goingToSolution.current = true;
-                  setViewing(true);
-                  setViewKey((k) => k + 1);
-                  setStarted(true);
-                },
-              }}
-            >
-              {alreadyDone && !viewing && lockedResult && (
-                <ResultModal
-                  meta={{ key: game.key, name: game.name, color: game.color, daily: true }}
-                  result={lockedResult}
-                  quiet
-                  onClose={() => {
-                    if (goingToSolution.current) return;
-                    navigate({ to: "/" });
-                  }}
-                />
-              )}
-              <SolutionViewProvider value={viewing || alreadyDone}>
-                {started && <div key={viewKey}>{inner}</div>}
-              </SolutionViewProvider>
-              {!viewing && !alreadyDone && (
-                <GameExplainer game={game} onStart={() => setStarted(true)} />
-              )}
-
-
-            </GameFlowProvider>
-          </GameProgressProvider>
-        </GameTrackingValueProvider>
-
-      </PuzzleNumberProvider>
-    </DailyNoteGate>
+            {alreadyDone && !viewing && lockedResult && (
+              <ResultModal
+                meta={{ key: game.key, name: game.name, color: game.color, daily: true }}
+                result={lockedResult}
+                quiet
+                onClose={() => {
+                  if (goingToSolution.current) return;
+                  navigate({ to: "/" });
+                }}
+              />
+            )}
+            <SolutionViewProvider value={viewing || alreadyDone}>
+              {started && <div key={viewKey}>{inner}</div>}
+            </SolutionViewProvider>
+            {!viewing && !alreadyDone && (
+              <GameExplainer game={game} onStart={() => setStarted(true)} />
+            )}
+          </GameFlowProvider>
+        </GameProgressProvider>
+      </GameTrackingValueProvider>
+    </PuzzleNumberProvider>
   );
 
+  // Slika/misel dneva pripada današnji izdaji — v arhivu je ne prikazujemo.
+  if (archiveDate) return body;
+  return <DailyNoteGate date={date}>{body}</DailyNoteGate>;
 }

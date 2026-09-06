@@ -186,10 +186,13 @@ export function ResultModal({
   const [shareMsg, setShareMsg] = useState<string | null>(null);
   const [slide, setSlide] = useState<1 | 2>(1);
 
+  /** Uganka iz arhiva — igra se za vajo, a napredek dneva vseeno pokažemo. */
+  const archive = flow.archiveDate ?? null;
+
   // Današnje stanje z upoštevanjem pravkar zaključene igre.
   const plays = useMemo(() => {
     const merged: Partial<Record<string, DayPlay>> = { ...flow.plays };
-    if (!result.practice && daily) {
+    if (daily && (!result.practice || archive)) {
       merged[game.key] = {
         solved: result.solved,
         gaveUp: result.gaveUp,
@@ -198,7 +201,7 @@ export function ResultModal({
       };
     }
     return merged as GameFlowPlays;
-  }, [flow.plays, game.key, result, daily]);
+  }, [flow.plays, game.key, result, daily, archive]);
 
   const solvedKeys = useMemo(
     () => new Set(DAILY_GAME_ORDER.filter((k) => plays[k]?.solved)),
@@ -282,7 +285,13 @@ export function ResultModal({
   }
 
   function goNext() {
-    if (next) navigate({ to: "/igra/$game", params: { game: next.key } });
+    if (next)
+      navigate({
+        to: "/igra/$game",
+        params: { game: next.key },
+        search: archive ? { d: archive } : {},
+      });
+    else if (archive) navigate({ to: "/arhiv", search: { d: archive } });
     else if (allDone) navigate({ to: "/", state: { celebrateDailyComplete: true } as never });
     else navigate({ to: "/" });
   }
@@ -296,11 +305,13 @@ export function ResultModal({
   }
 
   const title = result.solved ? "Rešeno" : result.gaveUp ? "Rešitev razkrita" : "Zaključeno";
-  const nextLabel = allDone
-    ? "Poglej današnji dan →"
-    : next
-      ? `Nadaljuj: ${next.name} →`
-      : "Nazaj domov →";
+  const nextLabel = next
+    ? `Nadaljuj: ${next.name} →`
+    : archive
+      ? "Nazaj v arhiv →"
+      : allDone
+        ? "Poglej današnji dan →"
+        : "Nazaj domov →";
 
   const pct = typeof result.percentileFaster === "number" ? result.percentileFaster : null;
 
@@ -366,7 +377,7 @@ export function ResultModal({
                 >
                   <BrandBars variant="progress" solved={[...solvedKeys] as never} size="md" />
                   <div className="eyebrow text-[10px] text-muted-foreground tabular-nums">
-                    {solvedCount} / {DAILY_GAME_ORDER.length} danes
+                    {solvedCount} / {DAILY_GAME_ORDER.length} {archive ? "tega dne" : "danes"}
                   </div>
                 </div>
               )}

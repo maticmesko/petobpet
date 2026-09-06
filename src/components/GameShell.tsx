@@ -12,6 +12,8 @@ import { track } from "@/lib/analytics/client";
 import { useSolutionView } from "@/lib/solution-view";
 import { GameViewportContext, setGameViewport, type GameViewport } from "@/lib/game-viewport";
 import { isShortViewport } from "@/lib/use-board-scale";
+import { useGameFlow } from "@/lib/game-flow";
+import { formatDayMonthShortUpper } from "@/lib/time";
 
 
 const HINT_COOLDOWN_MS = 10_000;
@@ -55,6 +57,7 @@ export function GameShell({
   children: ReactNode;
 }) {
   const solutionView = useSolutionView();
+  const archiveDate = useGameFlow().archiveDate ?? null;
   const color = `var(--${game.color})`;
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -236,12 +239,22 @@ export function GameShell({
         >
           {/* Utility bar — nikoli se ne prelomi ali odreže na ozkih zaslonih */}
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 eyebrow">
-            <Link
-              to="/"
-              className="min-w-0 truncate text-muted-foreground hover:text-foreground"
-            >
-              ← Domov
-            </Link>
+            {archiveDate ? (
+              <Link
+                to="/arhiv"
+                search={{ d: archiveDate }}
+                className="min-w-0 truncate text-muted-foreground hover:text-foreground"
+              >
+                ← Arhiv · {formatDayMonthShortUpper(archiveDate)}
+              </Link>
+            ) : (
+              <Link
+                to="/"
+                className="min-w-0 truncate text-muted-foreground hover:text-foreground"
+              >
+                ← Domov
+              </Link>
+            )}
             <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
               {!hideTimer && !solutionView && (
                 <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
