@@ -236,12 +236,22 @@ export function GameShell({
         >
           {/* Utility bar — nikoli se ne prelomi ali odreže na ozkih zaslonih */}
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 eyebrow">
-            <Link
-              to="/"
-              className="min-w-0 truncate text-muted-foreground hover:text-foreground"
-            >
-              ← Domov
-            </Link>
+            {archiveDate ? (
+              <Link
+                to="/arhiv"
+                search={{ d: archiveDate }}
+                className="min-w-0 truncate text-muted-foreground hover:text-foreground"
+              >
+                ← Arhiv · {formatDayMonthShortUpper(archiveDate)}
+              </Link>
+            ) : (
+              <Link
+                to="/"
+                className="min-w-0 truncate text-muted-foreground hover:text-foreground"
+              >
+                ← Domov
+              </Link>
+            )}
             <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
               {!hideTimer && !solutionView && (
                 <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
