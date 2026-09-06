@@ -16,6 +16,7 @@ import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { CrosswordSkeleton } from "@/components/GameSkeleton";
 
 import { useGameTracking } from "@/lib/analytics/hooks";
+import { markArchiveDone } from "@/lib/archive-progress";
 
 export const Route = createFileRoute("/krizanka/$variant")({
   validateSearch: (search: Record<string, unknown>): { d?: string } => ({
