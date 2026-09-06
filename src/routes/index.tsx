@@ -37,6 +37,7 @@ import type { GameKey } from "@/lib/game-config";
 import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
 import { HowToStory } from "@/components/story/HowToStory";
 import { CommunityPulse } from "@/components/CommunityPulse";
+import { HomeArchiveSections } from "@/components/HomeArchiveSections";
 
 
 export const Route = createFileRoute("/")({
@@ -345,12 +346,6 @@ function HomePage() {
             >
               Kako igrati
             </button>
-            <Link
-              to="/arhiv"
-              className="text-muted-foreground shrink-0 whitespace-nowrap hover:text-foreground"
-            >
-              Arhiv
-            </Link>
           </div>
           <div className="flex items-center gap-3">
             {signedIn && (
@@ -420,6 +415,12 @@ function HomePage() {
           ))}
         </section>
 
+        <div className="border-t border-border py-4 text-center">
+          <Link to="/arhiv" className="eyebrow border-b border-foreground">
+            Igraj več iger ›
+          </Link>
+        </div>
+
 
 
 
@@ -450,6 +451,8 @@ function HomePage() {
             </>
           )}
         </section>
+
+        <HomeArchiveSections today={date} playerId={playerId} />
 
         <CommunityPulse date={date} solvedToday={solvedDaily} totalToday={activeDailyKeys.length} />
 

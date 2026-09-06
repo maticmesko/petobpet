@@ -27,7 +27,7 @@ import { getDisabledGames } from "@/lib/availability.functions";
 import { DailyNoteGate } from "@/components/DailyNoteGate";
 import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
 import { GameProgressProvider, pruneOldProgress } from "@/lib/game-progress";
-import { markArchiveDone } from "@/lib/archive-progress";
+import { markArchiveDone, markArchiveStarted } from "@/lib/archive-progress";
 
 
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
@@ -91,6 +91,7 @@ function GamePage() {
     pruneOldProgress(today);
     const rec = getOrCreatePlayer();
     setPlayerId(rec.id);
+    if (archiveDate) markArchiveStarted(archiveDate, gameKey);
     const ready = ensurePlayer({ data: { playerId: rec.id } });
     if (archiveDate) {
       ready.catch(() => {});
@@ -388,7 +389,7 @@ function GamePage() {
     <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
       <GameTrackingValueProvider tracker={tracker}>
         <GameProgressProvider
-          value={{ gameKey, date, enabled: !archiveDate && !viewing && !alreadyDone }}
+          value={{ gameKey, date, enabled: !viewing && !alreadyDone }}
         >
           <GameFlowProvider
             value={{
