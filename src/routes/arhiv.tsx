@@ -223,6 +223,7 @@ function ArchivePage() {
                     date={selected}
                     done={doneSet.has(g.key)}
                     revealed={current.revealed.includes(g.key)}
+                    {...(g.title ? { title: g.title } : {})}
                   />
                 ))}
             </section>
