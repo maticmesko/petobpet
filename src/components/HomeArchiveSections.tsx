@@ -42,7 +42,7 @@ const CROSSWORD_KEYS: string[] = ["mini", "midi", "skandi"];
 
 /** Sestavi predloge priljubljenih preteklih iger: dnevne igre imajo prednost,
  *  nato bonus, nato križanke. Izključi današnji dan in že rešene uganke. */
-function buildSuggestions(today: string, limit = 5): RecentArchiveGame[] {
+function buildSuggestions(today: string, limit = 15): RecentArchiveGame[] {
   const done = archiveDoneFor;
   const isDone = (date: string, key: string) => done(date).includes(key);
   const candidates: RecentArchiveGame[] = [];
@@ -63,21 +63,18 @@ function buildSuggestions(today: string, limit = 5): RecentArchiveGame[] {
 
   if (candidates.length === 0) return [];
 
-  // Vsak dan drugačen shuffle; dnevne igre dobijo višjo utež, da pridejo pogosteje na vrh.
-  const dailyFirst = candidates
-    .filter((c) => DAILY_KEYS.includes(c.gameKey as GameKey))
-    .sort(() => 0);
+  const dailyFirst = candidates.filter((c) => DAILY_KEYS.includes(c.gameKey as GameKey));
   const bonus = candidates.filter((c) => BONUS_KEYS.includes(c.gameKey));
   const crosswords = candidates.filter((c) => CROSSWORD_KEYS.includes(c.gameKey));
 
-  const shuffledDaily = seededShuffle(dailyFirst, today + "-daily").slice(0, limit);
-  const shuffledBonus = seededShuffle(bonus, today + "-bonus").slice(0, Math.max(0, limit - shuffledDaily.length));
+  const shuffledDaily = seededShuffle(dailyFirst, today + "-daily").slice(0, Math.ceil(limit * 0.7));
+  const shuffledBonus = seededShuffle(bonus, today + "-bonus").slice(0, Math.max(0, limit - shuffledDaily.length - 3));
   const shuffledCw = seededShuffle(crosswords, today + "-cw").slice(
     0,
     Math.max(0, limit - shuffledDaily.length - shuffledBonus.length),
   );
 
-  return seededShuffle([...shuffledDaily, ...shuffledBonus, ...shuffledCw], today + "-mix");
+  return seededShuffle([...shuffledDaily, ...shuffledBonus, ...shuffledCw], today + "-mix").slice(0, limit);
 }
 
 export function HomeArchiveSections({ today }: { today: string; playerId?: string }) {
@@ -85,7 +82,7 @@ export function HomeArchiveSections({ today }: { today: string; playerId?: strin
   const [recent, setRecent] = useState<RecentArchiveGame[]>([]);
 
   useEffect(() => {
-    const refresh = () => setRecent(loadRecentArchiveGames().slice(0, 5));
+    const refresh = () => setRecent(loadRecentArchiveGames().slice(0, 15));
     refresh();
     return subscribeArchiveProgress(refresh);
   }, []);
@@ -112,44 +109,80 @@ export function HomeArchiveSections({ today }: { today: string; playerId?: strin
       </div>
 
       <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 py-4 md:-mx-8 md:px-8">
-        {items.map((item) => (
-          <ContinueCard key={`${item.date}:${item.gameKey}`} item={item} />
+        {items.map((item, i) => (
+          <ContinueCard key={`${item.date}:${item.gameKey}`} item={item} index={i} />
         ))}
       </div>
     </section>
   );
 }
 
-function ContinueCard({ item }: { item: RecentArchiveGame }) {
+function ContinueCard({ item, index }: { item: RecentArchiveGame; index: number }) {
   const crosswordVariant = isCrosswordVariant(item.gameKey) ? item.gameKey : null;
   const game = crosswordVariant ? null : getGame(item.gameKey);
   if (!crosswordVariant && !game) return null;
   const name = crosswordVariant ? CROSSWORDS[crosswordVariant].name : game?.name;
   const color = crosswordVariant ? CROSSWORDS[crosswordVariant].color : game?.color;
+  const tint = `var(--${color})`;
+
   const content = (
     <>
-      <span className="h-1 w-10 rounded-full" style={{ backgroundColor: `var(--${color})` }} />
-      <div className="mt-4 flex items-center gap-3">
-        {crosswordVariant ? (
-          <CrosswordIcon variant={crosswordVariant} size={34} className="shrink-0 text-foreground" />
-        ) : (
-          <GameIcon game={item.gameKey as GameKey} size={34} className="shrink-0 text-foreground" />
-        )}
-        <div className="min-w-0">
-          <h3 className="truncate font-serif text-xl font-black leading-none">{name}</h3>
-          <p className="mt-1 text-xs text-muted-foreground">{shortDate(item.date)} · Igraj ›</p>
+      {/* Ilustrirano polje */}
+      <div
+        className="relative flex-1 overflow-hidden rounded-[calc(var(--r-card)-4px)]"
+        style={{
+          background: `linear-gradient(160deg, color-mix(in oklab, ${tint} 22%, var(--card)), color-mix(in oklab, ${tint} 6%, var(--card)))`,
+        }}
+      >
+        {/* dekorativni krogi */}
+        <span
+          className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-40"
+          style={{ background: `color-mix(in oklab, ${tint} 45%, transparent)` }}
+        />
+        <span
+          className="pointer-events-none absolute -bottom-8 -left-5 h-16 w-16 rounded-full opacity-30"
+          style={{ border: `2px solid color-mix(in oklab, ${tint} 70%, transparent)` }}
+        />
+        <div className="absolute inset-0 flex items-center justify-center">
+          {crosswordVariant ? (
+            <CrosswordIcon variant={crosswordVariant} size={62} className="text-foreground" />
+          ) : (
+            <GameIcon game={item.gameKey as GameKey} size={62} className="text-foreground" />
+          )}
         </div>
+        <span
+          className="absolute left-2 top-2 rounded-full px-2 py-[2px] text-[10px] font-semibold uppercase tracking-wide"
+          style={{ background: `color-mix(in oklab, ${tint} 80%, var(--card))`, color: "var(--card)" }}
+        >
+          {shortDate(item.date)}
+        </span>
+      </div>
+
+      <div className="px-1 pt-3">
+        <h3 className="truncate font-serif text-lg font-black leading-none">{name}</h3>
+        <p className="mt-1 text-xs text-muted-foreground">Igraj ›</p>
       </div>
     </>
   );
-  const className = "t5-continue-card min-w-[15rem] snap-start rounded-[var(--r-card)] border border-border bg-card p-4";
+
+  const className =
+    "t5-continue-card flex h-[14rem] w-[9.5rem] shrink-0 snap-start flex-col rounded-[var(--r-card)] border border-border bg-card p-2 pb-3 sm:w-[10.5rem]";
+  const style = { animationDelay: `${Math.min(index, 10) * 45}ms` } as const;
+
   return crosswordVariant ? (
-    <Link to="/krizanka/$variant" params={{ variant: crosswordVariant }} search={{ d: item.date }} className={className}>
+    <Link
+      to="/krizanka/$variant"
+      params={{ variant: crosswordVariant }}
+      search={{ d: item.date }}
+      className={className}
+      style={style}
+    >
       {content}
     </Link>
   ) : (
-    <Link to="/igra/$game" params={{ game: item.gameKey }} search={{ d: item.date }} className={className}>
+    <Link to="/igra/$game" params={{ game: item.gameKey }} search={{ d: item.date }} className={className} style={style}>
       {content}
     </Link>
   );
 }
+
