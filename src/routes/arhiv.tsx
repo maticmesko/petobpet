@@ -287,11 +287,13 @@ function ArchiveRow({
   date,
   done,
   revealed,
+  title,
 }: {
   gameKey: string;
   date: string;
   done: boolean;
   revealed: boolean;
+  title?: string;
 }) {
   const crossword = isCrosswordVariant(gameKey);
   const game = crossword ? null : getGame(gameKey);
@@ -299,7 +301,9 @@ function ArchiveRow({
   const name = crossword ? meta!.name : (game?.name ?? gameKey);
   const color = crossword ? meta!.color : (game?.color ?? "border");
   const how = crossword ? meta!.shortHow : (game?.shortHow ?? "");
-  const subline = done ? "✓ Rešeno" : revealed ? "Rešitev razkrita" : how;
+  const heading = title?.trim() || name;
+  const status = done ? "✓ Rešeno" : revealed ? "Rešitev razkrita" : null;
+  const subline = heading === name ? (status ?? how) : status ? `${name} · ${status}` : name;
 
   const inner = (
     <>
