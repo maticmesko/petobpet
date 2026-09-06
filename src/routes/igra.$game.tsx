@@ -27,6 +27,7 @@ import { getDisabledGames } from "@/lib/availability.functions";
 import { DailyNoteGate } from "@/components/DailyNoteGate";
 import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
 import { GameProgressProvider, pruneOldProgress } from "@/lib/game-progress";
+import { markArchiveDone } from "@/lib/archive-progress";
 
 
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
