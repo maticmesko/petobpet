@@ -179,8 +179,8 @@ function GamePage() {
       reported_duration_ms: durationMs,
       penalty_ms: penaltyMs,
     });
-    if (viewing || alreadyDoneRef.current) {
-
+    if (archiveDate || viewing || alreadyDoneRef.current) {
+      if (archiveDate && input.solved) markArchiveDone(archiveDate, gameKey);
       return {
         solved: input.solved,
         gaveUp: input.gaveUp,
