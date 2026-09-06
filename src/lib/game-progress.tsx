@@ -1,9 +1,8 @@
 /**
  * Shranjevanje nedokončanega napredka igre v localStorage.
  *
- * Napredek je vezan na (igra, datum izdaje). Ob prehodu na novo izdajo (5.00)
- * se stari zapisi počistijo, zato napredek živi natanko do naslednje uganke.
- * Shranjujemo samo, kadar igra še ni oddana (ne velja za vajo/ponovno igranje).
+ * Napredek je vezan na (igra, datum izdaje). Stare zapise ohranimo, da lahko
+ * igralec nedokončano uganko pozneje nadaljuje iz Prejšnjih izdaj.
  */
 import {
   createContext,
@@ -40,20 +39,9 @@ function storageKey(gameKey: string, date: string) {
   return `${PREFIX}${gameKey}:${date}`;
 }
 
-/** Počisti napredek vseh prejšnjih izdaj (ostane samo današnji dan). */
-export function pruneOldProgress(date: string) {
-  if (typeof window === "undefined") return;
-  try {
-    const del: string[] = [];
-    for (let i = 0; i < window.localStorage.length; i++) {
-      const k = window.localStorage.key(i);
-      if (!k || !k.startsWith(PREFIX)) continue;
-      if (!k.endsWith(`:${date}`)) del.push(k);
-    }
-    del.forEach((k) => window.localStorage.removeItem(k));
-  } catch {
-    // ignore
-  }
+/** Združljivost s starejšimi klici; arhivski napredek se namerno ne briše. */
+export function pruneOldProgress(_date: string) {
+  return;
 }
 
 export interface GameProgress<T> {
