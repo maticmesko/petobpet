@@ -49,7 +49,10 @@ export const Route = createFileRoute("/krizanka/$variant")({
 function CrosswordPage() {
   const { variant } = Route.useParams();
   if (!isCrosswordVariant(variant)) throw notFound();
-  const date = getPuzzleDate();
+  const search = Route.useSearch();
+  const today = getPuzzleDate();
+  const archiveDate = search.d && search.d < today ? search.d : null;
+  const date = archiveDate ?? today;
 
   const q = useQuery({
     queryKey: ["crossword", variant, date],
