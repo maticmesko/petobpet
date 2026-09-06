@@ -117,7 +117,8 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
     const available = new Map<string, Map<string, string | undefined>>();
     for (const day of days) {
       const solved = new Set([...(day.solved ?? []), ...archiveDoneFor(day.date)]);
-      const entries = day.games.filter((g) => !solved.has(g.key));
+      // Prikažemo samo uganke, ki imajo svoje ime.
+      const entries = day.games.filter((g) => !solved.has(g.key) && !!g.title?.trim());
       if (entries.length > 0) {
         available.set(day.date, new Map(entries.map((g) => [g.key, g.title])));
       }

@@ -9,7 +9,7 @@ import {
   adminAutoPlanAll,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
   adminGetDailySong, adminSetDailySong, adminDeleteDailySong, adminSetSongClipStart,
-  adminListArchive, adminAuditSchedule, adminSendTestEmail,
+  adminListArchive, adminSetArchiveTitle, adminAuditSchedule, adminSendTestEmail,
   adminSetPlaninkaDayDifficulty, adminUpdateFluxDay, adminFluxMonth, adminPlaninkaMonth,
   type EventRow,
 } from "@/lib/admin.functions";
@@ -1337,7 +1337,13 @@ function TabArhiv() {
                   <td className="px-3 py-2 font-mono tabular-nums">{formatArchiveNum(r.puzzle_number)}</td>
                   <td className="px-3 py-2 tabular-nums">{r.publication_date ?? "—"}</td>
                   <td className="px-3 py-2">{r.status}</td>
-                  <td className="px-3 py-2">{r.title || r.theme || "—"}</td>
+                  <td className="px-3 py-2">
+                    <ArchiveTitleCell
+                      id={r.id}
+                      value={r.title || r.theme || ""}
+                      onSaved={() => q.refetch()}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -1345,6 +1351,43 @@ function TabArhiv() {
         )}
       </div>
     </section>
+  );
+}
+
+function ArchiveTitleCell({
+  id,
+  value,
+  onSaved,
+}: {
+  id: string;
+  value: string;
+  onSaved: () => void;
+}) {
+  const [text, setText] = useState(value);
+  useEffect(() => { setText(value); }, [value]);
+  const save = useMutation({
+    mutationFn: () => adminSetArchiveTitle({ data: { id, title: text.trim() } }),
+    onSuccess: onSaved,
+  });
+  const dirty = text.trim() !== value.trim();
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Dodaj ime uganke…"
+        className="flex-1 min-w-[140px] rounded-lg border border-border bg-background px-2 py-1 text-xs"
+      />
+      {dirty && (
+        <button
+          onClick={() => save.mutate()}
+          disabled={save.isPending}
+          className="rounded-lg bg-foreground text-background px-2 py-1 text-[10px] font-bold disabled:opacity-50"
+        >
+          {save.isPending ? "…" : "Shrani"}
+        </button>
+      )}
+    </div>
   );
 }
 
