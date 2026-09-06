@@ -12,6 +12,7 @@ import { getGame, type GameKey } from "@/lib/game-config";
 import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import { Button } from "@/components/ui/button";
 
 const WEEKDAYS = ["P", "T", "S", "Č", "P", "S", "N"];
 const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
@@ -84,15 +85,17 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
         </div>
 
         <div className="mt-5 flex items-center gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             onClick={() => canBack && setAnchor(shift(anchor, -7))}
             disabled={!canBack}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--r-sm)] border border-border text-xl disabled:opacity-25"
+            className="shrink-0 rounded-[var(--r-sm)] text-xl disabled:opacity-25"
             aria-label="Prejšnji teden"
           >
             ‹
-          </button>
+          </Button>
           <div className="grid min-w-0 flex-1 grid-cols-7 gap-1">
             {Array.from({ length: 7 }, (_, i) => shift(start, i)).map((date, i) => {
               const day = dayByDate.get(date);
@@ -118,15 +121,17 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
               );
             })}
           </div>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             onClick={() => canForward && setAnchor(shift(anchor, 7))}
             disabled={!canForward}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--r-sm)] border border-border text-xl disabled:opacity-25"
+            className="shrink-0 rounded-[var(--r-sm)] text-xl disabled:opacity-25"
             aria-label="Naslednji teden"
           >
             ›
-          </button>
+          </Button>
         </div>
         <p className="mt-3 text-center text-[11px] text-muted-foreground tabular tracking-wide">
           {shortDate(start)}–{shortDate(end)}
