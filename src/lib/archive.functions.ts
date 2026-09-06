@@ -167,6 +167,59 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       put("planinka", r.planinka_event_id, planTitles);
       titlesByDate.set(key, entry);
     }
+    // Odmev in Preklop nimata svojega naslova — sestavimo smiselnega iz vsebine dneva.
+    const [songRes, fluxRes] = await Promise.all([
+      sb
+        .from("daily_song" as never)
+        .select("puzzle_date, category")
+        .gte("puzzle_date", from)
+        .lte("puzzle_date", to),
+      sb
+        .from("daily_puzzles")
+        .select("puzzle_date, flux_board_id")
+        .gte("puzzle_date", from)
+        .lte("puzzle_date", to),
+    ]);
+    for (const row of (songRes.data ?? []) as unknown as Array<{
+      puzzle_date: string;
+      category: string | null;
+    }>) {
+      const key = String(row.puzzle_date).slice(0, 10);
+      const cat = (row.category ?? "").trim();
+      if (!cat) continue;
+      const entry = titlesByDate.get(key) ?? {};
+      entry["odmev"] = cat;
+      titlesByDate.set(key, entry);
+    }
+    const fluxIds = Array.from(
+      new Set(
+        ((fluxRes.data ?? []) as unknown as Array<{ flux_board_id: string | null }>)
+          .map((r) => r.flux_board_id)
+          .filter((v): v is string => !!v),
+      ),
+    );
+    if (fluxIds.length > 0) {
+      const { data: boards } = await sb
+        .from("flux_boards" as never)
+        .select("id, size")
+        .in("id", fluxIds);
+      const sizeById = new Map<string, number>();
+      for (const b of (boards ?? []) as unknown as Array<{ id: string; size: number | null }>) {
+        if (b.id && b.size) sizeById.set(b.id, b.size);
+      }
+      for (const row of (fluxRes.data ?? []) as unknown as Array<{
+        puzzle_date: string;
+        flux_board_id: string | null;
+      }>) {
+        const size = row.flux_board_id ? sizeById.get(row.flux_board_id) : undefined;
+        if (!size) continue;
+        const key = String(row.puzzle_date).slice(0, 10);
+        const entry = titlesByDate.get(key) ?? {};
+        entry["flux"] = `Mreža ${size}×${size}`;
+        titlesByDate.set(key, entry);
+      }
+    }
+
     for (const [date, variants] of crosswords) {
       const entry = titlesByDate.get(date) ?? {};
       for (const [variant, id] of variants) {

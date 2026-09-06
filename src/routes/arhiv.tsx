@@ -223,6 +223,7 @@ function ArchivePage() {
                     date={selected}
                     done={doneSet.has(g.key)}
                     revealed={current.revealed.includes(g.key)}
+                    {...(g.title ? { title: g.title } : {})}
                   />
                 ))}
             </section>
@@ -242,6 +243,7 @@ function ArchivePage() {
                         date={selected}
                         done={doneSet.has(g.key)}
                         revealed={false}
+                        {...(g.title ? { title: g.title } : {})}
                       />
                     ))}
                 </section>
@@ -287,11 +289,13 @@ function ArchiveRow({
   date,
   done,
   revealed,
+  title,
 }: {
   gameKey: string;
   date: string;
   done: boolean;
   revealed: boolean;
+  title?: string;
 }) {
   const crossword = isCrosswordVariant(gameKey);
   const game = crossword ? null : getGame(gameKey);
@@ -299,7 +303,9 @@ function ArchiveRow({
   const name = crossword ? meta!.name : (game?.name ?? gameKey);
   const color = crossword ? meta!.color : (game?.color ?? "border");
   const how = crossword ? meta!.shortHow : (game?.shortHow ?? "");
-  const subline = done ? "✓ Rešeno" : revealed ? "Rešitev razkrita" : how;
+  const heading = title?.trim() || name;
+  const status = done ? "✓ Rešeno" : revealed ? "Rešitev razkrita" : null;
+  const subline = heading === name ? (status ?? how) : status ? `${name} · ${status}` : name;
 
   const inner = (
     <>
@@ -323,7 +329,7 @@ function ArchiveRow({
       )}
       <div className="min-w-0">
         <h3 className="font-serif text-xl sm:text-2xl font-bold tracking-tight leading-tight truncate">
-          {name}
+          {heading}
         </h3>
         <p className="mt-0.5 text-[13px] sm:text-[15px] text-muted-foreground leading-snug truncate">
           {subline}
