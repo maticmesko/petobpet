@@ -96,7 +96,7 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
     return subscribeArchiveProgress(refresh);
   }, []);
 
-  const from = shift(today, -30);
+  const from = shift(today, -90);
   const archive = useQuery({
     queryKey: ["archive-suggestions", from, latestPast, playerId ?? ""],
     queryFn: () =>
@@ -104,26 +104,34 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
     staleTime: 10 * 60 * 1000,
   });
 
-  const items = useMemo<RecentArchiveGame[]>(() => {
+  const items = useMemo<CardItem[]>(() => {
     const days = archive.data?.days ?? [];
     if (days.length === 0) return [];
 
     // Kaj je resnično na voljo (in še ni rešeno na strežniku).
-    const available = new Map<string, Set<string>>();
+    const available = new Map<string, Map<string, string | undefined>>();
     for (const day of days) {
       const solved = new Set([...(day.solved ?? []), ...archiveDoneFor(day.date)]);
-      const keys = day.games.map((g) => g.key).filter((k) => !solved.has(k));
-      if (keys.length > 0) available.set(day.date, new Set(keys));
+      const entries = day.games.filter((g) => !solved.has(g.key));
+      if (entries.length > 0) {
+        available.set(day.date, new Map(entries.map((g) => [g.key, g.title])));
+      }
     }
+    const titleFor = (date: string, key: string) => available.get(date)?.get(key);
 
-    const started = recent.filter((r) => available.get(r.date)?.has(r.gameKey));
+    const started: CardItem[] = recent
+      .filter((r) => available.get(r.date)?.has(r.gameKey))
+      .map((r) => ({ ...r, started: true, title: titleFor(r.date, r.gameKey) }));
+
     const suggestions = buildSuggestions(
       today,
       days.map((d) => ({
         date: d.date,
-        games: [...(available.get(d.date) ?? [])].map((key) => ({ key })),
+        games: [...(available.get(d.date)?.keys() ?? [])].map((key) => ({ key })),
       })),
-    ).filter((s) => !started.some((r) => r.date === s.date && r.gameKey === s.gameKey));
+    )
+      .filter((s) => !started.some((r) => r.date === s.date && r.gameKey === s.gameKey))
+      .map((s) => ({ ...s, started: false, title: titleFor(s.date, s.gameKey) }));
 
     return [...started, ...suggestions].slice(0, 15);
   }, [recent, today, archive.data]);
@@ -152,6 +160,7 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
     </section>
   );
 }
+
 
 function ContinueCard({ item, index }: { item: RecentArchiveGame; index: number }) {
   const crosswordVariant = isCrosswordVariant(item.gameKey) ? item.gameKey : null;
