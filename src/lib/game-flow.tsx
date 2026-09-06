@@ -14,9 +14,16 @@ export interface GameFlow {
   plays: Partial<Record<GameKey, DayPlay>>;
   /** Odpri ploščo z rešitvijo — brez merjenja, rezultat ostane zaklenjen. */
   viewSolution: () => void;
+  /** Uganka iz arhiva (pretekli dan) — igra se za vajo, brez shranjevanja. */
+  archiveDate?: string | null;
 }
 
-const Ctx = createContext<GameFlow>({ date: "", plays: {}, viewSolution: () => {} });
+const Ctx = createContext<GameFlow>({
+  date: "",
+  plays: {},
+  viewSolution: () => {},
+  archiveDate: null,
+});
 
 
 export function GameFlowProvider({ value, children }: { value: GameFlow; children: ReactNode }) {
