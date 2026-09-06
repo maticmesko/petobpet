@@ -383,50 +383,49 @@ function GamePage() {
     };
   }
 
-  return (
-    <DailyNoteGate date={date}>
-      <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
-        <GameTrackingValueProvider tracker={tracker}>
-          <GameProgressProvider
-            value={{ gameKey, date, enabled: !viewing && !alreadyDone }}
+  const body = (
+    <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
+      <GameTrackingValueProvider tracker={tracker}>
+        <GameProgressProvider
+          value={{ gameKey, date, enabled: !archiveDate && !viewing && !alreadyDone }}
+        >
+          <GameFlowProvider
+            value={{
+              date,
+              plays: dayPlays,
+              archiveDate,
+              viewSolution: () => {
+                goingToSolution.current = true;
+                setViewing(true);
+                setViewKey((k) => k + 1);
+                setStarted(true);
+              },
+            }}
           >
-            <GameFlowProvider
-              value={{
-                date,
-                plays: dayPlays,
-                viewSolution: () => {
-                  goingToSolution.current = true;
-                  setViewing(true);
-                  setViewKey((k) => k + 1);
-                  setStarted(true);
-                },
-              }}
-            >
-              {alreadyDone && !viewing && lockedResult && (
-                <ResultModal
-                  meta={{ key: game.key, name: game.name, color: game.color, daily: true }}
-                  result={lockedResult}
-                  quiet
-                  onClose={() => {
-                    if (goingToSolution.current) return;
-                    navigate({ to: "/" });
-                  }}
-                />
-              )}
-              <SolutionViewProvider value={viewing || alreadyDone}>
-                {started && <div key={viewKey}>{inner}</div>}
-              </SolutionViewProvider>
-              {!viewing && !alreadyDone && (
-                <GameExplainer game={game} onStart={() => setStarted(true)} />
-              )}
-
-
-            </GameFlowProvider>
-          </GameProgressProvider>
-        </GameTrackingValueProvider>
-
-      </PuzzleNumberProvider>
-    </DailyNoteGate>
+            {alreadyDone && !viewing && lockedResult && (
+              <ResultModal
+                meta={{ key: game.key, name: game.name, color: game.color, daily: true }}
+                result={lockedResult}
+                quiet
+                onClose={() => {
+                  if (goingToSolution.current) return;
+                  navigate({ to: "/" });
+                }}
+              />
+            )}
+            <SolutionViewProvider value={viewing || alreadyDone}>
+              {started && <div key={viewKey}>{inner}</div>}
+            </SolutionViewProvider>
+            {!viewing && !alreadyDone && (
+              <GameExplainer game={game} onStart={() => setStarted(true)} />
+            )}
+          </GameFlowProvider>
+        </GameProgressProvider>
+      </GameTrackingValueProvider>
+    </PuzzleNumberProvider>
   );
 
+  // Slika/misel dneva pripada današnji izdaji — v arhivu je ne prikazujemo.
+  if (archiveDate) return body;
+  return <DailyNoteGate date={date}>{body}</DailyNoteGate>;
 }
