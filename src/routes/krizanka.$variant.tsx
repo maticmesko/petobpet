@@ -98,17 +98,25 @@ function CrosswordPage() {
     );
   }
 
-  return <CrosswordGame variant={variant} date={date} puzzle={q.data.puzzle} />;
-
+  return (
+    <CrosswordGame
+      variant={variant}
+      date={date}
+      archiveDate={archiveDate}
+      puzzle={q.data.puzzle}
+    />
+  );
 }
 
 function CrosswordGame({
   variant,
   date,
+  archiveDate,
   puzzle,
 }: {
   variant: "mini" | "midi" | "skandi";
   date: string;
+  archiveDate?: string | null;
   puzzle: CrosswordPuzzle;
 }) {
   const meta = CROSSWORDS[variant];
