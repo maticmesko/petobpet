@@ -38,6 +38,12 @@ import { useGameTracking } from "@/lib/analytics/hooks";
 import { GameTrackingValueProvider } from "@/lib/analytics/game-context";
 
 export const Route = createFileRoute("/igra/$game")({
+  validateSearch: (search: Record<string, unknown>): { d?: string } => ({
+    d:
+      typeof search.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search.d)
+        ? search.d
+        : undefined,
+  }),
   head: ({ params }) => {
     const g = getGame(params.game);
     return {
