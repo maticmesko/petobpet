@@ -186,10 +186,13 @@ export function ResultModal({
   const [shareMsg, setShareMsg] = useState<string | null>(null);
   const [slide, setSlide] = useState<1 | 2>(1);
 
+  /** Uganka iz arhiva — igra se za vajo, a napredek dneva vseeno pokažemo. */
+  const archive = flow.archiveDate ?? null;
+
   // Današnje stanje z upoštevanjem pravkar zaključene igre.
   const plays = useMemo(() => {
     const merged: Partial<Record<string, DayPlay>> = { ...flow.plays };
-    if (!result.practice && daily) {
+    if (daily && (!result.practice || archive)) {
       merged[game.key] = {
         solved: result.solved,
         gaveUp: result.gaveUp,
@@ -198,7 +201,7 @@ export function ResultModal({
       };
     }
     return merged as GameFlowPlays;
-  }, [flow.plays, game.key, result, daily]);
+  }, [flow.plays, game.key, result, daily, archive]);
 
   const solvedKeys = useMemo(
     () => new Set(DAILY_GAME_ORDER.filter((k) => plays[k]?.solved)),
