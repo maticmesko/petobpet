@@ -151,17 +151,17 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
 }
 
 function ContinueCard({ item }: { item: RecentArchiveGame }) {
-  const crossword = isCrosswordVariant(item.gameKey);
-  const game = crossword ? null : getGame(item.gameKey);
-  if (!crossword && !game) return null;
-  const name = crossword ? CROSSWORDS[item.gameKey].name : game?.name;
-  const color = crossword ? CROSSWORDS[item.gameKey].color : game?.color;
+  const crosswordVariant = isCrosswordVariant(item.gameKey) ? item.gameKey : null;
+  const game = crosswordVariant ? null : getGame(item.gameKey);
+  if (!crosswordVariant && !game) return null;
+  const name = crosswordVariant ? CROSSWORDS[crosswordVariant].name : game?.name;
+  const color = crosswordVariant ? CROSSWORDS[crosswordVariant].color : game?.color;
   const content = (
     <>
       <span className="h-1 w-10 rounded-full" style={{ backgroundColor: `var(--${color})` }} />
       <div className="mt-4 flex items-center gap-3">
-        {crossword ? (
-          <CrosswordIcon variant={item.gameKey} size={34} className="shrink-0 text-foreground" />
+        {crosswordVariant ? (
+          <CrosswordIcon variant={crosswordVariant} size={34} className="shrink-0 text-foreground" />
         ) : (
           <GameIcon game={item.gameKey as GameKey} size={34} className="shrink-0 text-foreground" />
         )}
@@ -173,8 +173,8 @@ function ContinueCard({ item }: { item: RecentArchiveGame }) {
     </>
   );
   const className = "t5-continue-card min-w-[15rem] snap-start rounded-[var(--r-card)] border border-border bg-card p-4";
-  return crossword ? (
-    <Link to="/krizanka/$variant" params={{ variant: item.gameKey }} search={{ d: item.date }} className={className}>
+  return crosswordVariant ? (
+    <Link to="/krizanka/$variant" params={{ variant: crosswordVariant }} search={{ d: item.date }} className={className}>
       {content}
     </Link>
   ) : (
