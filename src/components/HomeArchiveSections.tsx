@@ -167,11 +167,12 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
 }
 
 
-function ContinueCard({ item, index }: { item: RecentArchiveGame; index: number }) {
+function ContinueCard({ item, index }: { item: CardItem; index: number }) {
   const crosswordVariant = isCrosswordVariant(item.gameKey) ? item.gameKey : null;
   const game = crosswordVariant ? null : getGame(item.gameKey);
   if (!crosswordVariant && !game) return null;
   const name = crosswordVariant ? CROSSWORDS[crosswordVariant].name : game?.name;
+  const heading = item.title?.trim() || name;
   const color = crosswordVariant ? CROSSWORDS[crosswordVariant].color : game?.color;
   const tint = `var(--${color})`;
 
