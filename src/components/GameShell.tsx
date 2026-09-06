@@ -55,6 +55,7 @@ export function GameShell({
   children: ReactNode;
 }) {
   const solutionView = useSolutionView();
+  const archiveDate = useGameFlow().archiveDate ?? null;
   const color = `var(--${game.color})`;
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
