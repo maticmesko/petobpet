@@ -305,11 +305,13 @@ export function ResultModal({
   }
 
   const title = result.solved ? "Rešeno" : result.gaveUp ? "Rešitev razkrita" : "Zaključeno";
-  const nextLabel = allDone
-    ? "Poglej današnji dan →"
-    : next
-      ? `Nadaljuj: ${next.name} →`
-      : "Nazaj domov →";
+  const nextLabel = next
+    ? `Nadaljuj: ${next.name} →`
+    : archive
+      ? "Nazaj v arhiv →"
+      : allDone
+        ? "Poglej današnji dan →"
+        : "Nazaj domov →";
 
   const pct = typeof result.percentileFaster === "number" ? result.percentileFaster : null;
 
