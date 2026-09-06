@@ -377,7 +377,7 @@ export function ResultModal({
                 >
                   <BrandBars variant="progress" solved={[...solvedKeys] as never} size="md" />
                   <div className="eyebrow text-[10px] text-muted-foreground tabular-nums">
-                    {solvedCount} / {DAILY_GAME_ORDER.length} danes
+                    {solvedCount} / {DAILY_GAME_ORDER.length} {archive ? "tega dne" : "danes"}
                   </div>
                 </div>
               )}
