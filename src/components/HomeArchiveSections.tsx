@@ -62,17 +62,28 @@ function buildSuggestions(
   const bonus = candidates.filter((c) => BONUS_KEYS.includes(c.gameKey));
   const crosswords = candidates.filter((c) => CROSSWORD_KEYS.includes(c.gameKey));
 
-  const shuffledDaily = seededShuffle(daily, today + "-daily").slice(0, Math.ceil(limit * 0.7));
-  const shuffledBonus = seededShuffle(bonus, today + "-bonus").slice(
-    0,
-    Math.max(0, limit - shuffledDaily.length - 3),
-  );
-  const shuffledCw = seededShuffle(crosswords, today + "-cw").slice(
-    0,
-    Math.max(0, limit - shuffledDaily.length - shuffledBonus.length),
+  const shuffledDaily = seededShuffle(daily, today + "-daily");
+  const shuffledBonus = seededShuffle(bonus, today + "-bonus");
+  const shuffledCw = seededShuffle(crosswords, today + "-cw");
+
+  const picked: RecentArchiveGame[] = [];
+  const pushFrom = (list: RecentArchiveGame[], max: number) => {
+    for (const item of list) {
+      if (picked.length >= limit || max <= 0) break;
+      picked.push(item);
+      max -= 1;
+    }
+  };
+  pushFrom(shuffledDaily, Math.ceil(limit * 0.7));
+  pushFrom(shuffledCw, 3);
+  pushFrom(shuffledBonus, 2);
+  // Zapolni preostanek s čimerkoli, kar je še na voljo.
+  pushFrom(
+    [...shuffledDaily, ...shuffledCw, ...shuffledBonus].filter((c) => !picked.includes(c)),
+    limit,
   );
 
-  return seededShuffle([...shuffledDaily, ...shuffledBonus, ...shuffledCw], today + "-mix").slice(0, limit);
+  return seededShuffle(picked, today + "-mix").slice(0, limit);
 }
 
 export function HomeArchiveSections({ today, playerId }: { today: string; playerId?: string }) {
