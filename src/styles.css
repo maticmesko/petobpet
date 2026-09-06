@@ -394,6 +394,22 @@ body[data-fiveam-active] main > *:not([data-fiveam]) {
 .t5-pulse-bar { animation: t5PulseBar 520ms cubic-bezier(.22,1,.36,1) both; transform-origin: bottom; }
 .t5-pulse-dot { animation: t5PulseDot 380ms cubic-bezier(.22,1,.36,1) both; }
 .t5-pulse-rule { animation: t5PulseRule 2900ms linear both; transform-origin: left; }
+@keyframes t5ArchiveDay {
+  0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes t5ContinueCard {
+  0% { opacity: 0; transform: translateX(14px); }
+  100% { opacity: 1; transform: none; }
+}
+.t5-archive-day { animation: t5ArchiveDay 480ms cubic-bezier(.22,1,.36,1) both; }
+.t5-archive-day:nth-child(2) { animation-delay: 40ms; }
+.t5-archive-day:nth-child(3) { animation-delay: 80ms; }
+.t5-archive-day:nth-child(4) { animation-delay: 120ms; }
+.t5-archive-day:nth-child(5) { animation-delay: 160ms; }
+.t5-archive-day:nth-child(6) { animation-delay: 200ms; }
+.t5-archive-day:nth-child(7) { animation-delay: 240ms; }
+.t5-continue-card { animation: t5ContinueCard 520ms cubic-bezier(.22,1,.36,1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .t5-pulse-in, .t5-pulse-bar, .t5-pulse-dot, .t5-pulse-rule { animation: none; }
+  .t5-pulse-in, .t5-pulse-bar, .t5-pulse-dot, .t5-pulse-rule, .t5-archive-day, .t5-continue-card { animation: none; }
 }
