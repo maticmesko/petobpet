@@ -160,6 +160,7 @@ function CrosswordGame({
   useEffect(() => {
     if (state.done && !state.locked && !completed.current) {
       completed.current = true;
+      if (archiveDate) markArchiveDone(archiveDate, variant);
       trackComplete({
         hint_count: state.hintsUsed,
         used_hint: state.hintsUsed > 0,
