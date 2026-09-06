@@ -18,6 +18,12 @@ import { CrosswordSkeleton } from "@/components/GameSkeleton";
 import { useGameTracking } from "@/lib/analytics/hooks";
 
 export const Route = createFileRoute("/krizanka/$variant")({
+  validateSearch: (search: Record<string, unknown>): { d?: string } => ({
+    d:
+      typeof search.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search.d)
+        ? search.d
+        : undefined,
+  }),
   head: ({ params }) => {
     const meta = isCrosswordVariant(params.variant) ? CROSSWORDS[params.variant] : null;
     const title = meta ? `${meta.name} — Top5ob5` : "Križanka — Top5ob5";
