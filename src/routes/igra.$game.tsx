@@ -79,17 +79,26 @@ function GamePage() {
   if (!game) throw notFound();
 
   const [playerId, setPlayerId] = useState("");
-  const date = getPuzzleDate();
+  const search = Route.useSearch();
+  const today = getPuzzleDate();
+  /** Uganka iz arhiva: pretekli dan, igra se za vajo. */
+  const archiveDate = search.d && search.d < today ? search.d : null;
+  const date = archiveDate ?? today;
   const qc = useQueryClient();
 
   useEffect(() => {
-    pruneOldProgress(date);
+    pruneOldProgress(today);
     const rec = getOrCreatePlayer();
     setPlayerId(rec.id);
-    ensurePlayer({ data: { playerId: rec.id } })
+    const ready = ensurePlayer({ data: { playerId: rec.id } });
+    if (archiveDate) {
+      ready.catch(() => {});
+      return;
+    }
+    ready
       .then(() => startPlay({ data: { playerId: rec.id, date, game: gameKey } }))
       .catch(() => {});
-  }, [gameKey, date]);
+  }, [gameKey, date, today, archiveDate]);
 
 
   const availability = useQuery({
@@ -109,7 +118,7 @@ function GamePage() {
   const playResult = useQuery({
     queryKey: ["play-result", date, gameKey, playerId],
     queryFn: () => getPlayResult({ data: { playerId, date, game: gameKey } }),
-    enabled: !!playerId,
+    enabled: !!playerId && !archiveDate,
   });
 
   const navigate = useNavigate();
