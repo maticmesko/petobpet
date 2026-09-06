@@ -2076,3 +2076,44 @@ export const adminReplyMessage = createServerFn({ method: "POST" })
       .eq("id" as never, data.id as never);
     return { ok: true };
   });
+
+/** Uredniško ime uganke za nazaj: shrani v arhiv in, kjer je mogoče, v izvorni zapis. */
+export const adminSetArchiveTitle = createServerFn({ method: "POST" })
+  .inputValidator((data: { id: string; title: string }) =>
+    z.object({ id: z.string().uuid(), title: z.string().max(160) }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const sb = await adm();
+    const title = data.title.trim();
+    const { data: row } = await sb
+      .from("puzzle_archive_entries" as "praise_lines")
+      .select("*")
+      .eq("id" as never, data.id as never)
+      .maybeSingle();
+    const entry = row as unknown as { game_type: string; puzzle_id: string } | null;
+    if (!entry) throw new Error("Zapisa ni.");
+
+    await sb
+      .from("puzzle_archive_entries" as "praise_lines")
+      .update({ title: title || null } as never)
+      .eq("id" as never, data.id as never);
+
+    const SRC: Record<string, { table: string; key: string; column: string }> = {
+      povezave: { table: "povezave_events", key: "id", column: "name" },
+      casovnica: { table: "casovnica_events", key: "id", column: "theme" },
+      vijuga: { table: "vijuga_events", key: "id", column: "theme" },
+      planinka: { table: "planinka_events", key: "id", column: "name" },
+      mini: { table: "crossword_puzzles", key: "id", column: "title" },
+      midi: { table: "crossword_puzzles", key: "id", column: "title" },
+      skandi: { table: "crossword_puzzles", key: "id", column: "title" },
+    };
+    const src = SRC[entry.game_type];
+    if (src && title) {
+      await sb
+        .from(src.table as "praise_lines")
+        .update({ [src.column]: title } as never)
+        .eq(src.key as never, entry.puzzle_id as never);
+    }
+    return { ok: true };
+  });

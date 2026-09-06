@@ -229,6 +229,27 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       titlesByDate.set(date, entry);
     }
 
+    // Uredniška imena iz arhiva imajo prednost (admin jih lahko doda za nazaj).
+    const { data: archRows } = await sb
+      .from("puzzle_archive_entries" as never)
+      .select("game_type, publication_date, title")
+      .gte("publication_date", from)
+      .lte("publication_date", to);
+    for (const r of (archRows ?? []) as unknown as Array<{
+      game_type: string;
+      publication_date: string | null;
+      title: string | null;
+    }>) {
+      const t = (r.title ?? "").trim();
+      if (!t || !r.publication_date) continue;
+      const key = String(r.publication_date).slice(0, 10);
+      const entry = titlesByDate.get(key) ?? {};
+      entry[r.game_type] = t;
+      titlesByDate.set(key, entry);
+    }
+
+
+
     const solvedByDate = new Map<string, Set<string>>();
     const revealedByDate = new Map<string, Set<string>>();
     for (const p of (playsRes.data ?? []) as unknown as Array<{
