@@ -203,12 +203,15 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       for (const x of disabledDays) if (x.puzzle_date === d) blocked.add(x.game_key);
 
       const games: ArchiveDay["games"] = [];
+      const titles = titlesByDate.get(d) ?? {};
+      const withTitle = (key: string, kind: ArchiveGameKind) =>
+        titles[key] ? { key, kind, title: titles[key] } : { key, kind };
       if (!future && hasEdition) {
-        for (const k of DAILY) if (!blocked.has(k)) games.push({ key: k, kind: "daily" });
-        if (!blocked.has("flux")) games.push({ key: "flux", kind: "bonus" });
+        for (const k of DAILY) if (!blocked.has(k)) games.push(withTitle(k, "daily"));
+        if (!blocked.has("flux")) games.push(withTitle("flux", "bonus"));
         for (const v of CROSSWORD_VARIANTS) {
           if (blocked.has(v)) continue;
-          if (crosswords.get(d)?.has(v)) games.push({ key: v, kind: "crossword" });
+          if (crosswords.get(d)?.has(v)) games.push(withTitle(v, "crossword"));
         }
       }
 
