@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getArchiveRange } from "@/lib/archive.functions";
 import {
   loadRecentArchiveGames,
   subscribeArchiveProgress,
@@ -40,44 +42,51 @@ const DAILY_KEYS: GameKey[] = ["povezave", "casovnica", "vijuga", "odmev", "plan
 const BONUS_KEYS: string[] = ["flux"];
 const CROSSWORD_KEYS: string[] = ["mini", "midi", "skandi"];
 
-/** Sestavi predloge priljubljenih preteklih iger: dnevne igre imajo prednost,
- *  nato bonus, nato križanke. Izključi današnji dan in že rešene uganke. */
-function buildSuggestions(today: string, limit = 15): RecentArchiveGame[] {
-  const done = archiveDoneFor;
-  const isDone = (date: string, key: string) => done(date).includes(key);
+/** Iz resničnega arhiva sestavi predloge; dnevne igre imajo prednost, nato bonus in križanke. */
+function buildSuggestions(
+  today: string,
+  days: Array<{ date: string; games: Array<{ key: string }> }>,
+  limit = 15,
+): RecentArchiveGame[] {
+  const isDone = (date: string, key: string) => archiveDoneFor(date).includes(key);
   const candidates: RecentArchiveGame[] = [];
-
-  // Pogledamo zadnjih 30 dni (brez današnjega).
-  for (let offset = -1; offset >= -30; offset--) {
-    const date = shift(today, offset);
-    for (const key of DAILY_KEYS) {
-      if (!isDone(date, key)) candidates.push({ date, gameKey: key, openedAt: 0 });
-    }
-    for (const key of BONUS_KEYS) {
-      if (!isDone(date, key)) candidates.push({ date, gameKey: key, openedAt: 0 });
-    }
-    for (const key of CROSSWORD_KEYS) {
-      if (!isDone(date, key)) candidates.push({ date, gameKey: key, openedAt: 0 });
+  for (const day of days) {
+    if (day.date >= today) continue;
+    for (const g of day.games) {
+      if (!isDone(day.date, g.key)) candidates.push({ date: day.date, gameKey: g.key, openedAt: 0 });
     }
   }
-
   if (candidates.length === 0) return [];
 
-  const dailyFirst = candidates.filter((c) => DAILY_KEYS.includes(c.gameKey as GameKey));
+  const daily = candidates.filter((c) => DAILY_KEYS.includes(c.gameKey as GameKey));
   const bonus = candidates.filter((c) => BONUS_KEYS.includes(c.gameKey));
   const crosswords = candidates.filter((c) => CROSSWORD_KEYS.includes(c.gameKey));
 
-  const shuffledDaily = seededShuffle(dailyFirst, today + "-daily").slice(0, Math.ceil(limit * 0.7));
-  const shuffledBonus = seededShuffle(bonus, today + "-bonus").slice(0, Math.max(0, limit - shuffledDaily.length - 3));
-  const shuffledCw = seededShuffle(crosswords, today + "-cw").slice(
-    0,
-    Math.max(0, limit - shuffledDaily.length - shuffledBonus.length),
+  const shuffledDaily = seededShuffle(daily, today + "-daily");
+  const shuffledBonus = seededShuffle(bonus, today + "-bonus");
+  const shuffledCw = seededShuffle(crosswords, today + "-cw");
+
+  const picked: RecentArchiveGame[] = [];
+  const pushFrom = (list: RecentArchiveGame[], max: number) => {
+    for (const item of list) {
+      if (picked.length >= limit || max <= 0) break;
+      picked.push(item);
+      max -= 1;
+    }
+  };
+  pushFrom(shuffledDaily, Math.ceil(limit * 0.7));
+  pushFrom(shuffledCw, 3);
+  pushFrom(shuffledBonus, 2);
+  // Zapolni preostanek s čimerkoli, kar je še na voljo.
+  pushFrom(
+    [...shuffledDaily, ...shuffledCw, ...shuffledBonus].filter((c) => !picked.includes(c)),
+    limit,
   );
 
-  return seededShuffle([...shuffledDaily, ...shuffledBonus, ...shuffledCw], today + "-mix").slice(0, limit);
+  return seededShuffle(picked, today + "-mix").slice(0, limit);
 }
 
-export function HomeArchiveSections({ today }: { today: string; playerId?: string }) {
+export function HomeArchiveSections({ today, playerId }: { today: string; playerId?: string }) {
   const latestPast = shift(today, -1);
   const [recent, setRecent] = useState<RecentArchiveGame[]>([]);
 
@@ -87,10 +96,37 @@ export function HomeArchiveSections({ today }: { today: string; playerId?: strin
     return subscribeArchiveProgress(refresh);
   }, []);
 
+  const from = shift(today, -30);
+  const archive = useQuery({
+    queryKey: ["archive-suggestions", from, latestPast, playerId ?? ""],
+    queryFn: () =>
+      getArchiveRange({ data: { from, to: latestPast, ...(playerId ? { playerId } : {}) } }),
+    staleTime: 10 * 60 * 1000,
+  });
+
   const items = useMemo<RecentArchiveGame[]>(() => {
-    if (recent.length > 0) return recent;
-    return buildSuggestions(today);
-  }, [recent, today]);
+    const days = archive.data?.days ?? [];
+    if (days.length === 0) return [];
+
+    // Kaj je resnično na voljo (in še ni rešeno na strežniku).
+    const available = new Map<string, Set<string>>();
+    for (const day of days) {
+      const solved = new Set([...(day.solved ?? []), ...archiveDoneFor(day.date)]);
+      const keys = day.games.map((g) => g.key).filter((k) => !solved.has(k));
+      if (keys.length > 0) available.set(day.date, new Set(keys));
+    }
+
+    const started = recent.filter((r) => available.get(r.date)?.has(r.gameKey));
+    const suggestions = buildSuggestions(
+      today,
+      days.map((d) => ({
+        date: d.date,
+        games: [...(available.get(d.date) ?? [])].map((key) => ({ key })),
+      })),
+    ).filter((s) => !started.some((r) => r.date === s.date && r.gameKey === s.gameKey));
+
+    return [...started, ...suggestions].slice(0, 15);
+  }, [recent, today, archive.data]);
 
   if (items.length === 0) return null;
 
@@ -159,14 +195,14 @@ function ContinueCard({ item, index }: { item: RecentArchiveGame; index: number 
       </div>
 
       <div className="px-1 pt-3">
-        <h3 className="truncate font-serif text-lg font-black leading-none">{name}</h3>
+        <h3 className="font-serif text-[15px] font-black leading-tight">{name}</h3>
         <p className="mt-1 text-xs text-muted-foreground">Igraj ›</p>
       </div>
     </>
   );
 
   const className =
-    "t5-continue-card flex h-[14rem] w-[9.5rem] shrink-0 snap-start flex-col rounded-[var(--r-card)] border border-border bg-card p-2 pb-3 sm:w-[10.5rem]";
+    "t5-continue-card flex h-[15rem] w-[9.5rem] shrink-0 snap-start flex-col rounded-[var(--r-card)] border border-border bg-card p-2 pb-3 sm:w-[10.5rem]";
   const style = { animationDelay: `${Math.min(index, 10) * 45}ms` } as const;
 
   return crosswordVariant ? (
