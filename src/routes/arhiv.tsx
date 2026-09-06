@@ -327,7 +327,7 @@ function ArchiveRow({
       )}
       <div className="min-w-0">
         <h3 className="font-serif text-xl sm:text-2xl font-bold tracking-tight leading-tight truncate">
-          {name}
+          {heading}
         </h3>
         <p className="mt-0.5 text-[13px] sm:text-[15px] text-muted-foreground leading-snug truncate">
           {subline}
