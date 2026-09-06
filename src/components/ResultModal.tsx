@@ -285,7 +285,13 @@ export function ResultModal({
   }
 
   function goNext() {
-    if (next) navigate({ to: "/igra/$game", params: { game: next.key } });
+    if (next)
+      navigate({
+        to: "/igra/$game",
+        params: { game: next.key },
+        search: archive ? { d: archive } : {},
+      });
+    else if (archive) navigate({ to: "/arhiv", search: { d: archive } });
     else if (allDone) navigate({ to: "/", state: { celebrateDailyComplete: true } as never });
     else navigate({ to: "/" });
   }
