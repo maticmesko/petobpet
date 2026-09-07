@@ -150,7 +150,7 @@ function HomePage() {
     queryFn: () => getSiteSettings(),
     staleTime: 5 * 60 * 1000,
   });
-  const archiveEnabled = siteSettings.data?.archiveEnabled !== false;
+  const archiveEnabled = siteSettings.data?.archiveEnabled === true;
 
 
   const availability = useQuery({

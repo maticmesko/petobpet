@@ -88,7 +88,8 @@ function ArchivePage() {
     queryFn: () => getSiteSettings(),
     staleTime: 5 * 60 * 1000,
   });
-  const archiveClosed = week.data?.disabled === true || settings.data?.archiveEnabled === false;
+  const archiveClosed =
+    week.data?.disabled === true || (!settings.isLoading && settings.data?.archiveEnabled !== true);
 
   const days = week.data?.days ?? [];
   const firstDate = week.data?.firstDate ?? null;
