@@ -145,6 +145,14 @@ function HomePage() {
     editorName = (bundle.data as unknown as { editorName?: string | null }).editorName ?? null;
   }
 
+  const siteSettings = useQuery({
+    queryKey: ["site-settings"],
+    queryFn: () => getSiteSettings(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const archiveEnabled = siteSettings.data?.archiveEnabled !== false;
+
+
   const availability = useQuery({
     queryKey: ["disabled-games", date],
     queryFn: () => getDisabledGames({ data: { date } }),
