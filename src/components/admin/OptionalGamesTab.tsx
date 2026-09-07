@@ -8,6 +8,7 @@ import {
   adminDeleteCrossword,
   adminSetCrosswordDate,
 } from "@/lib/bonus.functions";
+import { getSiteSettings, adminSetArchiveEnabled } from "@/lib/site-settings.functions";
 
 type OptionalKey = "flux" | "mini" | "midi" | "skandi";
 type Variant = "mini" | "midi" | "skandi";
@@ -59,9 +60,47 @@ export { CrosswordSection as CrosswordImportSection };
 export function OptionalGamesTab() {
   return (
     <div className="space-y-8">
+      <ArchiveSection />
       <VisibilitySection />
       <CrosswordSection />
     </div>
+  );
+}
+
+/** Vklop/izklop arhiva preteklih izdaj. */
+function ArchiveSection() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["site-settings"], queryFn: () => getSiteSettings() });
+  const save = useMutation({
+    mutationFn: (enabled: boolean) => adminSetArchiveEnabled({ data: { enabled } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["site-settings"] }),
+    onError: (e: Error) => alert(e.message),
+  });
+  const enabled = q.data?.archiveEnabled ?? true;
+
+  return (
+    <section>
+      <h2 className="font-bold">Arhiv preteklih izdaj</h2>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Ko je izklopljen, se skrijejo vse povezave na arhiv in pas »Poskusi tudi te«, pretekle
+        uganke pa niso dosegljive niti prek neposredne povezave.
+      </p>
+      <div className="mt-4 flex items-center justify-between gap-4 rounded-[var(--r-sm)] border border-border p-3">
+        <div>
+          <div className="text-sm font-semibold">{enabled ? "Odprt" : "Zaprt"}</div>
+          <div className="text-xs text-muted-foreground">
+            {q.isLoading ? "Nalagam…" : enabled ? "Igralci lahko igrajo pretekle izdaje." : "Na voljo so samo današnje uganke."}
+          </div>
+        </div>
+        <button
+          onClick={() => save.mutate(!enabled)}
+          disabled={save.isPending || q.isLoading}
+          className="rounded-[var(--r-sm)] border border-foreground px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+        >
+          {save.isPending ? "Shranjujem…" : enabled ? "Izklopi arhiv" : "Vklopi arhiv"}
+        </button>
+      </div>
+    </section>
   );
 }
 

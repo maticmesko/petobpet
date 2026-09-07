@@ -28,6 +28,11 @@ export const getCrossword = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { crosswordForDate } = await import("./bonus.server");
     const { disabledKeysFor } = await import("./availability.server");
+    const { getPuzzleDate } = await import("./time");
+    if (data.date < getPuzzleDate()) {
+      const { isArchiveEnabled } = await import("./site-settings.server");
+      if (!(await isArchiveEnabled())) return { hidden: true as const, puzzle: null };
+    }
     const disabled = await disabledKeysFor(data.date);
     if (disabled.includes(data.variant)) return { hidden: true as const, puzzle: null };
     const puzzle = await crosswordForDate(data.variant, data.date);

@@ -60,6 +60,10 @@ export const getDailyBundle = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     assertNotFuture(data.date);
+    if (data.date < getPuzzleDate()) {
+      const { isArchiveEnabled } = await import("./site-settings.server");
+      if (!(await isArchiveEnabled())) throw new Error("Arhiv preteklih izdaj je zaprt.");
+    }
     const sb = await admin();
     const { data: dailyRow, error } = await sb
       .from("daily_puzzles")

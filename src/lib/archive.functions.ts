@@ -58,6 +58,10 @@ export const getArchiveRange = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { getPuzzleDate } = await import("./time");
     const today = getPuzzleDate();
+    const { isArchiveEnabled } = await import("./site-settings.server");
+    if (!(await isArchiveEnabled())) {
+      return { days: [] as ArchiveDay[], today, firstDate: null as string | null, disabled: true as const };
+    }
     const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
     const { loadGameSwitches, loadDisabledDays } = await import("./availability.server");
 
@@ -322,5 +326,5 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       String((firstRes as { data?: { puzzle_date?: string } | null }).data?.puzzle_date ?? today)
         .slice(0, 10);
 
-    return { days, today, firstDate };
+    return { days, today, firstDate, disabled: false as const };
   });
