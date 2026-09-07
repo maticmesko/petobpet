@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { getArchiveRange, type ArchiveDay } from "@/lib/archive.functions";
+import { getSiteSettings } from "@/lib/site-settings.functions";
 import { getOrCreatePlayer } from "@/lib/player";
 import { archiveDoneFor } from "@/lib/archive-progress";
 import { getPuzzleDate, puzzleNumber, formatDateGenitive } from "@/lib/time";
@@ -82,6 +83,13 @@ function ArchivePage() {
     staleTime: 60 * 1000,
   });
 
+  const settings = useQuery({
+    queryKey: ["site-settings"],
+    queryFn: () => getSiteSettings(),
+    staleTime: 5 * 60 * 1000,
+  });
+  const archiveClosed = week.data?.disabled === true || settings.data?.archiveEnabled === false;
+
   const days = week.data?.days ?? [];
   const firstDate = week.data?.firstDate ?? null;
   const dayByDate = useMemo(() => {
@@ -103,6 +111,34 @@ function ArchivePage() {
     for (const k of localDone) s.add(k);
     return s;
   }, [current, localDone]);
+
+  if (archiveClosed) {
+    return (
+      <main className="min-h-screen bg-background pb-24">
+        <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl px-5 md:px-8 pt-4 md:pt-6">
+          <div className="eyebrow">
+            <Link to="/" className="text-muted-foreground hover:text-foreground">
+              ← Današnje uganke
+            </Link>
+          </div>
+          <header className="mt-3 border-t-2 border-b border-foreground pt-6 pb-5 text-center">
+            <h1 className="font-serif text-[2.2rem] leading-[0.95] md:text-5xl font-black tracking-[-0.02em]">
+              Arhiv je zaprt
+            </h1>
+            <p className="mt-3 text-[13px] md:text-sm text-muted-foreground">
+              Pretekle izdaje trenutno niso na voljo. Vsak dan ob 5.00 izide nov komplet ugank.
+            </p>
+          </header>
+          <div className="mt-8 text-center">
+            <Link to="/" className="eyebrow border-b border-foreground">
+              Na današnje uganke →
+            </Link>
+          </div>
+        </div>
+        <EditorialFooter />
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-background pb-24">

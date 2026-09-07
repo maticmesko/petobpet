@@ -38,6 +38,7 @@ import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
 import { HowToStory } from "@/components/story/HowToStory";
 import { CommunityPulse } from "@/components/CommunityPulse";
 import { HomeArchiveSections } from "@/components/HomeArchiveSections";
+import { getSiteSettings } from "@/lib/site-settings.functions";
 
 
 export const Route = createFileRoute("/")({
@@ -415,11 +416,13 @@ function HomePage() {
           ))}
         </section>
 
-        <div className="border-t border-border py-4 text-center">
-          <Link to="/arhiv" className="eyebrow border-b border-foreground">
-            Igraj več iger ›
-          </Link>
-        </div>
+        {archiveEnabled && (
+          <div className="border-t border-border py-4 text-center">
+            <Link to="/arhiv" className="eyebrow border-b border-foreground">
+              Igraj več iger ›
+            </Link>
+          </div>
+        )}
 
 
 
@@ -452,7 +455,7 @@ function HomePage() {
           )}
         </section>
 
-        <HomeArchiveSections today={date} playerId={playerId} />
+        {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
 
         <CommunityPulse date={date} solvedToday={solvedDaily} totalToday={activeDailyKeys.length} />
 
