@@ -36,6 +36,7 @@ export function GameShell({
   hintsUsed,
   mistakes,
   onHint,
+  hintCooldownMs = HINT_COOLDOWN_MS,
   onGiveUp,
   hideTimer,
   puzzleTitle,
