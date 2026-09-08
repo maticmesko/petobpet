@@ -50,6 +50,8 @@ export function GameShell({
   /** Trenutno število napak — samo za analitiko, ne prikaže se. */
   mistakes?: number;
   onHint?: () => void;
+  /** Premor med namigi (ms). Privzeto 10 s. */
+  hintCooldownMs?: number;
   onGiveUp?: () => void;
   hideTimer?: boolean;
   puzzleTitle?: string;
