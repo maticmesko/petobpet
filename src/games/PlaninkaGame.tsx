@@ -296,6 +296,7 @@ export function PlaninkaGame({
         hintsUsed={hintsUsed}
         mistakes={mistakes}
         onHint={useHint}
+        hintCooldownMs={5000}
         onGiveUp={reveal}
         puzzleTitle={peakName}
       >

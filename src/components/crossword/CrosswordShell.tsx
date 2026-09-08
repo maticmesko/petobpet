@@ -14,8 +14,8 @@ function fmt(ms: number) {
 
 const LETTERS = new Set(QWERTZ_ROWS.flat());
 
-/** Enak cooldown kot pri obveznih petih igrah. */
-const HINT_COOLDOWN_MS = 10_000;
+/** Premor med namigi pri križankah. */
+const HINT_COOLDOWN_MS = 5_000;
 
 /** Na večjih zaslonih z miško uporabljamo pravo tipkovnico, na dotik pa narisano. */
 function useHardwareKeyboard() {
@@ -132,7 +132,7 @@ export function CrosswordShell({
     };
   }, [hwKeyboard]);
 
-  // Namigi so neomejeni, a z 10-sekundnim premorom — enako kot pri glavnih igrah.
+  // Namigi so neomejeni, a s 5-sekundnim premorom.
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -207,22 +207,7 @@ export function CrosswordShell({
               {!state.locked && (
                 <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
               )}
-              {state.locked ? (
-                <span className="text-muted-foreground">Rešitev</span>
-              ) : (
-                <button
-                  onClick={triggerHint}
-                  disabled={!state.cur || state.done || cooling}
-                  className={`eyebrow disabled:opacity-40 disabled:cursor-not-allowed ${
-                    state.showWrong && !cooling
-                      ? "text-foreground border-b-2 border-foreground pulse"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                  title={cooling ? `Še ${remaining} s` : "Namig"}
-                >
-                  {cooling ? `Namig ${remaining}s` : "Namig"}
-                </button>
-              )}
+              {state.locked && <span className="text-muted-foreground">Rešitev</span>}
               <button
                 onClick={onHelp}
                 aria-label="Kako igrati"
@@ -348,6 +333,21 @@ export function CrosswordShell({
             >
               ›
             </button>
+
+            {!state.locked && (
+              <button
+                onClick={triggerHint}
+                disabled={!state.cur || state.done || cooling}
+                title={cooling ? `Počakaj ${remaining} s` : "Namig"}
+                className={`h-11 shrink-0 rounded-[var(--r-btn)] border px-3 text-[12px] font-bold uppercase tracking-widest transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                  state.showWrong && !cooling
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-foreground text-foreground hover:bg-foreground hover:text-background"
+                }`}
+              >
+                {cooling ? `${remaining} s` : "Namig"}
+              </button>
+            )}
           </div>
         </div>
 

@@ -14,6 +14,7 @@ import { GameViewportContext, setGameViewport, type GameViewport } from "@/lib/g
 import { isShortViewport } from "@/lib/use-board-scale";
 import { useGameFlow } from "@/lib/game-flow";
 import { formatDayMonthShortUpper } from "@/lib/time";
+import { GameHintContext, HintButton, type HintApi } from "@/lib/game-hint";
 
 
 const HINT_COOLDOWN_MS = 10_000;
@@ -36,6 +37,7 @@ export function GameShell({
   hintsUsed,
   mistakes,
   onHint,
+  hintCooldownMs = HINT_COOLDOWN_MS,
   onGiveUp,
   hideTimer,
   puzzleTitle,
@@ -49,6 +51,8 @@ export function GameShell({
   /** Trenutno število napak — samo za analitiko, ne prikaže se. */
   mistakes?: number;
   onHint?: () => void;
+  /** Premor med namigi (ms). Privzeto 10 s. */
+  hintCooldownMs?: number;
   onGiveUp?: () => void;
   hideTimer?: boolean;
   puzzleTitle?: string;
@@ -108,13 +112,24 @@ export function GameShell({
     if (cooling || !onHint) return;
     markActivity();
     onHint();
-    setCooldownUntil(Date.now() + HINT_COOLDOWN_MS);
+    setCooldownUntil(Date.now() + Math.max(0, hintCooldownMs));
     setNow(Date.now());
     setHintPulse(true);
     setTimeout(() => setHintPulse(false), 700);
   }
 
   const showNudge = nudge && !!onHint && !cooling && !solutionView;
+
+  // Akcijska vrstica igre javi, da gumb NAMIG prikazuje sama.
+  const [hintClaimed, setHintClaimed] = useState(false);
+  const hintApi: HintApi = {
+    available: !!onHint && !solutionView,
+    cooling,
+    remaining,
+    trigger: triggerHint,
+    claim: setHintClaimed,
+    nudge: showNudge || hintPulse,
+  };
 
   // ===== Fiksna postavitev: merimo drsno območje in zgoščujemo glavo =====
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -260,16 +275,7 @@ export function GameShell({
                 <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
               )}
               {solutionView && <span className="text-muted-foreground">Rešitev</span>}
-              {!solutionView && (
-              <button
-                onClick={triggerHint}
-                disabled={!onHint || cooling}
-                className={`eyebrow transition-opacity ${showNudge ? "text-foreground border-b-2 border-foreground pulse" : "text-muted-foreground hover:text-foreground"} ${hintPulse ? "underline underline-offset-4 decoration-foreground" : ""} disabled:opacity-40 disabled:cursor-not-allowed`}
-                title={!onHint ? "Ta igra nima namigov" : cooling ? `Počakaj ${remaining}s` : "Namig"}
-              >
-                {cooling ? `Namig ${remaining}s` : "Namig"}
-              </button>
-              )}
+
 
               <button
                 onClick={() => {
@@ -376,15 +382,29 @@ export function GameShell({
               tracker?.trackAction("interaction");
             }}
           >
-            <GameViewportContext.Provider value={viewport}>
-              {children}
-            </GameViewportContext.Provider>
+            <GameHintContext.Provider value={hintApi}>
+              <GameViewportContext.Provider value={viewport}>
+                {children}
+              </GameViewportContext.Provider>
+            </GameHintContext.Provider>
           </div>
         </div>
       </div>
 
 
       {/* ===== Fiksna noga (portal za GameActionBar) ===== */}
+      {hintApi.available && !hintClaimed && (
+        <div className="shrink-0 bg-background">
+          <div
+            className="mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8 pt-2"
+            style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+          >
+            <div className="flex items-stretch border-t border-border pt-3">
+              <HintButton api={hintApi} />
+            </div>
+          </div>
+        </div>
+      )}
       <div ref={setFooterEl} className="shrink-0 bg-background" />
     </main>
   );
