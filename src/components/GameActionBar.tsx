@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useGameViewport } from "@/lib/game-viewport";
+import { HintButton, useHintApi } from "@/lib/game-hint";
 
 /**
  * Spodnja akcijska vrstica. Znotraj GameShell se portalira v fiksno nogo,
