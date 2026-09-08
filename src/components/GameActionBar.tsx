@@ -1,7 +1,6 @@
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useGameViewport } from "@/lib/game-viewport";
-import { HintButton, useHintApi } from "@/lib/game-hint";
 
 /**
  * Spodnja akcijska vrstica. Znotraj GameShell se portalira v fiksno nogo,
@@ -16,14 +15,6 @@ export function GameActionBar({
   hint?: ReactNode;
 }) {
   const { footer } = useGameViewport();
-  const hintApi = useHintApi();
-
-  // Gumb NAMIG prikazujemo tu, zato ga glava ne ponavlja.
-  useEffect(() => {
-    hintApi.claim(true);
-    return () => hintApi.claim(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const content = (
     <div
@@ -31,10 +22,7 @@ export function GameActionBar({
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
       {hint && <div className="mb-2 text-center text-xs text-muted-foreground">{hint}</div>}
-      <div className="flex items-stretch gap-2 border-t border-border pt-3">
-        <HintButton api={hintApi} />
-        <div className="min-w-0 flex-1">{children}</div>
-      </div>
+      <div className="border-t border-border pt-3">{children}</div>
     </div>
   );
 

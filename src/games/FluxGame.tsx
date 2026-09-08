@@ -126,7 +126,6 @@ export function FluxGame({
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
         onHint={useHint}
-        hintCooldownMs={5000}
         onGiveUp={reveal}
       >
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
