@@ -14,6 +14,7 @@ import { GameViewportContext, setGameViewport, type GameViewport } from "@/lib/g
 import { isShortViewport } from "@/lib/use-board-scale";
 import { useGameFlow } from "@/lib/game-flow";
 import { formatDayMonthShortUpper } from "@/lib/time";
+import { GameHintContext, HintButton, type HintApi } from "@/lib/game-hint";
 
 
 const HINT_COOLDOWN_MS = 10_000;
@@ -381,15 +382,29 @@ export function GameShell({
               tracker?.trackAction("interaction");
             }}
           >
-            <GameViewportContext.Provider value={viewport}>
-              {children}
-            </GameViewportContext.Provider>
+            <GameHintContext.Provider value={hintApi}>
+              <GameViewportContext.Provider value={viewport}>
+                {children}
+              </GameViewportContext.Provider>
+            </GameHintContext.Provider>
           </div>
         </div>
       </div>
 
 
       {/* ===== Fiksna noga (portal za GameActionBar) ===== */}
+      {hintApi.available && !hintClaimed && (
+        <div className="shrink-0 bg-background">
+          <div
+            className="mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8 pt-2"
+            style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+          >
+            <div className="flex items-stretch border-t border-border pt-3">
+              <HintButton api={hintApi} />
+            </div>
+          </div>
+        </div>
+      )}
       <div ref={setFooterEl} className="shrink-0 bg-background" />
     </main>
   );
