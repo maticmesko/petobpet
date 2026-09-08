@@ -260,16 +260,7 @@ export function GameShell({
                 <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
               )}
               {solutionView && <span className="text-muted-foreground">Rešitev</span>}
-              {!solutionView && (
-              <button
-                onClick={triggerHint}
-                disabled={!onHint || cooling}
-                className={`eyebrow transition-opacity ${showNudge ? "text-foreground border-b-2 border-foreground pulse" : "text-muted-foreground hover:text-foreground"} ${hintPulse ? "underline underline-offset-4 decoration-foreground" : ""} disabled:opacity-40 disabled:cursor-not-allowed`}
-                title={!onHint ? "Ta igra nima namigov" : cooling ? `Počakaj ${remaining}s` : "Namig"}
-              >
-                {cooling ? `Namig ${remaining}s` : "Namig"}
-              </button>
-              )}
+
 
               <button
                 onClick={() => {
