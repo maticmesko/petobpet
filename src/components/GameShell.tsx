@@ -111,13 +111,24 @@ export function GameShell({
     if (cooling || !onHint) return;
     markActivity();
     onHint();
-    setCooldownUntil(Date.now() + HINT_COOLDOWN_MS);
+    setCooldownUntil(Date.now() + Math.max(0, hintCooldownMs));
     setNow(Date.now());
     setHintPulse(true);
     setTimeout(() => setHintPulse(false), 700);
   }
 
   const showNudge = nudge && !!onHint && !cooling && !solutionView;
+
+  // Akcijska vrstica igre javi, da gumb NAMIG prikazuje sama.
+  const [hintClaimed, setHintClaimed] = useState(false);
+  const hintApi: HintApi = {
+    available: !!onHint && !solutionView,
+    cooling,
+    remaining,
+    trigger: triggerHint,
+    claim: setHintClaimed,
+    nudge: showNudge || hintPulse,
+  };
 
   // ===== Fiksna postavitev: merimo drsno območje in zgoščujemo glavo =====
   const scrollRef = useRef<HTMLDivElement>(null);
