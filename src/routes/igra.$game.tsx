@@ -209,6 +209,24 @@ function GamePage() {
         gaveUp: input.gaveUp,
       },
     });
+    // Meta Pixel: zaključek današnje uganke (in morda vseh petih).
+    if (input.solved && !res.locked) {
+      fbCustom("GameComplete", { game: gameKey, hints: input.hintsUsed });
+      const solvedKeys = new Set<string>([gameKey]);
+      for (const p of bundle.data?.plays ?? []) {
+        if (p.solved && (DAILY_GAME_ORDER as readonly string[]).includes(p.game)) {
+          solvedKeys.add(p.game);
+        }
+      }
+      if (
+        (DAILY_GAME_ORDER as readonly string[]).every((k) => solvedKeys.has(k)) &&
+        typeof localStorage !== "undefined" &&
+        localStorage.getItem(`t5.pixel.all5.${date}`) !== "1"
+      ) {
+        localStorage.setItem(`t5.pixel.all5.${date}`, "1");
+        fbCustom("AllFiveComplete", { date });
+      }
+    }
     // Try finalize (updates streak if all 5 solved)
     finalizeDay({ data: { playerId, date } }).catch(() => {});
     // Also record to Družbe leaderboard if the player is signed in.
