@@ -16,6 +16,9 @@ import { StreakToaster } from "@/components/StreakToaster";
 import { RetentionPrompt } from "@/components/RetentionPrompt";
 import { registerServiceWorker } from "@/lib/pwa/register-sw";
 import { usePageviewTracking } from "@/lib/analytics/hooks";
+import { PIXEL_SNIPPET } from "@/lib/pixel";
+import { PixelRouteTracker } from "@/components/PixelRouteTracker";
+import { CookieConsent } from "@/components/CookieConsent";
 
 function NotFoundComponent() {
   return (
