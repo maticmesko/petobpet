@@ -36,6 +36,7 @@ import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
 import { supabase } from "@/integrations/supabase/client";
 import { unlockCelebrationAudio } from "@/lib/celebrationAudio";
 import { useGameTracking } from "@/lib/analytics/hooks";
+import { fbCustom } from "@/lib/pixel";
 import { GameTrackingValueProvider } from "@/lib/analytics/game-context";
 
 export const Route = createFileRoute("/igra/$game")({
@@ -208,6 +209,24 @@ function GamePage() {
         gaveUp: input.gaveUp,
       },
     });
+    // Meta Pixel: zaključek današnje uganke (in morda vseh petih).
+    if (input.solved && !res.locked) {
+      fbCustom("GameComplete", { game: gameKey, hints: input.hintsUsed });
+      const solvedKeys = new Set<string>([gameKey]);
+      for (const p of bundle.data?.plays ?? []) {
+        if (p.solved && (DAILY_GAME_ORDER as readonly string[]).includes(p.game)) {
+          solvedKeys.add(p.game);
+        }
+      }
+      if (
+        (DAILY_GAME_ORDER as readonly string[]).every((k) => solvedKeys.has(k)) &&
+        typeof localStorage !== "undefined" &&
+        localStorage.getItem(`t5.pixel.all5.${date}`) !== "1"
+      ) {
+        localStorage.setItem(`t5.pixel.all5.${date}`, "1");
+        fbCustom("AllFiveComplete", { date });
+      }
+    }
     // Try finalize (updates streak if all 5 solved)
     finalizeDay({ data: { playerId, date } }).catch(() => {});
     // Also record to Družbe leaderboard if the player is signed in.
@@ -269,6 +288,14 @@ function GamePage() {
   useEffect(() => {
     if (started) tracker.trackStart({ replay: viewing });
   }, [started, viewing, tracker]);
+  // Meta Pixel: samo današnja izdaja, prvič v tej seji igre.
+  const pixelStarted = useRef(false);
+  useEffect(() => {
+    if (!started || pixelStarted.current) return;
+    if (archiveDate || viewing || alreadyDoneRef.current) return;
+    pixelStarted.current = true;
+    fbCustom("GameStart", { game: gameKey });
+  }, [started, viewing, archiveDate, gameKey]);
 
 
   if (gameDisabled) {
