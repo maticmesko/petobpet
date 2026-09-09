@@ -36,6 +36,7 @@ import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
 import { supabase } from "@/integrations/supabase/client";
 import { unlockCelebrationAudio } from "@/lib/celebrationAudio";
 import { useGameTracking } from "@/lib/analytics/hooks";
+import { fbCustom } from "@/lib/pixel";
 import { GameTrackingValueProvider } from "@/lib/analytics/game-context";
 
 export const Route = createFileRoute("/igra/$game")({
