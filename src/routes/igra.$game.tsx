@@ -270,6 +270,14 @@ function GamePage() {
   useEffect(() => {
     if (started) tracker.trackStart({ replay: viewing });
   }, [started, viewing, tracker]);
+  // Meta Pixel: samo današnja izdaja, prvič v tej seji igre.
+  const pixelStarted = useRef(false);
+  useEffect(() => {
+    if (!started || pixelStarted.current) return;
+    if (archiveDate || viewing || alreadyDoneRef.current) return;
+    pixelStarted.current = true;
+    fbCustom("GameStart", { game: gameKey });
+  }, [started, viewing, archiveDate, gameKey]);
 
 
   if (gameDisabled) {
