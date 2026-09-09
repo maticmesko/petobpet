@@ -171,6 +171,8 @@ function RootComponent() {
       <Outlet />
       <StreakToaster />
       <RetentionPrompt />
+      <PixelRouteTracker />
+      <CookieConsent />
     </QueryClientProvider>
   );
 }
