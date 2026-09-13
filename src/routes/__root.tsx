@@ -19,6 +19,7 @@ import { usePageviewTracking } from "@/lib/analytics/hooks";
 import { PIXEL_SNIPPET } from "@/lib/pixel";
 import { PixelRouteTracker } from "@/components/PixelRouteTracker";
 import { CookieConsent } from "@/components/CookieConsent";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 function NotFoundComponent() {
   return (
