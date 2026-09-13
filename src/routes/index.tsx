@@ -39,6 +39,7 @@ import { HowToStory } from "@/components/story/HowToStory";
 import { CommunityPulse } from "@/components/CommunityPulse";
 import { HomeArchiveSections } from "@/components/HomeArchiveSections";
 import { getSiteSettings } from "@/lib/site-settings.functions";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 
 export const Route = createFileRoute("/")({
