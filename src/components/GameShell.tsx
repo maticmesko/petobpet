@@ -14,6 +14,7 @@ import { GameViewportContext, setGameViewport, type GameViewport } from "@/lib/g
 import { isShortViewport } from "@/lib/use-board-scale";
 import { useGameFlow } from "@/lib/game-flow";
 import { formatDayMonthShortUpper } from "@/lib/time";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 
 const HINT_COOLDOWN_MS = 10_000;
@@ -285,6 +286,7 @@ export function GameShell({
                 <span className="sm:hidden">Pravila</span>
                 <span className="hidden sm:inline">Kako igrati</span>
               </button>
+              <ThemeToggle className="-mr-1" />
             </div>
           </div>
 

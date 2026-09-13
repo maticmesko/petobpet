@@ -6,6 +6,7 @@ import type { CrosswordState } from "@/lib/crossword/use-crossword";
 import type { CrosswordMeta } from "@/lib/crossword/config";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { isShortViewport } from "@/lib/use-board-scale";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
@@ -232,6 +233,7 @@ export function CrosswordShell({
                 <span className="sm:hidden">Pravila</span>
                 <span className="hidden sm:inline">Kako igrati</span>
               </button>
+              <ThemeToggle className="-mr-1" />
             </div>
           </div>
 

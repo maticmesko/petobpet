@@ -19,6 +19,7 @@ import { usePageviewTracking } from "@/lib/analytics/hooks";
 import { PIXEL_SNIPPET } from "@/lib/pixel";
 import { PixelRouteTracker } from "@/components/PixelRouteTracker";
 import { CookieConsent } from "@/components/CookieConsent";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 function NotFoundComponent() {
   return (
@@ -121,7 +122,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", href: "/favicon.png?v=3" },
 
     ],
-    scripts: [{ children: PIXEL_SNIPPET }],
+    scripts: [{ children: THEME_INIT_SCRIPT }, { children: PIXEL_SNIPPET }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
