@@ -128,9 +128,29 @@
   --accent-foreground: oklch(0.98 0.003 250);
   --destructive: oklch(0.7 0.19 22);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.55 0.03 260);
+  --border: oklch(1 0 0 / 18%);
+  --input: oklch(1 0 0 / 22%);
+  --ring: oklch(0.65 0.03 260);
+
+  /* Barve iger — v temnem načinu svetlejši toni + temne mehke podlage */
+  --povezave: #A78BFA;
+  --povezave-soft: #2A1F4D;
+  --casovnica: #F79A55;
+  --casovnica-soft: #402413;
+  --vijuga: #F472B6;
+  --vijuga-soft: #401córko;
+  --odmev: #38BDD8;
+  --odmev-soft: #123338;
+  --planinka: #4ADE80;
+  --planinka-soft: #12331F;
+  --flux: #94A3B8;
+  --flux-soft: #24303F;
+  --mini: #F08A4B;
+  --mini-soft: #3B2313;
+  --midi: #6FA8DC;
+  --midi-soft: #142B3F;
+  --skandi: #A78BFA;
+  --skandi-soft: #291D46;
 }
 
 @layer base {
