@@ -232,6 +232,7 @@ export function CrosswordShell({
                 <span className="sm:hidden">Pravila</span>
                 <span className="hidden sm:inline">Kako igrati</span>
               </button>
+              <ThemeToggle className="-mr-1" />
             </div>
           </div>
 
