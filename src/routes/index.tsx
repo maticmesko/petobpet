@@ -355,6 +355,7 @@ function HomePage() {
             >
               Kako igrati
             </button>
+            <ThemeToggle className="-ml-1" />
           </div>
           <div className="flex items-center gap-3">
             {signedIn && (
