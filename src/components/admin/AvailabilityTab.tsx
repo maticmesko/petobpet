@@ -6,6 +6,7 @@ import {
   adminSetDayDisabled,
 } from "@/lib/availability.functions";
 import { getPuzzleDate } from "@/lib/time";
+import { ArchiveSection } from "@/components/admin/OptionalGamesTab";
 
 const DAILY = ["povezave", "casovnica", "vijuga", "odmev", "planinka"] as const;
 const OPTIONAL = ["flux", "mini", "midi", "skandi"] as const;
@@ -62,6 +63,8 @@ export function AvailabilityTab() {
 
   return (
     <div className="space-y-8">
+      <ArchiveSection />
+
       <section>
         <h2 className="font-bold">Izklop uganke za posamezen dan</h2>
         <p className="mt-1 text-xs text-muted-foreground">

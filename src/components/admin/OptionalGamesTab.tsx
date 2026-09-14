@@ -68,7 +68,7 @@ export function OptionalGamesTab() {
 }
 
 /** Vklop/izklop arhiva preteklih izdaj. */
-function ArchiveSection() {
+export function ArchiveSection() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["site-settings"], queryFn: () => getSiteSettings() });
   const save = useMutation({
