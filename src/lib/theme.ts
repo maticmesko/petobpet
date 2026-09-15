@@ -1,24 +1,20 @@
 import { useEffect, useState } from "react";
 
-export type ThemeChoice = "light" | "dark" | "system";
+export type ThemeChoice = "light" | "dark";
 
 const KEY = "t5_theme";
 const EVENT = "t5-theme-change";
 
-export const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('${KEY}');var d=s==='dark'||((!s||s==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0B0E14':'#F9FAFB');}catch(e){}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var d=localStorage.getItem('${KEY}')==='dark';var r=document.documentElement;r.classList.toggle('dark',d);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0B0E14':'#F9FAFB');}catch(e){}})();`;
 
 export function readChoice(): ThemeChoice {
-  if (typeof localStorage === "undefined") return "system";
+  if (typeof localStorage === "undefined") return "light";
   const v = localStorage.getItem(KEY);
-  return v === "dark" || v === "light" || v === "system" ? v : "system";
-}
-
-function systemPrefersDark(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return v === "dark" ? "dark" : "light";
 }
 
 export function resolveDark(choice: ThemeChoice): boolean {
-  return choice === "dark" || (choice === "system" && systemPrefersDark());
+  return choice === "dark";
 }
 
 export function applyTheme(choice: ThemeChoice) {
@@ -31,8 +27,7 @@ export function applyTheme(choice: ThemeChoice) {
 
 export function setTheme(choice: ThemeChoice) {
   try {
-    if (choice === "system") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, choice);
+    localStorage.setItem(KEY, choice);
   } catch {
     /* ignore */
   }
@@ -42,7 +37,7 @@ export function setTheme(choice: ThemeChoice) {
 
 /** Trenutna izbira + ali je temni videz aktiven. */
 export function useTheme() {
-  const [choice, setChoice] = useState<ThemeChoice>("system");
+  const [choice, setChoice] = useState<ThemeChoice>("light");
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
@@ -54,11 +49,8 @@ export function useTheme() {
     };
     sync();
     window.addEventListener(EVENT, sync);
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    mq.addEventListener("change", sync);
     return () => {
       window.removeEventListener(EVENT, sync);
-      mq.removeEventListener("change", sync);
     };
   }, []);
 
