@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getEditorialNote, getDailyVisual } from "@/lib/games.functions";
+import { getDailyVisual } from "@/lib/games.functions";
 
 /**
  * Fade-in overlay z uredniško mislijo dneva — ali s sliko dneva,
@@ -35,18 +35,8 @@ export function DailyNoteGate({
     enabled: dismissed === false,
   });
 
-  const note = useQuery({
-    queryKey: ["editorial-note", date],
-    queryFn: () => getEditorialNote({ data: { date } }),
-    staleTime: 60 * 60 * 1000,
-    enabled: dismissed === false && visual.isFetched && !visual.data,
-  });
-
-  const content = visual.data
-    ? ({ kind: "image" as const, data: visual.data })
-    : note.data
-      ? ({ kind: "note" as const, data: note.data })
-      : null;
+  // Pozitivne misli so ukinjene — prikaže se samo ročno naložena slika dneva.
+  const content = visual.data ? ({ kind: "image" as const, data: visual.data }) : null;
 
   useEffect(() => {
     if (dismissed === false && content) {
@@ -147,34 +137,7 @@ export function DailyNoteGate({
               Dotakni se za nadaljevanje →
             </div>
           </div>
-        ) : (
-          <div className="mx-auto max-w-md text-center px-6">
-            {content.data.occasion && (
-              <div className="eyebrow text-muted-foreground tracking-widest uppercase text-[11px]">
-                {content.data.occasion}
-              </div>
-            )}
-            <p
-              className="mt-6 font-serif text-3xl leading-[1.15] font-medium text-foreground"
-              style={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? "translateY(0)" : "translateY(8px)",
-                transition: "opacity 900ms ease-out 200ms, transform 900ms ease-out 200ms",
-              }}
-            >
-              {content.data.note}
-            </p>
-            <div
-              className="mt-10 eyebrow text-muted-foreground"
-              style={{
-                opacity: visible ? 0.6 : 0,
-                transition: "opacity 1200ms ease-out 900ms",
-              }}
-            >
-              Dotakni se za nadaljevanje →
-            </div>
-          </div>
-        )}
+        ) : null}
       </div>
       <div aria-hidden style={{ visibility: "hidden" }}>{children}</div>
     </>

@@ -123,11 +123,9 @@ function TabKomunikacija() {
       <SubTabs value={sub} onChange={setSub} options={[
         { id: "sporočila", label: "Sporočila" },
         { id: "epošta", label: "E-pošta" },
-        { id: "misli", label: "Pozitivne misli" },
       ]} />
       {sub === "sporočila" && <MessagesTab />}
       {sub === "epošta" && <EmailTab />}
-      {sub === "misli" && <TabEditorialNotes />}
     </div>
   );
 }
