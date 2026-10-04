@@ -10,7 +10,7 @@ export function HomeNavigation({
 }: {
   streak?: React.ReactNode;
   onHowTo?: () => void;
-  active?: "today" | "archive";
+  active?: "today" | "archive" | "stats";
 }) {
   return (
     <>
@@ -22,7 +22,7 @@ export function HomeNavigation({
         <div className="flex h-full items-center gap-8 text-[15px]">
           <Link to="/" className={`relative flex h-full items-center ${active === "today" ? "font-bold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground" : "text-muted-foreground hover:text-foreground"}`}>Danes</Link>
           <Link to="/arhiv" className={`relative flex h-full items-center ${active === "archive" ? "font-bold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground" : "text-muted-foreground hover:text-foreground"}`}>Arhiv</Link>
-          <span className="cursor-not-allowed text-muted-foreground" aria-disabled="true">Statistika</span>
+          <Link to="/statistika" className={`relative flex h-full items-center ${active === "stats" ? "font-bold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground" : "text-muted-foreground hover:text-foreground"}`}>Statistika</Link>
         </div>
         <div className="flex items-center justify-end gap-4 eyebrow">
           {onHowTo && <button type="button" onClick={onHowTo} className="text-muted-foreground hover:text-foreground">Kako igrati</button>}
@@ -35,16 +35,13 @@ export function HomeNavigation({
        <nav className="fixed inset-x-0 bottom-0 z-40 grid h-[75px] grid-cols-3 border-t border-border bg-background pb-[max(9px,env(safe-area-inset-bottom))] xl:hidden">
         <MobileItem to="/" label="Danes" active={active === "today"} icon={<Grid2X2 />} />
         <MobileItem to="/arhiv" label="Arhiv" active={active === "archive"} icon={<Archive />} />
-          <div className="flex cursor-not-allowed flex-col items-center justify-center gap-1.5 text-muted-foreground" aria-disabled="true">
-           <BarChart3 className="size-6" aria-hidden />
-           <span className="text-[13px]">Statistika</span>
-        </div>
+        <MobileItem to="/statistika" label="Statistika" active={active === "stats"} icon={<BarChart3 />} />
       </nav>
     </>
   );
 }
 
-function MobileItem({ to, label, icon, active = false }: { to: "/" | "/arhiv"; label: string; icon: React.ReactNode; active?: boolean }) {
+function MobileItem({ to, label, icon, active = false }: { to: "/" | "/arhiv" | "/statistika"; label: string; icon: React.ReactNode; active?: boolean }) {
   return (
     <Link to={to} className={`relative flex flex-col items-center justify-center gap-1.5 ${active ? "font-bold text-foreground" : "text-muted-foreground"}`}>
       {active && <span className="absolute top-0 h-0.5 w-7 bg-foreground" />}
