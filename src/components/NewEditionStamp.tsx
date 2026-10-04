@@ -26,14 +26,14 @@ export function EditionLine({
   }, [stamp]);
 
   return (
-    <div className="relative mt-4">
+    <div className="relative mt-3.5">
       <p
         data-edition-title
-        className="relative inline-block text-[10px] md:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.24em] text-muted-foreground"
+        className="relative inline-block font-serif text-[15px] italic text-muted-foreground"
       >
         <span>{formatDateSlovenianGenitiveUpper(date)}</span>
         &nbsp;&nbsp;·&nbsp;&nbsp;
-        <span className={stamp ? "t5-stamp-num inline-block text-foreground font-semibold" : undefined}>
+        <span className={stamp ? "t5-stamp-num inline-block font-bold text-foreground not-italic" : undefined}>
           ŠT.&nbsp;{number}
         </span>
         {stamp && <span aria-hidden className="t5-stamp-shine" />}
