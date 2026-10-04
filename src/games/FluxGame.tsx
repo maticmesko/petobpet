@@ -186,3 +186,22 @@ export function FluxGame({
     </>
   );
 }
+
+/** Internal board preview used by automated visual checks without saving a result. */
+export function FluxBoardPreview({ size = 5 }: { size?: number }) {
+  const game: GameMeta = {
+    key: "flux",
+    name: "Preklop",
+    tagline: "Prižgi vsa polja.",
+    shortHow: "Prižgi vsa polja.",
+    emoji: "",
+    color: "flux",
+    route: "/igra/flux",
+  };
+  const initial = Array.from({ length: size * size }, (_, index) => {
+    const row = Math.floor(index / size);
+    const col = index % size;
+    return row === 0 || row === size - 1 ? col % 2 === 0 : (row === 2 && (col === 0 || col === size - 1));
+  });
+  return <FluxGame game={game} size={size} initial={initial} onSubmit={async () => ({ solved: true, gaveUp: false, totalMs: 0, hintsUsed: 0, mistakes: 0 })} />;
+}
