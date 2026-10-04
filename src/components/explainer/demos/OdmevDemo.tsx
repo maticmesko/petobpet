@@ -111,7 +111,7 @@ export function OdmevDemo({ color, onSolved }: { color: string; onSolved: () => 
           />
           <button
             onClick={select}
-            className="w-full rounded-[var(--r-card)] border bg-card px-3 py-2.5 text-left text-sm font-semibold"
+            className="w-full rounded-[var(--r-card)] border bg-card px-3 py-2.5 text-left text-sm font-bold"
             style={{ borderColor: color }}
           >
             Za Elizo <span className="text-muted-foreground font-normal">— Ludwig van Beethoven</span>

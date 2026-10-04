@@ -437,7 +437,7 @@ function IntroSlide({ id }: { id: SlideId }) {
           style={{ animationDelay: "980ms" }}
         >
           Danes pripravilo{" "}
-          <span className="font-semibold not-italic text-foreground">Uredništvo Top5ob5</span>
+          <span className="font-bold not-italic text-foreground">Uredništvo Top5ob5</span>
         </p>
         <Sub>Vsak dan uredniško izbrane in preverjene uganke.</Sub>
       </div>
