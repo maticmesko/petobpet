@@ -35,7 +35,6 @@ import { track } from "@/lib/analytics/client";
 import type { GameKey } from "@/lib/game-config";
 import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
 import { HowToStory } from "@/components/story/HowToStory";
-import { CommunityPulse } from "@/components/CommunityPulse";
 import { HomeArchiveSections } from "@/components/HomeArchiveSections";
 import { getSiteSettings } from "@/lib/site-settings.functions";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -423,8 +422,6 @@ function HomePage() {
             Deli rezultat →
           </button>
         )}
-
-        <CommunityPulse date={date} solvedToday={solvedDaily} totalToday={activeDailyKeys.length} />
 
         {/* Poskusi tudi — občasne uganke */}
         {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (
