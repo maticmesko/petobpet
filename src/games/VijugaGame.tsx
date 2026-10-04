@@ -12,6 +12,7 @@ import {
 } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
 import { Button } from "@/components/ui/button";
+import { useBoardCell } from "@/lib/use-board-scale";
 
 type PairCell = [number, number];
 interface WordDef { word: string; path: PairCell[] }
@@ -350,10 +351,17 @@ export function VijugaGame({
     completion.finish(r);
   }
 
-  // Referenčna mreža ostaja enake velikosti na vseh večjih zaslonih.
-  // Na ozkih telefonih se polja prilagodijo razpoložljivi širini.
+  // Referenčna celica je 72 px; večje žive mreže se na telefonu skrčijo,
+  // da vedno ostanejo znotraj igralnega stolpca.
   const GAP = 6;
-  const CELL = Math.min(72, Math.floor((Math.min(306, typeof window === "undefined" ? 306 : window.innerWidth - 48) - (COLS - 1) * GAP) / COLS));
+  const CELL = useBoardCell({
+    dim: Math.max(ROWS, COLS),
+    base: 72,
+    gap: GAP,
+    reserve: 178,
+    min: 32,
+    maxFactor: 1,
+  });
   const STEP = CELL + GAP;
   const BOARD_W = COLS * CELL + (COLS - 1) * GAP;
   const BOARD_H = ROWS * CELL + (ROWS - 1) * GAP;
