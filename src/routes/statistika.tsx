@@ -252,7 +252,7 @@ function Details({ plays, today, tab, setTab }: { plays: StatsPlay[]; today: str
       )}
 
       <Section title="Aktivnost" right="12 tednov">
-        <div className="mt-3 grid grid-flow-col grid-rows-7 gap-[3px]" style={{ gridTemplateColumns: "repeat(12, minmax(0, 1fr))" }}>
+        <div className="mt-3 grid max-w-[360px] grid-flow-col grid-rows-7 gap-[3px]" style={{ gridTemplateColumns: "repeat(12, minmax(0, 1fr))" }}>
           {activity.flat().map((c) => (
             <span
               key={c.date}
