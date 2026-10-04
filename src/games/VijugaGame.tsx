@@ -11,6 +11,7 @@ import {
   useProgressAutosave,
 } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
+import { Button } from "@/components/ui/button";
 import { useBoardCell } from "@/lib/use-board-scale";
 
 type PairCell = [number, number];
@@ -350,14 +351,16 @@ export function VijugaGame({
     completion.finish(r);
   }
 
-  // layout — responsive (na tablicah/računalnikih večja plošča)
-  const MAX_DIM = Math.max(ROWS, COLS);
-  const GAP = 4;
+  // Referenčna celica je 72 px; večje žive mreže se na telefonu skrčijo,
+  // da vedno ostanejo znotraj igralnega stolpca.
+  const GAP = 6;
   const CELL = useBoardCell({
-    dim: MAX_DIM,
-    base: MAX_DIM <= 5 ? 58 : MAX_DIM === 6 ? 50 : MAX_DIM === 7 ? 44 : 38,
+    dim: Math.max(ROWS, COLS),
+    base: 72,
     gap: GAP,
     reserve: 178,
+    min: 32,
+    maxFactor: 1,
   });
   const STEP = CELL + GAP;
   const BOARD_W = COLS * CELL + (COLS - 1) * GAP;
@@ -381,28 +384,31 @@ export function VijugaGame({
         onGiveUp={reveal}
         puzzleTitle={theme}
       >
-        {/* progress — po besedah, ne po celicah */}
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full transition-all"
-              style={{ width: `${(found.length / wordsFlat.length) * 100}%`, backgroundColor: `var(--${game.color})` }}
-            />
-          </div>
-          <span className="tabular">{found.length}/{wordsFlat.length} besed</span>
+        <div className="flex flex-wrap justify-center gap-2">
+          {wordsFlat.map((w, i) => {
+            const isFound = found.includes(i);
+            return (
+              <span
+                key={i}
+                className={`inline-flex h-[38px] items-center justify-center rounded-[6px] border px-[10px] text-[13px] font-bold uppercase tracking-[0.12em] ${
+                  isFound
+                    ? "border-vijuga bg-vijuga-soft text-foreground"
+                    : "border-border bg-card text-muted-foreground"
+                }`}
+              >
+                {isFound ? w.word : Array.from({ length: w.word.length }, () => "_").join(" ")}
+              </span>
+            );
+          })}
         </div>
 
-
-        <div className="mt-3 flex justify-center">
+        <div className="mt-4 flex justify-center">
           <div
             ref={boardRef}
-            className="relative touch-none select-none rounded-[var(--r-card)] bg-muted p-0"
+            className={`relative touch-none select-none ${flash === "bad" ? "motion-safe:animate-[shk_0.5s_ease]" : ""}`}
             style={{
               width: BOARD_W,
               height: BOARD_H,
-              outline: flash === "bad" ? "3px solid hsl(0 70% 55%)" : "none",
-              outlineOffset: 2,
-              transition: "outline 0.15s",
             }}
             onPointerDown={onBoardDown}
           >
@@ -425,7 +431,7 @@ export function VijugaGame({
                     strokeWidth={CELL * 0.62}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    opacity="0.28"
+                    opacity="0.35"
                   />
                 );
               })}
@@ -433,8 +439,8 @@ export function VijugaGame({
                 <polyline
                   points={dragPoints}
                   fill="none"
-                  stroke={flash === "bad" ? "hsl(0 70% 55%)" : `var(--${game.color})`}
-                  strokeWidth={CELL * 0.5}
+                  stroke={flash === "bad" ? "var(--danger)" : "var(--vijuga)"}
+                  strokeWidth={26}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   opacity="0.35"
@@ -457,16 +463,16 @@ export function VijugaGame({
                 <div
                   key={i}
                   data-vcell={i}
-                  className="absolute grid place-items-center rounded-[var(--r-cell)] border font-extrabold"
+                  className="absolute grid place-items-center rounded-[10px] border font-extrabold"
                   style={{
                     left: c * STEP,
                     top: r * STEP,
                     width: CELL,
                     height: CELL,
-                    fontSize: CELL * 0.42,
-                    background: isLocked ? `${col}22` : inDrag ? "hsl(220 15% 20%)" : "var(--card)",
-                    borderColor: isLocked ? `${col}66` : inDrag ? `var(--${game.color})` : isRev ? `var(--${game.color})` : "var(--border)",
-                    color: isLocked ? col! : inDrag ? "white" : "var(--foreground)",
+                    fontSize: 28,
+                    background: isLocked ? "var(--vijuga)" : inDrag ? "var(--foreground)" : "var(--card)",
+                    borderColor: isLocked ? "var(--vijuga)" : inDrag ? "var(--foreground)" : isRev ? "var(--vijuga)" : "var(--border)",
+                    color: isLocked ? "var(--vijuga-foreground)" : inDrag ? "var(--primary-foreground)" : "var(--foreground)",
                     zIndex: 2,
                   }}
                 >
@@ -477,56 +483,38 @@ export function VijugaGame({
           </div>
         </div>
 
-        <div className="mt-3 min-h-6 text-center text-xs text-muted-foreground">
+        <div className="mt-3 flex h-[30px] items-center justify-center text-center">
           {gameOver
-            ? "Vse besede razkrite."
+            ? null
             : drag.length > 0
-            ? <span className="text-lg font-extrabold tabular tracking-wider text-foreground">{currentWord}</span>
-            : "Vleci čez črke ali jih tapkaj eno za drugo."}
+            ? <span className="text-[22px] font-bold uppercase tracking-[0.12em] text-foreground">{currentWord}</span>
+            : null}
         </div>
 
-        <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-2">
-          {wordsFlat.map((w, i) => {
-            const isFound = found.includes(i);
-            const col = WORD_COLORS[i % WORD_COLORS.length];
-            if (isFound) {
-              return (
-                <span
-                  key={i}
-                  className="eyebrow tracking-widest"
-                  style={{ color: col }}
-                >
-                  {w.word}
-                </span>
-              );
-            }
-            return (
-              <span key={i} className="flex items-center gap-1.5">
-                <span className="flex items-end gap-[3px]" aria-hidden>
-                  {Array.from({ length: w.word.length }).map((_, k) => (
-                    <span
-                      key={k}
-                      className="block h-[2px] w-3 bg-foreground/70"
-                    />
-                  ))}
-                </span>
-                <span className="text-[11px] font-extrabold tabular-nums text-muted-foreground">
-                  {w.word.length}
-                </span>
-              </span>
-            );
-          })}
+        <div className="mt-1 text-center text-sm text-muted-foreground">
+          {found.length} od {wordsFlat.length} besed
         </div>
-
 
         <GameActionBar>
-          <button
-            onClick={() => setDrag([])}
-            disabled={gameOver || drag.length === 0}
-            className="w-full h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-[16px] md:text-lg font-bold disabled:opacity-50 disabled:border-border disabled:text-foreground/50 disabled:bg-card"
-          >
-            Počisti izbor
-          </button>
+          <div className="grid grid-cols-[1fr_1.3fr] gap-2">
+            <Button
+              variant="outline"
+              size="xl"
+              onClick={() => setDrag([])}
+              disabled={gameOver || drag.length === 0}
+              className="w-full shadow-none"
+            >
+              Počisti
+            </Button>
+            <Button
+              size="xl"
+              onClick={() => commit()}
+              disabled={gameOver || drag.length < 2}
+              className="w-full shadow-none"
+            >
+              Potrdi besedo
+            </Button>
+          </div>
         </GameActionBar>
       </GameShell>
       {completion.node}
