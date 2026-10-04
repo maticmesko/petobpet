@@ -43,6 +43,7 @@
   --color-casovnica-soft: var(--casovnica-soft);
   --color-vijuga: var(--vijuga);
   --color-vijuga-soft: var(--vijuga-soft);
+  --color-vijuga-foreground: var(--vijuga-foreground);
   --color-flux: var(--flux);
   --color-flux-soft: var(--flux-soft);
   --color-planinka: var(--planinka);
@@ -100,6 +101,7 @@
   --casovnica-soft: #FDECDD;
   --vijuga: #EC4899;        /* pink */
   --vijuga-soft: #FCE7F1;
+  --vijuga-foreground: #FFFFFF;
   --odmev: #0EA5B7;         /* turquoise */
   --odmev-soft: #DFF4F6;
   --planinka: #15803D;      /* forest green */
@@ -170,6 +172,7 @@
   --casovnica-soft: #402413;
   --vijuga: #F472B6;
   --vijuga-soft: #3F1730;
+  --vijuga-foreground: #11151C;
   --odmev: #38BDD8;
   --odmev-soft: #123338;
   --planinka: #4ADE80;

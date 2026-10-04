@@ -472,7 +472,7 @@ export function VijugaGame({
                     fontSize: 28,
                     background: isLocked ? "var(--vijuga)" : inDrag ? "var(--foreground)" : "var(--card)",
                     borderColor: isLocked ? "var(--vijuga)" : inDrag ? "var(--foreground)" : isRev ? "var(--vijuga)" : "var(--border)",
-                    color: isLocked || inDrag ? "var(--primary-foreground)" : "var(--foreground)",
+                    color: isLocked ? "var(--vijuga-foreground)" : inDrag ? "var(--primary-foreground)" : "var(--foreground)",
                     zIndex: 2,
                   }}
                 >
