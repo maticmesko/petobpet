@@ -13,7 +13,7 @@ export function HomeNavigation({
   return (
     <>
       <nav className="hidden h-16 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-10 xl:grid">
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/" className="flex min-w-0 items-center gap-3">
           <span className="font-serif text-2xl font-black leading-none">Top5<span className="font-normal italic">ob</span>5</span>
           <BrandBars variant="progress" size="nav" />
         </Link>

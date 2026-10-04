@@ -49,13 +49,13 @@ export function GameCard({
       }
       to="/igra/$game"
       params={{ game: game.key }}
-      className="group grid min-h-[83px] grid-cols-[3px_48px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[14px] py-3.5 pl-3.5 pr-4 active:opacity-70 transition-opacity md:min-h-[88px] md:grid-cols-[3px_52px_minmax(0,1fr)_auto] md:gap-x-4 md:px-4"
+      className="group grid min-h-[83px] grid-cols-[4px_48px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[16px] py-3.5 pl-3.5 pr-4 active:opacity-70 transition-opacity md:min-h-[88px] md:grid-cols-[4px_52px_minmax(0,1fr)_auto] md:gap-x-4 md:px-4"
       style={{ backgroundColor: `var(--${game.color}-soft)` }}
     >
 
       <span
         aria-hidden
-        className="h-[52px] self-center rounded-[2px] md:h-[58px]"
+        className="h-[52px] self-center rounded-full md:h-[58px]"
         style={{ backgroundColor: `var(--${game.color})` }}
       />
       <GameIcon

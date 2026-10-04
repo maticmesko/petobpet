@@ -375,7 +375,7 @@ function HomePage() {
 
 
         {/* Masthead — uredniška glava izdaje */}
-        <header className="mt-[30px] border-b border-foreground pb-[24px] text-center md:mt-9 xl:mt-11">
+        <header className="mt-[18px] border-b border-foreground pb-4 text-center md:mt-9 md:pb-6 xl:mt-11">
           <h1 className="font-serif text-[52px] font-black leading-[0.86] md:text-[60px]">
             Top5<span className="italic font-normal">ob</span>5
           </h1>
@@ -391,7 +391,7 @@ function HomePage() {
         <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-14">
         <div>
         <SectionHeader className="mt-[34px] xl:mt-11" title="Današnje uganke" aside={<><strong className="text-foreground">{solvedDaily}</strong> od {activeDailyKeys.length}</>} />
-        <section className="mt-2.5 space-y-2.5 md:space-y-3">
+        <section className="mt-3 space-y-3">
           {visibleDaily.map((game, i) => (
             <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} next={i === nextDailyIndex} />
           ))}
@@ -439,12 +439,12 @@ function HomePage() {
                 key={v}
                 to="/krizanka/$variant"
                 params={{ variant: v }}
-                className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[14px] px-3.5 py-4 active:opacity-70"
+                className="group grid min-h-[83px] grid-cols-[3px_48px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[14px] py-3.5 pl-3.5 pr-4 active:opacity-70 md:min-h-[88px] md:grid-cols-[3px_52px_minmax(0,1fr)_auto] md:gap-x-4 md:px-4"
                 style={{ backgroundColor: `var(--${cw.color}-soft)` }}
               >
                 <span
                   aria-hidden
-                  className="h-[52px] self-center rounded-[2px]"
+                  className="h-[52px] self-center rounded-[2px] md:h-[58px]"
                   style={{ backgroundColor: `var(--${cw.color})` }}
                 />
                 <CrosswordIcon
@@ -453,17 +453,17 @@ function HomePage() {
                   className="shrink-0 text-foreground"
                 />
                 <div className="min-w-0">
-                  <h3 className="truncate font-serif text-xl font-bold leading-[1.15]">
+                  <h3 className="truncate font-serif text-[21px] font-black leading-[1.05] md:text-[23px]">
                     {cw.name}
                   </h3>
-                  <p className="mt-0.5 truncate text-[13px] leading-snug text-muted-foreground">
+                  <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">
                     {solvedCrosswords[v] ? "Rešeno — poglej rešitev" : cw.shortHow}
                   </p>
                 </div>
 
                 <span
                   aria-hidden
-                  className="self-center text-2xl sm:text-3xl text-muted-foreground shrink-0 leading-none"
+                  className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground"
                 >
                   ›
                 </span>
