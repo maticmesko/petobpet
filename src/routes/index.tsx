@@ -41,6 +41,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { HomeNavigation } from "@/components/HomeNavigation";
 import { SectionHeader } from "@/components/SectionHeader";
 import { HomeStatsStrip } from "@/components/HomeStatsStrip";
+import { AdSlot } from "@/components/AdSlot";
 
 
 export const Route = createFileRoute("/")({
@@ -397,7 +398,9 @@ function HomePage() {
           ))}
         </section>
 
-        {archiveEnabled && (
+        <AdSlot variant="banner" className="mt-12" />
+
+         {archiveEnabled && (
           <div className="mt-5 border-y border-foreground py-4 text-center">
             <Link to="/arhiv" className="eyebrow border-b border-foreground">
               Igraj več iger ›
@@ -474,6 +477,7 @@ function HomePage() {
         </aside>
         </div>
         {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
+        {archiveEnabled && <AdSlot variant="rectangle" className="mt-12" />}
 
       </div>
       {celebration && (
