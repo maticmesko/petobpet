@@ -65,6 +65,7 @@
   --color-conn-green: var(--conn-green);
   --color-conn-blue: var(--conn-blue);
   --color-conn-purple: var(--conn-purple);
+  --color-conn-ink: var(--conn-ink);
 }
 
 :root {
@@ -135,6 +136,7 @@
   --conn-green: #86B37A;
   --conn-blue: #5A94D4;
   --conn-purple: #B180D6;
+  --conn-ink: #1A1A1A;
 }
 
 .dark {
@@ -194,6 +196,7 @@
   --conn-green: #7DA872;
   --conn-blue: #5A8CC8;
   --conn-purple: #A677CB;
+  --conn-ink: #1A1A1A;
 }
 
 @layer base {

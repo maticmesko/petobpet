@@ -6,5 +6,5 @@
 - [x] Verify five daily games at 390, 834, and 1440 px in light and dark modes
 - [x] Match the complete homepage to the supplied V8 reference while preserving live content
 - [x] Verify homepage links, live sections, and light/dark layouts at 390, 834, and 1440 px
-- [ ] Restyle Povezave board to V8 section 6.4 without changing game behavior
-- [ ] Verify Povezave states at 390, 834, and 1440 px in light and dark modes
+- [x] Restyle Povezave board to V8 section 6.4 without changing game behavior
+- [x] Verify Povezave states at 390, 834, and 1440 px in light and dark modes

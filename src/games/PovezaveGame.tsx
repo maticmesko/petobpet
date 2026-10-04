@@ -265,14 +265,14 @@ export function PovezaveGame({
         mistakes={mistakes}
         onHint={useHint}
         onGiveUp={reveal}
-        puzzleTitle={puzzleTitle ?? undefined}
+        puzzleTitle="Sestavi štiri skupine po štiri."
       >
         {sortedSolved.length > 0 && (
           <div className="mx-auto w-full max-w-[600px] space-y-[7px]">
             {sortedSolved.map((g, i) => (
               <div
                 key={g.id}
-                className="grid h-20 place-content-center px-3 text-center text-[#1A1A1A] motion-safe:animate-[t5in_0.35s_ease_both]"
+                className="grid h-20 place-content-center px-3 text-center text-conn-ink motion-safe:animate-[t5in_0.35s_ease_both]"
                 style={{
                   backgroundColor: COLOR_MAP[g.color] ?? "var(--povezave)",
                   animationDelay: `${i * 0.05}s`,
@@ -313,7 +313,7 @@ export function PovezaveGame({
                   style={{
                     fontSize: fontFor(w),
                     backgroundColor: bg,
-                    color: isPop || isRev ? "#1A1A1A" : isSel ? "var(--primary-foreground)" : "var(--foreground)",
+                    color: isPop || isRev ? "var(--conn-ink)" : isSel ? "var(--primary-foreground)" : "var(--foreground)",
                   }}
                 >
                   {w}
