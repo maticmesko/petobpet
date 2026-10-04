@@ -5,8 +5,8 @@ import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
 import { useSolutionView } from "@/lib/solution-view";
 import { GameActionBar } from "@/components/GameActionBar";
-import { useGameViewport } from "@/lib/game-viewport";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
+import { Button } from "@/components/ui/button";
 import {
   useGameProgress,
   useProgressAutosave,
@@ -248,33 +248,10 @@ export function PovezaveGame({
     .map((id) => groups.find((g) => g.id === id)!)
     .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
 
-  const color = `var(--${game.color})`;
-  const { height: boardHeight, width: boardWidth, short } = useGameViewport();
-
-  // Mreža zapolni razpoložljivo površino: omejimo jo s širino IN višino,
-  // da so ploščice na velikih zaslonih res velike, na mobilnih pa brez praznin.
-  const rows = Math.max(1, Math.ceil(tiles.length / 4));
-  const GAP = 6;
-  // Na položnih zaslonih (tablica v landscape) je višina ozko grlo — rezerviramo
-  // manj prostora za pomožne elemente, da so ploščice čim večje.
-  const solvedReserve = short
-    ? sortedSolved.length * 44 + 44
-    : sortedSolved.length * 58 + 92;
-  const availH = Math.max(0, boardHeight - solvedReserve);
-  const byWidth = boardWidth > 0 ? boardWidth : 360;
-  const byHeight =
-    availH > 0 ? ((availH - (rows - 1) * GAP) / rows) * 1.5 * 4 + 3 * GAP : byWidth;
-  const gridWidth = Math.max(240, Math.min(byWidth, byHeight));
-  const tileW = (gridWidth - 3 * GAP) / 4;
-  // Višina ploščice: privzeto 3:2, a na ozkih zaslonih zapolni razpoložljivo
-  // višino, da mreža ne pusti velike prazne površine.
-  const tileH = Math.round(
-    Math.max(tileW / 1.5, Math.min(tileW * 1.55, (availH - (rows - 1) * GAP) / rows)),
-  );
-
   function fontFor(w: string) {
-    const byLen = (tileW - 16) / (Math.max(3, w.length) * 0.85);
-    return `${Math.round(Math.max(11, Math.min(tileW * 0.17, byLen)))}px`;
+    if (w.length <= 5) return "14px";
+    if (w.length <= 7) return "12.5px";
+    return "11px";
   }
 
 
@@ -291,19 +268,19 @@ export function PovezaveGame({
         puzzleTitle={puzzleTitle ?? undefined}
       >
         {sortedSolved.length > 0 && (
-          <div className="space-y-1.5">
+          <div className="mx-auto w-full max-w-[600px] space-y-[7px]">
             {sortedSolved.map((g, i) => (
               <div
                 key={g.id}
-                className="px-3 py-2 text-center text-white animate-[groupPop_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]"
+                className="grid h-20 place-content-center px-3 text-center text-[#1A1A1A] motion-safe:animate-[t5in_0.35s_ease_both]"
                 style={{
-                  backgroundColor: COLOR_MAP[g.color] ?? color,
-                  animationDelay: `${i * 0.08}s`,
-                  borderRadius: "var(--r-card)",
+                  backgroundColor: COLOR_MAP[g.color] ?? "var(--povezave)",
+                  animationDelay: `${i * 0.05}s`,
+                  borderRadius: "10px",
                 }}
               >
-                <div className="text-[11px] font-extrabold uppercase tracking-wider">{g.theme}</div>
-                <div className="mt-0.5 text-xs font-semibold opacity-90">{g.words.join(" · ")}</div>
+                <div className="text-[13px] font-extrabold uppercase tracking-[0.12em]">{g.theme}</div>
+                <div className="mt-1 text-[13px] font-bold">{g.words.join(" · ")}</div>
               </div>
             ))}
           </div>
@@ -311,8 +288,7 @@ export function PovezaveGame({
 
         {tiles.length > 0 && (
           <div
-            className="mx-auto mt-2 grid grid-cols-4"
-            style={{ width: gridWidth, maxWidth: "100%", gap: GAP }}
+            className="mx-auto mt-[7px] grid w-full max-w-[600px] grid-cols-4 gap-[7px]"
           >
             {tiles.map((w) => {
               const isSel = selected.includes(w);
@@ -322,23 +298,22 @@ export function PovezaveGame({
               const bg = isPop
                 ? COLOR_MAP[g.color]
                 : isSel
-                ? "hsl(220 15% 20%)"
+                ? "var(--foreground)"
                 : isRev
                 ? COLOR_MAP[g.color]
-                : "var(--muted)";
+                : "var(--tile)";
               return (
                 <button
                   key={w}
                   onClick={() => toggle(w)}
-                  className={`grid place-items-center px-1 text-center font-extrabold uppercase leading-tight transition-transform ${
-                    isSel ? "scale-95" : ""
-                  } ${isSel && shake ? "animate-[shk_0.5s_ease]" : ""}`}
+                  aria-pressed={isSel}
+                  className={`grid h-20 min-w-0 place-items-center overflow-hidden rounded-[10px] px-1 text-center font-bold uppercase leading-tight tracking-[0.02em] transition-[background-color,color] duration-100 ${
+                    isSel && shake ? "motion-safe:animate-[shk_0.5s_ease]" : ""
+                  }`}
                   style={{
-                    height: tileH,
                     fontSize: fontFor(w),
                     backgroundColor: bg,
-                    color: isSel || isPop || isRev ? "white" : "var(--foreground)",
-                    borderRadius: "var(--r-cell)",
+                    color: isPop || isRev ? "#1A1A1A" : isSel ? "var(--primary-foreground)" : "var(--foreground)",
                   }}
                 >
                   {w}
@@ -348,7 +323,7 @@ export function PovezaveGame({
           </div>
         )}
 
-        <div className="mt-4 flex min-h-6 items-center justify-center">
+        <div className="mt-3 flex min-h-6 items-center justify-center" role="status" aria-live="polite">
           {message && (
             <span
               className="rounded-[var(--r-sm)] px-3 py-1 text-xs font-bold"
@@ -373,33 +348,49 @@ export function PovezaveGame({
               : "Izberi štiri besede iz iste skupine."
           }
         >
-          <div className="grid grid-cols-4 gap-2">
-            <button
+          <div className="mb-3 flex items-center justify-center gap-3 text-[13px] text-muted-foreground">
+            <span>Preostale napake</span>
+            <span className="flex gap-2" aria-label={`${Math.max(0, 4 - mistakes)} od 4 preostalih napak`}>
+              {[0, 1, 2, 3].map((index) => (
+                <span
+                  key={index}
+                  aria-hidden="true"
+                  className={`size-2.5 rounded-full ${index < Math.max(0, 4 - mistakes) ? "bg-foreground" : "bg-border"}`}
+                />
+              ))}
+            </span>
+          </div>
+          <div className="grid grid-cols-[1fr_1fr_1.3fr] gap-2">
+            <Button
+              variant="outline"
+              size="xl"
               onClick={shuffleTiles}
               disabled={locked || gameOver}
-              className="h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-border disabled:text-foreground/50"
+              className="min-w-0 border-[1.5px] border-foreground bg-background px-2 text-[15px] font-bold shadow-none"
             >
               Premešaj
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="xl"
               onClick={() => setSelected([])}
               disabled={locked || gameOver || selected.length === 0}
-              className="h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-[15px] md:text-base font-bold disabled:opacity-50 disabled:border-border disabled:text-foreground/50"
+              className="min-w-0 border-[1.5px] border-foreground bg-background px-2 text-[15px] font-bold shadow-none disabled:opacity-40"
             >
               Počisti
-            </button>
-            <button
+            </Button>
+            <Button
+              size="xl"
               onClick={submit}
               disabled={selected.length !== 4 || locked || gameOver}
-              className="col-span-2 h-14 md:h-16 rounded-[var(--r-btn)] text-[16px] md:text-lg font-bold text-white disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
-              style={{ backgroundColor: selected.length === 4 && !locked && !gameOver ? color : undefined }}
+              className="min-w-0 border-[1.5px] border-foreground px-2 text-[15px] font-bold shadow-none disabled:border-border disabled:bg-background disabled:text-muted-foreground disabled:opacity-40"
             >
               Potrdi
-            </button>
+            </Button>
           </div>
         </GameActionBar>
 
-        <style>{`@keyframes shk{0%,100%{transform:translateX(0) scale(.95)}20%{transform:translateX(-6px) scale(.95)}45%{transform:translateX(6px) scale(.95)}70%{transform:translateX(-4px) scale(.95)}}@keyframes groupPop{0%{transform:scale(.6) translateY(20px);opacity:0}60%{transform:scale(1.05) translateY(-2px);opacity:1}100%{transform:scale(1) translateY(0);opacity:1}}`}</style>
+        <style>{`@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}@keyframes t5in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}`}</style>
       </GameShell>
       {completion.node}
     </>
