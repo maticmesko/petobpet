@@ -32,6 +32,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-tile: var(--tile);
+  --color-dim: var(--dim);
+  --color-danger: var(--danger);
 
   /* Game brand colors — Neo-Digital precision palette */
   --color-povezave: var(--povezave);
@@ -44,6 +47,16 @@
   --color-flux-soft: var(--flux-soft);
   --color-planinka: var(--planinka);
   --color-planinka-soft: var(--planinka-soft);
+  --color-sudoku: var(--sudoku);
+  --color-sudoku-soft: var(--sudoku-soft);
+  --color-lestvica: var(--lestvica);
+  --color-lestvica-soft: var(--lestvica-soft);
+  --color-mozaik: var(--mozaik);
+  --color-mozaik-soft: var(--mozaik-soft);
+  --color-cvetober: var(--cvetober);
+  --color-cvetober-soft: var(--cvetober-soft);
+  --color-kraljice: var(--kraljice);
+  --color-kraljice-soft: var(--kraljice-soft);
   --color-odmev: var(--odmev);
   --color-odmev-soft: var(--odmev-soft);
 
@@ -56,25 +69,28 @@
 
 :root {
   --radius: 0.25rem;
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.14 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.14 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.14 0 0);
-  --primary: oklch(0.14 0 0);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.14 0 0);
-  --muted: oklch(0.965 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --accent: oklch(0.965 0 0);
-  --accent-foreground: oklch(0.14 0 0);
+  --background: #FBFAF7;
+  --foreground: #1A1A1A;
+  --card: #FFFFFF;
+  --card-foreground: #1A1A1A;
+  --popover: #FFFFFF;
+  --popover-foreground: #1A1A1A;
+  --primary: #1A1A1A;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F2F1EE;
+  --secondary-foreground: #1A1A1A;
+  --muted: #F2F1EE;
+  --muted-foreground: #5E5E5E;
+  --accent: #F2F1EE;
+  --accent-foreground: #1A1A1A;
   --destructive: oklch(0.55 0.2 27);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.88 0 0);
-  --input: oklch(0.88 0 0);
+  --border: #DCDCDC;
+  --input: #DCDCDC;
   --ring: oklch(0.4 0 0);
+  --tile: #EFEEEA;
+  --dim: rgba(20, 20, 20, 0.42);
+  --danger: #C0262D;
 
   /* Game brand tokens — ena barva na igro. Peterček logotipa: vijolična / oranžna / rožnata / turkizna / zelena. */
   --povezave: #7C3AED;      /* violet */
@@ -87,14 +103,24 @@
   --odmev-soft: #DFF4F6;
   --planinka: #15803D;      /* forest green */
   --planinka-soft: #E3F2E8;
-  --flux: #334155;          /* neutral graphite (bonus) */
-  --flux-soft: #E5E9EF;
-  --mini: #B84A16;          /* burnt orange (krizanke) */
-  --mini-soft: #FBDCC5;
-  --midi: #1A4E7A;          /* deep blue */
-  --midi-soft: #D9E6F1;
-  --skandi: #6D28D9;        /* royal purple */
-  --skandi-soft: #E9E1FB;
+  --flux: #1F7F74;
+  --flux-soft: #DCEFEC;
+  --mini: #C04A18;
+  --mini-soft: #F9E0D3;
+  --midi: #1A4878;
+  --midi-soft: #DAE3EE;
+  --skandi: #7430D6;
+  --skandi-soft: #ECE2FB;
+  --sudoku: #6F7F2E;
+  --sudoku-soft: #EBEFDA;
+  --cvetober: #E5B21F;
+  --cvetober-soft: #FBF0CC;
+  --lestvica: #B88A06;
+  --lestvica-soft: #F5EBCC;
+  --mozaik: #2F5ED6;
+  --mozaik-soft: #E1E8FB;
+  --kraljice: #9C2A4E;
+  --kraljice-soft: #F4E0E6;
 
   /* Unified radii — only three values */
   --r-sm: 6px;
@@ -112,25 +138,28 @@
 }
 
 .dark {
-  --background: oklch(0.15 0.02 260);
-  --foreground: oklch(0.98 0.003 250);
-  --card: oklch(0.22 0.03 260);
-  --card-foreground: oklch(0.98 0.003 250);
-  --popover: oklch(0.22 0.03 260);
-  --popover-foreground: oklch(0.98 0.003 250);
-  --primary: oklch(0.93 0.01 250);
-  --primary-foreground: oklch(0.22 0.03 260);
-  --secondary: oklch(0.28 0.03 260);
-  --secondary-foreground: oklch(0.98 0.003 250);
-  --muted: oklch(0.28 0.03 260);
-  --muted-foreground: oklch(0.7 0.02 260);
-  --accent: oklch(0.28 0.03 260);
-  --accent-foreground: oklch(0.98 0.003 250);
+  --background: #11151C;
+  --foreground: #F6F7F9;
+  --card: #1B212C;
+  --card-foreground: #F6F7F9;
+  --popover: #1B212C;
+  --popover-foreground: #F6F7F9;
+  --primary: #F6F7F9;
+  --primary-foreground: #11151C;
+  --secondary: #232A36;
+  --secondary-foreground: #F6F7F9;
+  --muted: #232A36;
+  --muted-foreground: #A3AAB8;
+  --accent: #232A36;
+  --accent-foreground: #F6F7F9;
   --destructive: oklch(0.7 0.19 22);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(1 0 0 / 18%);
-  --input: oklch(1 0 0 / 22%);
+  --border: rgba(255, 255, 255, 0.16);
+  --input: rgba(255, 255, 255, 0.22);
   --ring: oklch(0.65 0.03 260);
+  --tile: #262D3A;
+  --dim: rgba(0, 0, 0, 0.6);
+  --danger: #FF6B6B;
 
   /* Barve iger — v temnem načinu svetlejši toni + temne mehke podlage */
   --povezave: #A78BFA;
@@ -143,14 +172,28 @@
   --odmev-soft: #123338;
   --planinka: #4ADE80;
   --planinka-soft: #12331F;
-  --flux: #94A3B8;
-  --flux-soft: #24303F;
-  --mini: #F08A4B;
-  --mini-soft: #3B2313;
-  --midi: #6FA8DC;
-  --midi-soft: #142B3F;
-  --skandi: #A78BFA;
-  --skandi-soft: #291D46;
+  --flux: #5FC2B5;
+  --flux-soft: #11302C;
+  --mini: #EE8150;
+  --mini-soft: #3A2014;
+  --midi: #7AA3D6;
+  --midi-soft: #15243A;
+  --skandi: #A882F2;
+  --skandi-soft: #2A1D48;
+  --sudoku: #B3C46E;
+  --sudoku-soft: #262C15;
+  --cvetober: #F2C94C;
+  --cvetober-soft: #3A3010;
+  --lestvica: #E0B53E;
+  --lestvica-soft: #352A0E;
+  --mozaik: #7D9FF5;
+  --mozaik-soft: #17254A;
+  --kraljice: #E07A9A;
+  --kraljice-soft: #3A1724;
+  --conn-yellow: #E3BE4E;
+  --conn-green: #7DA872;
+  --conn-blue: #5A8CC8;
+  --conn-purple: #A677CB;
 }
 
 @layer base {
@@ -159,15 +202,6 @@
   }
   html {
     font-size: 16px;
-  }
-  @media (min-width: 640px) {
-    html { font-size: 17.5px; }
-  }
-  @media (min-width: 768px) {
-    html { font-size: 18.5px; }
-  }
-  @media (min-width: 1024px) {
-    html { font-size: 19px; }
   }
   html, body {
     background-color: var(--color-background);
@@ -209,8 +243,8 @@
 @utility eyebrow {
   font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 

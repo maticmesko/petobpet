@@ -9,16 +9,17 @@ interface Props {
   /** For "single": the active game key. */
   active?: GameKey;
   /** Bar width in px (height auto-scales). */
-  size?: "sm" | "md" | "lg";
+  size?: "nav" | "sm" | "md" | "lg";
   /** Začasno skrij črtice (npr. med shared-element animacijo). */
   invisible?: boolean;
   className?: string;
 }
 
 const SIZES = {
-  sm: { w: 14, h: 3, gap: 6 },
-  md: { w: 20, h: 3, gap: 8 },
-  lg: { w: 28, h: 4, gap: 10 },
+  nav: { w: 12, h: 3, gap: 3 },
+  sm: { w: 16, h: 3, gap: 5 },
+  md: { w: 22, h: 4, gap: 5 },
+  lg: { w: 30, h: 5, gap: 7 },
 };
 
 /** Peterček barvnih črt — glavni znak znamke Top5ob5. */
@@ -41,10 +42,10 @@ export function BrandBars({ variant, solved, active, size = "md", invisible, cla
         if (variant === "static") {
           color = `var(--${key})`;
         } else if (variant === "progress") {
-          color = solvedSet.has(key) ? `var(--${key})` : "var(--muted)";
+          color = solvedSet.has(key) ? `var(--${key})` : "var(--border)";
         } else {
           // single
-          color = key === active ? `var(--${key})` : "var(--muted)";
+          color = key === active ? `var(--${key})` : "var(--border)";
         }
         return (
           <span

@@ -1,0 +1,53 @@
+import { Link } from "@tanstack/react-router";
+import { Archive, BarChart3, Grid2X2 } from "lucide-react";
+import { BrandBars } from "@/components/BrandBars";
+import { ThemeToggle } from "@/components/ThemeToggle";
+
+export function HomeNavigation({
+  streak,
+  onHowTo,
+}: {
+  streak: React.ReactNode;
+  onHowTo: () => void;
+}) {
+  return (
+    <>
+      <nav className="hidden h-16 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-10 xl:grid">
+        <Link to="/" className="flex items-center gap-3">
+          <span className="font-serif text-2xl font-black leading-none">Top5<span className="font-normal italic">ob</span>5</span>
+          <BrandBars variant="progress" size="nav" />
+        </Link>
+        <div className="flex h-full items-center gap-8 text-[15px]">
+          <Link to="/" className="relative flex h-full items-center font-bold after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground">Danes</Link>
+          <Link to="/arhiv" className="text-muted-foreground hover:text-foreground">Arhiv</Link>
+          <span className="cursor-not-allowed text-muted-foreground" aria-disabled="true">Statistika</span>
+        </div>
+        <div className="flex items-center justify-end gap-4 eyebrow">
+          <button type="button" onClick={onHowTo} className="text-muted-foreground hover:text-foreground">Kako igrati</button>
+          {streak}
+          <ThemeToggle />
+          <Link to="/druzbe" className="rounded-[10px] border-[1.5px] border-foreground px-3.5 py-2">Družbe</Link>
+        </div>
+      </nav>
+
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-3 border-t border-border bg-background pb-[max(10px,env(safe-area-inset-bottom))] xl:hidden">
+        <MobileItem to="/" label="Danes" active icon={<Grid2X2 />} />
+        <MobileItem to="/arhiv" label="Arhiv" icon={<Archive />} />
+        <div className="flex cursor-not-allowed flex-col items-center justify-center gap-1 text-muted-foreground" aria-disabled="true">
+          <BarChart3 className="size-[18px]" aria-hidden />
+          <span className="text-[11px]">Statistika</span>
+        </div>
+      </nav>
+    </>
+  );
+}
+
+function MobileItem({ to, label, icon, active = false }: { to: "/" | "/arhiv"; label: string; icon: React.ReactNode; active?: boolean }) {
+  return (
+    <Link to={to} className={`relative flex flex-col items-center justify-center gap-1 ${active ? "font-bold text-foreground" : "text-muted-foreground"}`}>
+      {active && <span className="absolute top-0 h-0.5 w-7 bg-foreground" />}
+      <span className="[&_svg]:size-[18px]" aria-hidden>{icon}</span>
+      <span className="text-[11px]">{label}</span>
+    </Link>
+  );
+}
