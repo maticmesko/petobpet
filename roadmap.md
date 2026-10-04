@@ -11,4 +11,4 @@
 - [x] Restyle Časovnica board to V8 section 6.5 without changing game behavior
 - [x] Verify Časovnica states at 390, 834, and 1440 px in light and dark modes
 - [x] Restyle Vijuga board to V8 section 6.6 without changing game behavior
-- [ ] Verify Vijuga states at 390, 834, and 1440 px in light and dark modes
+- [x] Verify Vijuga states at 390, 834, and 1440 px in light and dark modes
