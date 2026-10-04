@@ -203,7 +203,7 @@ function ContinueCard({ item, index }: { item: CardItem; index: number }) {
           )}
         </div>
         <span
-          className="absolute left-2 top-2 rounded-full px-2 py-[2px] text-[10px] font-semibold uppercase tracking-wide"
+          className="absolute left-2 top-2 rounded-full px-2 py-[2px] text-[10px] font-bold uppercase tracking-wide"
           style={{ background: `color-mix(in oklab, ${tint} 80%, var(--card))`, color: "var(--card)" }}
         >
           {shortDate(item.date)}
@@ -213,7 +213,7 @@ function ContinueCard({ item, index }: { item: CardItem; index: number }) {
       <div className="px-1 pt-3">
         <h3 className="line-clamp-2 font-serif text-[16px] font-black leading-tight">{heading}</h3>
         {heading !== name && (
-          <p className="mt-[2px] truncate text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="mt-[2px] truncate text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
             {name}
           </p>
         )}

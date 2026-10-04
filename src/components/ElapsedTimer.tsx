@@ -10,5 +10,5 @@ export function ElapsedTimer({ startedAt, penaltyMs = 0, hidden }: { startedAt: 
   }, []);
   if (hidden) return null;
   const elapsed = Math.max(0, now - startedAt) + penaltyMs;
-  return <span className="tabular text-xs font-semibold text-muted-foreground">{formatDuration(elapsed)}</span>;
+  return <span className="tabular text-xs font-bold text-muted-foreground">{formatDuration(elapsed)}</span>;
 }

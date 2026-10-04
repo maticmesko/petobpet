@@ -26,7 +26,7 @@ function NotFoundComponent() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold">404</h1>
-        <h2 className="mt-4 text-xl font-semibold">Stran ne obstaja</h2>
+        <h2 className="mt-4 text-xl font-bold">Stran ne obstaja</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Ta uganka je še na poti — ali pa je bila premaknjena.
         </p>
@@ -53,7 +53,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold">Nekaj je šlo narobe</h1>
+        <h1 className="text-xl font-bold">Nekaj je šlo narobe</h1>
         <p className="mt-2 text-sm text-muted-foreground">Poskusi znova ali se vrni domov.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button

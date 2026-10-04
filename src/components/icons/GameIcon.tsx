@@ -52,6 +52,7 @@ export function GameIcon({ game, size = 44, className, framed = true }: Props) {
         aria-hidden
         loading="lazy"
         decoding="async"
+        className="dark:[filter:invert(1)_hue-rotate(180deg)]"
         style={{ width: "100%", height: "100%", display: "block", objectFit: "contain" }}
       />
     </span>

@@ -139,7 +139,7 @@ export function CasovnicaDemo({
                 {isLocked ? "✓" : pos + 1}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-[13px] font-semibold leading-tight">{card.label}</div>
+                <div className="text-[13px] font-bold leading-tight">{card.label}</div>
                 {showYears && (
                   <span
                     className="mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-extrabold text-white"

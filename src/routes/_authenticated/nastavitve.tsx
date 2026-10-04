@@ -123,8 +123,8 @@ function NastavitvePage() {
         }
       />
 
-        {msg && <div className="mt-4 rounded-[var(--r-cell)] border border-foreground bg-muted px-4 py-3 text-sm font-semibold">{msg}</div>}
-        {err && <div className="mt-4 rounded-[var(--r-cell)] border border-destructive px-4 py-3 text-sm font-semibold text-destructive">{err}</div>}
+        {msg && <div className="mt-4 rounded-[var(--r-cell)] border border-foreground bg-muted px-4 py-3 text-sm font-bold">{msg}</div>}
+        {err && <div className="mt-4 rounded-[var(--r-cell)] border border-destructive px-4 py-3 text-sm font-bold text-destructive">{err}</div>}
 
         <div className="mt-5 space-y-3">
           <Toggle
