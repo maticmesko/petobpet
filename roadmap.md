@@ -16,4 +16,4 @@
 - [x] Rebuild the archive around a real-data monthly calendar, filters, and daily/other game groups
 - [x] Restyle existing Preklop to V8 section 6.15 without changing its game behavior
 - [x] Include the existing Mini, Midi, and Skandinavka in the archive from their real schedules
-- [ ] Verify archive and Preklop at 390, 834, and 1440 px in light and dark modes
+- [x] Verify archive and Preklop at 390, 834, and 1440 px in light and dark modes
