@@ -19,7 +19,7 @@ const SIZES = {
   nav: { w: 12, h: 3, gap: 3 },
   sm: { w: 16, h: 3, gap: 5 },
   md: { w: 22, h: 4, gap: 5 },
-  lg: { w: 30, h: 4, gap: 7 },
+  lg: { w: 30, h: 5, gap: 7 },
   game: { w: 0, h: 3, gap: 4 },
   result: { w: 0, h: 6, gap: 5 },
   share: { w: 22, h: 4, gap: 5 },
