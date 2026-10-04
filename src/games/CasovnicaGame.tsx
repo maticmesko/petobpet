@@ -346,10 +346,10 @@ export function CasovnicaGame({
               ? "Časovnica sestavljena."
               : hintNote
               ? hintNote
-              : cooldownLeft > 0
-              ? `Premisli — znova lahko preveriš čez ${cooldownLeft} s.`
               : justChecked
               ? `Pravilno: ${lockedCount} od ${items.length}. Pravilne kartice so zaklenjene.`
+              : cooldownLeft > 0
+              ? `Premisli — znova lahko preveriš čez ${cooldownLeft} s.`
               : "Ko si zadovoljen z vrstnim redom, preveri."
           }
         >

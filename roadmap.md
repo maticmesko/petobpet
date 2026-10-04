@@ -8,5 +8,5 @@
 - [x] Verify homepage links, live sections, and light/dark layouts at 390, 834, and 1440 px
 - [x] Restyle Povezave board to V8 section 6.4 without changing game behavior
 - [x] Verify Povezave states at 390, 834, and 1440 px in light and dark modes
-- [ ] Restyle Časovnica board to V8 section 6.5 without changing game behavior
-- [ ] Verify Časovnica states at 390, 834, and 1440 px in light and dark modes
+- [x] Restyle Časovnica board to V8 section 6.5 without changing game behavior
+- [x] Verify Časovnica states at 390, 834, and 1440 px in light and dark modes
