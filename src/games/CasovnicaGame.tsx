@@ -13,6 +13,7 @@ import {
   seededShuffle,
 } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
+import { Button } from "@/components/ui/button";
 
 
 interface Item {
@@ -253,8 +254,6 @@ export function CasovnicaGame({
   }
 
   const lockedCount = locked.filter(Boolean).length;
-  const color = `var(--${game.color})`;
-
   const puzzleTitle = items[0]?.category ?? undefined;
 
   return (
@@ -270,8 +269,8 @@ export function CasovnicaGame({
         puzzleTitle={puzzleTitle ?? undefined}
         freeScroll={solved || solutionView}
       >
-        <div className="text-[12px] sm:text-[13px] font-bold uppercase tracking-widest text-muted-foreground">▲ najstarejše</div>
-        <div className={`mt-2 space-y-2.5 select-none ${solved ? "" : "touch-none"}`}>
+        <div className="text-[13px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">▲ Najstarejše</div>
+        <div className={`mt-1.5 space-y-1.5 select-none ${solved ? "" : "touch-none"}`}>
 
           {order.map((itemIdx, pos) => {
             const item = items[itemIdx];
@@ -283,63 +282,63 @@ export function CasovnicaGame({
                 key={itemIdx}
                 ref={(el) => { rowRefs.current[pos] = el; }}
                 onPointerDown={(e) => onPointerDown(e, pos)}
-                className={`flex items-center gap-3 border p-3.5 sm:p-4 transition-all ${
-                  isLocked ? "border-foreground" : isWrong ? "bg-red-50 border-red-300" : "bg-card border-border"
-                } ${isDragging ? "opacity-50" : ""} ${isWrong && shake ? "animate-[shk_0.5s_ease]" : ""}`}
-                style={{
-                  cursor: isLocked || solved ? "default" : "grab",
-                  borderColor: isLocked ? color : undefined,
-                  backgroundColor: isLocked ? `color-mix(in oklab, ${color} 8%, var(--card))` : undefined,
-                  borderRadius: "var(--r-card)",
-                }}
+                className={`grid min-h-16 grid-cols-[30px_minmax(0,1fr)_40px] items-center gap-3 rounded-[14px] border bg-card py-2.5 pl-3 pr-2 transition-colors duration-200 ${
+                  isLocked ? "border-casovnica bg-casovnica-soft" : isWrong ? "border-destructive" : "border-border"
+                } ${isDragging ? "opacity-50" : ""} ${isWrong && shake ? "motion-safe:animate-[shk_0.5s_ease]" : ""} ${isLocked || solved ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}
               >
                 <div
-                  className="grid size-10 sm:size-11 lg:size-12 shrink-0 place-items-center text-[17px] sm:text-[19px] lg:text-[23px] font-extrabold tabular-nums"
-                  style={{
-                    backgroundColor: isLocked ? color : "transparent",
-                    color: isLocked ? "white" : "var(--muted-foreground)",
-                    borderRadius: "var(--r-cell)",
-                  }}
+                  className={`grid size-[30px] shrink-0 place-items-center rounded-[10px] text-[13px] font-extrabold tabular-nums ${
+                    isLocked ? "bg-casovnica text-primary-foreground" : "bg-muted text-muted-foreground"
+                  }`}
                 >
                   {isLocked ? "✓" : pos + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-serif text-[19px] sm:text-[22px] lg:text-[27px] font-semibold leading-snug">{item.label}</div>
+                  <div className="font-serif text-[17px] font-bold leading-snug">{item.label}</div>
 
                   {(showYears || revealedYears.includes(itemIdx)) && (
-                    <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5">
-                      <span
-                        className="rounded px-2 py-0.5 text-[14px] font-extrabold tabular-nums text-white"
-                        style={{ backgroundColor: color }}
-                      >
+                    <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
+                      <span className="text-[12px] font-extrabold tabular-nums text-casovnica">
                         {item.year < 0 ? `${Math.abs(item.year)} pr. n. št.` : item.year}
                       </span>
                     </div>
                   )}
                   {showYears && item.fact && (
-                    <div className="mt-1.5 text-[15px] sm:text-[16px] lg:text-[19px] leading-snug text-muted-foreground">{item.fact}</div>
+                    <div className="mt-1 text-[13px] leading-snug text-muted-foreground">{item.fact}</div>
                   )}
                 </div>
 
-                {!solved && !isLocked && (
-                  <div
-                    aria-label="Vleci"
-                    className="shrink-0 grid place-items-center h-11 w-11 text-muted-foreground/70"
-                    style={{ touchAction: "none" }}
+                <div className={`grid h-11 w-10 shrink-0 grid-rows-2 text-muted-foreground ${solved || isLocked ? "opacity-0" : ""}`}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    type="button"
+                    aria-label={`Premakni ${item.label} navzgor`}
+                    disabled={solved || isLocked || pos === 0}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={() => nudge(pos, -1)}
+                    className="h-[22px] w-10 rounded-none p-0 text-[11px] shadow-none disabled:opacity-25"
                   >
-                    <svg width="16" height="20" viewBox="0 0 16 20" fill="currentColor" aria-hidden>
-                      <circle cx="4" cy="4" r="1.6"/><circle cx="12" cy="4" r="1.6"/>
-                      <circle cx="4" cy="10" r="1.6"/><circle cx="12" cy="10" r="1.6"/>
-                      <circle cx="4" cy="16" r="1.6"/><circle cx="12" cy="16" r="1.6"/>
-                    </svg>
+                    ▲
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    type="button"
+                    aria-label={`Premakni ${item.label} navzdol`}
+                    disabled={solved || isLocked || pos === order.length - 1}
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onClick={() => nudge(pos, 1)}
+                    className="h-[22px] w-10 rounded-none p-0 text-[11px] shadow-none disabled:opacity-25"
+                  >
+                    ▼
+                  </Button>
                   </div>
-                )}
-                {!solved && isLocked && <div className="shrink-0 text-sm opacity-70">🔒</div>}
               </div>
             );
           })}
         </div>
-        <div className="mt-1.5 text-[12px] sm:text-[13px] font-bold uppercase tracking-widest text-muted-foreground">▼ najnovejše</div>
+        <div className="mt-1.5 text-[13px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">▼ Najnovejše</div>
 
         <GameActionBar
           hint={
@@ -347,21 +346,21 @@ export function CasovnicaGame({
               ? "Časovnica sestavljena."
               : hintNote
               ? hintNote
+              : justChecked
+              ? `Pravilno: ${lockedCount} od ${items.length}. Pravilne kartice so zaklenjene.`
               : cooldownLeft > 0
               ? `Premisli — znova lahko preveriš čez ${cooldownLeft} s.`
-              : justChecked
-              ? `${lockedCount} od ${items.length} na pravem mestu.`
-              : "Vleci kartice v pravilni vrstni red."
+              : "Ko si zadovoljen z vrstnim redom, preveri."
           }
         >
-          <button
+          <Button
+            size="xl"
             onClick={confirm}
             disabled={solved || !dirty || cooldownLeft > 0}
-            className="w-full h-14 md:h-16 rounded-[var(--r-btn)] text-[16px] md:text-lg font-bold text-white disabled:opacity-40 disabled:bg-muted disabled:text-foreground/60"
-            style={{ backgroundColor: solved || !dirty || cooldownLeft > 0 ? undefined : color }}
+            className="w-full"
           >
-            {cooldownLeft > 0 ? `Počakaj ${cooldownLeft} s` : "Potrdi razporeditev"}
-          </button>
+            {cooldownLeft > 0 ? `Počakaj ${cooldownLeft} s` : "Preveri"}
+          </Button>
         </GameActionBar>
 
         <style>{`@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}`}</style>
