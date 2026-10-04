@@ -49,7 +49,7 @@ export function GameCard({
       }
       to="/igra/$game"
       params={{ game: game.key }}
-      className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[14px] px-3.5 py-4 active:opacity-70 transition-opacity"
+      className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70 transition-opacity"
       style={{ backgroundColor: `var(--${game.color}-soft)` }}
     >
 
@@ -67,7 +67,7 @@ export function GameCard({
       <div className="min-w-0">
         <h3 className="flex min-w-0 items-center gap-2 font-serif text-xl font-bold leading-[1.15]">
           <span className="truncate">{game.name}</span>
-          {next && <span className="shrink-0 rounded-[6px] bg-foreground px-1.5 py-[3px] font-sans text-[10px] font-bold uppercase leading-none text-primary-foreground tracking-[0.12em]">Naslednja</span>}
+          {next && <span className="shrink-0 rounded-[6px] bg-foreground px-1.5 py-[3px] font-sans text-[11px] font-bold uppercase leading-none text-primary-foreground tracking-[0.12em]">Naslednja</span>}
         </h3>
         <p
           className={`mt-0.5 text-[13px] text-muted-foreground leading-snug ${

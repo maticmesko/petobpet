@@ -1,15 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { getDailyBundle, getDayStats, ensurePlayer } from "@/lib/games.functions";
+import { getDailyBundle, ensurePlayer } from "@/lib/games.functions";
 import { getOrCreatePlayer } from "@/lib/player";
 import {
   getPuzzleDate,
   puzzleNumber,
-  formatCountdown,
   msUntilNextRelease,
 } from "@/lib/time";
-import { computeScore, pluralizePoints } from "@/lib/scoring";
+import { computeScore } from "@/lib/scoring";
 
 import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
 import { CROSSWORDS } from "@/lib/crossword/config";
@@ -36,12 +35,12 @@ import { track } from "@/lib/analytics/client";
 import type { GameKey } from "@/lib/game-config";
 import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
 import { HowToStory } from "@/components/story/HowToStory";
-import { CommunityPulse } from "@/components/CommunityPulse";
 import { HomeArchiveSections } from "@/components/HomeArchiveSections";
 import { getSiteSettings } from "@/lib/site-settings.functions";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { HomeNavigation } from "@/components/HomeNavigation";
 import { SectionHeader } from "@/components/SectionHeader";
+import { HomeStatsStrip } from "@/components/HomeStatsStrip";
 
 
 export const Route = createFileRoute("/")({
@@ -72,7 +71,6 @@ function HomePage() {
   const [playerId, setPlayerId] = useState<string>("");
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [ms, setMs] = useState<number | null>(null);
-  const [labelIdx, setLabelIdx] = useState(0);
   const [story, setStory] = useState(false);
   const date = getPuzzleDate();
   const navigate = Route.useNavigate();
@@ -106,10 +104,8 @@ function HomePage() {
   useEffect(() => {
     setMs(msUntilNextRelease());
     const t = setInterval(() => setMs(msUntilNextRelease()), 1000);
-    const l = setInterval(() => setLabelIdx((v) => (v + 1) % 2), 5000);
     return () => {
       clearInterval(t);
-      clearInterval(l);
     };
   }, []);
 
@@ -117,11 +113,6 @@ function HomePage() {
     queryKey: ["daily", date, playerId],
     queryFn: () => getDailyBundle({ data: { playerId, date } }),
     enabled: !!playerId,
-  });
-  const stats = useQuery({
-    queryKey: ["day-stats", date],
-    queryFn: () => getDayStats({ data: { date } }),
-    refetchInterval: 60_000,
   });
 
   const plays = new Map<
@@ -310,12 +301,6 @@ function HomePage() {
     };
   }
 
-  const countdownLabel = allSolved
-    ? "Nova izdaja čez"
-    : labelIdx === 0
-      ? "Nova izdaja čez"
-      : "Današnja uganka na voljo še";
-
   async function shareResult() {
     const dayPlays: Record<
       string,
@@ -366,6 +351,7 @@ function HomePage() {
             <ThemeToggle className="-ml-1" />
           </div>
           <div className="flex items-center gap-3">
+            <div className="border-r border-border pr-3">{<StreakLabel playerId={playerId} />}</div>
             {signedIn && (
               <Link to="/nastavitve" className="text-muted-foreground shrink-0">
                 Nastavitve
@@ -428,35 +414,14 @@ function HomePage() {
 
 
         </div>
-        <aside className="xl:mt-11">
-        <section className="mt-[52px] border-t border-b border-border py-5 text-center xl:mt-0">
-          {allSolved ? (
-            <>
-              <div className="eyebrow text-muted-foreground">
-                {solvedDaily}/{activeDailyKeys.length} rešeno · <span className="tabular font-bold">{pluralizePoints(totalPoints)}</span>
-              </div>
-              <div className="mt-2 tabular-nums font-serif font-black text-4xl md:text-5xl tracking-tight">
-                {ms === null ? "--:--:--" : formatCountdown(ms)}
-              </div>
-              <button onClick={shareResult} className="mt-3 eyebrow border-b border-foreground">
-                Deli rezultat →
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="grid h-4 place-items-center overflow-hidden">
-                <div key={countdownLabel} className="t5-pulse-in eyebrow text-muted-foreground">
-                  {countdownLabel}
-                </div>
-              </div>
-              <div className="mt-2 tabular-nums font-serif font-black text-4xl md:text-5xl tracking-tight">
-                {ms === null ? "--:--:--" : formatCountdown(ms)}
-              </div>
-            </>
-          )}
-        </section>
+        <aside className="mt-[52px] xl:mt-11">
+        <HomeStatsStrip playerId={playerId} ms={ms} points={totalPoints} />
 
-        <CommunityPulse date={date} solvedToday={solvedDaily} totalToday={activeDailyKeys.length} />
+        {allSolved && (
+          <button onClick={shareResult} className="mt-3 eyebrow border-b border-foreground">
+            Deli rezultat →
+          </button>
+        )}
 
         {/* Poskusi tudi — občasne uganke */}
         {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (

@@ -30,10 +30,10 @@ export function HomeNavigation({
         </div>
       </nav>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-3 border-t border-border bg-background pb-[max(10px,env(safe-area-inset-bottom))] xl:hidden">
+       <nav className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-3 border-t border-border bg-background pb-[max(10px,env(safe-area-inset-bottom))] xl:hidden">
         <MobileItem to="/" label="Danes" active icon={<Grid2X2 />} />
         <MobileItem to="/arhiv" label="Arhiv" icon={<Archive />} />
-        <div className="flex cursor-not-allowed flex-col items-center justify-center gap-1 text-muted-foreground" aria-disabled="true">
+         <div className="flex cursor-not-allowed flex-col items-center justify-center gap-1 text-muted-foreground" aria-disabled="true">
           <BarChart3 className="size-[18px]" aria-hidden />
           <span className="text-[11px]">Statistika</span>
         </div>
