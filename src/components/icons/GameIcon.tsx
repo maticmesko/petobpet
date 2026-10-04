@@ -10,6 +10,7 @@ interface Props {
   game: GameKey;
   size?: number;
   className?: string;
+  framed?: boolean;
 }
 
 /** Risbe iger brez okvirja — okvir riše ta komponenta, da je obroba povsod enaka. */
@@ -29,19 +30,19 @@ export const ICON_FRAME = {
   padding: (size: number) => Math.round(size * 0.09),
 };
 
-export function GameIcon({ game, size = 44, className }: Props) {
+export function GameIcon({ game, size = 44, className, framed = true }: Props) {
   const border = ICON_FRAME.border(size);
   const pad = ICON_FRAME.padding(size);
   return (
     <span
       aria-hidden
-      className={`block shrink-0 bg-card ${className ?? ""}`}
+      className={`block shrink-0 ${framed ? "bg-card" : "bg-transparent"} ${className ?? ""}`}
       style={{
         width: size,
         height: size,
-        border: `${border}px solid currentColor`,
-        borderRadius: ICON_FRAME.radius(size),
-        padding: pad,
+        border: framed ? `${border}px solid currentColor` : undefined,
+        borderRadius: framed ? ICON_FRAME.radius(size) : undefined,
+        padding: framed ? pad : 0,
         boxSizing: "border-box",
       }}
     >

@@ -145,11 +145,11 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
   if (items.length === 0) return null;
 
   return (
-    <section className="mt-8 border-t border-foreground pt-5" aria-labelledby="previous-editions-title">
+    <section className="mt-12 border-t border-foreground pt-5 xl:mt-16" aria-labelledby="previous-editions-title">
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="eyebrow text-muted-foreground">Kadarkoli za vajo</p>
-          <h2 id="previous-editions-title" className="mt-1 font-serif text-2xl sm:text-3xl font-black leading-none">
+          <h2 id="previous-editions-title" className="mt-1.5 font-serif text-[26px] sm:text-3xl font-black leading-none">
             Poskusi tudi te
           </h2>
         </div>
@@ -158,7 +158,7 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
         </Link>
       </div>
 
-      <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 py-4 md:-mx-8 md:px-8">
+      <div className="-mx-6 flex snap-x gap-3 overflow-x-auto px-6 py-5 md:-mx-10 md:px-10 xl:mx-0 xl:px-0">
         {items.map((item, i) => (
           <ContinueCard key={`${item.date}:${item.gameKey}`} item={item} index={i} />
         ))}
@@ -211,7 +211,7 @@ function ContinueCard({ item, index }: { item: CardItem; index: number }) {
       </div>
 
       <div className="px-1 pt-3">
-        <h3 className="line-clamp-2 font-serif text-[15px] font-black leading-tight">{heading}</h3>
+        <h3 className="line-clamp-2 font-serif text-[16px] font-black leading-tight">{heading}</h3>
         {heading !== name && (
           <p className="mt-[2px] truncate text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
             {name}
@@ -223,7 +223,7 @@ function ContinueCard({ item, index }: { item: CardItem; index: number }) {
   );
 
   const className =
-    "t5-continue-card flex h-[15rem] w-[9.5rem] shrink-0 snap-start flex-col rounded-[var(--r-card)] border border-border bg-card p-2 pb-3 sm:w-[10.5rem]";
+    "t5-continue-card flex h-[15rem] w-[10.25rem] shrink-0 snap-start flex-col rounded-[var(--r-card)] border border-border bg-card p-2 pb-3 sm:w-[10.75rem]";
   const style = { animationDelay: `${Math.min(index, 10) * 45}ms` } as const;
 
   return crosswordVariant ? (

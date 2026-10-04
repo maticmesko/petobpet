@@ -327,7 +327,7 @@ function HomePage() {
 
 
   return (
-    <main className="min-h-screen bg-background pb-20 xl:pb-0">
+    <main className="min-h-screen bg-background pb-24 xl:pb-0">
       {story && (
         <HowToStory
           onClose={() => setStory(false)}
@@ -338,9 +338,9 @@ function HomePage() {
         />
       )}
       <HomeNavigation onHowTo={() => setStory(true)} streak={<StreakLabel playerId={playerId} />} />
-      <div className="mx-auto max-w-md px-6 pt-[26px] md:max-w-[754px] md:px-10 xl:max-w-[1180px] xl:px-0 xl:pt-0">
+      <div className="mx-auto max-w-md px-6 pt-[27px] md:max-w-[754px] md:px-10 xl:max-w-[1180px] xl:px-0 xl:pt-0">
         {/* Top utility bar */}
-        <div className="flex items-center justify-between gap-3 eyebrow xl:hidden">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 eyebrow xl:hidden">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setStory(true)}
@@ -350,7 +350,7 @@ function HomePage() {
             </button>
             <ThemeToggle className="-ml-1" />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <div className="border-r border-border pr-3">{<StreakLabel playerId={playerId} />}</div>
             {signedIn && (
               <Link to="/nastavitve" className="text-muted-foreground shrink-0">
@@ -375,35 +375,30 @@ function HomePage() {
 
 
         {/* Masthead — uredniška glava izdaje */}
-        <header className="mt-7 border-b border-foreground pb-[26px] text-center xl:mt-11">
-          <h1 className="font-serif text-5xl font-black leading-[0.9] tracking-[-0.03em]">
-            Top5<span className="italic font-normal tracking-[-0.01em]">ob</span>5
+        <header className="mt-[18px] border-b border-foreground pb-4 text-center md:mt-9 md:pb-6 xl:mt-11">
+          <h1 className="font-serif text-[52px] font-black leading-[0.86] md:text-[60px]">
+            Top5<span className="italic font-normal">ob</span>5
           </h1>
-          <div ref={barsHostRef} className="mt-[18px] flex justify-center">
+          <div ref={barsHostRef} className="mt-[20px] flex justify-center">
             <BrandBars variant="progress" size="lg" invisible={barsHidden} solved={preview ? [...activeDailyKeys] : activeDailyKeys.filter((k) => plays.get(k)?.solved)} />
           </div>
           <EditionLine date={date} number={puzzleNumber(date)} stamp={editionStamp.active && !rollover} />
 
-          {editorName && (
-            <p className="mt-3 font-serif text-[13px] md:text-sm italic text-muted-foreground">
-              Danes pripravil{" "}
-              <span className="font-bold not-italic text-foreground">{editorName}</span>
-            </p>
-          )}
+          {editorName && <span className="sr-only">Danes pripravil {editorName}</span>}
         </header>
 
 
         <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-14">
         <div>
-        <SectionHeader className="mt-8 xl:mt-11" title="Današnje uganke" aside={<><strong className="text-foreground">{solvedDaily}</strong> od {activeDailyKeys.length}</>} />
-        <section className="mt-2.5 space-y-2.5">
+        <SectionHeader className="mt-[34px] xl:mt-11" title="Današnje uganke" aside={<><strong className="text-foreground">{solvedDaily}</strong> od {activeDailyKeys.length}</>} />
+        <section className="mt-3 space-y-3">
           {visibleDaily.map((game, i) => (
             <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} next={i === nextDailyIndex} />
           ))}
         </section>
 
         {archiveEnabled && (
-          <div className="border-t border-border py-4 text-center">
+          <div className="mt-5 border-y border-foreground py-4 text-center">
             <Link to="/arhiv" className="eyebrow border-b border-foreground">
               Igraj več iger ›
             </Link>
@@ -414,7 +409,7 @@ function HomePage() {
 
 
         </div>
-        <aside className="mt-[52px] xl:mt-11">
+        <aside className="mt-12 xl:mt-11">
         <HomeStatsStrip playerId={playerId} ms={ms} points={totalPoints} />
 
         {allSolved && (
@@ -425,7 +420,7 @@ function HomePage() {
 
         {/* Poskusi tudi — občasne uganke */}
         {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (
-          <SectionHeader className="mt-[52px]" title="Poskusi tudi te" aside="Ne štejejo v niz" />
+          <SectionHeader className="mt-12" title="Poskusi tudi te" aside="Ne štejejo v niz" />
         )}
         <section className="mt-2.5 space-y-2.5">
           {visibleBonus.map((game, i) => (
@@ -444,12 +439,12 @@ function HomePage() {
                 key={v}
                 to="/krizanka/$variant"
                 params={{ variant: v }}
-                className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[14px] px-3.5 py-4 active:opacity-70"
+                className="group grid min-h-[83px] grid-cols-[3px_48px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[14px] py-3.5 pl-3.5 pr-4 active:opacity-70 md:min-h-[88px] md:grid-cols-[3px_52px_minmax(0,1fr)_auto] md:gap-x-4 md:px-4"
                 style={{ backgroundColor: `var(--${cw.color}-soft)` }}
               >
                 <span
                   aria-hidden
-                  className="h-[52px] self-center rounded-[2px]"
+                  className="h-[52px] self-center rounded-[2px] md:h-[58px]"
                   style={{ backgroundColor: `var(--${cw.color})` }}
                 />
                 <CrosswordIcon
@@ -458,17 +453,17 @@ function HomePage() {
                   className="shrink-0 text-foreground"
                 />
                 <div className="min-w-0">
-                  <h3 className="truncate font-serif text-xl font-bold leading-[1.15]">
+                  <h3 className="truncate font-serif text-[21px] font-black leading-[1.05] md:text-[23px]">
                     {cw.name}
                   </h3>
-                  <p className="mt-0.5 truncate text-[13px] leading-snug text-muted-foreground">
+                  <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">
                     {solvedCrosswords[v] ? "Rešeno — poglej rešitev" : cw.shortHow}
                   </p>
                 </div>
 
                 <span
                   aria-hidden
-                  className="self-center text-2xl sm:text-3xl text-muted-foreground shrink-0 leading-none"
+                  className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground"
                 >
                   ›
                 </span>

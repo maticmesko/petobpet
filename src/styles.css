@@ -248,6 +248,10 @@
   text-transform: uppercase;
 }
 
+@media (min-width: 768px) {
+  .eyebrow { font-size: 12px; }
+}
+
 @utility game-title {
   font-family: var(--font-serif);
   font-weight: 700;

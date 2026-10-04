@@ -4,7 +4,7 @@ import { BrandBars } from "@/components/BrandBars";
 /** Diskreten uredniški footer prisoten na naslovnici in v igrah. */
 export function EditorialFooter() {
   return (
-    <footer className="mx-auto mt-9 max-w-[1180px] border-t border-border px-6 pb-10 pt-7 md:px-10 xl:px-0">
+    <footer className="mx-auto mt-12 max-w-[1180px] border-t border-foreground px-6 pb-10 pt-7 md:px-10 xl:mt-16 xl:px-0">
       <div className="mb-5 flex items-center justify-center gap-3">
         <span aria-hidden className="h-px flex-1 bg-border" />
         <BrandBars variant="static" size="sm" className="opacity-45" />

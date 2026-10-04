@@ -13,7 +13,7 @@ export function HomeNavigation({
   return (
     <>
       <nav className="hidden h-16 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-10 xl:grid">
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/" className="flex min-w-0 items-center gap-3">
           <span className="font-serif text-2xl font-black leading-none">Top5<span className="font-normal italic">ob</span>5</span>
           <BrandBars variant="progress" size="nav" />
         </Link>
@@ -30,12 +30,12 @@ export function HomeNavigation({
         </div>
       </nav>
 
-       <nav className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-3 border-t border-border bg-background pb-[max(10px,env(safe-area-inset-bottom))] xl:hidden">
+       <nav className="fixed inset-x-0 bottom-0 z-40 grid h-[75px] grid-cols-3 border-t border-border bg-background pb-[max(9px,env(safe-area-inset-bottom))] xl:hidden">
         <MobileItem to="/" label="Danes" active icon={<Grid2X2 />} />
         <MobileItem to="/arhiv" label="Arhiv" icon={<Archive />} />
-         <div className="flex cursor-not-allowed flex-col items-center justify-center gap-1 text-muted-foreground" aria-disabled="true">
-          <BarChart3 className="size-[18px]" aria-hidden />
-          <span className="text-[11px]">Statistika</span>
+          <div className="flex cursor-not-allowed flex-col items-center justify-center gap-1.5 text-muted-foreground" aria-disabled="true">
+           <BarChart3 className="size-6" aria-hidden />
+           <span className="text-[13px]">Statistika</span>
         </div>
       </nav>
     </>
@@ -44,10 +44,10 @@ export function HomeNavigation({
 
 function MobileItem({ to, label, icon, active = false }: { to: "/" | "/arhiv"; label: string; icon: React.ReactNode; active?: boolean }) {
   return (
-    <Link to={to} className={`relative flex flex-col items-center justify-center gap-1 ${active ? "font-bold text-foreground" : "text-muted-foreground"}`}>
+    <Link to={to} className={`relative flex flex-col items-center justify-center gap-1.5 ${active ? "font-bold text-foreground" : "text-muted-foreground"}`}>
       {active && <span className="absolute top-0 h-0.5 w-7 bg-foreground" />}
-      <span className="[&_svg]:size-[18px]" aria-hidden>{icon}</span>
-      <span className="text-[11px]">{label}</span>
+      <span className="[&_svg]:size-6" aria-hidden>{icon}</span>
+      <span className="text-[13px]">{label}</span>
     </Link>
   );
 }

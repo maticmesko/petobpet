@@ -49,28 +49,29 @@ export function GameCard({
       }
       to="/igra/$game"
       params={{ game: game.key }}
-      className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70 transition-opacity"
+      className="group grid min-h-[83px] grid-cols-[4px_48px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[16px] py-3.5 pl-3.5 pr-4 active:opacity-70 transition-opacity md:min-h-[88px] md:grid-cols-[4px_52px_minmax(0,1fr)_auto] md:gap-x-4 md:px-4"
       style={{ backgroundColor: `var(--${game.color}-soft)` }}
     >
 
       <span
         aria-hidden
-        className="h-[52px] self-center rounded-[2px]"
+        className="h-[52px] self-center rounded-full md:h-[58px]"
         style={{ backgroundColor: `var(--${game.color})` }}
       />
       <GameIcon
         game={game.key}
-        size={44}
+        size={48}
+        framed={false}
         className="text-foreground shrink-0"
       />
 
       <div className="min-w-0">
-        <h3 className="flex min-w-0 items-center gap-2 font-serif text-xl font-bold leading-[1.15]">
+        <h3 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-serif text-[21px] font-black leading-[1.05] md:text-[23px]">
           <span className="truncate">{game.name}</span>
-          {next && <span className="shrink-0 rounded-[6px] bg-foreground px-1.5 py-[3px] font-sans text-[11px] font-bold uppercase leading-none text-primary-foreground tracking-[0.12em]">Naslednja</span>}
+          {next && <span className="shrink-0 rounded-[6px] bg-foreground px-2 py-1 font-sans text-[10px] font-bold uppercase leading-none text-primary-foreground tracking-[0.12em]">Naslednja</span>}
         </h3>
         <p
-          className={`mt-0.5 text-[13px] text-muted-foreground leading-snug ${
+          className={`mt-1 text-[13px] text-muted-foreground leading-[1.28] md:text-sm ${
             state.kind === "done" ? "tabular" : ""
           }`}
         >
@@ -78,7 +79,7 @@ export function GameCard({
         </p>
       </div>
       <span className="shrink-0 self-center text-sm font-bold tabular-nums text-foreground">
-        {state.kind === "done" ? `${state.score} t.` : state.kind === "revealed" ? "0" : <span aria-hidden className="text-[26px] font-normal leading-none text-muted-foreground">›</span>}
+        {state.kind === "done" ? `${state.score} t.` : state.kind === "revealed" ? "0" : <span aria-hidden className="text-[30px] font-bold leading-none text-muted-foreground">›</span>}
       </span>
     </Link>
   );
