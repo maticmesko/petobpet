@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { formatDateSlovenianGenitiveUpper } from "@/lib/time";
+import { formatDateSlovenian } from "@/lib/time";
 
 /**
  * Vrstica datuma in številke izdaje s subtilnim pečatom NOVA IZDAJA.
@@ -26,19 +26,19 @@ export function EditionLine({
   }, [stamp]);
 
   return (
-    <div className="relative mt-3.5">
+    <div className="relative mt-4">
       <p
         data-edition-title
-        className="relative inline-block font-serif text-[15px] italic text-muted-foreground"
+        className="relative inline-block font-serif text-[16px] italic text-muted-foreground md:text-[17px]"
       >
-        <span>{formatDateSlovenianGenitiveUpper(date)}</span>
-        &nbsp;&nbsp;·&nbsp;&nbsp;
+        <span>{formatDateSlovenian(date)}, {date.slice(0, 4)}</span>
+        &nbsp;·&nbsp;
         <span className={stamp ? "t5-stamp-num inline-block font-bold text-foreground not-italic" : undefined}>
-          ŠT.&nbsp;{number}
+          Št.&nbsp;{number}
         </span>
         {stamp && <span aria-hidden className="t5-stamp-shine" />}
       </p>
-      <div className="h-4">
+      <div className="h-3">
         {stamp && (
           <span
             className={`block text-[9px] md:text-[10px] uppercase tracking-[0.3em] text-foreground/70 transition-all duration-700 ${

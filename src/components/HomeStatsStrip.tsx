@@ -23,18 +23,18 @@ export function HomeStatsStrip({
   }, [playerId]);
 
   return (
-    <section className="border-t-2 border-foreground" aria-label="Današnji pregled">
-      <div className="grid grid-cols-2 border-b border-border">
-        <div className="min-w-0 py-3 pr-4">
+    <section className="border-y border-foreground" aria-label="Današnji pregled">
+      <div className="grid grid-cols-2">
+        <div className="min-w-0 py-4 pr-4">
           <p className="eyebrow text-muted-foreground">Nova izdaja čez</p>
-          <p className="mt-1 font-serif text-[28px] font-black leading-none tabular-nums">
+          <p className="mt-1.5 font-serif text-[30px] font-black leading-none tabular-nums">
             {ms === null ? "--:--:--" : formatCountdown(ms)}
           </p>
           <p className="mt-1.5 text-xs text-muted-foreground">Danes {points.toLocaleString("sl-SI")} točk</p>
         </div>
-        <div className="min-w-0 border-l border-border py-3 pl-4">
+        <div className="min-w-0 border-l border-border py-4 pl-4">
           <p className="eyebrow text-muted-foreground">Trenutni niz</p>
-          <p className="mt-1 font-serif text-[28px] font-black leading-none tabular-nums">
+          <p className="mt-1.5 font-serif text-[30px] font-black leading-none tabular-nums">
             {activeDays}<span className="ml-1 font-normal text-muted-foreground">dni</span>
           </p>
           <p className="mt-1.5 text-xs text-muted-foreground">dejansko zaporedje</p>

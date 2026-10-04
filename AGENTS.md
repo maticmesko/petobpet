@@ -10,4 +10,5 @@
 <!-- LOVABLE:END -->
 
 - Keep shared homepage navigation and section-heading composition in dedicated components so later visual phases reuse one responsive structure.
+- Keep homepage presentation reference-faithful while deriving dates, progress, games, archive items, and availability only from live sources; omit unsupported sections rather than mocking them.
 - Keep game welcome, rules, result presentation, and sharing in shared adapters/components so all current and future games use one flow.
