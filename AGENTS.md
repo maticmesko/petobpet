@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep shared homepage navigation and section-heading composition in dedicated components so later visual phases reuse one responsive structure.
+- Keep game welcome, rules, result presentation, and sharing in shared adapters/components so all current and future games use one flow.

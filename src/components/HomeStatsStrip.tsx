@@ -12,9 +12,10 @@ export function HomeStatsStrip({
   ms: number | null;
   points: number;
 }) {
-  const [activeDays, setActiveDays] = useState(() => readStreakMirror()?.current ?? 0);
+  const [activeDays, setActiveDays] = useState(0);
 
   useEffect(() => {
+    setActiveDays(readStreakMirror()?.current ?? 0);
     if (!playerId) return;
     getStreakState({ data: { playerId } })
       .then((state) => setActiveDays(state.current))

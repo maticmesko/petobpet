@@ -6,12 +6,15 @@ import { GameIcon } from "@/components/icons/GameIcon";
 import { BrandBars } from "@/components/BrandBars";
 import { DAILY_GAME_ORDER, isDailyGame, nextDailyGame } from "@/lib/game-config";
 import { useGameFlow, type DayPlay } from "@/lib/game-flow";
-import { buildShareText, shareResult } from "@/lib/share";
+import { buildShareText } from "@/lib/share";
 import { computeScore } from "@/lib/scoring";
 import { PuzzleSurvey } from "@/components/PuzzleSurvey";
 import { surveyPlan } from "@/lib/analytics/survey";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
+import { Button } from "@/components/ui/button";
+import { ShareSheet } from "@/components/ShareSheet";
+import { adaptResult } from "@/lib/result-presentation";
 
 function playSuccessSound() {
   try {
@@ -183,7 +186,7 @@ export function ResultModal({
   const flow = useGameFlow();
   const puzzleNumberForSurvey = useCurrentPuzzleNumber();
   const navigate = useNavigate();
-  const [shareMsg, setShareMsg] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const [slide, setSlide] = useState<1 | 2>(1);
 
   /** Uganka iz arhiva — igra se za vajo, a napredek dneva vseeno pokažemo. */
@@ -272,17 +275,11 @@ export function ResultModal({
     }
   }, [allDone, result.solved, result.practice, flow.date, quiet]);
 
-  async function doShare() {
-    const text = daily
-      ? buildShareText(flow.date, plays)
-      : `Top5ob5 · ${game.name}\n${formatDuration(netMs)}` +
-        (result.hintsUsed === 0 ? " · brez namigov" : ` · ${result.hintsUsed} namigov`) +
-        `\n${score} točk`;
-    const res = await shareResult(text);
-    if (res === "copied") setShareMsg("Kopirano v odložišče");
-    else if (res === "failed") setShareMsg("Deljenje ni uspelo");
-    if (res !== "shared") setTimeout(() => setShareMsg(null), 2500);
-  }
+  const shareText = daily
+    ? buildShareText(flow.date, plays)
+    : `Top5ob5 · ${game.name}\n${formatDuration(netMs)}` +
+      (result.hintsUsed === 0 ? " · brez namigov" : ` · ${result.hintsUsed} namigov`) +
+      `\n${score} točk`;
 
   function goNext() {
     if (next)
@@ -304,7 +301,7 @@ export function ResultModal({
     goNext();
   }
 
-  const title = result.solved ? "Rešeno" : result.gaveUp ? "Rešitev razkrita" : "Zaključeno";
+  const presentation = adaptResult(game.key, result);
   const nextLabel = next
     ? `Nadaljuj: ${next.name} →`
     : archive
@@ -316,25 +313,31 @@ export function ResultModal({
   const pct = typeof result.percentileFaster === "number" ? result.percentileFaster : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 animate-fade-in">
-      <div className="flex w-full max-w-md sm:max-w-lg max-h-[calc(100dvh-1.5rem)] min-h-[min(30rem,calc(100dvh-1.5rem))] flex-col rounded-[var(--r-card)] border-2 border-foreground bg-background p-5 sm:p-6 animate-scale-in overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-dim md:items-start md:p-6 lg:pt-10 animate-fade-in">
+      <div className="flex h-[100dvh] w-full flex-col overflow-y-auto bg-background md:mt-[66px] md:h-auto md:max-h-[calc(100dvh-8rem)] md:max-w-[520px] md:rounded-[18px] md:border md:border-border lg:mt-0">
         {slide === 1 ? (
           <>
-            <div className="flex flex-1 flex-col justify-center">
-              <div className="flex justify-center animate-[popIn_0.6s_cubic-bezier(0.34,1.56,0.64,1)]">
+            <section className="relative flex flex-col items-center px-5 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-center" style={{ backgroundColor: `var(--${game.color}-soft)` }}>
+              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Zapri rezultat" className="absolute right-3 top-[max(.75rem,env(safe-area-inset-top))] rounded-full text-xl">×</Button>
+              <div className="flex justify-center">
                 {meta.icon ?? (
-                  <GameIcon game={game.key as GameKey} size={52} className="text-foreground" />
+                  <GameIcon game={game.key as GameKey} size={64} className="text-foreground" />
                 )}
               </div>
-
               <h2
-                className="mt-3 text-center font-serif text-[clamp(1.9rem,9vw,2.75rem)] font-black tracking-tight leading-[0.95] animate-fade-in"
+                className="mt-3 font-serif text-[32px] font-black leading-none animate-fade-in"
                 style={{ animationDelay: "0.12s", animationFillMode: "both" }}
               >
-                {title}
+                {presentation.title}
               </h2>
+              <p className="mt-2 font-serif text-[17px]">{presentation.subtitle}</p>
+              <div className="mt-3 flex max-w-[260px] flex-wrap justify-center gap-[3px]" aria-label="Odtis rezultata">
+                {Array.from({ length: presentation.imprintCount }).map((_, index) => <span key={index} className="size-[22px] rounded-[6px]" style={{ backgroundColor: `var(--${game.color})` }} />)}
+              </div>
+            </section>
 
-              <div className="mt-5 flex items-start justify-between gap-3 border-t border-b border-foreground py-5">
+            <section className="flex flex-1 flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[18px] md:px-[30px]">
+              <div className="grid grid-cols-4 items-start gap-2 py-3">
                 <Stat
                   label="točke"
                   target={score}
@@ -348,11 +351,15 @@ export function ResultModal({
                   delay={420}
                 />
                 <Stat
-                  label={result.hintsUsed === 1 ? "namig" : "namigi"}
-                  target={result.hintsUsed}
-                  format={(v) => String(Math.round(v))}
+                  label={presentation.thirdLabel}
+                  target={Number.parseFloat(presentation.thirdValue) || 0}
+                  format={() => presentation.thirdValue}
                   delay={590}
                 />
+                <div className="min-w-0 text-center animate-fade-in" style={{ animationDelay: "720ms", animationFillMode: "both" }}>
+                  <div className="font-serif text-[clamp(1.45rem,6vw,2rem)] font-black leading-none">—</div>
+                  <div className="mt-1.5 text-[10px] font-bold uppercase text-muted-foreground">dni v nizu</div>
+                </div>
               </div>
 
               {result.solved && !result.practice && pct !== null && (
@@ -370,66 +377,51 @@ export function ResultModal({
                 </div>
               )}
 
-              {daily && (
-                <div
-                  className="mt-5 flex flex-col items-center gap-2 animate-fade-in"
-                  style={{ animationDelay: "0.9s", animationFillMode: "both" }}
-                >
-                  <BrandBars variant="progress" solved={[...solvedKeys] as never} size="md" />
-                  <div className="eyebrow text-[10px] text-muted-foreground tabular-nums">
-                    {solvedCount} / {DAILY_GAME_ORDER.length} {archive ? "tega dne" : "danes"}
-                  </div>
-                </div>
-              )}
-            </div>
+              <Button size="xl" className="mt-5 w-full" onClick={() => setShareOpen(true)}>Deli rezultat</Button>
 
-            <div className="mt-6 space-y-3">
-              <button
-                onClick={primaryAction}
-                className="w-full border-2 border-foreground bg-foreground text-background py-3 eyebrow"
-              >
-                {nextLabel}
-              </button>
-              <div className="flex items-baseline justify-between">
+              {daily && <div className="mt-5 border-t border-border pt-4">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                  <span className="text-sm font-bold">Današnjih pet</span>
+                  <span className="text-sm font-bold tabular-nums">{solvedCount}/{DAILY_GAME_ORDER.length}</span>
+                </div>
+                <BrandBars variant="progress" solved={[...solvedKeys] as never} size="result" className="mt-2" />
+              </div>}
+
+              <div className="mt-4">
+                {next ? (
+                  <div className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] border border-border p-3">
+                    <div className="grid size-12 place-items-center rounded-[10px]" style={{ backgroundColor: `var(--${next.color}-soft)` }}><GameIcon game={next.key} size={34} className="text-foreground" /></div>
+                    <div className="min-w-0"><p className="eyebrow text-muted-foreground">Naslednja</p><p className="truncate text-[17px] font-bold">{next.name}</p></div>
+                    <Button size="sm" onClick={primaryAction}>Igraj</Button>
+                  </div>
+                ) : (
+                  <Button size="lg" variant="outline" className="w-full" onClick={primaryAction}>{nextLabel}</Button>
+                )}
+              </div>
+
+              <div className="mt-4 flex items-baseline justify-between gap-3">
                 {daily ? (
-                  <button
+                  <Button
+                    variant="link"
                     onClick={() => {
                       flow.viewSolution();
                       onClose();
                     }}
-                    className="eyebrow text-muted-foreground hover:text-foreground"
+                    className="h-auto p-0 text-xs text-muted-foreground"
                   >
                     Poglej rešitev
-                  </button>
+                  </Button>
                 ) : (
                   <span />
                 )}
-                <button
-                  onClick={doShare}
-                  className="eyebrow border-b border-foreground text-foreground"
-                >
-                  Deli
-                </button>
-              </div>
-              {shareMsg && (
-                <div className="text-center eyebrow text-muted-foreground normal-case" role="status">
-                  {shareMsg}
-                </div>
-              )}
-              <div className="flex flex-wrap items-baseline justify-between gap-3 border-t border-border pt-3">
                 <ReportIssueLink game={game} date={flow.date} />
-                <button
-                  onClick={onClose}
-                  className="eyebrow text-muted-foreground hover:text-foreground"
-                >
-                  Zapri
-                </button>
               </div>
-            </div>
+            </section>
+            {shareOpen && <ShareSheet gameName={game.name} number={puzzleNumberForSurvey} score={score} totalMs={netMs} imprintCount={presentation.imprintCount} color={game.color} text={shareText} onClose={() => setShareOpen(false)} />}
           </>
         ) : (
           <>
-            <div className="flex flex-1 flex-col justify-center">
+            <div className="flex flex-1 flex-col justify-center p-6">
               <PuzzleSurvey
                 game={game}
                 date={flow.date}
@@ -438,24 +430,17 @@ export function ResultModal({
                 onFinished={() => {}}
               />
             </div>
-            <div className="mt-6">
-              <button
+            <div className="p-6 pt-0">
+              <Button size="xl"
                 onClick={goNext}
-                className="w-full border-2 border-foreground bg-foreground text-background py-3 eyebrow"
+                className="w-full"
               >
                 {nextLabel}
-              </button>
+              </Button>
             </div>
           </>
         )}
 
-        <style>{`
-          @keyframes popIn {
-            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
-            60% { transform: scale(1.15) rotate(6deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
-          }
-        `}</style>
       </div>
     </div>
   );
