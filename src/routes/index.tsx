@@ -42,6 +42,7 @@ import { getSiteSettings } from "@/lib/site-settings.functions";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { HomeNavigation } from "@/components/HomeNavigation";
 import { SectionHeader } from "@/components/SectionHeader";
+import { HomeStatsStrip } from "@/components/HomeStatsStrip";
 
 
 export const Route = createFileRoute("/")({
@@ -366,6 +367,7 @@ function HomePage() {
             <ThemeToggle className="-ml-1" />
           </div>
           <div className="flex items-center gap-3">
+            <div className="border-r border-border pr-3">{<StreakLabel playerId={playerId} />}</div>
             {signedIn && (
               <Link to="/nastavitve" className="text-muted-foreground shrink-0">
                 Nastavitve
@@ -428,33 +430,14 @@ function HomePage() {
 
 
         </div>
-        <aside className="xl:mt-11">
-        <section className="mt-[52px] border-t border-b border-border py-5 text-center xl:mt-0">
-          {allSolved ? (
-            <>
-              <div className="eyebrow text-muted-foreground">
-                {solvedDaily}/{activeDailyKeys.length} rešeno · <span className="tabular font-bold">{pluralizePoints(totalPoints)}</span>
-              </div>
-              <div className="mt-2 tabular-nums font-serif font-black text-4xl md:text-5xl tracking-tight">
-                {ms === null ? "--:--:--" : formatCountdown(ms)}
-              </div>
-              <button onClick={shareResult} className="mt-3 eyebrow border-b border-foreground">
-                Deli rezultat →
-              </button>
-            </>
-          ) : (
-            <>
-              <div className="grid h-4 place-items-center overflow-hidden">
-                <div key={countdownLabel} className="t5-pulse-in eyebrow text-muted-foreground">
-                  {countdownLabel}
-                </div>
-              </div>
-              <div className="mt-2 tabular-nums font-serif font-black text-4xl md:text-5xl tracking-tight">
-                {ms === null ? "--:--:--" : formatCountdown(ms)}
-              </div>
-            </>
-          )}
-        </section>
+        <aside className="mt-[52px] xl:mt-11">
+        <HomeStatsStrip playerId={playerId} ms={ms} points={totalPoints} />
+
+        {allSolved && (
+          <button onClick={shareResult} className="mt-3 eyebrow border-b border-foreground">
+            Deli rezultat →
+          </button>
+        )}
 
         <CommunityPulse date={date} solvedToday={solvedDaily} totalToday={activeDailyKeys.length} />
 

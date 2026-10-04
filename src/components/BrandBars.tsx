@@ -9,7 +9,7 @@ interface Props {
   /** For "single": the active game key. */
   active?: GameKey;
   /** Bar width in px (height auto-scales). */
-  size?: "nav" | "sm" | "md" | "lg";
+  size?: "nav" | "sm" | "md" | "lg" | "game" | "result" | "share";
   /** Začasno skrij črtice (npr. med shared-element animacijo). */
   invisible?: boolean;
   className?: string;
@@ -20,6 +20,9 @@ const SIZES = {
   sm: { w: 16, h: 3, gap: 5 },
   md: { w: 22, h: 4, gap: 5 },
   lg: { w: 30, h: 5, gap: 7 },
+  game: { w: 0, h: 3, gap: 4 },
+  result: { w: 0, h: 6, gap: 5 },
+  share: { w: 22, h: 4, gap: 5 },
 };
 
 /** Peterček barvnih črt — glavni znak znamke Top5ob5. */
@@ -33,7 +36,7 @@ export function BrandBars({ variant, solved, active, size = "md", invisible, cla
 
   return (
     <div
-      className={`inline-flex items-center ${className ?? ""}`}
+      className={`${size === "game" || size === "result" ? "flex w-full" : "inline-flex"} items-center ${className ?? ""}`}
       style={{ gap: `${s.gap}px` }}
       aria-hidden
     >
@@ -53,7 +56,8 @@ export function BrandBars({ variant, solved, active, size = "md", invisible, cla
             data-brand-bar={key}
             style={{
               visibility: invisible ? "hidden" : undefined,
-              width: `${s.w}px`,
+              width: s.w === 0 ? undefined : `${s.w}px`,
+              flex: s.w === 0 ? "1 1 0%" : undefined,
               height: `${s.h}px`,
               backgroundColor: color,
               borderRadius: "2px",

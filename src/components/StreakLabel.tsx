@@ -50,13 +50,14 @@ export function StreakLabel({ playerId }: { playerId: string }) {
   return (
     <>
       {/* Fiksna višina prepreči premik postavitve, tudi ko niza še ni. */}
-      <div className="h-[13px] md:h-[15px] flex items-center justify-end">
+      <div className="flex h-[17px] items-center justify-end">
         {show && (
           <button
             onClick={() => setOpen(true)}
-            className="text-[10px] md:text-[11px] uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground"
+            className="flex items-baseline gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground"
           >
-            NIZ · {dniLabel(s!.current)}
+            <span>Niz</span>
+            <span className="font-serif text-[17px] font-black normal-case tracking-normal text-foreground">{s?.current}</span>
           </button>
         )}
       </div>
