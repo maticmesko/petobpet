@@ -285,8 +285,6 @@ export function CasovnicaGame({
                 className={`grid min-h-16 grid-cols-[30px_minmax(0,1fr)_40px] items-center gap-3 rounded-[14px] border bg-card py-2.5 pl-3 pr-2 transition-colors duration-200 ${
                   isLocked ? "border-casovnica bg-casovnica-soft" : isWrong ? "border-destructive" : "border-border"
                 } ${isDragging ? "opacity-50" : ""} ${isWrong && shake ? "motion-safe:animate-[shk_0.5s_ease]" : ""} ${isLocked || solved ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}
-                style={{
-                }}
               >
                 <div
                   className={`grid size-[30px] shrink-0 place-items-center rounded-[10px] text-[13px] font-extrabold tabular-nums ${
@@ -311,26 +309,30 @@ export function CasovnicaGame({
                 </div>
 
                 <div className={`grid h-11 w-10 shrink-0 grid-rows-2 text-muted-foreground ${solved || isLocked ? "opacity-0" : ""}`}>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     type="button"
                     aria-label={`Premakni ${item.label} navzgor`}
                     disabled={solved || isLocked || pos === 0}
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={() => nudge(pos, -1)}
-                    className="grid h-[22px] place-items-center text-[11px] disabled:opacity-25"
+                    className="h-[22px] w-10 rounded-none p-0 text-[11px] shadow-none disabled:opacity-25"
                   >
                     ▲
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     type="button"
                     aria-label={`Premakni ${item.label} navzdol`}
                     disabled={solved || isLocked || pos === order.length - 1}
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={() => nudge(pos, 1)}
-                    className="grid h-[22px] place-items-center text-[11px] disabled:opacity-25"
+                    className="h-[22px] w-10 rounded-none p-0 text-[11px] shadow-none disabled:opacity-25"
                   >
                     ▼
-                  </button>
+                  </Button>
                   </div>
               </div>
             );
@@ -347,7 +349,7 @@ export function CasovnicaGame({
               : cooldownLeft > 0
               ? `Premisli — znova lahko preveriš čez ${cooldownLeft} s.`
               : justChecked
-              ? `${lockedCount} od ${items.length} na pravem mestu.`
+              ? `Pravilno: ${lockedCount} od ${items.length}. Pravilne kartice so zaklenjene.`
               : "Ko si zadovoljen z vrstnim redom, preveri."
           }
         >
