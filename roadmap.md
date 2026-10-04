@@ -13,3 +13,7 @@
 - [x] Restyle Vijuga board to V8 section 6.6 without changing game behavior
 - [x] Verify Vijuga states at 390, 834, and 1440 px in light and dark modes
 - [x] Restyle Planinka board to V8 section 6.8 and verify all path controls and result states
+- [ ] Rebuild the archive around a real-data monthly calendar, filters, and daily/other game groups
+- [ ] Restyle existing Preklop to V8 section 6.15 without changing its game behavior
+- [ ] Include the existing Mini, Midi, and Skandinavka in the archive from their real schedules
+- [ ] Verify archive and Preklop at 390, 834, and 1440 px in light and dark modes
