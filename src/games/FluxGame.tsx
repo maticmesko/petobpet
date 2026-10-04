@@ -3,6 +3,8 @@ import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
 import { GameShell } from "@/components/GameShell";
+import { GameActionBar } from "@/components/GameActionBar";
+import { Button } from "@/components/ui/button";
 import { useBoardCell } from "@/lib/use-board-scale";
 import { useSolutionView } from "@/lib/solution-view";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
@@ -112,11 +114,22 @@ export function FluxGame({
   }
 
   const color = `var(--${game.color})`;
-  // Plošča se prilagodi razpoložljivi višini, da ni treba drsati.
-  const CELL = useBoardCell({ dim: size, base: size <= 5 ? 58 : size <= 7 ? 46 : 36, gap: 6, reserve: 96 });
-  const litCount = board.flat().filter(Boolean).length;
-  const total = size * size;
-  const offCount = total - litCount;
+  const CELL = useBoardCell({
+    dim: size,
+    base: size <= 5 ? 58 : size <= 7 ? 42 : 30,
+    gap: 7,
+    reserve: 150,
+    maxFactor: size <= 5 ? 1.08 : 1,
+  });
+
+  function reset() {
+    if (done) return;
+    const next: FluxBoard = [];
+    for (let r = 0; r < size; r++) next.push(initial.slice(r * size, (r + 1) * size));
+    setBoard(next);
+    setPresses(0);
+    setHint(null);
+  }
 
   return (
     <>
@@ -128,21 +141,15 @@ export function FluxGame({
         onHint={useHint}
         onGiveUp={reveal}
       >
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full transition-all"
-              style={{ width: `${(litCount / total) * 100}%`, backgroundColor: color }}
-            />
-          </div>
-          <span className="tabular">{litCount}/{total} prižganih</span>
-        </div>
+        <p className="mx-auto max-w-[520px] text-center text-[15px] leading-[1.45]">
+          Klik na polje preklopi njega in njegove sosede. Prižgi vsa polja!
+        </p>
 
         <div
-          className="mx-auto mt-4 grid gap-1.5"
+          className="mx-auto mt-4 grid gap-[7px]"
           style={{
             gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
-            width: size * CELL + (size - 1) * 6,
+            width: size * CELL + (size - 1) * 7,
             maxWidth: "100%",
           }}
         >
@@ -153,7 +160,8 @@ export function FluxGame({
                 <button
                   key={`${r},${c}`}
                   onClick={() => press(r, c)}
-                  className="aspect-square transition-colors"
+                  className="aspect-square transition-colors duration-150"
+                  aria-label={`Polje ${r + 1}, ${c + 1}${on ? ", prižgano" : ", ugasnjeno"}`}
                   style={{
                     backgroundColor: on ? color : "var(--muted)",
                     borderRadius: "var(--r-cell)",
@@ -165,12 +173,14 @@ export function FluxGame({
             }),
           )}
         </div>
-        <div className="mt-4 flex justify-center gap-6 text-xs text-muted-foreground">
-          <div>
-            {done ? "Vsa polja prižgana" : `Še ${offCount} ugasnjenih`} ·{" "}
-            <span>Pritiski: <b className="text-foreground tabular">{presses}</b></span>
-          </div>
-        </div>
+        <p className="mt-4 text-center text-[13px] text-muted-foreground">
+          Poteze: <strong className="font-serif text-foreground tabular">{presses}</strong>
+        </p>
+        <GameActionBar>
+          <Button variant="outline" size="lg" onClick={reset} disabled={done} className="w-full border-[1.5px] border-foreground bg-background shadow-none">
+            Ponastavi
+          </Button>
+        </GameActionBar>
       </GameShell>
       {completion.node}
     </>
