@@ -9,6 +9,7 @@ import { useActiveClock, useOnceGuard } from "@/lib/game-session";
 import { PEAK_CATALOG } from "@/lib/planinka-peaks";
 import { useBoardCell } from "@/lib/use-board-scale";
 import { PeakIcon } from "@/components/icons/PeakIcon";
+import { Button } from "@/components/ui/button";
 import {
   useGameProgress,
   useProgressAutosave,
@@ -268,13 +269,15 @@ export function PlaninkaGame({
     completion.finish(withPeak(r));
   }
 
-  // layout
+  // layout — V8 keeps the mountain board compact on larger screens and fluid on phones.
   const GAP = 4;
   const CELL = useBoardCell({
     dim: N,
-    base: N <= 5 ? 55 : N === 6 ? 48 : N === 7 ? 42 : N === 8 ? 38 : N === 9 ? 34 : 30,
+    base: N <= 5 ? 56 : N === 6 ? 47 : N === 7 ? 40 : N === 8 ? 35 : N === 9 ? 31 : 28,
     gap: GAP,
-    reserve: 76,
+    reserve: 164,
+    min: 28,
+    maxFactor: 1,
   });
   const STEP = CELL + GAP;
   const BOARD = N * CELL + (N - 1) * GAP;
@@ -299,20 +302,14 @@ export function PlaninkaGame({
         onGiveUp={reveal}
         puzzleTitle={peakName}
       >
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-            <div
-              className="h-full rounded-full transition-all"
-              style={{ width: `${(path.length / TOTAL) * 100}%`, backgroundColor: color }}
-            />
-          </div>
-          <span className="tabular">{path.length}/{TOTAL} polj</span>
-        </div>
+        <p className="mx-auto max-w-xl text-center text-[15px] leading-snug text-foreground md:text-base">
+          Poveži markacije po vrsti, stopi na vsako polje in končaj na vrhu.
+        </p>
 
-        <div className="mt-3 flex justify-center">
+        <div className="mt-6 flex justify-center md:mt-7">
           <div
             ref={boardRef}
-            className="relative touch-none select-none rounded-[var(--r-card)] bg-muted"
+            className="relative touch-none select-none rounded-[10px] bg-muted"
             style={{ width: BOARD, height: BOARD }}
             onPointerDown={onBoardDown}
           >
@@ -325,21 +322,21 @@ export function PlaninkaGame({
             >
               {path.length > 1 && (
                 <>
-                  {/* soft white halo so the line pops over squares */}
+                  {/* Neutral halo keeps the route legible over both themes. */}
                   <polyline
                     points={polyPts}
                     fill="none"
-                    stroke="white"
-                    strokeWidth={CELL * 0.5}
+                    stroke="var(--card)"
+                    strokeWidth={17}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    opacity="0.55"
+                    opacity="0.95"
                   />
                   <polyline
                     points={polyPts}
                     fill="none"
                     stroke={color}
-                    strokeWidth={CELL * 0.28}
+                    strokeWidth={9}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -349,45 +346,12 @@ export function PlaninkaGame({
                 <circle
                   cx={center(path[path.length - 1])[0]}
                   cy={center(path[path.length - 1])[1]}
-                  r={CELL * 0.14}
+                  r={7}
                   fill={color}
+                  stroke="var(--card)"
+                  strokeWidth={3}
                 />
               )}
-              {/* Re-render checkpoint markers ON TOP of the line so the numbers stay visible. */}
-              {points.map((p) => {
-                const [cx, cy] = center(p.r * N + p.c);
-                const isSummit = p.n === maxChk;
-                const isNext = p.n === nextChk && !solved;
-                const fill = isSummit
-                  ? color
-                  : isNext
-                  ? color
-                  : "var(--muted-foreground)";
-                return (
-                  <g key={`chk-${p.n}`}>
-                    <rect
-                      x={cx - CELL * 0.32}
-                      y={cy - CELL * 0.32}
-                      width={CELL * 0.64}
-                      height={CELL * 0.64}
-                      rx={CELL * 0.12}
-                      fill={fill}
-                    />
-                    <text
-                      x={cx}
-                      y={cy}
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fontSize={CELL * 0.34}
-                      fontWeight={900}
-                      fill="white"
-                      style={{ fontFamily: "'Libre Franklin', system-ui, sans-serif" }}
-                    >
-                      {isSummit ? "▲" : p.n}
-                    </text>
-                  </g>
-                );
-              })}
 
               {/* Bariere — pregrade med sosednjimi polji. */}
               {walls.map(([r1, c1, r2, c2], i) => {
@@ -450,7 +414,42 @@ export function PlaninkaGame({
               );
             })}
 
+            {points.map((point) => {
+              const cell = point.r * N + point.c;
+              const [cx, cy] = center(cell);
+              const isSummit = point.n === maxChk;
+              const isNext = point.n === nextChk && !solved;
+              const markerSize = Math.min(32, CELL * 0.7);
+              return (
+                <div
+                  key={`checkpoint-${point.n}`}
+                  className={`pointer-events-none absolute grid place-items-center rounded-full font-sans text-[15px] font-extrabold ${
+                    isSummit
+                      ? "border-[3px] border-planinka bg-card text-planinka"
+                      : "border border-planinka bg-planinka text-planinka-foreground"
+                  } ${isNext ? "ring-[3px] ring-planinka/20" : ""}`}
+                  style={{
+                    left: cx - markerSize / 2,
+                    top: cy - markerSize / 2,
+                    width: markerSize,
+                    height: markerSize,
+                    zIndex: 6,
+                  }}
+                >
+                  {isSummit ? (
+                    <PeakIcon size={Math.round(markerSize * 0.62)} strokeWidth={1.6} />
+                  ) : (
+                    point.n
+                  )}
+                </div>
+              );
+            })}
+
           </div>
+        </div>
+
+        <div className="mt-3 text-center text-[13px] tabular-nums text-muted-foreground">
+          {path.length} / {TOTAL} polj
         </div>
 
         <GameActionBar
@@ -458,25 +457,29 @@ export function PlaninkaGame({
             solved
               ? showSolution ? "Prikazana je rešitev." : `Vrh ${peakName} osvojen.`
               : path.length === 0
-              ? "Začni pri koči 1 in vleci markacijo."
-              : hintNote ?? `Naslednja postojanka: ${Math.min(nextChk, maxChk)}`
+              ? "Začni pri markaciji 1."
+              : hintNote ?? `Naslednja markacija: ${Math.min(nextChk, maxChk)}`
           }
         >
-          <div className="flex items-center justify-center gap-2">
-            <button
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant="outline"
+              size="xl"
               onClick={() => setPath((p) => p.slice(0, -1))}
               disabled={solved || path.length === 0}
-              className="inline-flex h-11 items-center rounded-[var(--r-cell)] border border-border bg-transparent px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+              className="w-full border-[1.5px] border-foreground bg-background px-2 shadow-none disabled:border-border disabled:text-muted-foreground disabled:opacity-40"
             >
-              Korak nazaj
-            </button>
-            <button
+              Razveljavi
+            </Button>
+            <Button
+              variant="outline"
+              size="xl"
               onClick={() => setPath([])}
               disabled={solved || path.length === 0}
-              className="inline-flex h-11 items-center rounded-[var(--r-cell)] border border-border bg-transparent px-4 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+              className="w-full border-[1.5px] border-foreground bg-background px-2 shadow-none disabled:border-border disabled:text-muted-foreground disabled:opacity-40"
             >
               Ponastavi
-            </button>
+            </Button>
           </div>
         </GameActionBar>
       </GameShell>

@@ -12,3 +12,4 @@
 - [x] Verify Časovnica states at 390, 834, and 1440 px in light and dark modes
 - [x] Restyle Vijuga board to V8 section 6.6 without changing game behavior
 - [x] Verify Vijuga states at 390, 834, and 1440 px in light and dark modes
+- [x] Restyle Planinka board to V8 section 6.8 and verify all path controls and result states

@@ -48,6 +48,7 @@
   --color-flux-soft: var(--flux-soft);
   --color-planinka: var(--planinka);
   --color-planinka-soft: var(--planinka-soft);
+  --color-planinka-foreground: var(--planinka-foreground);
   --color-sudoku: var(--sudoku);
   --color-sudoku-soft: var(--sudoku-soft);
   --color-lestvica: var(--lestvica);
@@ -106,6 +107,7 @@
   --odmev-soft: #DFF4F6;
   --planinka: #15803D;      /* forest green */
   --planinka-soft: #E3F2E8;
+  --planinka-foreground: #FFFFFF;
   --flux: #1F7F74;
   --flux-soft: #DCEFEC;
   --mini: #C04A18;
@@ -177,6 +179,7 @@
   --odmev-soft: #123338;
   --planinka: #4ADE80;
   --planinka-soft: #12331F;
+  --planinka-foreground: #11151C;
   --flux: #5FC2B5;
   --flux-soft: #11302C;
   --mini: #EE8150;
