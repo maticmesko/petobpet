@@ -1,15 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { getDailyBundle, getDayStats, ensurePlayer } from "@/lib/games.functions";
+import { getDailyBundle, ensurePlayer } from "@/lib/games.functions";
 import { getOrCreatePlayer } from "@/lib/player";
 import {
   getPuzzleDate,
   puzzleNumber,
-  formatCountdown,
   msUntilNextRelease,
 } from "@/lib/time";
-import { computeScore, pluralizePoints } from "@/lib/scoring";
+import { computeScore } from "@/lib/scoring";
 
 import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
 import { CROSSWORDS } from "@/lib/crossword/config";
@@ -73,7 +72,6 @@ function HomePage() {
   const [playerId, setPlayerId] = useState<string>("");
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [ms, setMs] = useState<number | null>(null);
-  const [labelIdx, setLabelIdx] = useState(0);
   const [story, setStory] = useState(false);
   const date = getPuzzleDate();
   const navigate = Route.useNavigate();
@@ -107,10 +105,8 @@ function HomePage() {
   useEffect(() => {
     setMs(msUntilNextRelease());
     const t = setInterval(() => setMs(msUntilNextRelease()), 1000);
-    const l = setInterval(() => setLabelIdx((v) => (v + 1) % 2), 5000);
     return () => {
       clearInterval(t);
-      clearInterval(l);
     };
   }, []);
 
@@ -118,11 +114,6 @@ function HomePage() {
     queryKey: ["daily", date, playerId],
     queryFn: () => getDailyBundle({ data: { playerId, date } }),
     enabled: !!playerId,
-  });
-  const stats = useQuery({
-    queryKey: ["day-stats", date],
-    queryFn: () => getDayStats({ data: { date } }),
-    refetchInterval: 60_000,
   });
 
   const plays = new Map<
@@ -310,12 +301,6 @@ function HomePage() {
       hintsUsed: 0,
     };
   }
-
-  const countdownLabel = allSolved
-    ? "Nova izdaja čez"
-    : labelIdx === 0
-      ? "Nova izdaja čez"
-      : "Današnja uganka na voljo še";
 
   async function shareResult() {
     const dayPlays: Record<
