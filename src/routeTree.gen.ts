@@ -9,75 +9,36 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as ArhivRouteImport } from './routes/arhiv'
-import { Route as KakoIgratiRouteImport } from './routes/kako-igrati'
-import { Route as KontaktRouteImport } from './routes/kontakt'
-import { Route as ONasRouteImport } from './routes/o-nas'
-import { Route as PogojiRouteImport } from './routes/pogoji'
-import { Route as PrijavaRouteImport } from './routes/prijava'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ZasebnostRouteImport } from './routes/zasebnost'
-import { Route as AuthenticatedNastavitveRouteImport } from './routes/_authenticated/nastavitve'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as PrijavaRouteImport } from './routes/prijava'
+import { Route as PogojiRouteImport } from './routes/pogoji'
+import { Route as ONasRouteImport } from './routes/o-nas'
+import { Route as KontaktRouteImport } from './routes/kontakt'
+import { Route as KakoIgratiRouteImport } from './routes/kako-igrati'
+import { Route as ArhivRouteImport } from './routes/arhiv'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
-import { Route as IgraGameRouteImport } from './routes/igra.$game'
 import { Route as KrizankaVariantRouteImport } from './routes/krizanka.$variant'
+import { Route as IgraGameRouteImport } from './routes/igra.$game'
+import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
+import { Route as AuthenticatedNastavitveRouteImport } from './routes/_authenticated/nastavitve'
 import { Route as AuthenticatedDruzbeIndexRouteImport } from './routes/_authenticated/druzbe.index'
-import { Route as AuthenticatedDruzbeIdRouteImport } from './routes/_authenticated/druzbe.$id'
-import { Route as AdminPreviewGameRouteImport } from './routes/admin.preview.$game'
-import { Route as ApiPublicAnketaRouteImport } from './routes/api/public/anketa'
-import { Route as ApiPublicKampanjeRouteImport } from './routes/api/public/kampanje'
-import { Route as ApiPublicOdjavaRouteImport } from './routes/api/public/odjava'
-import { Route as ApiPublicOpomnikiRouteImport } from './routes/api/public/opomniki'
-import { Route as ApiPublicPripravljenostRouteImport } from './routes/api/public/pripravljenost'
-import { Route as ApiPublicSporociloRouteImport } from './routes/api/public/sporocilo'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
+import { Route as ApiPublicSporociloRouteImport } from './routes/api/public/sporocilo'
+import { Route as ApiPublicPripravljenostRouteImport } from './routes/api/public/pripravljenost'
+import { Route as ApiPublicOpomnikiRouteImport } from './routes/api/public/opomniki'
+import { Route as ApiPublicOdjavaRouteImport } from './routes/api/public/odjava'
+import { Route as ApiPublicKampanjeRouteImport } from './routes/api/public/kampanje'
+import { Route as ApiPublicAnketaRouteImport } from './routes/api/public/anketa'
+import { Route as AdminPreviewGameRouteImport } from './routes/admin.preview.$game'
+import { Route as AuthenticatedDruzbeIdRouteImport } from './routes/_authenticated/druzbe.$id'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArhivRoute = ArhivRouteImport.update({
-  id: '/arhiv',
-  path: '/arhiv',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KakoIgratiRoute = KakoIgratiRouteImport.update({
-  id: '/kako-igrati',
-  path: '/kako-igrati',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KontaktRoute = KontaktRouteImport.update({
-  id: '/kontakt',
-  path: '/kontakt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ONasRoute = ONasRouteImport.update({
-  id: '/o-nas',
-  path: '/o-nas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PogojiRoute = PogojiRouteImport.update({
-  id: '/pogoji',
-  path: '/pogoji',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrijavaRoute = PrijavaRouteImport.update({
-  id: '/prijava',
-  path: '/prijava',
+const ZasebnostRoute = ZasebnostRouteImport.update({
+  id: '/zasebnost',
+  path: '/zasebnost',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -85,24 +46,58 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ZasebnostRoute = ZasebnostRouteImport.update({
-  id: '/zasebnost',
-  path: '/zasebnost',
+const PrijavaRoute = PrijavaRouteImport.update({
+  id: '/prijava',
+  path: '/prijava',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedNastavitveRoute = AuthenticatedNastavitveRouteImport.update({
-  id: '/nastavitve',
-  path: '/nastavitve',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const PogojiRoute = PogojiRouteImport.update({
+  id: '/pogoji',
+  path: '/pogoji',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ONasRoute = ONasRouteImport.update({
+  id: '/o-nas',
+  path: '/o-nas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KontaktRoute = KontaktRouteImport.update({
+  id: '/kontakt',
+  path: '/kontakt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KakoIgratiRoute = KakoIgratiRouteImport.update({
+  id: '/kako-igrati',
+  path: '/kako-igrati',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArhivRoute = ArhivRouteImport.update({
+  id: '/arhiv',
+  path: '/arhiv',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const DruzbaCodeRoute = DruzbaCodeRouteImport.update({
-  id: '/druzba/$code',
-  path: '/druzba/$code',
+const KrizankaVariantRoute = KrizankaVariantRouteImport.update({
+  id: '/krizanka/$variant',
+  path: '/krizanka/$variant',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IgraGameRoute = IgraGameRouteImport.update({
@@ -110,10 +105,15 @@ const IgraGameRoute = IgraGameRouteImport.update({
   path: '/igra/$game',
   getParentRoute: () => rootRouteImport,
 } as any)
-const KrizankaVariantRoute = KrizankaVariantRouteImport.update({
-  id: '/krizanka/$variant',
-  path: '/krizanka/$variant',
+const DruzbaCodeRoute = DruzbaCodeRouteImport.update({
+  id: '/druzba/$code',
+  path: '/druzba/$code',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedNastavitveRoute = AuthenticatedNastavitveRouteImport.update({
+  id: '/nastavitve',
+  path: '/nastavitve',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDruzbeIndexRoute =
   AuthenticatedDruzbeIndexRouteImport.update({
@@ -121,39 +121,9 @@ const AuthenticatedDruzbeIndexRoute =
     path: '/druzbe/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedDruzbeIdRoute = AuthenticatedDruzbeIdRouteImport.update({
-  id: '/druzbe/$id',
-  path: '/druzbe/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AdminPreviewGameRoute = AdminPreviewGameRouteImport.update({
-  id: '/preview/$game',
-  path: '/preview/$game',
-  getParentRoute: () => AdminRoute,
-} as any)
-const ApiPublicAnketaRoute = ApiPublicAnketaRouteImport.update({
-  id: '/api/public/anketa',
-  path: '/api/public/anketa',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicKampanjeRoute = ApiPublicKampanjeRouteImport.update({
-  id: '/api/public/kampanje',
-  path: '/api/public/kampanje',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicOdjavaRoute = ApiPublicOdjavaRouteImport.update({
-  id: '/api/public/odjava',
-  path: '/api/public/odjava',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicOpomnikiRoute = ApiPublicOpomnikiRouteImport.update({
-  id: '/api/public/opomniki',
-  path: '/api/public/opomniki',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicPripravljenostRoute = ApiPublicPripravljenostRouteImport.update({
-  id: '/api/public/pripravljenost',
-  path: '/api/public/pripravljenost',
+const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
+  id: '/api/public/track',
+  path: '/api/public/track',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicSporociloRoute = ApiPublicSporociloRouteImport.update({
@@ -161,10 +131,40 @@ const ApiPublicSporociloRoute = ApiPublicSporociloRouteImport.update({
   path: '/api/public/sporocilo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicTrackRoute = ApiPublicTrackRouteImport.update({
-  id: '/api/public/track',
-  path: '/api/public/track',
+const ApiPublicPripravljenostRoute = ApiPublicPripravljenostRouteImport.update({
+  id: '/api/public/pripravljenost',
+  path: '/api/public/pripravljenost',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOpomnikiRoute = ApiPublicOpomnikiRouteImport.update({
+  id: '/api/public/opomniki',
+  path: '/api/public/opomniki',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOdjavaRoute = ApiPublicOdjavaRouteImport.update({
+  id: '/api/public/odjava',
+  path: '/api/public/odjava',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicKampanjeRoute = ApiPublicKampanjeRouteImport.update({
+  id: '/api/public/kampanje',
+  path: '/api/public/kampanje',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAnketaRoute = ApiPublicAnketaRouteImport.update({
+  id: '/api/public/anketa',
+  path: '/api/public/anketa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminPreviewGameRoute = AdminPreviewGameRouteImport.update({
+  id: '/preview/$game',
+  path: '/preview/$game',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AuthenticatedDruzbeIdRoute = AuthenticatedDruzbeIdRouteImport.update({
+  id: '/druzbe/$id',
+  path: '/druzbe/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -359,67 +359,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/arhiv': {
-      id: '/arhiv'
-      path: '/arhiv'
-      fullPath: '/arhiv'
-      preLoaderRoute: typeof ArhivRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kako-igrati': {
-      id: '/kako-igrati'
-      path: '/kako-igrati'
-      fullPath: '/kako-igrati'
-      preLoaderRoute: typeof KakoIgratiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kontakt': {
-      id: '/kontakt'
-      path: '/kontakt'
-      fullPath: '/kontakt'
-      preLoaderRoute: typeof KontaktRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/o-nas': {
-      id: '/o-nas'
-      path: '/o-nas'
-      fullPath: '/o-nas'
-      preLoaderRoute: typeof ONasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pogoji': {
-      id: '/pogoji'
-      path: '/pogoji'
-      fullPath: '/pogoji'
-      preLoaderRoute: typeof PogojiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/prijava': {
-      id: '/prijava'
-      path: '/prijava'
-      fullPath: '/prijava'
-      preLoaderRoute: typeof PrijavaRouteImport
+    '/zasebnost': {
+      id: '/zasebnost'
+      path: '/zasebnost'
+      fullPath: '/zasebnost'
+      preLoaderRoute: typeof ZasebnostRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -429,19 +373,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/zasebnost': {
-      id: '/zasebnost'
-      path: '/zasebnost'
-      fullPath: '/zasebnost'
-      preLoaderRoute: typeof ZasebnostRouteImport
+    '/prijava': {
+      id: '/prijava'
+      path: '/prijava'
+      fullPath: '/prijava'
+      preLoaderRoute: typeof PrijavaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/nastavitve': {
-      id: '/_authenticated/nastavitve'
-      path: '/nastavitve'
-      fullPath: '/nastavitve'
-      preLoaderRoute: typeof AuthenticatedNastavitveRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/pogoji': {
+      id: '/pogoji'
+      path: '/pogoji'
+      fullPath: '/pogoji'
+      preLoaderRoute: typeof PogojiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/o-nas': {
+      id: '/o-nas'
+      path: '/o-nas'
+      fullPath: '/o-nas'
+      preLoaderRoute: typeof ONasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kontakt': {
+      id: '/kontakt'
+      path: '/kontakt'
+      fullPath: '/kontakt'
+      preLoaderRoute: typeof KontaktRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kako-igrati': {
+      id: '/kako-igrati'
+      path: '/kako-igrati'
+      fullPath: '/kako-igrati'
+      preLoaderRoute: typeof KakoIgratiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arhiv': {
+      id: '/arhiv'
+      path: '/arhiv'
+      fullPath: '/arhiv'
+      preLoaderRoute: typeof ArhivRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/': {
       id: '/admin/'
@@ -450,11 +443,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/druzba/$code': {
-      id: '/druzba/$code'
-      path: '/druzba/$code'
-      fullPath: '/druzba/$code'
-      preLoaderRoute: typeof DruzbaCodeRouteImport
+    '/krizanka/$variant': {
+      id: '/krizanka/$variant'
+      path: '/krizanka/$variant'
+      fullPath: '/krizanka/$variant'
+      preLoaderRoute: typeof KrizankaVariantRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/igra/$game': {
@@ -464,12 +457,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IgraGameRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/krizanka/$variant': {
-      id: '/krizanka/$variant'
-      path: '/krizanka/$variant'
-      fullPath: '/krizanka/$variant'
-      preLoaderRoute: typeof KrizankaVariantRouteImport
+    '/druzba/$code': {
+      id: '/druzba/$code'
+      path: '/druzba/$code'
+      fullPath: '/druzba/$code'
+      preLoaderRoute: typeof DruzbaCodeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/nastavitve': {
+      id: '/_authenticated/nastavitve'
+      path: '/nastavitve'
+      fullPath: '/nastavitve'
+      preLoaderRoute: typeof AuthenticatedNastavitveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/druzbe/': {
       id: '/_authenticated/druzbe/'
@@ -478,53 +478,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDruzbeIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/druzbe/$id': {
-      id: '/_authenticated/druzbe/$id'
-      path: '/druzbe/$id'
-      fullPath: '/druzbe/$id'
-      preLoaderRoute: typeof AuthenticatedDruzbeIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/admin/preview/$game': {
-      id: '/admin/preview/$game'
-      path: '/preview/$game'
-      fullPath: '/admin/preview/$game'
-      preLoaderRoute: typeof AdminPreviewGameRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/api/public/anketa': {
-      id: '/api/public/anketa'
-      path: '/api/public/anketa'
-      fullPath: '/api/public/anketa'
-      preLoaderRoute: typeof ApiPublicAnketaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/kampanje': {
-      id: '/api/public/kampanje'
-      path: '/api/public/kampanje'
-      fullPath: '/api/public/kampanje'
-      preLoaderRoute: typeof ApiPublicKampanjeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/odjava': {
-      id: '/api/public/odjava'
-      path: '/api/public/odjava'
-      fullPath: '/api/public/odjava'
-      preLoaderRoute: typeof ApiPublicOdjavaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/opomniki': {
-      id: '/api/public/opomniki'
-      path: '/api/public/opomniki'
-      fullPath: '/api/public/opomniki'
-      preLoaderRoute: typeof ApiPublicOpomnikiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/pripravljenost': {
-      id: '/api/public/pripravljenost'
-      path: '/api/public/pripravljenost'
-      fullPath: '/api/public/pripravljenost'
-      preLoaderRoute: typeof ApiPublicPripravljenostRouteImport
+    '/api/public/track': {
+      id: '/api/public/track'
+      path: '/api/public/track'
+      fullPath: '/api/public/track'
+      preLoaderRoute: typeof ApiPublicTrackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/sporocilo': {
@@ -534,12 +492,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSporociloRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/track': {
-      id: '/api/public/track'
-      path: '/api/public/track'
-      fullPath: '/api/public/track'
-      preLoaderRoute: typeof ApiPublicTrackRouteImport
+    '/api/public/pripravljenost': {
+      id: '/api/public/pripravljenost'
+      path: '/api/public/pripravljenost'
+      fullPath: '/api/public/pripravljenost'
+      preLoaderRoute: typeof ApiPublicPripravljenostRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/opomniki': {
+      id: '/api/public/opomniki'
+      path: '/api/public/opomniki'
+      fullPath: '/api/public/opomniki'
+      preLoaderRoute: typeof ApiPublicOpomnikiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/odjava': {
+      id: '/api/public/odjava'
+      path: '/api/public/odjava'
+      fullPath: '/api/public/odjava'
+      preLoaderRoute: typeof ApiPublicOdjavaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/kampanje': {
+      id: '/api/public/kampanje'
+      path: '/api/public/kampanje'
+      fullPath: '/api/public/kampanje'
+      preLoaderRoute: typeof ApiPublicKampanjeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/anketa': {
+      id: '/api/public/anketa'
+      path: '/api/public/anketa'
+      fullPath: '/api/public/anketa'
+      preLoaderRoute: typeof ApiPublicAnketaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/preview/$game': {
+      id: '/admin/preview/$game'
+      path: '/preview/$game'
+      fullPath: '/admin/preview/$game'
+      preLoaderRoute: typeof AdminPreviewGameRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_authenticated/druzbe/$id': {
+      id: '/_authenticated/druzbe/$id'
+      path: '/druzbe/$id'
+      fullPath: '/druzbe/$id'
+      preLoaderRoute: typeof AuthenticatedDruzbeIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
