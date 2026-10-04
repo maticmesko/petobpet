@@ -119,7 +119,7 @@ export function FluxGame({
     base: size <= 5 ? 58 : size <= 7 ? 42 : 30,
     gap: 7,
     reserve: 150,
-    maxFactor: size <= 5 ? 1.08 : 1,
+    maxFactor: size <= 5 ? 1.04 : 1,
   });
 
   function reset() {
