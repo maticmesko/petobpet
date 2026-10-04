@@ -193,79 +193,45 @@ export function CrosswordShell({
 
   return (
     <main className="flex h-[100dvh] flex-col overflow-hidden bg-background">
-      {/* ===== Fiksna glava ===== */}
-      <div className="shrink-0 bg-background">
-        <div
-          className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8"
-          style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
-        >
-          {/* Utility bar — enaka kot pri glavnih petih igrah */}
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 eyebrow">
-            <Link to="/" className="min-w-0 truncate text-muted-foreground hover:text-foreground">
-              ← Domov
-            </Link>
-            <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
-              {!state.locked && (
-                <span className="tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
-              )}
-              {state.locked ? (
-                <span className="text-muted-foreground">Rešitev</span>
-              ) : (
-                <button
-                  onClick={triggerHint}
-                  disabled={!state.cur || state.done || cooling}
-                  className={`eyebrow disabled:opacity-40 disabled:cursor-not-allowed ${
-                    state.showWrong && !cooling
-                      ? "text-foreground border-b-2 border-foreground pulse"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                  title={cooling ? `Še ${remaining} s` : "Namig"}
-                >
-                  {cooling ? `Namig ${remaining}s` : "Namig"}
-                </button>
-              )}
-              <button
-                onClick={onHelp}
-                aria-label="Kako igrati"
-                title="Kako igrati"
-                className="eyebrow text-muted-foreground hover:text-foreground"
-              >
-                <span className="sm:hidden">Pravila</span>
-                <span className="hidden sm:inline">Kako igrati</span>
-              </button>
-              <ThemeToggle className="-mr-1" />
-            </div>
+      {/* ===== Fiksna glava (6.3, brez peterčka in navodila) ===== */}
+      <div className="shrink-0 bg-background pt-[env(safe-area-inset-top)]" data-collapsed={collapsed || undefined}>
+        <header className="grid h-[52px] grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
+          <Link to="/" aria-label="Nazaj domov" className="justify-self-start text-[22px] leading-none">←</Link>
+          <div className="flex min-w-0 items-center gap-2">
+            <CrosswordIcon variant={meta.variant} size={22} className="text-foreground" />
+            <h1 className="truncate font-serif text-[17px] font-bold">{meta.name}</h1>
           </div>
-
-          <header
-            className={`border-t border-b border-foreground transition-all duration-200 ${
-              short ? "mt-1 py-1" : collapsed ? "mt-2 py-1.5" : "mt-4 py-3.5"
-            }`}
-          >
-            <div className="flex items-center gap-2 eyebrow" style={{ color }}>
-              <CrosswordIcon
-                variant={meta.variant}
-                size={collapsed ? 16 : 20}
-                className="shrink-0 text-foreground"
-              />
-              <span className="whitespace-nowrap">Križanka</span>
-            </div>
-            {collapsed ? (
-              <h1 className="mt-0.5 truncate eyebrow normal-case tracking-normal text-muted-foreground">
-                {meta.name}
-              </h1>
-            ) : (
-              <h1 className="mt-2 game-title animate-fade-in">{meta.name}</h1>
+          <div className="flex items-center justify-self-end gap-2.5">
+            {!state.locked && (
+              <span className="text-[13px] font-bold tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
             )}
-
-          </header>
-
-
-          <div className="mt-3 h-[2px] w-full bg-border">
-            <div
-              className="h-full transition-[width] duration-300"
-              style={{ width: `${pct}%`, backgroundColor: color }}
-            />
+            {state.locked && <span className="text-xs font-bold text-muted-foreground">Rešitev</span>}
+            <ThemeToggle />
+            <button
+              onClick={onHelp}
+              aria-label="Pravila"
+              title="Pravila"
+              className="grid size-6 place-items-center rounded-full border-[1.5px] border-foreground text-[13px] font-bold"
+            >?</button>
+          </div>
+        </header>
+        <div className="mx-auto w-full max-w-[600px] px-4 lg:max-w-[560px]">
+          {!state.locked && (
+            <div className={`flex justify-end ${short ? "mt-1" : "mt-2"}`}>
+              <button
+                onClick={triggerHint}
+                disabled={!state.cur || state.done || cooling}
+                className={`h-8 px-2 text-[13px] font-bold disabled:opacity-40 disabled:cursor-not-allowed ${
+                  state.showWrong && !cooling ? "underline underline-offset-4 pulse" : "text-muted-foreground hover:text-foreground"
+                }`}
+                title={cooling ? `Še ${remaining} s` : "Namig"}
+              >
+                {cooling ? `Namig ${remaining}s` : "Namig"}
+              </button>
+            </div>
+          )}
+          <div className="mt-1 h-[2px] w-full bg-border">
+            <div className="h-full transition-[width] duration-300" style={{ width: `${pct}%`, backgroundColor: color }} />
           </div>
         </div>
       </div>
