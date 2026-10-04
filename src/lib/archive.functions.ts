@@ -296,15 +296,23 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       const titles = titlesByDate.get(d) ?? {};
       const withTitle = (key: string, kind: ArchiveGameKind) =>
         titles[key] ? { key, kind, title: titles[key] } : { key, kind };
-      if (!future && hasEdition) {
+      if (!future) {
+        const dailyRow = dailyRows.find((row) => String(row.puzzle_date).slice(0, 10) === d);
+        const publishedDaily = new Set<string>();
+        if (dailyRow?.povezave_event_id) publishedDaily.add("povezave");
+        if (dailyRow?.casovnica_event_id) publishedDaily.add("casovnica");
+        if (dailyRow?.vijuga_event_id) publishedDaily.add("vijuga");
+        if (dailyRow?.planinka_event_id) publishedDaily.add("planinka");
+        if (odmevDays.has(d)) publishedDaily.add("odmev");
         for (const k of DAILY) {
-          if (blocked.has(k)) continue;
-          // Odmev brez pesmi dneva ni igriv — v arhivu ga sploh ne ponudimo.
-          if (k === "odmev" && !odmevDays.has(d)) continue;
-          games.push(withTitle(k, "daily"));
+          if (!blocked.has(k) && publishedDaily.has(k)) games.push(withTitle(k, "daily"));
         }
 
-        if (!blocked.has("flux")) games.push(withTitle("flux", "bonus"));
+        const fluxRow = ((fluxRes.data ?? []) as unknown as Array<{
+          puzzle_date: string;
+          flux_board_id: string | null;
+        }>).find((row) => String(row.puzzle_date).slice(0, 10) === d);
+        if (!blocked.has("flux") && fluxRow?.flux_board_id) games.push(withTitle("flux", "bonus"));
         for (const v of CROSSWORD_VARIANTS) {
           if (blocked.has(v)) continue;
           if (crosswords.get(d)?.has(v)) games.push(withTitle(v, "crossword"));
@@ -314,7 +322,7 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       days.push({
         date: d,
         future,
-        hasEdition,
+        hasEdition: hasEdition || games.length > 0,
         games,
         solved: [...(solvedByDate.get(d) ?? [])],
         revealed: [...(revealedByDate.get(d) ?? [])],
