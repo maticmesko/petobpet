@@ -19,3 +19,4 @@
 - [x] Verify archive and Preklop at 390, 834, and 1440 px in light and dark modes
 - [x] Statistika 6.13 from real plays and streaks (no paywall blur yet)
 - [ ] Kraljice 6.22 as a separate phase (hidden, admin-scheduled puzzles)
+- [ ] Remove ResultModal imprints and correct live result metrics for all five daily games
