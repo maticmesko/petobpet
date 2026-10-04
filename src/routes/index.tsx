@@ -40,6 +40,8 @@ import { CommunityPulse } from "@/components/CommunityPulse";
 import { HomeArchiveSections } from "@/components/HomeArchiveSections";
 import { getSiteSettings } from "@/lib/site-settings.functions";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { HomeNavigation } from "@/components/HomeNavigation";
+import { SectionHeader } from "@/components/SectionHeader";
 
 
 export const Route = createFileRoute("/")({
@@ -185,6 +187,10 @@ function HomePage() {
   }, [crosswordIds.mini, crosswordIds.midi, crosswordIds.skandi]);
   const visibleDaily = dailyGames().filter((g) => isVisible(g.key));
   const activeDailyKeys = DAILY_GAME_KEYS.filter((k) => isVisible(k));
+  const nextDailyIndex = visibleDaily.findIndex((g) => {
+    const state = cardState(g.key);
+    return state.kind === "todo" || state.kind === "inProgress";
+  });
 
 
 
@@ -336,7 +342,7 @@ function HomePage() {
 
 
   return (
-    <main className="min-h-screen bg-background pb-24">
+    <main className="min-h-screen bg-background pb-20 xl:pb-0">
       {story && (
         <HowToStory
           onClose={() => setStory(false)}
@@ -346,9 +352,10 @@ function HomePage() {
           }}
         />
       )}
-      <div className="mx-auto max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pt-4 md:pt-6">
+      <HomeNavigation onHowTo={() => setStory(true)} streak={<StreakLabel playerId={playerId} />} />
+      <div className="mx-auto max-w-md px-6 pt-[26px] md:max-w-[754px] md:px-10 xl:max-w-[1180px] xl:px-0 xl:pt-0">
         {/* Top utility bar */}
-        <div className="flex items-center justify-between gap-3 eyebrow">
+        <div className="flex items-center justify-between gap-3 eyebrow xl:hidden">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setStory(true)}
@@ -382,47 +389,30 @@ function HomePage() {
 
 
         {/* Masthead — uredniška glava izdaje */}
-        <header className="mt-3 border-t-2 border-b border-foreground pt-6 pb-5 md:pt-8 md:pb-6 text-center">
-          <h1 className="font-serif text-[2.6rem] leading-[0.88] md:text-6xl lg:text-7xl font-black tracking-[-0.03em]">
+        <header className="mt-7 border-b border-foreground pb-[26px] text-center xl:mt-11">
+          <h1 className="font-serif text-5xl font-black leading-[0.9] tracking-[-0.03em]">
             Top5<span className="italic font-normal tracking-[-0.01em]">ob</span>5
           </h1>
+          <div ref={barsHostRef} className="mt-[18px] flex justify-center">
+            <BrandBars variant="progress" size="lg" invisible={barsHidden} solved={preview ? [...activeDailyKeys] : activeDailyKeys.filter((k) => plays.get(k)?.solved)} />
+          </div>
           <EditionLine date={date} number={puzzleNumber(date)} stamp={editionStamp.active && !rollover} />
 
           {editorName && (
             <p className="mt-3 font-serif text-[13px] md:text-sm italic text-muted-foreground">
               Danes pripravil{" "}
-              <span className="not-italic text-foreground font-semibold">{editorName}</span>
+              <span className="font-bold not-italic text-foreground">{editorName}</span>
             </p>
           )}
         </header>
 
 
-        {/* Section header */}
-        <div className="mt-6 md:mt-5 flex h-7 items-center justify-between gap-3 border-b border-foreground pb-2">
-          <h2 className="eyebrow text-foreground">Današnje uganke</h2>
-          <div className="flex items-center gap-3">
-            <div ref={barsHostRef} className="flex items-center">
-              <BrandBars
-                variant="progress"
-                size="sm"
-                invisible={barsHidden}
-                solved={
-                  preview
-                    ? [...activeDailyKeys]
-                    : activeDailyKeys.filter((k) => plays.get(k)?.solved)
-                }
-              />
-            </div>
-            <span className="text-[11px] text-muted-foreground tabular tracking-wide">
-              {solvedDaily}/{activeDailyKeys.length}
-            </span>
-            <StreakLabel playerId={playerId} />
-          </div>
-        </div>
-
-        <section className="mt-0 divide-y divide-border">
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-14">
+        <div>
+        <SectionHeader className="mt-8 xl:mt-11" title="Današnje uganke" aside={<><strong className="text-foreground">{solvedDaily}</strong> od {activeDailyKeys.length}</>} />
+        <section className="mt-2.5 space-y-2.5">
           {visibleDaily.map((game, i) => (
-            <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} />
+            <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} next={i === nextDailyIndex} />
           ))}
         </section>
 
@@ -437,8 +427,9 @@ function HomePage() {
 
 
 
-        {/* Countdown — centriran uredniški pas */}
-        <section className="mt-6 md:mt-8 border-t border-b border-border py-5 text-center">
+        </div>
+        <aside className="xl:mt-11">
+        <section className="mt-[52px] border-t border-b border-border py-5 text-center xl:mt-0">
           {allSolved ? (
             <>
               <div className="eyebrow text-muted-foreground">
@@ -465,18 +456,13 @@ function HomePage() {
           )}
         </section>
 
-        {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
-
         <CommunityPulse date={date} solvedToday={solvedDaily} totalToday={activeDailyKeys.length} />
 
         {/* Poskusi tudi — občasne uganke */}
         {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (
-          <div className="mt-8 flex items-baseline justify-between border-b border-foreground pb-2">
-            <h2 className="eyebrow text-foreground">Poskusi tudi</h2>
-            <span className="text-[11px] text-muted-foreground tracking-wide">Občasno</span>
-          </div>
+          <SectionHeader className="mt-[52px]" title="Poskusi tudi te" aside="Ne štejejo v niz" />
         )}
-        <section className="divide-y divide-border">
+        <section className="mt-2.5 space-y-2.5">
           {visibleBonus.map((game, i) => (
             <GameCard
               key={game.key}
@@ -493,23 +479,24 @@ function HomePage() {
                 key={v}
                 to="/krizanka/$variant"
                 params={{ variant: v }}
-                className="group grid grid-cols-[3px_auto_1fr_auto] items-center gap-4 sm:gap-5 py-[18px] sm:py-6 md:py-6 active:opacity-70 transition-opacity"
+                className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[14px] px-3.5 py-4 active:opacity-70"
+                style={{ backgroundColor: `var(--${cw.color}-soft)` }}
               >
                 <span
                   aria-hidden
-                  className="self-center h-14 sm:h-16 rounded-sm"
+                  className="h-[52px] self-center rounded-[2px]"
                   style={{ backgroundColor: `var(--${cw.color})` }}
                 />
                 <CrosswordIcon
                   variant={v}
                   size={40}
-                  className="text-foreground shrink-0 !w-10 !h-10 sm:!w-[52px] sm:!h-[52px]"
+                  className="shrink-0 text-foreground"
                 />
                 <div className="min-w-0">
-                  <h3 className="font-serif text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight leading-tight truncate">
+                  <h3 className="truncate font-serif text-xl font-bold leading-[1.15]">
                     {cw.name}
                   </h3>
-                  <p className="mt-0.5 text-[13px] sm:text-[15px] text-muted-foreground leading-snug truncate">
+                  <p className="mt-0.5 truncate text-[13px] leading-snug text-muted-foreground">
                     {solvedCrosswords[v] ? "Rešeno — poglej rešitev" : cw.shortHow}
                   </p>
                 </div>
@@ -524,10 +511,9 @@ function HomePage() {
             );
           })}
         </section>
-
-
-
-
+        </aside>
+        </div>
+        {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
 
       </div>
       {celebration && (
