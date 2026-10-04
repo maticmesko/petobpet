@@ -1,72 +1,77 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { BrandBars } from "@/components/BrandBars";
+import { formatDuration } from "@/lib/time";
 
-interface Props {
+export function ShareSheet({
+  gameName,
+  number,
+  score,
+  totalMs,
+  imprintCount,
+  color,
+  text,
+  onClose,
+}: {
+  gameName?: string;
+  number?: number;
+  score?: number;
+  totalMs?: number;
+  imprintCount?: number;
+  color?: string;
   text: string;
-  url?: string;
   onClose: () => void;
-}
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
-/** Preprost izbirnik omrežij za deljenje (fallback, ko Web Share ni na voljo). */
-export function ShareSheet({ text, url = "https://5ob5.si", onClose }: Props) {
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    panelRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const t = encodeURIComponent(text);
-  const u = encodeURIComponent(url);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      setMessage("Kopiranje ni uspelo");
+    }
+  }
 
-  const targets: { label: string; href: string }[] = [
-    { label: "WhatsApp", href: `https://wa.me/?text=${t}` },
-    { label: "Telegram", href: `https://t.me/share/url?url=${u}&text=${t}` },
-    { label: "X (Twitter)", href: `https://twitter.com/intent/tweet?text=${t}` },
-    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${u}&quote=${t}` },
-    { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
-    { label: "E-pošta", href: `mailto:?subject=${encodeURIComponent("Top5ob5 — 5/5")}&body=${t}` },
-  ];
+  async function share() {
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else await copy();
+    } catch (error) {
+      if ((error as Error)?.name !== "AbortError") setMessage("Deljenje ni uspelo");
+    }
+  }
 
   return (
-    <div
-      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Deli rezultat"
-      onClick={onClose}
-      style={{ background: "color-mix(in oklab, var(--foreground) 35%, transparent)" }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-sm bg-background border-2 border-foreground p-5 pb-safe"
-      >
-        <div className="flex items-center justify-between">
-          <div className="eyebrow">Deli svoj 5/5</div>
-          <button onClick={onClose} aria-label="Zapri" className="text-xl leading-none px-2">
-            ×
-          </button>
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-dim md:items-center md:p-6" onMouseDown={onClose}>
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Deli rezultat" onMouseDown={(event) => event.stopPropagation()} className="w-full rounded-t-[14px] border-t border-border bg-background px-5 pb-[max(2.125rem,env(safe-area-inset-bottom))] pt-3 md:max-w-[500px] md:rounded-[18px] md:border">
+        <div className="mx-auto h-1 w-9 rounded-sm bg-border" aria-hidden />
+        <h2 className="mt-4 border-b border-foreground pb-2 eyebrow">Deli rezultat</h2>
+        <div className="mt-4 rounded-[10px] border border-border bg-card p-4">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+            <p className="truncate font-serif text-xl font-black">Top5<span className="font-normal italic">ob</span>5{number ? ` · Št. ${number}` : ""}</p>
+            <span className="shrink-0 text-xs text-muted-foreground">5ob5.si</span>
+          </div>
+          {color && <BrandBars variant="single" active={color as never} size="share" className="mt-2.5" />}
+          {gameName && typeof score === "number" && typeof totalMs === "number" && <p className="mt-2.5 text-[15px]">{gameName} · {score} točk · {formatDuration(totalMs)}</p>}
+          {color && typeof imprintCount === "number" && <div className="mt-2.5 grid w-fit grid-cols-4 gap-[3px]" aria-label="Odtis rezultata">
+            {Array.from({ length: imprintCount }).map((_, index) => <span key={index} className="size-[18px] rounded-[2px]" style={{ backgroundColor: `var(--${color})` }} />)}
+          </div>}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
-          {targets.map((s) => (
-            <a
-              key={s.label}
-              href={s.href}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="border border-foreground h-11 flex items-center justify-center eyebrow normal-case"
-            >
-              {s.label}
-            </a>
-          ))}
+          <Button size="lg" variant="outline" onClick={copy}>{copied ? "Kopirano" : "Kopiraj"}</Button>
+          <Button size="lg" onClick={share}>Deli …</Button>
         </div>
-        <button
-          onClick={() => {
-            navigator.clipboard?.writeText(`${text}`).catch(() => {});
-            onClose();
-          }}
-          className="mt-3 w-full h-11 bg-foreground text-background eyebrow"
-        >
-          Kopiraj besedilo
-        </button>
+        {message && <p className="mt-3 text-center text-xs text-muted-foreground" role="status">{message}</p>}
       </div>
     </div>
   );

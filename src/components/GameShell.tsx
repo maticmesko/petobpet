@@ -5,16 +5,14 @@ import { DAILY_GAME_KEYS } from "@/lib/game-config";
 import { ElapsedTimer } from "@/components/ElapsedTimer";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { BrandBars } from "@/components/BrandBars";
-import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
-import { formatPuzzleNumber } from "@/lib/puzzle-number";
 import { useGameTracker } from "@/lib/analytics/game-context";
 import { track } from "@/lib/analytics/client";
 import { useSolutionView } from "@/lib/solution-view";
 import { GameViewportContext, setGameViewport, type GameViewport } from "@/lib/game-viewport";
 import { isShortViewport } from "@/lib/use-board-scale";
 import { useGameFlow } from "@/lib/game-flow";
-import { formatDayMonthShortUpper } from "@/lib/time";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { GameRulesSheet } from "@/components/GameRulesSheet";
+import { Button } from "@/components/ui/button";
 
 
 const HINT_COOLDOWN_MS = 10_000;
@@ -59,11 +57,11 @@ export function GameShell({
 }) {
   const solutionView = useSolutionView();
   const archiveDate = useGameFlow().archiveDate ?? null;
-  const color = `var(--${game.color})`;
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [hintPulse, setHintPulse] = useState(false);
   const [nudge, setNudge] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const lastActivity = useRef(Date.now());
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
   const tracker = useGameTracker();
@@ -232,99 +230,38 @@ export function GameShell({
 
   return (
     <main className="flex h-[100dvh] flex-col overflow-hidden bg-background">
-      {/* ===== Fiksna glava ===== */}
-      <div className="shrink-0 bg-background">
-        <div
-          className="mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8"
-          style={{ paddingTop: short ? "max(0.25rem, env(safe-area-inset-top))" : "max(0.75rem, env(safe-area-inset-top))" }}
-        >
-          {/* Utility bar — nikoli se ne prelomi ali odreže na ozkih zaslonih */}
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 eyebrow">
-            {archiveDate ? (
-              <Link
-                to="/arhiv"
-                search={{ d: archiveDate }}
-                className="min-w-0 truncate text-muted-foreground hover:text-foreground"
-              >
-                ← Arhiv · {formatDayMonthShortUpper(archiveDate)}
-              </Link>
-            ) : (
-              <Link
-                to="/"
-                className="min-w-0 truncate text-muted-foreground hover:text-foreground"
-              >
-                ← Domov
-              </Link>
-            )}
-            <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
-              {!hideTimer && !solutionView && (
-                <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
-              )}
-              {solutionView && <span className="text-muted-foreground">Rešitev</span>}
-              {!solutionView && (
-              <button
-                onClick={triggerHint}
-                disabled={!onHint || cooling}
-                className={`eyebrow transition-opacity ${showNudge ? "text-foreground border-b-2 border-foreground pulse" : "text-muted-foreground hover:text-foreground"} ${hintPulse ? "underline underline-offset-4 decoration-foreground" : ""} disabled:opacity-40 disabled:cursor-not-allowed`}
-                title={!onHint ? "Ta igra nima namigov" : cooling ? `Počakaj ${remaining}s` : "Namig"}
-              >
-                {cooling ? `Namig ${remaining}s` : "Namig"}
-              </button>
-              )}
-
-              <button
-                onClick={() => {
-                  track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
-                  window.dispatchEvent(
-                    new CustomEvent("top5:explainer-reopen", { detail: { game: game.key } }),
-                  );
-                }}
-                aria-label="Kako igrati"
-                title="Kako igrati"
-                className="eyebrow text-muted-foreground hover:text-foreground"
-              >
-                <span className="sm:hidden">Pravila</span>
-                <span className="hidden sm:inline">Kako igrati</span>
-              </button>
-              <ThemeToggle className="-mr-1" />
-            </div>
+      <div className="shrink-0 bg-background pt-[env(safe-area-inset-top)]">
+        <header className="grid h-[52px] grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
+          <Link to={archiveDate ? "/arhiv" : "/"} search={archiveDate ? { d: archiveDate } : {}} aria-label={archiveDate ? "Nazaj v arhiv" : "Nazaj domov"} className="justify-self-start text-[22px] leading-none">←</Link>
+          <div className="flex min-w-0 items-center gap-2">
+            <GameIcon game={game.key} size={22} className="text-foreground" />
+            <h1 className="truncate font-serif text-[17px] font-bold">{game.name}</h1>
           </div>
-
-          <header
-            className={`border-t border-b border-foreground transition-all duration-200 ${
-              short ? "mt-1 py-1" : collapsed ? "mt-2 py-1.5" : "mt-4 py-3.5"
-            }`}
-          >
-            <div className="flex items-center gap-2 eyebrow" style={{ color }}>
-              <GameIcon
-                game={game.key}
-                size={collapsed ? 16 : 20}
-                className="shrink-0 text-foreground"
-              />
-              {puzzleTitle ? (
-                <span className="whitespace-nowrap">{game.name}</span>
-              ) : (
-                <h1 className="m-0 whitespace-nowrap p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
-                  {game.name}
-                </h1>
-              )}
-              <PuzzleNumberBadge />
+          <div className="flex items-center justify-self-end gap-2.5">
+            {!hideTimer && !solutionView && <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />}
+            {solutionView && <span className="text-xs font-bold text-muted-foreground">Rešitev</span>}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => {
+                track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
+                setRulesOpen(true);
+              }}
+              aria-label="Pravila"
+              className="size-6 rounded-full border-[1.5px] border-foreground p-0 text-[13px] font-bold"
+            >?</Button>
+          </div>
+        </header>
+        <div className="mx-auto w-full max-w-[600px] px-4 pt-2.5 lg:max-w-[560px]">
+          {(DAILY_GAME_KEYS as readonly string[]).includes(game.key) && <BrandBars variant="single" active={game.key} size="game" />}
+          {puzzleTitle && !collapsed && <p className="mt-3.5 truncate text-center text-[15px]">{puzzleTitle}</p>}
+          {!solutionView && onHint && (
+            <div className="mt-2 flex justify-end">
+              <Button variant="ghost" size="sm" onClick={triggerHint} disabled={cooling} className={showNudge || hintPulse ? "underline underline-offset-4" : "text-muted-foreground"}>
+                {cooling ? `Namig ${remaining}s` : "Namig"}
+              </Button>
             </div>
-            {puzzleTitle &&
-              (collapsed ? (
-                <h1 className="mt-0.5 truncate eyebrow normal-case tracking-normal text-muted-foreground">
-                  {puzzleTitle}
-                </h1>
-              ) : (
-                <h1 className="mt-2 game-title animate-fade-in">{puzzleTitle}</h1>
-              ))}
-
-            {!collapsed && (DAILY_GAME_KEYS as readonly string[]).includes(game.key) && (
-              <div className="mt-3">
-                <BrandBars variant="single" active={game.key} size="sm" />
-              </div>
-            )}
-          </header>
+          )}
         </div>
       </div>
 
@@ -388,17 +325,9 @@ export function GameShell({
 
       {/* ===== Fiksna noga (portal za GameActionBar) ===== */}
       <div ref={setFooterEl} className="shrink-0 bg-background" />
+      {rulesOpen && <GameRulesSheet game={game} startLabel="Razumem" onClose={() => setRulesOpen(false)} onConfirm={() => setRulesOpen(false)} />}
     </main>
   );
 }
 
 
-function PuzzleNumberBadge() {
-  const n = useCurrentPuzzleNumber();
-  if (!n) return null;
-  return (
-    <span className="whitespace-nowrap text-muted-foreground tabular-nums">
-      · {formatPuzzleNumber(n)}
-    </span>
-  );
-}

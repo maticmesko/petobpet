@@ -20,7 +20,8 @@ import { FluxGame } from "@/games/FluxGame";
 import { PlaninkaGame } from "@/games/PlaninkaGame";
 import { OdmevGame } from "@/games/OdmevGame";
 import { ResultModal, type ResultInfo } from "@/components/ResultModal";
-import { GameExplainer } from "@/components/GameExplainer";
+import { GameWelcome } from "@/components/GameWelcome";
+import { GameRulesSheet } from "@/components/GameRulesSheet";
 import { GameShellStatic } from "@/components/GameShellStatic";
 import { getDisabledGames } from "@/lib/availability.functions";
 
@@ -277,6 +278,7 @@ function GamePage() {
   }
 
   const [started, setStarted] = useState(false);
+  const [welcomeRulesOpen, setWelcomeRulesOpen] = useState(false);
 
   // Ogled uganke zabeležimo takoj, začetek pa ob zagonu igre.
   const viewedRef = useRef(false);
@@ -446,7 +448,28 @@ function GamePage() {
               {started && <div key={viewKey}>{inner}</div>}
             </SolutionViewProvider>
             {!viewing && !alreadyDone && (
-              <GameExplainer game={game} onStart={() => setStarted(true)} />
+              started ? null : (
+                <GameWelcome
+                  game={game}
+                  date={date}
+                  number={puzzleNumber ?? undefined}
+                  editorName={(b as unknown as { editorName?: string | null }).editorName}
+                  archiveDate={archiveDate}
+                  onPlay={() => setStarted(true)}
+                  onRules={() => setWelcomeRulesOpen(true)}
+                />
+              )
+            )}
+            {welcomeRulesOpen && (
+              <GameRulesSheet
+                game={game}
+                startLabel="Začni igro"
+                onClose={() => setWelcomeRulesOpen(false)}
+                onConfirm={() => {
+                  setWelcomeRulesOpen(false);
+                  setStarted(true);
+                }}
+              />
             )}
           </GameFlowProvider>
         </GameProgressProvider>
