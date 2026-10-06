@@ -23,7 +23,7 @@ export function buildShareText(
       solved++;
       const score = computeScore({
         solved: true,
-        durationMs: Math.max(0, p.totalMs - p.hintsUsed * 30_000),
+        durationMs: Math.max(0, p.totalMs),
         hintsUsed: p.hintsUsed,
       });
       total += score;

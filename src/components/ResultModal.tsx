@@ -227,16 +227,17 @@ export function ResultModal({
   const allDone = daily && solvedCount === DAILY_GAME_ORDER.length;
   const next = daily ? nextDailyGame(game.key, solvedKeys) : null;
 
-  const netMs = Math.max(0, result.totalMs - result.hintsUsed * 30_000);
+  const solveMs = Math.max(0, result.totalMs - result.hintsUsed * 30_000);
+  const scoredMs = Math.max(0, result.totalMs);
   const score = useMemo(
     () =>
       computeScore({
         solved: result.solved,
         gaveUp: result.gaveUp,
-        durationMs: netMs,
+        durationMs: scoredMs,
         hintsUsed: result.hintsUsed,
       }),
-    [result, netMs],
+    [result, scoredMs],
   );
 
   useEffect(() => {
@@ -290,7 +291,7 @@ export function ResultModal({
 
   const shareText = daily
     ? buildShareText(flow.date, plays)
-    : `Top5ob5 · ${game.name}\n${formatDuration(netMs)}` +
+    : `Top5ob5 · ${game.name}\n${formatDuration(solveMs)}` +
       (result.hintsUsed === 0 ? " · brez namigov" : ` · ${result.hintsUsed} namigov`) +
       `\n${score} točk`;
 
@@ -356,7 +357,7 @@ export function ResultModal({
                 />
                 <Stat
                   label={presentation.secondLabel}
-                  target={presentation.secondValue ? 0 : netMs}
+                  target={presentation.secondValue ? 0 : solveMs}
                   format={(v) => presentation.secondValue ?? formatDuration(v)}
                   delay={420}
                 />
@@ -427,7 +428,7 @@ export function ResultModal({
                 <ReportIssueLink game={game} date={flow.date} />
               </div>
             </section>
-            {shareOpen && <ShareSheet gameName={game.name} number={puzzleNumberForSurvey} score={score} totalMs={netMs} color={game.color} text={shareText} onClose={() => setShareOpen(false)} />}
+            {shareOpen && <ShareSheet gameName={game.name} number={puzzleNumberForSurvey} score={score} totalMs={solveMs} color={game.color} text={shareText} onClose={() => setShareOpen(false)} />}
           </>
         ) : (
           <>
