@@ -35,7 +35,7 @@ export function adaptResult(game: GameKey | string, result: ResultInfo): ResultP
   };
   if (game === "odmev") {
     const stages = ["0,1 s", "0,5 s", "1 s", "2 s", "5 s", "10 s"];
-    const attempt = Math.min(stages.length, result.mistakes + result.hintsUsed + 1);
+    const attempt = Math.min(stages.length, Math.max(1, result.hintsUsed + 1));
     return {
       title,
       subtitle: result.solved ? "Odmev zadet." : "Skladba je razkrita.",
