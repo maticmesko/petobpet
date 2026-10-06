@@ -15,6 +15,7 @@ import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
 import { Button } from "@/components/ui/button";
 import { ShareSheet } from "@/components/ShareSheet";
 import { adaptResult } from "@/lib/result-presentation";
+import { readStreakMirror } from "@/lib/streak-client";
 
 function playSuccessSound() {
   try {
@@ -188,6 +189,18 @@ export function ResultModal({
   const navigate = useNavigate();
   const [shareOpen, setShareOpen] = useState(false);
   const [slide, setSlide] = useState<1 | 2>(1);
+  const [streak, setStreak] = useState<number | null>(null);
+
+  useEffect(() => {
+    const current = readStreakMirror()?.current;
+    if (typeof current === "number") setStreak(current);
+    const onStreak = (event: Event) => {
+      const detail = (event as CustomEvent<{ current?: number }>).detail;
+      if (typeof detail?.current === "number") setStreak(detail.current);
+    };
+    window.addEventListener("top5:streak-state", onStreak);
+    return () => window.removeEventListener("top5:streak-state", onStreak);
+  }, []);
 
   /** Uganka iz arhiva — igra se za vajo, a napredek dneva vseeno pokažemo. */
   const archive = flow.archiveDate ?? null;
@@ -331,9 +344,6 @@ export function ResultModal({
                 {presentation.title}
               </h2>
               <p className="mt-2 font-serif text-[17px]">{presentation.subtitle}</p>
-              <div className="mt-3 flex max-w-[260px] flex-wrap justify-center gap-[3px]" aria-label="Odtis rezultata">
-                {Array.from({ length: presentation.imprintCount }).map((_, index) => <span key={index} className="size-[22px] rounded-[6px]" style={{ backgroundColor: `var(--${game.color})` }} />)}
-              </div>
             </section>
 
             <section className="flex flex-1 flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[18px] md:px-[30px]">
@@ -345,9 +355,9 @@ export function ResultModal({
                   delay={250}
                 />
                 <Stat
-                  label="čas"
-                  target={netMs}
-                  format={(v) => formatDuration(v)}
+                  label={presentation.secondLabel}
+                  target={presentation.secondValue ? 0 : netMs}
+                  format={(v) => presentation.secondValue ?? formatDuration(v)}
                   delay={420}
                 />
                 <Stat
@@ -357,7 +367,7 @@ export function ResultModal({
                   delay={590}
                 />
                 <div className="min-w-0 text-center animate-fade-in" style={{ animationDelay: "720ms", animationFillMode: "both" }}>
-                  <div className="font-serif text-[clamp(1.45rem,6vw,2rem)] font-black leading-none">—</div>
+                  <div className="font-serif text-[clamp(1.45rem,6vw,2rem)] font-black leading-none tabular-nums">{streak ?? "—"}</div>
                   <div className="mt-1.5 text-[10px] font-bold uppercase text-muted-foreground">dni v nizu</div>
                 </div>
               </div>
@@ -417,7 +427,7 @@ export function ResultModal({
                 <ReportIssueLink game={game} date={flow.date} />
               </div>
             </section>
-            {shareOpen && <ShareSheet gameName={game.name} number={puzzleNumberForSurvey} score={score} totalMs={netMs} imprintCount={presentation.imprintCount} color={game.color} text={shareText} onClose={() => setShareOpen(false)} />}
+            {shareOpen && <ShareSheet gameName={game.name} number={puzzleNumberForSurvey} score={score} totalMs={netMs} color={game.color} text={shareText} onClose={() => setShareOpen(false)} />}
           </>
         ) : (
           <>

@@ -160,7 +160,7 @@ export function VijugaGame({
         progress.clear();
         if (!once()) return;
         const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
-        completion.finish(r);
+        completion.finish({ ...r, metric: { title: `${nextFound.length}/${wordsFlat.length}` } });
       }
     } else {
       setMistakes((m) => m + 1);
@@ -324,7 +324,7 @@ export function VijugaGame({
         progress.clear();
         if (!once()) return;
         const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs: clock.freeze() });
-        completion.finish(r);
+        completion.finish({ ...r, metric: { title: `${nextFound.length}/${wordsFlat.length}` } });
       }
     } else {
       setRevealCounts({ ...revealCounts, [wi]: next });
@@ -348,7 +348,7 @@ export function VijugaGame({
         progress.clear();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
-    completion.finish(r);
+    completion.finish({ ...r, metric: { title: `${found.length}/${wordsFlat.length}` } });
   }
 
   // Referenčna celica je 72 px; večje žive mreže se na telefonu skrčijo,

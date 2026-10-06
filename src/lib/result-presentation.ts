@@ -4,9 +4,10 @@ import type { GameKey } from "@/lib/game-config";
 export interface ResultPresentation {
   title: string;
   subtitle: string;
+  secondLabel: string;
+  secondValue?: string;
   thirdLabel: string;
   thirdValue: string;
-  imprintCount: number;
 }
 
 export function adaptResult(game: GameKey | string, result: ResultInfo): ResultPresentation {
@@ -14,13 +15,49 @@ export function adaptResult(game: GameKey | string, result: ResultInfo): ResultP
   if (game === "povezave") return {
     title,
     subtitle: result.solved && result.mistakes === 0 ? "Brez ene same napake." : result.solved ? "Vse skupine najdene." : "Rešitev je razkrita.",
+    secondLabel: "Čas",
     thirdLabel: "Napake",
     thirdValue: String(result.mistakes),
-    imprintCount: 16,
   };
-  if (game === "casovnica") return { title, subtitle: result.solved ? "Vse ob svojem času." : "Pravilni vrstni red je razkrit.", thirdLabel: "Preverjanja", thirdValue: String(result.mistakes + 1), imprintCount: 5 };
-  if (game === "vijuga") return { title, subtitle: result.solved ? "Vse besede najdene." : "Pot skozi mrežo je razkrita.", thirdLabel: "Besede", thirdValue: result.solved ? "3/3" : "—", imprintCount: 3 };
-  if (game === "odmev") return { title, subtitle: result.solved ? "Odmev zadet." : "Skladba je razkrita.", thirdLabel: "Odlomek", thirdValue: result.metric?.title?.split(" · ")[0] ?? "—", imprintCount: 5 };
-  if (game === "planinka") return { title, subtitle: result.solved ? "Na vrhu." : "Pot do vrha je razkrita.", thirdLabel: "Ponastavitve", thirdValue: String(result.mistakes), imprintCount: 5 };
-  return { title, subtitle: result.solved ? "Uganka je rešena." : "Rešitev je razkrita.", thirdLabel: "Namigi", thirdValue: String(result.hintsUsed), imprintCount: 5 };
+  if (game === "casovnica") return {
+    title,
+    subtitle: result.solved ? "Vse ob svojem času." : "Pravilni vrstni red je razkrit.",
+    secondLabel: "Čas",
+    thirdLabel: "Preverjanja",
+    thirdValue: String(result.mistakes + (result.solved ? 1 : 0)),
+  };
+  if (game === "vijuga") return {
+    title,
+    subtitle: result.solved ? "Vse besede najdene." : "Pot skozi mrežo je razkrita.",
+    secondLabel: "Čas",
+    thirdLabel: "Besede",
+    thirdValue: result.metric?.title ?? "—",
+  };
+  if (game === "odmev") {
+    const stages = ["0,1 s", "0,5 s", "1 s", "2 s", "5 s", "10 s"];
+    const attempt = Math.min(stages.length, result.mistakes + result.hintsUsed + 1);
+    return {
+      title,
+      subtitle: result.solved ? "Odmev zadet." : "Skladba je razkrita.",
+      secondLabel: "Odlomek",
+      secondValue: stages[attempt - 1],
+      thirdLabel: "Poskus",
+      thirdValue: `${attempt}/${stages.length}`,
+    };
+  }
+  if (game === "planinka") return {
+    title,
+    subtitle: result.solved ? "Na vrhu." : "Pot do vrha je razkrita.",
+    secondLabel: "Čas",
+    thirdLabel: "Napake",
+    thirdValue: String(result.mistakes),
+  };
+  return {
+    title,
+    subtitle: result.solved ? "Uganka je rešena." : "Rešitev je razkrita.",
+    secondLabel: result.metric ? "Rezultat" : "Čas",
+    secondValue: result.metric?.title,
+    thirdLabel: "Namigi",
+    thirdValue: String(result.hintsUsed),
+  };
 }
