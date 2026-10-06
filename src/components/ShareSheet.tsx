@@ -8,7 +8,6 @@ export function ShareSheet({
   number,
   score,
   totalMs,
-  imprintCount,
   color,
   text,
   onClose,
@@ -17,7 +16,6 @@ export function ShareSheet({
   number?: number;
   score?: number;
   totalMs?: number;
-  imprintCount?: number;
   color?: string;
   text: string;
   onClose: () => void;
@@ -63,9 +61,6 @@ export function ShareSheet({
           </div>
           {color && <BrandBars variant="single" active={color as never} size="share" className="mt-2.5" />}
           {gameName && typeof score === "number" && typeof totalMs === "number" && <p className="mt-2.5 text-[15px]">{gameName} · {score} točk · {formatDuration(totalMs)}</p>}
-          {color && typeof imprintCount === "number" && <div className="mt-2.5 grid w-fit grid-cols-4 gap-[3px]" aria-label="Odtis rezultata">
-            {Array.from({ length: imprintCount }).map((_, index) => <span key={index} className="size-[18px] rounded-[2px]" style={{ backgroundColor: `var(--${color})` }} />)}
-          </div>}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button size="lg" variant="outline" onClick={copy}>{copied ? "Kopirano" : "Kopiraj"}</Button>

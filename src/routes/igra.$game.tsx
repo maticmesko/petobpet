@@ -338,6 +338,14 @@ function GamePage() {
           solvedCount: playResult.data.solvedCount,
           earlyBird: false,
           usedNoHints: playResult.data.usedNoHints,
+          metric:
+            gameKey === "vijuga"
+              ? {
+                  title: playResult.data.solved
+                    ? `${bundle.data.wend?.words.length ?? 0}/${bundle.data.wend?.words.length ?? 0}`
+                    : `—/${bundle.data.wend?.words.length ?? 0}`,
+                }
+              : undefined,
         }
       : null;
 

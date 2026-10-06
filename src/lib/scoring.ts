@@ -1,6 +1,7 @@
 /**
  * Enotna merska enota za vse igre: točke.
- * score = max(400, 1000 − 50·namigi − 1·sekunda)   (rešeno)
+ * score = max(400, 1000 − 50·namigi − 1·skupna sekunda)   (rešeno)
+ * `durationMs` je skupni čas za lestvico, vključno s 30-sekundnimi kaznimi.
  * Razkrita rešitev = 0 točk.
  */
 export const MAX_SCORE = 1000;
@@ -9,7 +10,7 @@ export const MIN_SOLVED_SCORE = 400;
 export function computeScore(o: {
   solved: boolean;
   gaveUp?: boolean;
-  /** Čisti čas reševanja (brez kazni za namige). */
+  /** Skupni čas za točkovanje (z morebitnimi časovnimi kaznimi). */
   durationMs: number;
   hintsUsed?: number;
 }): number {
