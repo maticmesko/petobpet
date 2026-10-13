@@ -49,7 +49,6 @@ export function PovezaveGame({
     revealed: string[];
     hintsUsed: number;
     penaltyMs: number;
-    mistakes: number;
     elapsedMs?: number;
   }
   const progress = useGameProgress<Saved>();
@@ -59,7 +58,6 @@ export function PovezaveGame({
   const once = useOnceGuard();
   const [penaltyMs, setPenalty] = useState(saved?.penaltyMs ?? 0);
   const [hintsUsed, setHints] = useState(saved?.hintsUsed ?? 0);
-  const [mistakes, setMistakes] = useState(saved?.mistakes ?? 0);
   const [selected, setSelected] = useState<string[]>([]);
   const [solvedIds, setSolvedIds] = useState<string[]>(saved?.solvedIds ?? []);
   const [tiles, setTiles] = useState<string[]>(saved?.tiles ?? []);
@@ -87,7 +85,7 @@ export function PovezaveGame({
 
   useProgressAutosave<Omit<Saved, "elapsedMs">>(
     progress,
-    gameOver ? null : { tiles, solvedIds, revealed, hintsUsed, penaltyMs, mistakes },
+    gameOver ? null : { tiles, solvedIds, revealed, hintsUsed, penaltyMs },
     clock.elapsed,
   );
 
@@ -134,7 +132,7 @@ export function PovezaveGame({
         progress.clear();
         const durationMs = clock.freeze();
         if (once()) {
-          const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs });
+          const r = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false, durationMs });
         completion.finish(r);
         }
       }
@@ -148,14 +146,12 @@ export function PovezaveGame({
     setShake(true);
     await new Promise((r) => setTimeout(r, 500));
     setShake(false);
-    const nm = mistakes + 1;
-    setMistakes(nm);
     if (best === 3) setMessage({ text: "Ena beseda ni prava!", tone: "warn" });
     else setMessage({ text: "Ni pravilno.", tone: "bad" });
 
     setSelected([]);
     setLocked(false);
-  }, [selected, locked, gameOver, groups, solvedIds, mistakes, hintsUsed, onSubmit, clock, once]);
+  }, [selected, locked, gameOver, groups, solvedIds, hintsUsed, onSubmit, clock, once]);
 
   async function useHint() {
     if (gameOver || locked) return;
@@ -209,11 +205,11 @@ export function PovezaveGame({
       setPopId(null);
       setLocked(false);
       if (nextSolved.length === groups.length) {
-        setGameOver(true);
-        progress.clear();
-        const durationMs = clock.freeze();
-        if (once()) {
-          const res = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs });
+      setGameOver(true);
+      progress.clear();
+      const durationMs = clock.freeze();
+      if (once()) {
+        const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs });
         completion.finish(res);
         }
       }
@@ -240,7 +236,7 @@ export function PovezaveGame({
         progress.clear();
     const durationMs = clock.freeze();
     if (!once()) return;
-    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs });
+    const r = await onSubmit({ solved: false, mistakes: 0, hintsUsed, gaveUp: true, durationMs });
     completion.finish(r);
   }
 
@@ -262,7 +258,6 @@ export function PovezaveGame({
         startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
-        mistakes={mistakes}
         onHint={useHint}
         onGiveUp={reveal}
         puzzleTitle="Sestavi štiri skupine po štiri."
@@ -348,18 +343,6 @@ export function PovezaveGame({
               : "Izberi štiri besede iz iste skupine."
           }
         >
-          <div className="mb-3 flex items-center justify-center gap-3 text-[13px] text-muted-foreground">
-            <span>Preostale napake</span>
-            <span className="flex gap-2" aria-label={`${Math.max(0, 4 - mistakes)} od 4 preostalih napak`}>
-              {[0, 1, 2, 3].map((index) => (
-                <span
-                  key={index}
-                  aria-hidden="true"
-                  className={`size-2.5 rounded-full ${index < Math.max(0, 4 - mistakes) ? "bg-foreground" : "bg-border"}`}
-                />
-              ))}
-            </span>
-          </div>
           <div className="grid grid-cols-[1fr_1fr_1.3fr] gap-2">
             <Button
               variant="outline"

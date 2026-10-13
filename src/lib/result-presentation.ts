@@ -14,10 +14,10 @@ export function adaptResult(game: GameKey | string, result: ResultInfo): ResultP
   const title = result.solved ? "Rešeno." : "Tokrat ne.";
   if (game === "povezave") return {
     title,
-    subtitle: result.solved && result.mistakes === 0 ? "Brez ene same napake." : result.solved ? "Vse skupine najdene." : "Rešitev je razkrita.",
+    subtitle: result.solved ? "Vse skupine najdene." : "Rešitev je razkrita.",
     secondLabel: "Čas",
-    thirdLabel: "Napake",
-    thirdValue: String(result.mistakes),
+    thirdLabel: "Namigi",
+    thirdValue: String(result.hintsUsed),
   };
   if (game === "casovnica") return {
     title,
