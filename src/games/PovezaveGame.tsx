@@ -236,7 +236,7 @@ export function PovezaveGame({
         progress.clear();
     const durationMs = clock.freeze();
     if (!once()) return;
-    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs });
+    const r = await onSubmit({ solved: false, mistakes: 0, hintsUsed, gaveUp: true, durationMs });
     completion.finish(r);
   }
 
@@ -258,7 +258,6 @@ export function PovezaveGame({
         startedAt={clock.startedAt}
         penaltyMs={penaltyMs}
         hintsUsed={hintsUsed}
-        mistakes={mistakes}
         onHint={useHint}
         onGiveUp={reveal}
         puzzleTitle="Sestavi štiri skupine po štiri."
@@ -344,18 +343,6 @@ export function PovezaveGame({
               : "Izberi štiri besede iz iste skupine."
           }
         >
-          <div className="mb-3 flex items-center justify-center gap-3 text-[13px] text-muted-foreground">
-            <span>Preostale napake</span>
-            <span className="flex gap-2" aria-label={`${Math.max(0, 4 - mistakes)} od 4 preostalih napak`}>
-              {[0, 1, 2, 3].map((index) => (
-                <span
-                  key={index}
-                  aria-hidden="true"
-                  className={`size-2.5 rounded-full ${index < Math.max(0, 4 - mistakes) ? "bg-foreground" : "bg-border"}`}
-                />
-              ))}
-            </span>
-          </div>
           <div className="grid grid-cols-[1fr_1fr_1.3fr] gap-2">
             <Button
               variant="outline"
