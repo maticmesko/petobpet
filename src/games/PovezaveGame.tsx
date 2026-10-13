@@ -49,7 +49,6 @@ export function PovezaveGame({
     revealed: string[];
     hintsUsed: number;
     penaltyMs: number;
-    mistakes: number;
     elapsedMs?: number;
   }
   const progress = useGameProgress<Saved>();
@@ -59,7 +58,6 @@ export function PovezaveGame({
   const once = useOnceGuard();
   const [penaltyMs, setPenalty] = useState(saved?.penaltyMs ?? 0);
   const [hintsUsed, setHints] = useState(saved?.hintsUsed ?? 0);
-  const [mistakes, setMistakes] = useState(saved?.mistakes ?? 0);
   const [selected, setSelected] = useState<string[]>([]);
   const [solvedIds, setSolvedIds] = useState<string[]>(saved?.solvedIds ?? []);
   const [tiles, setTiles] = useState<string[]>(saved?.tiles ?? []);
