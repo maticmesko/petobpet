@@ -85,7 +85,7 @@ export function PovezaveGame({
 
   useProgressAutosave<Omit<Saved, "elapsedMs">>(
     progress,
-    gameOver ? null : { tiles, solvedIds, revealed, hintsUsed, penaltyMs, mistakes },
+    gameOver ? null : { tiles, solvedIds, revealed, hintsUsed, penaltyMs },
     clock.elapsed,
   );
 
@@ -132,7 +132,7 @@ export function PovezaveGame({
         progress.clear();
         const durationMs = clock.freeze();
         if (once()) {
-          const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs });
+          const r = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false, durationMs });
         completion.finish(r);
         }
       }
@@ -146,14 +146,12 @@ export function PovezaveGame({
     setShake(true);
     await new Promise((r) => setTimeout(r, 500));
     setShake(false);
-    const nm = mistakes + 1;
-    setMistakes(nm);
     if (best === 3) setMessage({ text: "Ena beseda ni prava!", tone: "warn" });
     else setMessage({ text: "Ni pravilno.", tone: "bad" });
 
     setSelected([]);
     setLocked(false);
-  }, [selected, locked, gameOver, groups, solvedIds, mistakes, hintsUsed, onSubmit, clock, once]);
+  }, [selected, locked, gameOver, groups, solvedIds, hintsUsed, onSubmit, clock, once]);
 
   async function useHint() {
     if (gameOver || locked) return;
@@ -207,11 +205,11 @@ export function PovezaveGame({
       setPopId(null);
       setLocked(false);
       if (nextSolved.length === groups.length) {
-        setGameOver(true);
-        progress.clear();
-        const durationMs = clock.freeze();
-        if (once()) {
-          const res = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs });
+      setGameOver(true);
+      progress.clear();
+      const durationMs = clock.freeze();
+      if (once()) {
+        const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs });
         completion.finish(res);
         }
       }
