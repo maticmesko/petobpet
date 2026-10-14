@@ -34,3 +34,4 @@
 - [ ] Božični videz naslovnice (stikalo že obstaja)
 - [x] Puščice: dnevni motor (težavnost po dnevih), welcome, igra, čestitka, povezava na naslovnici
 - [x] Sudoku 6×6/9×9 na /igra/sudoku (dnevni generator, težavnost proti vikendu)
+- [x] Admin Police & zbirke: zbirke za naslovnico + imena vseh ugank

@@ -9,6 +9,7 @@ import {
   MessagesSquare,
   Share2,
   BadgePercent,
+  LibraryBig,
 
   PanelLeftClose,
   PanelLeftOpen,
@@ -34,6 +35,7 @@ const ICONS = {
   messages: MessagesSquare,
   social: Share2,
   promo: BadgePercent,
+  shelves: LibraryBig,
 };
 
 

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { getPuzzleDate } from "@/lib/time";
+import { dayFromUrl } from "@/lib/shelves";
 import { boxOf, defaultSize, generateSudoku, type SudokuSize } from "@/lib/sudoku";
 import { GameWelcome } from "@/components/GameWelcome";
 import { GameRulesSheet } from "@/components/GameRulesSheet";
@@ -11,6 +12,7 @@ import { useCompletion } from "@/components/completion/GameCompletion";
 import { GameFlowProvider } from "@/lib/game-flow";
 
 export const Route = createFileRoute("/igra/sudoku")({
+  validateSearch: (s: Record<string, unknown>): { d?: string } => ({ d: typeof s.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.d) ? s.d : undefined }),
   head: () => ({ meta: [
     { title: "Sudoku — Top5ob5" },
     { name: "description", content: "Dnevni Sudoku 6 × 6 ali 9 × 9. Vsak dan ob 5.00 nova mreža, proti vikendu vse težja." },
@@ -70,7 +72,7 @@ function SudokuPage() {
     return s;
   }
   useEffect(() => {
-    const d = getPuzzleDate(); setDate(d);
+    const d = dayFromUrl(); setDate(d);
     let n = defaultSize(d);
     try { const pref = localStorage.getItem("t5:sudoku:size"); if (pref === "6" || pref === "9") n = Number(pref) as SudokuSize; } catch { /* optional */ }
     setSize(n);

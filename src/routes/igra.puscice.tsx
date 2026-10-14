@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getPuzzleDate } from "@/lib/time";
+import { dayFromUrl } from "@/lib/shelves";
 import { blocker, firstFree, generatePuscice, head, PC_N, type Arrow, type Cell } from "@/lib/puscice";
 import { GameWelcome } from "@/components/GameWelcome";
 import { GameRulesSheet } from "@/components/GameRulesSheet";
@@ -11,6 +12,7 @@ import { useCompletion } from "@/components/completion/GameCompletion";
 import { GameFlowProvider } from "@/lib/game-flow";
 
 export const Route = createFileRoute("/igra/puscice")({
+  validateSearch: (s: Record<string, unknown>): { d?: string } => ({ d: typeof s.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.d) ? s.d : undefined }),
   head: () => ({ meta: [
     { title: "Puščice — Top5ob5" },
     { name: "description", content: "Dnevna logična uganka: 18 × 18 polj prepletenih puščic. Izprazni ploščo v pravem vrstnem redu." },
@@ -80,7 +82,7 @@ function PuscicePage() {
   const completion = useCompletion(completionMeta);
 
   useEffect(() => {
-    const day = getPuzzleDate(); setDate(day);
+    const day = dayFromUrl(); setDate(day);
     try {
       const raw = localStorage.getItem(`t5:puscice:${day}`);
       if (raw) {

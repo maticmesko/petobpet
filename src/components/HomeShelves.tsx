@@ -5,6 +5,11 @@ import { getArchiveRange, type ArchiveDay } from "@/lib/archive.functions";
 import { archiveDoneFor, subscribeArchiveProgress } from "@/lib/archive-progress";
 import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import { SudokuIcon } from "@/components/icons/SudokuIcon";
+import { PusciceIcon } from "@/components/icons/PusciceIcon";
+import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
+import { getShelvesConfig } from "@/lib/shelves.functions";
+import { SHELF_GAME_NAMES, solvedLocally, type ShelfItem } from "@/lib/shelves";
 import povezaveArt from "@/assets/icons/povezave-art.png";
 import casovnicaArt from "@/assets/icons/casovnica-art.png";
 import vijugaArt from "@/assets/icons/vijuga-art.png";
@@ -31,7 +36,7 @@ const sd = (d: string) => `${Number(d.slice(8))}. ${MONTHS[Number(d.slice(5, 7))
 const range = (a: string, b: string) => `${sd(a)} – ${sd(b)}`;
 const ugank = (n: number) => (n === 1 ? "uganka" : n === 2 ? "uganki" : n <= 4 ? "uganke" : "ugank");
 
-type Card = { key: string; kicker: string; title: string; total: number; done: number; next: string };
+type Card = { key: string; label?: string; kicker: string; title: string; total: number; done: number; next: string; nextGame?: string };
 type Shelf = { title: string; filter: string; cards: Card[] };
 
 function pack(days: ArchiveDay[], key: string, from: string, to: string, kicker: string, title: string, solved: (d: ArchiveDay, k: string) => boolean): Card | null {
@@ -53,7 +58,24 @@ export function HomeShelves({ today, playerId }: { today: string; playerId?: str
     staleTime: 10 * 60 * 1000,
   });
 
+  const cfgQ = useQuery({ queryKey: ["shelves-config"], queryFn: () => getShelvesConfig(), staleTime: 5 * 60 * 1000 });
+
   const shelves = useMemo<Shelf[]>(() => {
+    const cols = (cfgQ.data?.collections ?? []).filter((c) => c.enabled && c.items.some((i) => i.date < today));
+    if (cols.length) {
+      const isDone = (i: ShelfItem) => archiveDoneFor(i.date).includes(i.game) || (q.data?.days ?? []).some((d) => d.date === i.date && d.solved?.includes(i.game)) || solvedLocally(i);
+      const groups = new Map<string, Card[]>();
+      for (const c of cols) {
+        const items = c.items.filter((i) => i.date < today);
+        const done = items.filter(isDone).length;
+        const open = items.find((i) => !isDone(i)) ?? items[0];
+        const mixed = new Set(items.map((i) => i.game)).size > 1;
+        const card: Card = { key: items[0].game, label: mixed ? "Mešano" : undefined, kicker: c.kicker, title: c.title, total: items.length, done, next: open.date, nextGame: open.game };
+        const name = c.shelf || "Zbirke";
+        groups.set(name, [...(groups.get(name) ?? []), card]);
+      }
+      return [...groups].map(([title, cards]) => ({ title, filter: "all", cards }));
+    }
     const days = (q.data?.days ?? []).filter((d) => d.date < today);
     if (!days.length) return [];
     const solved = (d: ArchiveDay, k: string) => d.solved?.includes(k) || archiveDoneFor(d.date).includes(k);
@@ -81,7 +103,7 @@ export function HomeShelves({ today, playerId }: { today: string; playerId?: str
     ).filter(Boolean) as Card[];
     if (cw.length) out.push({ title: "Križanke", filter: "mini", cards: cw });
     return out;
-  }, [q.data, today, to]);
+  }, [q.data, cfgQ.data, today, to]);
 
   if (!shelves.length) return null;
   return (
@@ -105,18 +127,21 @@ function ShelfCard({ c }: { c: Card }) {
   const cw = isCrosswordVariant(c.key) ? c.key : null;
   const color = cw ? CROSSWORDS[cw].color : c.key;
   const complete = c.done >= c.total;
+  const art = cw ? <CrosswordIcon variant={cw} size={56} className="text-foreground" />
+    : c.key === "sudoku" ? <SudokuIcon size={64} />
+    : c.key === "puscice" ? <PusciceIcon size={64} />
+    : c.key === "kraljice" ? <KraljiceIcon size={64} />
+    : <img src={ART[c.key]} alt="" width={64} height={64} className="t5-game-art size-16 object-contain" />;
   const body = (
     <>
       <div className="flex items-center gap-1.5">
         <span className="size-2 rounded-[2px]" style={{ background: `var(--${color})` }} />
-        <span className="text-[12px] font-bold">{NAMES[c.key]}</span>
+        <span className="text-[12px] font-bold">{c.label ?? NAMES[c.key] ?? SHELF_GAME_NAMES[c.key as keyof typeof SHELF_GAME_NAMES]}</span>
       </div>
       {complete && (
         <span aria-label="Rešeno" className="absolute top-2.5 right-2.5 grid size-[22px] place-items-center rounded-full bg-foreground text-[12px] font-bold text-background">✓</span>
       )}
-      <div className="grid flex-1 place-items-center">
-        {cw ? <CrosswordIcon variant={cw} size={56} className="text-foreground" /> : <img src={ART[c.key]} alt="" width={64} height={64} className="t5-game-art size-16 object-contain" />}
-      </div>
+      <div className="grid flex-1 place-items-center">{art}</div>
       <p className="text-[11px] font-bold uppercase tracking-[.12em] text-muted-foreground">{c.kicker}</p>
       <h3 className="mt-0.5 font-serif text-[17px] font-bold leading-[1.15]">{c.title}</h3>
       <p className="mt-1.5 text-[11px] tabular-nums text-muted-foreground">
@@ -126,9 +151,10 @@ function ShelfCard({ c }: { c: Card }) {
   );
   const cls = "relative flex h-[206px] w-[156px] shrink-0 snap-start flex-col rounded-[14px] p-3 active:opacity-80";
   const style = { background: `var(--${color}-soft)` };
-  return cw ? (
-    <Link to="/igra/krizanka/$variant" params={{ variant: cw }} search={{ d: c.next }} className={cls} style={style}>{body}</Link>
-  ) : (
-    <Link to="/igra/$game" params={{ game: c.key }} search={{ d: c.next }} className={cls} style={style}>{body}</Link>
-  );
+  const g = c.nextGame ?? c.key;
+  if (isCrosswordVariant(g)) return <Link to="/igra/krizanka/$variant" params={{ variant: g }} search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
+  if (g === "sudoku") return <Link to="/igra/sudoku" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
+  if (g === "puscice") return <Link to="/igra/puscice" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
+  if (g === "kraljice") return <Link to="/igra/kraljice" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
+  return <Link to="/igra/$game" params={{ game: g }} search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
 }
