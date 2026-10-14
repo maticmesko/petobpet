@@ -26,6 +26,7 @@ import { UniversalImporter } from "@/components/admin/UniversalImporter";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { AvailabilityTab } from "@/components/admin/AvailabilityTab";
 import { PromoTab } from "@/components/admin/PromoTab";
+import { ShelvesTab } from "@/components/admin/ShelvesTab";
 import EmailTab from "@/components/admin/EmailTab";
 import MessagesTab from "@/components/admin/MessagesTab";
 import SocialStudioTab from "@/components/admin/SocialStudioTab";
@@ -54,7 +55,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "ponudbe" | "analitika" | "komunikacija" | "social";
+type Tab = "pregled" | "urnik" | "uganke" | "zbirke" | "vidnost" | "ponudbe" | "analitika" | "komunikacija" | "social";
 
 const NAV_GROUPS: AdminNavGroup<Tab>[] = [
   {
@@ -63,6 +64,7 @@ const NAV_GROUPS: AdminNavGroup<Tab>[] = [
       { id: "pregled", label: "Pregled", description: "Pokritost baze, dnevna statistika in opozorila.", icon: "dashboard" },
       { id: "urnik", label: "Koledar", description: "Načrtovanje ugank po dnevih in urejanje dneva.", icon: "calendar" },
       { id: "uganke", label: "Uganke", description: "Uvoz vsebine, eventi in arhiv ugank.", icon: "puzzle" },
+      { id: "zbirke", label: "Police & zbirke", description: "Zbirke ugank za police na naslovnici in imena ugank.", icon: "shelves" },
     ],
   },
   {
@@ -142,6 +144,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       {tab === "uganke" && <TabUganke />}
       {tab === "vidnost" && <AvailabilityTab />}
       {tab === "ponudbe" && <PromoTab />}
+      {tab === "zbirke" && <ShelvesTab />}
       {tab === "analitika" && <AnalyticsTab />}
       {tab === "social" && <SocialStudioTab />}
       {tab === "komunikacija" && <TabKomunikacija />}
