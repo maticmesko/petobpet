@@ -20,7 +20,7 @@
 - [x] Include the existing Mini, Midi, and Skandinavka in the archive from their real schedules
 - [x] Verify archive and Preklop at 390, 834, and 1440 px in light and dark modes
 - [x] Statistika 6.13 from real plays and streaks (no paywall blur yet)
-- [ ] Kraljice 6.22 as a separate phase (hidden, admin-scheduled puzzles)
+- [x] Kraljice 6.22: auto-generated daily 6×6 puzzle at /kraljice, linked from Več iger
 - [x] Remove ResultModal imprints and correct live result metrics for all five daily games
 - [x] Faza 2: Čestitka 5/5 po v4 (tabela, deljenje Story/Kvadrat/Besedilo)
 - [x] Faza 2: stran Moj niz (/niz) iz resničnih podatkov niza

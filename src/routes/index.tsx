@@ -404,7 +404,7 @@ function HomePage() {
         <AdSlot variant="banner" className="mt-12" />
 
         {/* Poskusi tudi — občasne uganke */}
-        {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (
+        {(
           <SectionHeader className="mt-12" title="Več iger" aside="Ne štejejo v niz" />
         )}
         <section className="mt-2.5 grid gap-2.5 xl:grid-cols-3">
@@ -455,6 +455,19 @@ function HomePage() {
               </Link>
             );
           })}
+          <Link
+            to="/kraljice"
+            className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
+            style={{ backgroundColor: "var(--kraljice-soft)" }}
+          >
+            <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: "var(--kraljice)" }} />
+            <span aria-hidden className="grid h-11 w-11 place-items-center font-serif text-[34px] leading-none" style={{ color: "var(--kraljice)" }}>{"\u265B\uFE0E"}</span>
+            <div className="min-w-0">
+              <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Kraljice</h3>
+              <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">Postavi šest kraljic: eno v vsako vrstico, stolpec in barvno polje.</p>
+            </div>
+            <span aria-hidden className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground">›</span>
+          </Link>
         </section>
         {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
         <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
