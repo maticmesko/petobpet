@@ -13,3 +13,5 @@
 - Keep homepage presentation reference-faithful while deriving dates, progress, games, archive items, and availability only from live sources; omit unsupported sections rather than mocking them.
 - Keep homepage daily games and desktop-only stats in sibling columns, with the banner and extra games spanning both; this preserves the prototype's reading order across screen sizes.
 - Keep game welcome, rules, result presentation, and sharing in shared adapters/components so all current and future games use one flow.
+- Streak moment modals are queued in browser storage and shown only outside game screens; never interrupt an active game.
+- Kraljice puzzles are generated deterministically from the puzzle date with a uniqueness check (src/lib/kraljice.ts); keep engine separate from the /kraljice view.
