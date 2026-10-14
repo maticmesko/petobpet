@@ -6,7 +6,7 @@ import {
   adminOverview, adminCoverage, adminListCalendar,
   adminGetDaily, adminSetDailyEvent, adminSetDailyEditor, adminDeleteDaily,
   adminListEvents, adminUpsertEvent, adminDeleteEvent, adminBulkImportEvents,
-  adminAutoPlanAll,
+  adminAutoPlanAll, adminAutoAssignEvent,
   adminListEditorialNotes, adminUpsertEditorialNote, adminDeleteEditorialNote, adminBulkImportEditorialNotes,
   adminGetDailySong, adminSetDailySong, adminDeleteDailySong, adminSetSongClipStart,
   adminListArchive, adminSetArchiveTitle, adminAuditSchedule, adminSendTestEmail,
@@ -793,11 +793,43 @@ function EventTable({ table }: { table: EvTable }) {
     onError: (e: Error) => alert(`Brisanje ni uspelo: ${e.message}`),
   });
   const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
+  const [filter, setFilter] = useState<"vse" | "neuporabljene" | "nacrtovane" | "uporabljene">("vse");
+  const game = ({ povezave_events: "povezave", casovnica_events: "casovnica", vijuga_events: "vijuga", planinka_events: "planinka" } as const)[table];
+  const plan = useMutation({
+    mutationFn: async (v: { id: string; date?: string }): Promise<unknown> => v.date
+      ? adminSetDailyEvent({ data: { date: v.date, game, eventId: v.id } })
+      : adminAutoAssignEvent({ data: { game, eventId: v.id } }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["ev"] }); qc.invalidateQueries(); },
+    onError: (e: Error) => alert(`Načrtovanje ni uspelo: ${e.message}`),
+  });
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const status = (row: unknown) => {
+    const used = (row as { usedOn?: string[] }).usedOn ?? [];
+    if (used.length === 0) return "neuporabljene";
+    return used.some((d) => d >= todayIso) ? "nacrtovane" : "uporabljene";
+  };
+  const all = list.data ?? [];
+  const counts = { vse: all.length, neuporabljene: 0, nacrtovane: 0, uporabljene: 0 };
+  for (const r of all) counts[status(r)] += 1;
+  const shown = all.filter((r) => filter === "vse" || status(r) === filter)
+    .sort((a, b) => Number(status(b) === "neuporabljene") - Number(status(a) === "neuporabljene"));
 
   return (
     <div className="space-y-3">
       {table === "planinka_events" && <PlaninkaMonthPlanner />}
     <div className="rounded-2xl bg-card border border-border p-4 space-y-3">
+      <div className={`rounded-lg border px-3 py-2 text-xs font-bold ${counts.neuporabljene < 7 ? "border-destructive text-destructive" : "border-border"}`}>
+        Zaloga: {counts.neuporabljene} neuporabljenih ugank, pripravljenih za načrtovanje
+        {counts.neuporabljene < 7 && " — zmanjkuje, dodaj nove"}
+      </div>
+      <div className="flex flex-wrap gap-1 text-[11px] font-bold">
+        {([["vse","Vse"],["neuporabljene","Neuporabljene"],["nacrtovane","Načrtovane"],["uporabljene","Že uporabljene"]] as const).map(([k, l]) => (
+          <button key={k} onClick={() => setFilter(k)}
+            className={`rounded-full border px-3 py-1 ${filter === k ? "border-foreground bg-foreground text-background" : "border-border"}`}>
+            {l} ({counts[k]})
+          </button>
+        ))}
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Iskanje…"
           className="flex-1 min-w-40 rounded border border-border bg-background px-2 py-1.5 text-sm" />
@@ -809,18 +841,18 @@ function EventTable({ table }: { table: EvTable }) {
 
       <div className="max-h-[55vh] overflow-y-auto text-sm">
         <ul className="divide-y divide-border">
-          {(list.data ?? []).map((row) => {
+          {shown.map((row) => {
             const used = (row as unknown as { usedOn?: string[] }).usedOn ?? [];
-            const today = new Date(); today.setHours(0,0,0,0);
-            const future = used.filter((d) => new Date(d + "T00:00:00") >= today);
-            const past = used.filter((d) => new Date(d + "T00:00:00") < today);
+            const future = used.filter((d) => d >= todayIso);
+            const past = used.filter((d) => d < todayIso);
+            const unused = used.length === 0;
             return (
-              <li key={row.id} className="py-2 flex items-start justify-between gap-3">
+              <li key={row.id} className={`py-2 flex items-start justify-between gap-3 ${unused ? "border-l-4 border-l-emerald-500 pl-2" : ""}`}>
                 <div className="text-sm flex-1 min-w-0">
                   <div>{eventSummary(table, row)}</div>
                   <div className="mt-1 flex flex-wrap gap-1 text-[10px]">
-                    {used.length === 0 && (
-                      <span className="rounded-full bg-muted px-2 py-0.5 font-bold text-muted-foreground">Neuporabljen</span>
+                    {unused && (
+                      <span className="rounded-full bg-emerald-600 text-white px-2 py-0.5 font-bold">NEUPORABLJENA · na voljo</span>
                     )}
                     {future.map((d) => (
                       <span key={d} className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 font-bold">📅 {d}</span>
@@ -829,6 +861,14 @@ function EventTable({ table }: { table: EvTable }) {
                       <span key={d} className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">✓ {d}</span>
                     ))}
                   </div>
+                  {unused && (
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+                      <button disabled={plan.isPending} onClick={() => plan.mutate({ id: row.id })}
+                        className="rounded-full bg-foreground px-3 py-1 font-bold text-background">+ Načrtuj na prvi prosti dan</button>
+                      <input type="date" min={todayIso} className="rounded border border-border bg-background px-2 py-0.5"
+                        onChange={(e) => { const d = e.target.value; if (d && confirm(`Načrtujem za ${d}? Morebitna obstoječa uganka tega dne postane spet neuporabljena.`)) plan.mutate({ id: row.id, date: d }); }} />
+                    </div>
+                  )}
                 </div>
                 <div className="whitespace-nowrap">
                   <button onClick={() => setEditing(row as unknown as Record<string, unknown>)} className="text-xs font-bold text-primary underline">Uredi</button>
