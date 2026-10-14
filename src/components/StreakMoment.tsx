@@ -117,7 +117,7 @@ export function StreakMoment() {
     const nm = nextMedal(current);
     title = `${dni(current)} zapored`;
     body = nm
-      ? `Vsak dan malo močneje. Še ${dni(nm[0] - current).replace(/ dan$/, " dan").replace(/^(\d+) /, "$1 ")} do medalje ${nm[1]}.`
+      ? `Vsak dan malo močneje. Še ${dni(nm[0] - current)} do medalje ${nm[1]}.`
       : "Vsak dan malo močneje.";
   } else if (kind === "freeze") {
     eyebrow = "VČERAJ";
