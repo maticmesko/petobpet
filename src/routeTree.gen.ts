@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArhivRouteImport } from './routes/arhiv'
 import { Route as KakoIgratiRouteImport } from './routes/kako-igrati'
 import { Route as KontaktRouteImport } from './routes/kontakt'
+import { Route as KraljiceRouteImport } from './routes/kraljice'
 import { Route as NizRouteImport } from './routes/niz'
 import { Route as ONasRouteImport } from './routes/o-nas'
 import { Route as PogojiRouteImport } from './routes/pogoji'
@@ -65,6 +66,11 @@ const KakoIgratiRoute = KakoIgratiRouteImport.update({
 const KontaktRoute = KontaktRouteImport.update({
   id: '/kontakt',
   path: '/kontakt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KraljiceRoute = KraljiceRouteImport.update({
+  id: '/kraljice',
+  path: '/kraljice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NizRoute = NizRouteImport.update({
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/arhiv': typeof ArhivRoute
   '/kako-igrati': typeof KakoIgratiRoute
   '/kontakt': typeof KontaktRoute
+  '/kraljice': typeof KraljiceRoute
   '/niz': typeof NizRoute
   '/o-nas': typeof ONasRoute
   '/pogoji': typeof PogojiRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/arhiv': typeof ArhivRoute
   '/kako-igrati': typeof KakoIgratiRoute
   '/kontakt': typeof KontaktRoute
+  '/kraljice': typeof KraljiceRoute
   '/niz': typeof NizRoute
   '/o-nas': typeof ONasRoute
   '/pogoji': typeof PogojiRoute
@@ -244,6 +252,7 @@ export interface FileRoutesById {
   '/arhiv': typeof ArhivRoute
   '/kako-igrati': typeof KakoIgratiRoute
   '/kontakt': typeof KontaktRoute
+  '/kraljice': typeof KraljiceRoute
   '/niz': typeof NizRoute
   '/o-nas': typeof ONasRoute
   '/pogoji': typeof PogojiRoute
@@ -275,6 +284,7 @@ export interface FileRouteTypes {
     | '/arhiv'
     | '/kako-igrati'
     | '/kontakt'
+    | '/kraljice'
     | '/niz'
     | '/o-nas'
     | '/pogoji'
@@ -303,6 +313,7 @@ export interface FileRouteTypes {
     | '/arhiv'
     | '/kako-igrati'
     | '/kontakt'
+    | '/kraljice'
     | '/niz'
     | '/o-nas'
     | '/pogoji'
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/arhiv'
     | '/kako-igrati'
     | '/kontakt'
+    | '/kraljice'
     | '/niz'
     | '/o-nas'
     | '/pogoji'
@@ -364,6 +376,7 @@ export interface RootRouteChildren {
   ArhivRoute: typeof ArhivRoute
   KakoIgratiRoute: typeof KakoIgratiRoute
   KontaktRoute: typeof KontaktRoute
+  KraljiceRoute: typeof KraljiceRoute
   NizRoute: typeof NizRoute
   ONasRoute: typeof ONasRoute
   PogojiRoute: typeof PogojiRoute
@@ -425,6 +438,13 @@ declare module '@tanstack/react-router' {
       path: '/kontakt'
       fullPath: '/kontakt'
       preLoaderRoute: typeof KontaktRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kraljice': {
+      id: '/kraljice'
+      path: '/kraljice'
+      fullPath: '/kraljice'
+      preLoaderRoute: typeof KraljiceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/niz': {
@@ -618,6 +638,7 @@ const rootRouteChildren: RootRouteChildren = {
   ArhivRoute: ArhivRoute,
   KakoIgratiRoute: KakoIgratiRoute,
   KontaktRoute: KontaktRoute,
+  KraljiceRoute: KraljiceRoute,
   NizRoute: NizRoute,
   ONasRoute: ONasRoute,
   PogojiRoute: PogojiRoute,

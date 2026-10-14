@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { BrandBars } from "@/components/BrandBars";
 import { trackStreakEvent } from "@/lib/streak-client";
+import { StreakMoment, queueStreakMoment, medalFor } from "@/components/StreakMoment";
 
 interface Toast {
   id: number;
@@ -17,56 +17,12 @@ function dniLabel(n: number) {
 
 let seq = 0;
 
-const CONFETTI_KEYS = ["povezave", "casovnica", "vijuga", "odmev", "planinka"] as const;
-
-/** Zelo subtilni konfeti v barvah znamke — kot pri 5/5 animaciji. */
-function MilestoneConfetti() {
-  const pieces = Array.from({ length: 18 }, (_, i) => {
-    const rnd = (n: number) => ((Math.sin((i + 1) * n) + 1) / 2);
-    return {
-      key: i,
-      left: 8 + rnd(12.9898) * 84,
-      top: 12 + rnd(4.1414) * 60,
-      dx: (rnd(7.233) - 0.5) * 90,
-      dy: 90 + rnd(3.77) * 140,
-      rot: (rnd(9.11) - 0.5) * 320,
-      delay: rnd(2.31) * 420,
-      color: CONFETTI_KEYS[i % 5],
-      w: rnd(5.55) > 0.5 ? 6 : 4,
-    };
-  });
-  return (
-    <div className="pointer-events-none absolute inset-0 motion-reduce:hidden" aria-hidden>
-      {pieces.map((p) => (
-        <span
-          key={p.key}
-          className="absolute animate-[t5confetti_2200ms_ease-out_forwards]"
-          style={{
-            left: `${p.left}%`,
-            top: `${p.top}%`,
-            width: `${p.w}px`,
-            height: "2px",
-            opacity: 0,
-            background: `var(--${p.color})`,
-            animationDelay: `${p.delay}ms`,
-            ["--dx" as string]: `${p.dx}px`,
-            ["--dy" as string]: `${p.dy}px`,
-            ["--rot" as string]: `${p.rot}deg`,
-          }}
-        />
-      ))}
-    </div>
-  );
-}
-
-
 /**
  * Diskretna povratna informacija o dnevnem NIZU — fixed toasti, mejniki in
  * enkratni predlog za shranjevanje niza (anonimni uporabnik).
  */
 export function StreakToaster() {
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [milestone, setMilestone] = useState<number | null>(null);
   const [savePrompt, setSavePrompt] = useState(false);
 
   function push(t: Omit<Toast, "id">) {
@@ -80,54 +36,35 @@ export function StreakToaster() {
       const d = (e as CustomEvent).detail as {
         outcome: string;
         current: number;
+        longest?: number;
+        pauses?: number;
         pauseAwarded: boolean;
         milestone: number | null;
       };
-      if (d.outcome === "continued") {
-        push({ line: `NIZ SE NADALJUJE · ${dniLabel(d.current)}`, ms: 1800 });
-        trackStreakEvent("streak_continued", { current: d.current });
+      const base = { current: d.current, longest: d.longest ?? d.current, pauses: d.pauses ?? 0 };
+      if (medalFor(d.current) && (d.outcome === "continued" || d.outcome === "repaired")) {
+        queueStreakMoment({ kind: "milestone", ...base });
+        trackStreakEvent("streak_milestone_reached", { current: d.current });
       } else if (d.outcome === "paused") {
-        push({
-          eyebrow: "Včeraj te ni bilo? Nič hudega.",
-          line: `NIZ OSTAJA · ${dniLabel(d.current)}`,
-          ms: 2500,
-        });
+        queueStreakMoment({ kind: "freeze", ...base });
         trackStreakEvent("streak_pause_used", { current: d.current });
-      } else if (d.outcome === "repaired") {
-        push({
-          eyebrow: "Lepo, da si nazaj.",
-          line: `NIZ JE OBNOVLJEN · ${dniLabel(d.current)}`,
-          ms: 2500,
-        });
-        trackStreakEvent("streak_repaired", { current: d.current });
-      } else if (d.outcome === "restarted") {
-        push({
-          eyebrow: "Lepo, da si nazaj.",
-          line: `NOV NIZ · ${dniLabel(d.current)}`,
-          ms: 2500,
-        });
-        trackStreakEvent("streak_restarted", { current: d.current });
+      } else if (d.outcome === "restarted" || d.outcome === "repaired") {
+        queueStreakMoment({ kind: base.longest > 1 && d.outcome === "restarted" ? "back" : d.current <= 1 ? "first" : "day", ...base });
+        trackStreakEvent(d.outcome === "restarted" ? "streak_restarted" : "streak_repaired", { current: d.current });
+      } else if (d.outcome === "continued") {
+        queueStreakMoment({ kind: d.current <= 1 ? "first" : "day", ...base });
+        trackStreakEvent("streak_continued", { current: d.current });
+      } else if (d.current === 1) {
+        queueStreakMoment({ kind: "first", ...base });
       }
+      push({ line: `NIZ · ${dniLabel(d.current)}`, ms: 1800 });
 
       if (d.pauseAwarded) {
         setTimeout(
-          () =>
-            push({
-              line: "Premor je shranjen.",
-              sub: "Tvoj niz prenese en prost dan.",
-              ms: 2500,
-            }),
-          d.outcome === "continued" ? 1900 : 2600,
+          () => push({ line: "Zamrznitev je shranjena.", sub: "Tvoj niz prenese en prost dan.", ms: 2500 }),
+          1900,
         );
         trackStreakEvent("streak_pause_awarded", { current: d.current });
-      }
-
-      if (d.milestone) {
-        setTimeout(() => {
-          setMilestone(d.milestone);
-          setTimeout(() => setMilestone(null), 2500);
-        }, 800);
-        trackStreakEvent("streak_milestone_reached", { current: d.current });
       }
 
       // Anonimni uporabnik z nizom 3 — enkratna diskretna ponudba shranjevanja.
@@ -160,7 +97,7 @@ export function StreakToaster() {
           window.dispatchEvent(
             new CustomEvent("top5:streak", {
               detail: {
-                outcome: "continued",
+                outcome: new URLSearchParams(window.location.search).get("streakOutcome") ?? "continued",
                 current: n,
                 pauseAwarded: n % 5 === 0,
                 milestone: [5, 10, 25, 50, 100, 365].includes(n) ? n : null,
@@ -200,23 +137,7 @@ export function StreakToaster() {
         ))}
       </div>
 
-      {milestone !== null && (
-        <div className="pointer-events-none fixed inset-0 z-[75] flex items-center justify-center overflow-hidden bg-background/85">
-          <MilestoneConfetti />
-          <div className="motion-safe:animate-[t5fade_260ms_ease-out] relative text-center px-6">
-            <div className="font-serif font-bold leading-none text-foreground text-[clamp(72px,28vw,160px)]">
-              {milestone}
-            </div>
-            <div className="mt-6">
-              <BrandBars variant="static" size="lg" />
-            </div>
-            <div className="mt-6 font-serif text-base text-foreground">
-              Tvoj {milestone}-dnevni niz je neustavljiv.
-            </div>
-          </div>
-        </div>
-      )}
-
+      <StreakMoment />
 
       {savePrompt && (
         <div className="fixed inset-x-0 z-[76] mx-auto max-w-sm px-5"
