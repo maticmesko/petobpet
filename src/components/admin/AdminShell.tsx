@@ -8,6 +8,7 @@ import {
   BarChart3,
   MessagesSquare,
   Share2,
+  BadgePercent,
 
   PanelLeftClose,
   PanelLeftOpen,
@@ -32,6 +33,7 @@ const ICONS = {
   analytics: BarChart3,
   messages: MessagesSquare,
   social: Share2,
+  promo: BadgePercent,
 };
 
 
