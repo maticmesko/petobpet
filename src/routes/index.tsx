@@ -233,8 +233,6 @@ function HomePage() {
   const promoQ = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
   const promoCfg = promoQ.data ?? DEFAULT_PROMO;
   const promoToday = getPuzzleDate();
-  const freeWeek = isOfferLive(promoCfg.offers.freeweek, promoToday);
-  const priceDeal = activePriceOffer(promoCfg, promoToday);
   const [celebration, setCelebration] = useState<BarOrigin[] | null>(null);
   const [barsHidden, setBarsHidden] = useState(false);
   const armedRef = useRef(false);
