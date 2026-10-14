@@ -107,6 +107,10 @@
   --odmev-soft: #DFF4F6;
   --planinka: #15803D;      /* forest green */
   --planinka-soft: #E3F2E8;
+  --flame: #E8601C;
+  --flame-core: #FFC23D;
+  --flame-ink: #2A1408;
+  --ice: #5E93C4;
   --planinka-foreground: #FFFFFF;
   --flux: #1F7F74;
   --flux-soft: #DCEFEC;
@@ -179,6 +183,10 @@
   --odmev-soft: #123338;
   --planinka: #4ADE80;
   --planinka-soft: #12331F;
+  --flame: #F07A3A;
+  --flame-core: #FFC94D;
+  --flame-ink: #2A1408;
+  --ice: #7FB3E0;
   --planinka-foreground: #11151C;
   --flux: #5FC2B5;
   --flux-soft: #11302C;
