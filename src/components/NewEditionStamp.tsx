@@ -26,7 +26,7 @@ export function EditionLine({
   }, [stamp]);
 
   return (
-    <div className="relative mt-4">
+    <div className="relative mt-3">
       <p
         data-edition-title
         className="relative inline-block font-serif text-[16px] italic text-muted-foreground md:text-[17px]"

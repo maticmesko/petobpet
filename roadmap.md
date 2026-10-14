@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Match v4 homepage screenshots: layout, separators, stats, archive cards; verify light/dark at phone/tablet/desktop
+- [x] Match v4 homepage screenshots: layout, separators, stats, archive cards; verify light/dark at phone/tablet/desktop
 
 - [x] Phase B: shared game welcome and manual rules flow
 - [x] Phase B: shared game header and timer start behavior

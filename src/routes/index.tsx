@@ -382,7 +382,7 @@ function HomePage() {
 
         <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-14">
         <div>
-        <SectionHeader className="mt-[34px] xl:mt-11" title="Današnje uganke" aside={<><strong className="text-foreground">{solvedDaily}</strong> od {activeDailyKeys.length}</>} />
+        <SectionHeader className="mt-[30px] xl:mt-8" title="Današnje uganke" aside={<><strong className="text-foreground">{solvedDaily}</strong> od {activeDailyKeys.length}</>} />
         <section className="mt-2.5 space-y-2.5">
           {visibleDaily.map((game, i) => (
             <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} next={i === nextDailyIndex} />
@@ -390,7 +390,7 @@ function HomePage() {
         </section>
 
         </div>
-        <aside className="hidden xl:mt-11 xl:block">
+        <aside className="hidden xl:mt-8 xl:block">
         <HomeStatsStrip playerId={playerId} ms={ms} points={totalPoints} />
 
         {allSolved && (

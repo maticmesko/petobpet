@@ -17,7 +17,7 @@ export function AdSlot({ variant, className = "" }: { variant: "banner" | "recta
         className={`mx-auto mt-2 rounded-[6px] border border-dashed border-border ${size}`}
         style={{
           backgroundImage:
-            "repeating-linear-gradient(135deg, var(--border) 0 1px, transparent 1px 10px)",
+            "repeating-linear-gradient(135deg, color-mix(in oklab, var(--border) 30%, transparent) 0 8px, transparent 8px 16px)",
         }}
       />
     </div>
