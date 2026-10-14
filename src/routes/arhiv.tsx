@@ -289,7 +289,7 @@ function ArchiveRow({ gameKey, date, done, revealed, title }: { gameKey: string;
   );
   const className = "grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--r-card)] border border-border bg-card py-2 pl-2 pr-2.5 transition-colors hover:border-foreground";
   return crossword ? (
-    <Link to="/krizanka/$variant" params={{ variant: gameKey }} search={{ d: date }} className={className}>{content}</Link>
+    <Link to="/igra/krizanka/$variant" params={{ variant: gameKey }} search={{ d: date }} className={className}>{content}</Link>
   ) : (
     <Link to="/igra/$game" params={{ game: gameKey }} search={{ d: date }} className={className}>{content}</Link>
   );

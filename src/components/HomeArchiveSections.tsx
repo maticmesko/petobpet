@@ -196,7 +196,7 @@ function ContinueCard({ item, index }: { item: CardItem; index: number }) {
 
   return crosswordVariant ? (
     <Link
-      to="/krizanka/$variant"
+      to="/igra/krizanka/$variant"
       params={{ variant: crosswordVariant }}
       search={{ d: item.date }}
       className={className}

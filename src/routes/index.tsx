@@ -449,7 +449,7 @@ function HomePage() {
             return (
               <Link
                 key={v}
-                to="/krizanka/$variant"
+                to="/igra/krizanka/$variant"
                 params={{ variant: v }}
                 className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
                 style={{ backgroundColor: `var(--${cw.color}-soft)` }}
@@ -483,7 +483,7 @@ function HomePage() {
             );
           })}
           {promoCfg.games.kraljice !== "hidden" && <Link
-            to="/kraljice"
+            to="/igra/kraljice"
             className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
             style={{ backgroundColor: "var(--kraljice-soft)" }}
           >
@@ -496,7 +496,7 @@ function HomePage() {
             <span aria-hidden className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground">›</span>
           </Link>}
           {promoCfg.games.puscice !== "hidden" && (promoCfg.games.puscice === "free" || freeWeek) && <Link
-            to="/puscice"
+            to="/igra/puscice"
             className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
             style={{ backgroundColor: "var(--puscice-soft)" }}
           >
