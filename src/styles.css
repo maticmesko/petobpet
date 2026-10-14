@@ -538,3 +538,6 @@ body[data-fiveam-active] main > *:not([data-fiveam]) {
 @keyframes t5pcwon { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
 .pc-won { animation: t5pcwon .6s ease-out; }
 @media (prefers-reduced-motion: reduce) { .pc-hint, .pc-won { animation: none; } }
+@keyframes t5sudpop { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.sud-pop { display: inline-block; animation: t5sudpop .5s cubic-bezier(.3,1.6,.5,1) both; }
+.sud-won { animation: t5pcwon .6s ease-out .4s; }
