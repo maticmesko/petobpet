@@ -138,3 +138,47 @@ export const linkStreakAccount = createServerFn({ method: "POST" })
       );
     return { ok: true, linked: true };
   });
+
+/** Podatki za stran »Moj niz«: kvalificirani dnevi, zamrznjeni dnevi in posebni dosežki (samo branje). */
+export const getStreakHistory = createServerFn({ method: "POST" })
+  .inputValidator((data: { playerId: string }) =>
+    z.object({ playerId: z.string().uuid() }).parse(data),
+  )
+  .handler(async ({ data }) => {
+    const sb = await admin();
+    const [{ data: q }, { data: ev }] = await Promise.all([
+      sb
+        .from("streak_qualifications" as "praise_lines")
+        .select("edition_id")
+        .eq("player_id" as never, data.playerId)
+        .order("edition_id" as never, { ascending: true })
+        .limit(2000),
+      sb
+        .from("streak_events" as "praise_lines")
+        .select("event, edition_id")
+        .eq("player_id" as never, data.playerId)
+        .in("event" as never, ["streak_pause_used", "streak_repaired", "streak_restarted"] as never)
+        .limit(2000),
+    ]);
+    const days = ((q ?? []) as unknown as Array<{ edition_id: string }>).map((r) => r.edition_id);
+    const events = (ev ?? []) as unknown as Array<{ event: string; edition_id: string }>;
+    const set = new Set(days);
+    const frozen: string[] = [];
+    const DAY = 86400000;
+    for (const e of events) {
+      if (e.event !== "streak_pause_used" && e.event !== "streak_repaired") continue;
+      // Zamrznjeni so vsi manjkajoči dnevi tik pred izdajo, ko je bil premor porabljen.
+      let t = Date.parse(`${e.edition_id}T00:00:00Z`) - DAY;
+      for (let i = 0; i < 7; i++, t -= DAY) {
+        const d = new Date(t).toISOString().slice(0, 10);
+        if (set.has(d)) break;
+        frozen.push(d);
+      }
+    }
+    return {
+      days,
+      frozen,
+      comebacks: events.filter((e) => e.event === "streak_restarted").length,
+      freezesUsed: events.filter((e) => e.event === "streak_pause_used").length,
+    };
+  });
