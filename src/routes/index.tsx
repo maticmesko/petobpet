@@ -23,6 +23,7 @@ import { GameCard } from "@/components/GameCard";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
 import { OfferSheet, UPCOMING_GAMES, SudokuGlyph, LockGlyph, type OfferContext } from "@/components/OfferSheet";
+import { PusciceIcon } from "@/components/icons/PusciceIcon";
 import { StreakLabel } from "@/components/StreakLabel";
 import { linkStreakAccount } from "@/lib/streak.functions";
 import { EditorialFooter } from "@/components/EditorialFooter";
@@ -494,7 +495,20 @@ function HomePage() {
             </div>
             <span aria-hidden className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground">›</span>
           </Link>}
-          {UPCOMING_GAMES.filter((g) => promoCfg.games[g.key] !== "hidden").map((g) => (
+          {promoCfg.games.puscice !== "hidden" && (promoCfg.games.puscice === "free" || freeWeek) && <Link
+            to="/puscice"
+            className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
+            style={{ backgroundColor: "var(--puscice-soft)" }}
+          >
+            <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: "var(--puscice)" }} />
+            <PusciceIcon />
+            <div className="min-w-0">
+              <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Puščice</h3>
+              <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">18 × 18 · nova plošča vsak dan · ~8 min</p>
+            </div>
+            <span aria-hidden className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground">›</span>
+          </Link>}
+          {UPCOMING_GAMES.filter((g) => promoCfg.games[g.key] !== "hidden" && !(g.key === "puscice" && (promoCfg.games.puscice === "free" || freeWeek))).map((g) => (
             <button
               key={g.key}
               onClick={() => setOffer({ ctx: "game", key: g.key, name: g.name })}

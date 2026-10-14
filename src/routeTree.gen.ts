@@ -20,6 +20,7 @@ import { Route as NizRouteImport } from './routes/niz'
 import { Route as ONasRouteImport } from './routes/o-nas'
 import { Route as PogojiRouteImport } from './routes/pogoji'
 import { Route as PrijavaRouteImport } from './routes/prijava'
+import { Route as PusciceRouteImport } from './routes/puscice'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatistikaRouteImport } from './routes/statistika'
 import { Route as ZasebnostRouteImport } from './routes/zasebnost'
@@ -91,6 +92,11 @@ const PogojiRoute = PogojiRouteImport.update({
 const PrijavaRoute = PrijavaRouteImport.update({
   id: '/prijava',
   path: '/prijava',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PusciceRoute = PusciceRouteImport.update({
+  id: '/puscice',
+  path: '/puscice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/o-nas': typeof ONasRoute
   '/pogoji': typeof PogojiRoute
   '/prijava': typeof PrijavaRoute
+  '/puscice': typeof PusciceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistika': typeof StatistikaRoute
   '/zasebnost': typeof ZasebnostRoute
@@ -225,6 +232,7 @@ export interface FileRoutesByTo {
   '/o-nas': typeof ONasRoute
   '/pogoji': typeof PogojiRoute
   '/prijava': typeof PrijavaRoute
+  '/puscice': typeof PusciceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistika': typeof StatistikaRoute
   '/zasebnost': typeof ZasebnostRoute
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/o-nas': typeof ONasRoute
   '/pogoji': typeof PogojiRoute
   '/prijava': typeof PrijavaRoute
+  '/puscice': typeof PusciceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistika': typeof StatistikaRoute
   '/zasebnost': typeof ZasebnostRoute
@@ -289,6 +298,7 @@ export interface FileRouteTypes {
     | '/o-nas'
     | '/pogoji'
     | '/prijava'
+    | '/puscice'
     | '/sitemap.xml'
     | '/statistika'
     | '/zasebnost'
@@ -318,6 +328,7 @@ export interface FileRouteTypes {
     | '/o-nas'
     | '/pogoji'
     | '/prijava'
+    | '/puscice'
     | '/sitemap.xml'
     | '/statistika'
     | '/zasebnost'
@@ -349,6 +360,7 @@ export interface FileRouteTypes {
     | '/o-nas'
     | '/pogoji'
     | '/prijava'
+    | '/puscice'
     | '/sitemap.xml'
     | '/statistika'
     | '/zasebnost'
@@ -381,6 +393,7 @@ export interface RootRouteChildren {
   ONasRoute: typeof ONasRoute
   PogojiRoute: typeof PogojiRoute
   PrijavaRoute: typeof PrijavaRoute
+  PusciceRoute: typeof PusciceRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatistikaRoute: typeof StatistikaRoute
   ZasebnostRoute: typeof ZasebnostRoute
@@ -473,6 +486,13 @@ declare module '@tanstack/react-router' {
       path: '/prijava'
       fullPath: '/prijava'
       preLoaderRoute: typeof PrijavaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/puscice': {
+      id: '/puscice'
+      path: '/puscice'
+      fullPath: '/puscice'
+      preLoaderRoute: typeof PusciceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -643,6 +663,7 @@ const rootRouteChildren: RootRouteChildren = {
   ONasRoute: ONasRoute,
   PogojiRoute: PogojiRoute,
   PrijavaRoute: PrijavaRoute,
+  PusciceRoute: PusciceRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatistikaRoute: StatistikaRoute,
   ZasebnostRoute: ZasebnostRoute,
