@@ -508,7 +508,20 @@ function HomePage() {
             </div>
             <span aria-hidden className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground">›</span>
           </Link>}
-          {UPCOMING_GAMES.filter((g) => promoCfg.games[g.key] !== "hidden" && !(g.key === "puscice" && (promoCfg.games.puscice === "free" || freeWeek))).map((g) => (
+          {promoCfg.games.sudoku !== "hidden" && (promoCfg.games.sudoku === "free" || freeWeek) && <Link
+            to="/igra/sudoku"
+            className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
+            style={{ backgroundColor: "var(--sudoku-soft)" }}
+          >
+            <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: "var(--sudoku)" }} />
+            <span className="grid h-11 w-11 place-items-center"><SudokuGlyph /></span>
+            <div className="min-w-0">
+              <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Sudoku</h3>
+              <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">6 × 6 ali 9 × 9 · ~5–12 min</p>
+            </div>
+            <span aria-hidden className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground">›</span>
+          </Link>}
+          {UPCOMING_GAMES.filter((g) => promoCfg.games[g.key] !== "hidden" && !((g.key === "puscice" || g.key === "sudoku") && (promoCfg.games[g.key] === "free" || freeWeek))).map((g) => (
             <button
               key={g.key}
               onClick={() => setOffer({ ctx: "game", key: g.key, name: g.name })}

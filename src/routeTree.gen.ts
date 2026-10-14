@@ -31,6 +31,7 @@ import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
 import { Route as IgraGameRouteImport } from './routes/igra.$game'
 import { Route as IgraKraljiceRouteImport } from './routes/igra.kraljice'
 import { Route as IgraPusciceRouteImport } from './routes/igra.puscice'
+import { Route as IgraSudokuRouteImport } from './routes/igra.sudoku'
 import { Route as KrizankaVariantRouteImport } from './routes/krizanka.$variant'
 import { Route as AuthenticatedDruzbeIndexRouteImport } from './routes/_authenticated/druzbe.index'
 import { Route as AuthenticatedDruzbeIdRouteImport } from './routes/_authenticated/druzbe.$id'
@@ -153,6 +154,11 @@ const IgraPusciceRoute = IgraPusciceRouteImport.update({
   path: '/igra/puscice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IgraSudokuRoute = IgraSudokuRouteImport.update({
+  id: '/igra/sudoku',
+  path: '/igra/sudoku',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KrizankaVariantRoute = KrizankaVariantRouteImport.update({
   id: '/krizanka/$variant',
   path: '/krizanka/$variant',
@@ -236,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/igra/$game': typeof IgraGameRoute
   '/igra/kraljice': typeof IgraKraljiceRoute
   '/igra/puscice': typeof IgraPusciceRoute
+  '/igra/sudoku': typeof IgraSudokuRoute
   '/krizanka/$variant': typeof KrizankaVariantRoute
   '/admin/': typeof AdminIndexRoute
   '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
@@ -270,6 +277,7 @@ export interface FileRoutesByTo {
   '/igra/$game': typeof IgraGameRoute
   '/igra/kraljice': typeof IgraKraljiceRoute
   '/igra/puscice': typeof IgraPusciceRoute
+  '/igra/sudoku': typeof IgraSudokuRoute
   '/krizanka/$variant': typeof KrizankaVariantRoute
   '/admin': typeof AdminIndexRoute
   '/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
@@ -307,6 +315,7 @@ export interface FileRoutesById {
   '/igra/$game': typeof IgraGameRoute
   '/igra/kraljice': typeof IgraKraljiceRoute
   '/igra/puscice': typeof IgraPusciceRoute
+  '/igra/sudoku': typeof IgraSudokuRoute
   '/krizanka/$variant': typeof KrizankaVariantRoute
   '/admin/': typeof AdminIndexRoute
   '/_authenticated/druzbe/$id': typeof AuthenticatedDruzbeIdRoute
@@ -344,6 +353,7 @@ export interface FileRouteTypes {
     | '/igra/$game'
     | '/igra/kraljice'
     | '/igra/puscice'
+    | '/igra/sudoku'
     | '/krizanka/$variant'
     | '/admin/'
     | '/druzbe/$id'
@@ -378,6 +388,7 @@ export interface FileRouteTypes {
     | '/igra/$game'
     | '/igra/kraljice'
     | '/igra/puscice'
+    | '/igra/sudoku'
     | '/krizanka/$variant'
     | '/admin'
     | '/druzbe/$id'
@@ -414,6 +425,7 @@ export interface FileRouteTypes {
     | '/igra/$game'
     | '/igra/kraljice'
     | '/igra/puscice'
+    | '/igra/sudoku'
     | '/krizanka/$variant'
     | '/admin/'
     | '/_authenticated/druzbe/$id'
@@ -450,6 +462,7 @@ export interface RootRouteChildren {
   IgraGameRoute: typeof IgraGameRoute
   IgraKraljiceRoute: typeof IgraKraljiceRoute
   IgraPusciceRoute: typeof IgraPusciceRoute
+  IgraSudokuRoute: typeof IgraSudokuRoute
   KrizankaVariantRoute: typeof KrizankaVariantRoute
   ApiPublicAnketaRoute: typeof ApiPublicAnketaRoute
   ApiPublicKampanjeRoute: typeof ApiPublicKampanjeRoute
@@ -617,6 +630,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IgraPusciceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/igra/sudoku': {
+      id: '/igra/sudoku'
+      path: '/igra/sudoku'
+      fullPath: '/igra/sudoku'
+      preLoaderRoute: typeof IgraSudokuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/krizanka/$variant': {
       id: '/krizanka/$variant'
       path: '/krizanka/$variant'
@@ -752,6 +772,7 @@ const rootRouteChildren: RootRouteChildren = {
   IgraGameRoute: IgraGameRoute,
   IgraKraljiceRoute: IgraKraljiceRoute,
   IgraPusciceRoute: IgraPusciceRoute,
+  IgraSudokuRoute: IgraSudokuRoute,
   KrizankaVariantRoute: KrizankaVariantRoute,
   ApiPublicAnketaRoute: ApiPublicAnketaRoute,
   ApiPublicKampanjeRoute: ApiPublicKampanjeRoute,
