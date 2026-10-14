@@ -92,7 +92,7 @@ export function HomeShelves({ today, playerId }: { today: string; playerId?: str
             <h2 className="font-serif text-[22px] font-black leading-none">{s.title}</h2>
             <Link to="/arhiv" search={{ d: to }} className="shrink-0 text-[11px] font-bold uppercase tracking-[.12em] text-foreground">Vse ›</Link>
           </div>
-          <div className="-mx-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pt-4 [scrollbar-width:none] md:-mx-10 md:px-10 xl:mx-0 xl:px-0 [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 md:scroll-px-10 xl:scroll-px-0 gap-3 overflow-x-auto px-6 pt-4 [scrollbar-width:none] md:-mx-10 md:px-10 xl:mx-0 xl:px-0 [&::-webkit-scrollbar]:hidden">
             {s.cards.map((c) => <ShelfCard key={c.key + c.next + c.title} c={c} />)}
           </div>
         </section>
