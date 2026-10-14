@@ -152,14 +152,35 @@ async function assignArchiveNumber(args: {
 }) {
   try {
     const sb = await adm();
+    // Ime uganke vedno prenesi iz izvornega zapisa, da arhiv nikoli ni brez naslova.
+    let title = args.title ?? null;
+    const SRC: Partial<Record<ArchiveGame, { table: string; col: string }>> = {
+      povezave: { table: "povezave_events", col: "name" },
+      casovnica: { table: "casovnica_events", col: "theme" },
+      vijuga: { table: "vijuga_events", col: "theme" },
+      planinka: { table: "planinka_events", col: "peak" },
+    };
+    const src = SRC[args.game];
+    if (!title && src) {
+      const { data: s } = await sb.from(src.table as "povezave_events").select(src.col as "name").eq("id", args.puzzleId).maybeSingle();
+      title = ((s as Record<string, unknown> | null)?.[src.col] as string | undefined) ?? null;
+    }
     await sb.rpc("assign_puzzle_number" as never, {
       p_game_type: args.game,
       p_puzzle_id: args.puzzleId,
       p_publication_date: args.date,
-      p_title: args.title ?? null,
+      p_title: title,
       p_theme: args.theme ?? null,
       p_status: "scheduled",
     } as never);
+    // En dan = ena uganka na igro: prejšnjo uganko tega dne odveži (postane spet neuporabljena).
+    if (args.date) {
+      await sb.from("puzzle_archive_entries" as "praise_lines")
+        .update({ publication_date: null, status: "draft", first_published_at: null } as never)
+        .eq("game_type" as never, args.game)
+        .eq("publication_date" as never, args.date)
+        .neq("puzzle_id" as never, args.puzzleId);
+    }
   } catch (e) {
     console.warn("[archive] assign failed", e);
   }
