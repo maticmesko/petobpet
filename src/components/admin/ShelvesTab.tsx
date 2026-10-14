@@ -27,6 +27,9 @@ export function ShelvesTab() {
   const [active, setActive] = useState<string | null>(null);
   const [game, setGame] = useState<ShelfGame>("povezave");
   const [dirty, setDirty] = useState(false);
+  const [drag, setDrag] = useState<number | null>(null);
+  const [dragC, setDragC] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
   useEffect(() => { if (cfgQ.data && !cfg) { setCfg(cfgQ.data); setActive(cfgQ.data.collections[0]?.id ?? null); } }, [cfgQ.data, cfg]);
 
   const save = useMutation({
@@ -58,14 +61,6 @@ export function ShelvesTab() {
     if (t.trim()) titles[`${g}:${d}`] = t; else delete titles[`${g}:${d}`];
     update({ ...cfg, titles });
   };
-  const moveCol = (i: number, dir: -1 | 1) => {
-    const list = [...cfg.collections]; const j = i + dir; if (j < 0 || j >= list.length) return;
-    [list[i], list[j]] = [list[j], list[i]]; update({ ...cfg, collections: list });
-  };
-  const moveItem = (i: number, dir: -1 | 1) => {
-    if (!col) return; const list = [...col.items]; const j = i + dir; if (j < 0 || j >= list.length) return;
-    [list[i], list[j]] = [list[j], list[i]]; patchCol({ items: list });
-  };
   const inCol = (g: string, d: string) => !!col?.items.some((i) => i.game === g && i.date === d);
   const shelfNames = [...new Set(cfg.collections.map((c) => c.shelf).filter(Boolean))];
 
@@ -89,13 +84,15 @@ export function ShelvesTab() {
             className="w-full rounded-lg border border-dashed border-border px-3 py-2 text-xs font-bold">+ Nova zbirka</button>
           {cfg.collections.length === 0 && <p className="p-2 text-xs text-muted-foreground">Še ni zbirk.</p>}
           {cfg.collections.map((c, i) => (
-            <div key={c.id} className={`flex items-center gap-2 rounded-lg border px-2 py-2 text-xs ${c.id === active ? "border-foreground" : "border-border"}`}>
+            <div key={c.id} draggable
+              onDragStart={() => setDragC(i)} onDragOver={(e) => e.preventDefault()} onDragEnd={() => setDragC(null)}
+              onDrop={(e) => { e.preventDefault(); if (dragC !== null && dragC !== i) { const l = [...cfg.collections]; const [m] = l.splice(dragC, 1); l.splice(i, 0, m); update({ ...cfg, collections: l }); } setDragC(null); }}
+              className={`flex cursor-grab items-center gap-2 rounded-lg border px-2 py-2 text-xs ${dragC === i ? "opacity-40" : ""} ${c.id === active ? "border-foreground" : "border-border"}`}>
+              <span aria-hidden className="text-muted-foreground">⠿</span>
               <button className="min-w-0 flex-1 text-left" onClick={() => setActive(c.id)}>
                 <div className="truncate font-bold">{c.title || "Brez naslova"}</div>
                 <div className="truncate text-[10px] text-muted-foreground">{c.shelf} · {c.items.length} ugank{c.enabled ? "" : " · izklopljeno"}</div>
               </button>
-              <button aria-label="Gor" onClick={() => moveCol(i, -1)}>↑</button>
-              <button aria-label="Dol" onClick={() => moveCol(i, 1)}>↓</button>
             </div>
           ))}
         </div>
@@ -120,15 +117,26 @@ export function ShelvesTab() {
                 <label className="flex items-center gap-2"><input type="checkbox" checked={col.enabled} onChange={(e) => patchCol({ enabled: e.target.checked })} /> Prikaži na naslovnici</label>
                 <button className="ml-auto text-destructive" onClick={() => { if (confirm("Izbrišem zbirko?")) { update({ ...cfg, collections: cfg.collections.filter((c) => c.id !== col.id) }); setActive(null); } }}>Izbriši zbirko</button>
               </div>
+              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                <span>Primi vrstico in jo povleci na novo mesto.</span>
+                <button disabled={col.items.length < 2} className="rounded-lg border border-border px-3 py-1 font-bold text-foreground disabled:opacity-30"
+                  onClick={() => { const l = [...col.items]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } patchCol({ items: l }); }}>
+                  ⤮ Premešaj
+                </button>
+              </div>
               <div className="divide-y divide-border rounded-lg border border-border">
                 {col.items.length === 0 && <p className="p-3 text-xs text-muted-foreground">Dodaj uganke iz seznama spodaj.</p>}
                 {col.items.map((it, i) => (
-                  <div key={`${it.game}:${it.date}`} className="flex items-center gap-2 px-3 py-1.5 text-xs">
+                  <div key={`${it.game}:${it.date}`} draggable
+                    onDragStart={(e) => { setDrag(i); e.dataTransfer.effectAllowed = "move"; }}
+                    onDragOver={(e) => { e.preventDefault(); setOver(i); }}
+                    onDragEnd={() => { setDrag(null); setOver(null); }}
+                    onDrop={(e) => { e.preventDefault(); if (drag !== null && drag !== i) { const l = [...col.items]; const [m] = l.splice(drag, 1); l.splice(i, 0, m); patchCol({ items: l }); } setDrag(null); setOver(null); }}
+                    className={`flex cursor-grab items-center gap-2 px-3 py-1.5 text-xs active:cursor-grabbing ${drag === i ? "opacity-40" : ""} ${over === i && drag !== i ? "bg-muted" : ""}`}>
+                    <span aria-hidden className="text-muted-foreground">⠿</span>
                     <span className="w-24 shrink-0 font-bold">{SHELF_GAME_NAMES[it.game]}</span>
                     <span className="w-24 shrink-0 tabular-nums text-muted-foreground">{it.date}</span>
                     <span className="min-w-0 flex-1 truncate">{nameOf(it.game, it.date)}</span>
-                    <button onClick={() => moveItem(i, -1)}>↑</button>
-                    <button onClick={() => moveItem(i, 1)}>↓</button>
                     <button aria-label="Odstrani" onClick={() => patchCol({ items: col.items.filter((_, j) => j !== i) })}>×</button>
                   </div>
                 ))}
