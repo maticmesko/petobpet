@@ -147,6 +147,8 @@
   --puscice-soft: #F6E6DA;
   --kraljice: #9C2A4E;
   --kraljice-soft: #F4E0E6;
+  --novo: #2E7D32;
+  --novo-foreground: #FFFFFF;
 
   /* Unified radii — only three values */
   --r-sm: 6px;
@@ -227,6 +229,8 @@
   --puscice-soft: #3A2414;
   --kraljice: #E07A9A;
   --kraljice-soft: #3A1724;
+  --novo: #6EE7A0;
+  --novo-foreground: #11151C;
   --conn-yellow: #E3BE4E;
   --conn-green: #7DA872;
   --conn-blue: #5A8CC8;
