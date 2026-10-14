@@ -24,4 +24,4 @@
 - [x] Remove ResultModal imprints and correct live result metrics for all five daily games
 - [x] Faza 2: Čestitka 5/5 po v4 (tabela, deljenje Story/Kvadrat/Besedilo)
 - [x] Faza 2: stran Moj niz (/niz) iz resničnih podatkov niza
-- [ ] Faza 2: pojavna obvestila mejnikov niza (51-*)
+- [x] Faza 2: pojavna obvestila mejnikov niza (51-*)
