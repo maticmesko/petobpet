@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { getStreakState } from "@/lib/streak.functions";
 import { readStreakMirror, writeStreakMirror } from "@/lib/streak-client";
 
-function dniLabel(n: number) {
+export function dniLabel(n: number) {
   return n === 1 ? "1 DAN" : `${n} DNI`;
 }
 
@@ -67,11 +67,3 @@ export function StreakLabel({ playerId }: { playerId: string }) {
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div>
-      <div className="font-serif text-2xl font-black tabular-nums leading-none">{value}</div>
-      <div className="mt-1 text-[11px] text-muted-foreground">{label}</div>
-    </div>
-  );
-}
