@@ -9,6 +9,7 @@ import {
   MessagesSquare,
   Share2,
   BadgePercent,
+  BadgePercent,
 
   PanelLeftClose,
   PanelLeftOpen,
