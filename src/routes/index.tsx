@@ -525,7 +525,7 @@ function HomePage() {
           ))}
         </section>
         {soon && <div role="status" className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit max-w-[90vw] rounded-[10px] bg-foreground px-4 py-2.5 text-[14px] font-bold text-background shadow-lg">{soon} prihaja kmalu.</div>}
-        <HomeShelves />
+        <HomeShelves today={date} playerId={playerId} />
         {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
         <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
 
