@@ -307,7 +307,7 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
       aria-label="Vseh pet rešenih"
     >
       <div
-        className="sticky top-0 z-30 flex items-center justify-end gap-3 px-4 py-3"
+        className="sticky top-0 z-30 flex items-center justify-end gap-3 bg-background px-4 py-3"
         style={{ paddingTop: "calc(0.75rem + env(safe-area-inset-top))" }}
       >
         <button
@@ -531,7 +531,7 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
 
       <style>{`
         @keyframes t5up { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
-        .share-story { background: #0B0D12; color: #FFFFFF; }
+        .share-story { background: #0B0D12; color: #FFFFFF; } [data-theme="dark"] .share-story, .dark .share-story { outline: 1px solid var(--border); }
       `}</style>
     </div>
   );
