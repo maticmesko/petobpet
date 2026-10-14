@@ -20,6 +20,7 @@ import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
+import { OfferSheet, UPCOMING_GAMES, SudokuGlyph, LockGlyph, type OfferContext } from "@/components/OfferSheet";
 import { StreakLabel } from "@/components/StreakLabel";
 import { linkStreakAccount } from "@/lib/streak.functions";
 import { EditorialFooter } from "@/components/EditorialFooter";
@@ -223,6 +224,7 @@ function HomePage() {
 
   /* --- 5/5 praznovanje: shared-element animacija iz dejanskih črtic --- */
   const barsHostRef = useRef<HTMLDivElement | null>(null);
+  const [offer, setOffer] = useState<OfferContext | null>(null);
   const [celebration, setCelebration] = useState<BarOrigin[] | null>(null);
   const [barsHidden, setBarsHidden] = useState(false);
   const armedRef = useRef(false);
@@ -408,6 +410,13 @@ function HomePage() {
         {(
           <SectionHeader className="mt-12" title="Več iger" aside="Ne štejejo v niz" />
         )}
+        <div className="mt-4 flex flex-wrap items-center gap-3.5 rounded-[14px] border border-border bg-card p-4">
+          <div className="min-w-[180px] flex-1">
+            <div className="font-serif text-[18px] font-bold leading-[1.2]">Odkleni vse igre</div>
+            <div className="mt-[3px] text-[13px] leading-[1.4] text-muted-foreground">Pet ugank dneva je brezplačnih. Ostale igre, arhiv in celotna statistika za 2,99 € na mesec.</div>
+          </div>
+          <button onClick={() => setOffer({ ctx: "banner" })} className="whitespace-nowrap rounded-[10px] bg-foreground px-4 py-2.5 text-[14px] font-bold text-background active:opacity-80">Naroči se</button>
+        </div>
         <section className="mt-2.5 grid gap-2.5 xl:grid-cols-3">
           {visibleBonus.map((game, i) => (
             <GameCard
@@ -469,7 +478,26 @@ function HomePage() {
             </div>
             <span aria-hidden className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground">›</span>
           </Link>
+          {UPCOMING_GAMES.map((g) => (
+            <button
+              key={g.key}
+              onClick={() => setOffer({ ctx: "game", key: g.key, name: g.name })}
+              className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 text-left active:opacity-70"
+              style={{ backgroundColor: `var(--${g.key}-soft)` }}
+            >
+              <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: `var(--${g.key})` }} />
+              <span className="grid h-11 w-11 place-items-center">
+                {g.icon ? <img src={g.icon} alt="" className="h-10 w-10 object-contain dark:[filter:invert(1)_hue-rotate(180deg)]" /> : <SudokuGlyph />}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-serif text-[20px] font-black leading-[1.05]">{g.name}</span>
+                <span className="mt-1 block truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">{g.meta}</span>
+              </span>
+              <LockGlyph />
+            </button>
+          ))}
         </section>
+        <OfferSheet open={!!offer} context={offer ?? { ctx: "banner" }} onClose={() => setOffer(null)} />
         {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
         <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
 
