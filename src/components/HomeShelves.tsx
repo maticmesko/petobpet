@@ -9,7 +9,7 @@ import { SudokuIcon } from "@/components/icons/SudokuIcon";
 import { PusciceIcon } from "@/components/icons/PusciceIcon";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
 import { getShelvesConfig } from "@/lib/shelves.functions";
-import { SHELF_GAME_NAMES, solvedLocally, type ShelfItem } from "@/lib/shelves";
+import { SHELF_GAME_NAMES, solvedLocally, puzzleTitle, type ShelfItem } from "@/lib/shelves";
 import povezaveArt from "@/assets/icons/povezave-art.png";
 import casovnicaArt from "@/assets/icons/casovnica-art.png";
 import vijugaArt from "@/assets/icons/vijuga-art.png";
@@ -36,7 +36,7 @@ const sd = (d: string) => `${Number(d.slice(8))}. ${MONTHS[Number(d.slice(5, 7))
 const range = (a: string, b: string) => `${sd(a)} – ${sd(b)}`;
 const ugank = (n: number) => (n === 1 ? "uganka" : n === 2 ? "uganki" : n <= 4 ? "uganke" : "ugank");
 
-type Card = { key: string; label?: string; kicker: string; title: string; total: number; done: number; next: string; nextGame?: string };
+type Card = { key: string; label?: string; kicker: string; title: string; total: number; done: number; next: string; nextGame?: string; single?: boolean };
 type Shelf = { title: string; filter: string; cards: Card[] };
 
 function pack(days: ArchiveDay[], key: string, from: string, to: string, kicker: string, title: string, solved: (d: ArchiveDay, k: string) => boolean): Card | null {
@@ -64,17 +64,15 @@ export function HomeShelves({ today, playerId }: { today: string; playerId?: str
     const cols = (cfgQ.data?.collections ?? []).filter((c) => c.enabled && c.items.some((i) => i.date < today));
     if (cols.length) {
       const isDone = (i: ShelfItem) => archiveDoneFor(i.date).includes(i.game) || (q.data?.days ?? []).some((d) => d.date === i.date && d.solved?.includes(i.game)) || solvedLocally(i);
-      const groups = new Map<string, Card[]>();
-      for (const c of cols) {
-        const items = c.items.filter((i) => i.date < today);
-        const done = items.filter(isDone).length;
-        const open = items.find((i) => !isDone(i)) ?? items[0];
-        const mixed = new Set(items.map((i) => i.game)).size > 1;
-        const card: Card = { key: items[0].game, label: mixed ? "Mešano" : undefined, kicker: c.kicker, title: c.title, total: items.length, done, next: open.date, nextGame: open.game };
-        const name = c.shelf || "Zbirke";
-        groups.set(name, [...(groups.get(name) ?? []), card]);
-      }
-      return [...groups].map(([title, cards]) => ({ title, filter: "all", cards }));
+      const archTitle = (i: ShelfItem) => q.data?.days?.find((d) => d.date === i.date)?.games.find((g) => g.key === i.game)?.title;
+      return cols.map((c) => ({
+        title: c.title || c.shelf || "Zbirka",
+        filter: "all",
+        cards: c.items.filter((i) => i.date < today).map((i) => ({
+          key: i.game, kicker: sd(i.date), title: puzzleTitle(cfgQ.data, i.game, i.date, archTitle(i) ?? undefined),
+          total: 1, done: isDone(i) ? 1 : 0, next: i.date, nextGame: i.game, single: true,
+        })),
+      }));
     }
     const days = (q.data?.days ?? []).filter((d) => d.date < today);
     if (!days.length) return [];
@@ -144,9 +142,11 @@ function ShelfCard({ c }: { c: Card }) {
       <div className="grid flex-1 place-items-center">{art}</div>
       <p className="text-[11px] font-bold uppercase tracking-[.12em] text-muted-foreground">{c.kicker}</p>
       <h3 className="mt-0.5 font-serif text-[17px] font-bold leading-[1.15]">{c.title}</h3>
-      <p className="mt-1.5 text-[11px] tabular-nums text-muted-foreground">
-        {c.done > 0 ? `${c.done}/${c.total}${complete ? " · rešeno" : ""}` : `${c.total} ${ugank(c.total)}`}
-      </p>
+      {!c.single && (
+        <p className="mt-1.5 text-[11px] tabular-nums text-muted-foreground">
+          {c.done > 0 ? `${c.done}/${c.total}${complete ? " · rešeno" : ""}` : `${c.total} ${ugank(c.total)}`}
+        </p>
+      )}
     </>
   );
   const cls = "relative flex h-[206px] w-[156px] shrink-0 snap-start flex-col rounded-[14px] p-3 active:opacity-80";
