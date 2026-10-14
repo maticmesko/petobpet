@@ -76,7 +76,7 @@ function CrosswordPage() {
     setStarted(!!loadResult(q.data.puzzle.id));
     setCheckedSaved(true);
   }, [q.data?.puzzle?.id]);
-  const welcomeMeta = { ...meta, key: variant, emoji: "", route: `/krizanka/${variant}` };
+  const welcomeMeta = { ...meta, key: variant, emoji: "", route: `/igra/krizanka/${variant}` };
 
   useEffect(() => {
     if (archiveDate) markArchiveStarted(archiveDate, variant);

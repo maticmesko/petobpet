@@ -19,3 +19,4 @@
 - All game types reuse GameWelcome and ResultModal/GameCompletion; adapt real metrics and restored results in route-level presentation without changing puzzle engines or saved-result formats.
 
 - Promotions, seasonal mode and extra-game access live as one JSON row (key "promo") in site_config, merged with defaults in src/lib/promo-config.ts; why: admin edits apply instantly without schema changes per offer.
+- All game pages live under /igra/ (static children beat /igra/$game); legacy short URLs stay as 301 redirect routes so old shares keep working.
