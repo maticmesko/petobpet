@@ -99,7 +99,7 @@ function KraljicePage() {
         <div className="flex items-center justify-self-end gap-3"><span className="text-[14px] font-bold tabular-nums">{fmt((end ?? now) - start)}</span><Button variant="ghost" size="icon" aria-label="Pravila" onClick={() => setShowRules(true)} className="size-6 rounded-full border-[1.5px] border-foreground p-0 text-[13px] font-bold">?</Button></div>
       </header>
       <div className="mx-auto flex w-full max-w-[390px] flex-1 flex-col px-[25px] pb-[max(1.875rem,env(safe-area-inset-bottom))]">
-        <p className="-mx-2 mt-4 text-center text-[15px] leading-[21px]">Ena kraljica v vsaki vrstici, stolpcu in barvnem polju.<br />Kraljice se ne dotikajo.</p>
+        <p className="-mx-[14px] mt-4 text-center text-[15px] leading-[21px]">Ena kraljica v vsaki vrstici, stolpcu in barvnem polju.<br />Kraljice se ne dotikajo.</p>
         {puzzle && <div role="group" aria-label="Plošča Kraljice" className={`kr-board mt-4 grid w-full overflow-hidden rounded-[8px] ${done ? "kr-won" : ""}`} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
           {marks.map((v, i) => {
             const r = Math.floor(i / n), c = i % n, g = puzzle.regions[i], isAuto = excluded.has(i);

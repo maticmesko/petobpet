@@ -72,7 +72,7 @@ function readPending(): StreakMomentData | null {
 export function StreakMoment() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [data, setData] = useState<StreakMomentData | null>(null);
-  const inGame = path.startsWith("/igra") || path.startsWith("/krizanka") || path.startsWith("/admin");
+  const inGame = path.startsWith("/igra") || path.startsWith("/krizanka") || path === "/kraljice" || path.startsWith("/admin");
 
   useEffect(() => {
     const load = () => setData(readPending());
