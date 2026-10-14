@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { getPuzzleDate } from "@/lib/time";
+import { dayFromUrl } from "@/lib/shelves";
 import { conflicts, generateKraljice, isSolved } from "@/lib/kraljice";
 import { autoExcluded } from "@/lib/kraljice-auto-x";
 import { GameWelcome } from "@/components/GameWelcome";
@@ -13,6 +14,7 @@ import { useCompletion } from "@/components/completion/GameCompletion";
 import { GameFlowProvider } from "@/lib/game-flow";
 
 export const Route = createFileRoute("/igra/kraljice")({
+  validateSearch: (s: Record<string, unknown>): { d?: string } => ({ d: typeof s.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.d) ? s.d : undefined }),
   head: () => ({ meta: [
     { title: "Kraljice — Top5ob5" },
     { name: "description", content: "Dnevna logična uganka: postavi šest kraljic, eno v vsako vrstico, stolpec in barvno polje." },
@@ -52,7 +54,7 @@ function KraljicePage() {
   const completionMeta = { key: GAME.key, name: GAME.name, color: GAME.color, daily: false, hideScore: true, hideStreak: true, canViewSolution: true, icon: <KraljiceIcon size={64} /> };
   const completion = useCompletion(completionMeta);
   useEffect(() => {
-    const day = getPuzzleDate();
+    const day = dayFromUrl();
     setDate(day);
     try {
       const raw = localStorage.getItem(`t5:kraljice:${day}`);
