@@ -20,3 +20,4 @@
 
 - Promotions, seasonal mode and extra-game access live as one JSON row (key "promo") in site_config, merged with defaults in src/lib/promo-config.ts; why: admin edits apply instantly without schema changes per offer.
 - All game pages live under /igra/ (static children beat /igra/$game); legacy short URLs stay as 301 redirect routes so old shares keep working.
+- Editorial shelves (collections) and per-puzzle title overrides live in site_config key "shelves" (src/lib/shelves.ts); generated games get deterministic auto-titles; why: admin edits apply instantly without schema changes.
