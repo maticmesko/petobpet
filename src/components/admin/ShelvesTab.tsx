@@ -28,6 +28,7 @@ export function ShelvesTab() {
   const [game, setGame] = useState<ShelfGame>("povezave");
   const [dirty, setDirty] = useState(false);
   const [drag, setDrag] = useState<number | null>(null);
+  const [dragC, setDragC] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   useEffect(() => { if (cfgQ.data && !cfg) { setCfg(cfgQ.data); setActive(cfgQ.data.collections[0]?.id ?? null); } }, [cfgQ.data, cfg]);
 
@@ -87,13 +88,15 @@ export function ShelvesTab() {
             className="w-full rounded-lg border border-dashed border-border px-3 py-2 text-xs font-bold">+ Nova zbirka</button>
           {cfg.collections.length === 0 && <p className="p-2 text-xs text-muted-foreground">Še ni zbirk.</p>}
           {cfg.collections.map((c, i) => (
-            <div key={c.id} className={`flex items-center gap-2 rounded-lg border px-2 py-2 text-xs ${c.id === active ? "border-foreground" : "border-border"}`}>
+            <div key={c.id} draggable
+              onDragStart={() => setDragC(i)} onDragOver={(e) => e.preventDefault()} onDragEnd={() => setDragC(null)}
+              onDrop={(e) => { e.preventDefault(); if (dragC !== null && dragC !== i) { const l = [...cfg.collections]; const [m] = l.splice(dragC, 1); l.splice(i, 0, m); update({ ...cfg, collections: l }); } setDragC(null); }}
+              className={`flex cursor-grab items-center gap-2 rounded-lg border px-2 py-2 text-xs ${dragC === i ? "opacity-40" : ""} ${c.id === active ? "border-foreground" : "border-border"}`}>
+              <span aria-hidden className="text-muted-foreground">⠿</span>
               <button className="min-w-0 flex-1 text-left" onClick={() => setActive(c.id)}>
                 <div className="truncate font-bold">{c.title || "Brez naslova"}</div>
                 <div className="truncate text-[10px] text-muted-foreground">{c.shelf} · {c.items.length} ugank{c.enabled ? "" : " · izklopljeno"}</div>
               </button>
-              <button aria-label="Gor" onClick={() => moveCol(i, -1)}>↑</button>
-              <button aria-label="Dol" onClick={() => moveCol(i, 1)}>↓</button>
             </div>
           ))}
         </div>
