@@ -33,7 +33,7 @@ import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 import { useScrollDepthTracking } from "@/lib/analytics/hooks";
 import { track } from "@/lib/analytics/client";
 import type { GameKey } from "@/lib/game-config";
-import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
+
 import { HowToStory } from "@/components/story/HowToStory";
 import { HomeArchiveSections } from "@/components/HomeArchiveSections";
 import { getSiteSettings } from "@/lib/site-settings.functions";
@@ -432,12 +432,12 @@ function HomePage() {
                 key={v}
                 to="/krizanka/$variant"
                 params={{ variant: v }}
-                className="group grid min-h-[83px] grid-cols-[3px_48px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[14px] py-3.5 pl-3.5 pr-4 active:opacity-70 md:min-h-[88px] md:grid-cols-[3px_52px_minmax(0,1fr)_auto] md:gap-x-4 md:px-4"
+                className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
                 style={{ backgroundColor: `var(--${cw.color}-soft)` }}
               >
                 <span
                   aria-hidden
-                  className="h-[52px] self-center rounded-[2px] md:h-[58px]"
+                  className="h-[52px] self-center rounded-[2px]"
                   style={{ backgroundColor: `var(--${cw.color})` }}
                 />
                 <CrosswordIcon
@@ -446,7 +446,7 @@ function HomePage() {
                   className="shrink-0 text-foreground"
                 />
                 <div className="min-w-0">
-                  <h3 className="truncate font-serif text-[21px] font-black leading-[1.05] md:text-[23px]">
+                  <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">
                     {cw.name}
                   </h3>
                   <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">

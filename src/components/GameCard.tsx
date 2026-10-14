@@ -66,7 +66,7 @@ export function GameCard({
       />
 
       <div className="min-w-0">
-        <h3 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-serif text-[21px] font-black leading-[1.05] md:text-[23px]">
+        <h3 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-serif text-[20px] font-black leading-[1.05]">
           <span className="truncate">{game.name}</span>
           {next && <span className="shrink-0 rounded-[6px] bg-foreground px-2 py-1 font-sans text-[10px] font-bold uppercase leading-none text-primary-foreground tracking-[0.12em]">Naslednja</span>}
         </h3>
