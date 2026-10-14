@@ -8,7 +8,7 @@ const RULES: Partial<Record<GameMeta["key"], [string, string, string]>> = {
   povezave: [
     "Izberi štiri besede s skupno temo in pritisni Potrdi.",
     "Pazi na vabe: ena beseda lahko na videz sodi v dve skupini.",
-    "Na voljo imaš štiri napake. Hitreje rešiš, več točk dobiš.",
+    "Poskušaš lahko neomejeno. Namig ti pomaga poiskati skupino.",
   ],
   casovnica: [
     "Razporedi pet dogodkov od najstarejšega do najnovejšega.",
@@ -45,7 +45,7 @@ export function GameRulesSheet({
   icon,
   rules: customRules,
 }: {
-  game: Omit<GameMeta, "key"> & { key: GameMeta["key"] | "kraljice" };
+  game: Omit<GameMeta, "key"> & { key: string };
   startLabel: string;
   onClose: () => void;
   onConfirm: () => void;

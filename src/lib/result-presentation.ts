@@ -12,6 +12,14 @@ export interface ResultPresentation {
 
 export function adaptResult(game: GameKey | string, result: ResultInfo): ResultPresentation {
   const title = result.solved ? "Rešeno." : "Tokrat ne.";
+  if (game === "kraljice") return {
+    title, subtitle: "Vseh šest kraljic na svojem mestu.",
+    secondLabel: "Čas", thirdLabel: "Kraljice", thirdValue: "6/6",
+  };
+  if (["mini", "midi", "skandi"].includes(game)) return {
+    title, subtitle: result.solved ? "Vsa gesla najdena." : "Rešitev je razkrita.",
+    secondLabel: "Čas", thirdLabel: "Namigi", thirdValue: String(result.hintsUsed),
+  };
   if (game === "povezave") return {
     title,
     subtitle: result.solved ? "Vse skupine najdene." : "Rešitev je razkrita.",

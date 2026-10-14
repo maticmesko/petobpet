@@ -24,8 +24,9 @@ export function GameWelcome({
   onPlay,
   onRules,
   icon,
+  fact: customFact,
 }: {
-  game: Omit<GameMeta, "key"> & { key: GameMeta["key"] | "kraljice" };
+  game: Omit<GameMeta, "key"> & { key: string };
   date: string;
   number?: number;
   editorName?: string | null;
@@ -33,9 +34,10 @@ export function GameWelcome({
   onPlay: () => void;
   onRules: () => void;
   icon?: ReactNode;
+  fact?: string;
 }) {
   const knownGame = getGame(game.key);
-  const fact = knownGame ? GAME_FACTS[knownGame.key] : "6 × 6";
+  const fact = customFact ?? (knownGame ? GAME_FACTS[knownGame.key] : game.key === "kraljice" ? "6 × 6" : undefined);
   return (
     <main
       className="flex min-h-[100dvh] flex-col px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1.375rem,env(safe-area-inset-top))] text-foreground"
@@ -53,7 +55,7 @@ export function GameWelcome({
 
       <section className="mx-auto flex w-full max-w-[560px] flex-1 flex-col items-center justify-center py-8 text-center">
         {icon ?? (knownGame && <GameIcon game={knownGame.key} size={96} className="shrink-0 text-foreground" />)}
-        <h1 className="mt-[18px] font-serif text-[44px] font-black leading-none tracking-[-0.03em]">
+        <h1 className="mt-[18px] max-w-full font-serif text-[44px] font-black leading-[1.05]">
           {game.name}
         </h1>
         <p className="mt-[18px] max-w-[290px] font-serif text-xl leading-[1.3]">{game.shortHow}</p>
