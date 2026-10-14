@@ -24,6 +24,7 @@ import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
 import { UPCOMING_GAMES, SudokuGlyph } from "@/components/OfferSheet";
 import { HomeShelves } from "@/components/HomeShelves";
+import { WhatsNew } from "@/components/WhatsNew";
 const SOON_KEYS: string[] = ["cvetober", "lestvica", "mozaik"];
 
 function NovoBadge() {
@@ -355,6 +356,7 @@ function HomePage() {
 
   return (
     <main className="min-h-screen bg-background pb-24 xl:pb-0">
+      <WhatsNew />
       {story && (
         <HowToStory
           onClose={() => setStory(false)}
