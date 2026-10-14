@@ -12,6 +12,7 @@ import { getGame, type GameKey } from "@/lib/game-config";
 import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import { SectionHeader } from "@/components/SectionHeader";
 
 const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 
@@ -145,20 +146,12 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
   if (items.length === 0) return null;
 
   return (
-    <section className="mt-12 border-t border-foreground pt-5 xl:mt-16" aria-labelledby="previous-editions-title">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow text-muted-foreground">Kadarkoli za vajo</p>
-          <h2 id="previous-editions-title" className="mt-1.5 font-serif text-[26px] sm:text-3xl font-black leading-none">
-            Poskusi tudi te
-          </h2>
-        </div>
-        <Link to="/arhiv" search={{ d: latestPast }} className="eyebrow whitespace-nowrap border-b border-foreground">
-          Vse izdaje ›
-        </Link>
-      </div>
+    <section className="mt-[52px]" aria-label="Pretekle uganke">
+      <SectionHeader title={items.some((item) => item.started) ? "Dokončaj, kar si začel" : "Pretekle uganke"} aside={
+        <Link to="/arhiv" search={{ d: latestPast }} className="eyebrow whitespace-nowrap text-foreground">Vse ›</Link>
+      } />
 
-      <div className="-mx-6 flex snap-x gap-3 overflow-x-auto px-6 py-5 md:-mx-10 md:px-10 xl:mx-0 xl:px-0">
+      <div className="-mx-6 flex snap-x gap-3 overflow-x-auto px-6 pt-4 pb-1 md:-mx-10 md:px-10 xl:mx-0 xl:px-0">
         {items.map((item, i) => (
           <ContinueCard key={`${item.date}:${item.gameKey}`} item={item} index={i} />
         ))}
@@ -175,55 +168,30 @@ function ContinueCard({ item, index }: { item: CardItem; index: number }) {
   const name = crosswordVariant ? CROSSWORDS[crosswordVariant].name : game?.name;
   const heading = item.title?.trim() || name;
   const color = crosswordVariant ? CROSSWORDS[crosswordVariant].color : game?.color;
-  const tint = `var(--${color})`;
 
   const content = (
     <>
-      {/* Ilustrirano polje */}
       <div
-        className="relative flex-1 overflow-hidden rounded-[calc(var(--r-card)-4px)]"
-        style={{
-          background: `linear-gradient(160deg, color-mix(in oklab, ${tint} 22%, var(--card)), color-mix(in oklab, ${tint} 6%, var(--card)))`,
-        }}
+        className="grid h-16 shrink-0 place-items-center"
+        style={{ background: `var(--${color}-soft)` }}
       >
-        {/* dekorativni krogi */}
-        <span
-          className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-40"
-          style={{ background: `color-mix(in oklab, ${tint} 45%, transparent)` }}
-        />
-        <span
-          className="pointer-events-none absolute -bottom-8 -left-5 h-16 w-16 rounded-full opacity-30"
-          style={{ border: `2px solid color-mix(in oklab, ${tint} 70%, transparent)` }}
-        />
-        <div className="absolute inset-0 flex items-center justify-center">
           {crosswordVariant ? (
-            <CrosswordIcon variant={crosswordVariant} size={62} className="text-foreground" />
+            <CrosswordIcon variant={crosswordVariant} size={36} className="text-foreground" />
           ) : (
-            <GameIcon game={item.gameKey as GameKey} size={62} className="text-foreground" />
+            <GameIcon game={item.gameKey as GameKey} size={36} className="text-foreground" />
           )}
-        </div>
-        <span
-          className="absolute left-2 top-2 rounded-full px-2 py-[2px] text-[10px] font-bold uppercase tracking-wide"
-          style={{ background: `color-mix(in oklab, ${tint} 80%, var(--card))`, color: "var(--card)" }}
-        >
-          {shortDate(item.date)}
-        </span>
       </div>
 
-      <div className="px-1 pt-3">
-        <h3 className="line-clamp-2 font-serif text-[16px] font-black leading-tight">{heading}</h3>
-        {heading !== name && (
-          <p className="mt-[2px] truncate text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-            {name}
-          </p>
-        )}
-        <p className="mt-1 text-xs text-muted-foreground">{item.started ? "Nadaljuj ›" : "Igraj ›"}</p>
+      <div className="flex flex-1 flex-col px-3 py-2.5">
+        <p className="text-[10px] text-muted-foreground">{shortDate(item.date)}</p>
+        <h3 className="mt-1 line-clamp-2 font-serif text-[14px] font-black leading-tight">{heading}</h3>
+        <p className="mt-auto pt-2 text-[10px] text-muted-foreground">{item.started ? "Nadaljuj ›" : "Igraj ›"}</p>
       </div>
     </>
   );
 
   const className =
-    "t5-continue-card flex h-[15rem] w-[10.25rem] shrink-0 snap-start flex-col rounded-[var(--r-card)] border border-border bg-card p-2 pb-3 sm:w-[10.75rem]";
+    "t5-continue-card flex min-h-[140px] w-[150px] shrink-0 snap-start flex-col overflow-hidden rounded-[var(--r-card)] border border-border bg-card";
   const style = { animationDelay: `${Math.min(index, 10) * 45}ms` } as const;
 
   return crosswordVariant ? (

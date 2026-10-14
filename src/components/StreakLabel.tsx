@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { getStreakState } from "@/lib/streak.functions";
 import { readStreakMirror, writeStreakMirror } from "@/lib/streak-client";
+import { Flame } from "lucide-react";
 
 export function dniLabel(n: number) {
   return n === 1 ? "1 DAN" : `${n} DNI`;
@@ -45,22 +46,19 @@ export function StreakLabel({ playerId }: { playerId: string }) {
       .catch(() => {});
   }, [playerId]);
 
-  const show = !!s && s.current > 0;
-
   return (
     <>
       {/* Fiksna višina prepreči premik postavitve, tudi ko niza še ni. */}
       <div className="flex h-[17px] items-center justify-end">
-        {show && (
           <Link
             to="/niz"
             aria-label="Moj niz"
-            className="flex items-baseline gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground"
+            className="flex items-center gap-1 text-[11px] font-bold uppercase text-muted-foreground hover:text-foreground"
           >
+            <Flame aria-hidden className="size-3 fill-[var(--flame)] stroke-[var(--flame)]" />
             <span>Niz</span>
-            <span className="font-serif text-[17px] font-black normal-case tracking-normal text-foreground">{s?.current}</span>
+            <span className="font-serif text-[17px] font-black normal-case tracking-normal text-foreground">{s?.current ?? 0}</span>
           </Link>
-        )}
       </div>
 
     </>
