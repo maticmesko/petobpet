@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { GameMeta } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { Button } from "@/components/ui/button";
-import { formatDateGenitive } from "@/lib/time";
+import { formatDateGenitive, puzzleNumber } from "@/lib/time";
 import type { ReactNode } from "react";
 import { getGame } from "@/lib/game-config";
 
@@ -38,6 +38,12 @@ export function GameWelcome({
 }) {
   const knownGame = getGame(game.key);
   const fact = customFact ?? (knownGame ? GAME_FACTS[knownGame.key] : game.key === "kraljice" ? "6 × 6" : undefined);
+  // Enotna številka izdaje za vse igre (dan od zagona), kot na naslovnici.
+  const editionNo = puzzleNumber(date);
+  const dateLabel = formatDateGenitive(date).replace(/^./, (c) => c.toUpperCase());
+  // Avtor velja le za uredniško pripravljene igre, ne za samodejno generirane.
+  const showEditor = editorName && !["planinka", "flux"].includes(game.key);
+  void number;
   return (
     <main
       className="flex min-h-[100dvh] flex-col px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1.375rem,env(safe-area-inset-top))] text-foreground"
@@ -66,10 +72,10 @@ export function GameWelcome({
       </section>
 
       <footer className="mx-auto w-full max-w-[560px] text-center text-[13px]">
-        <p className="font-bold capitalize">
-          {formatDateGenitive(date)}{number ? ` · Št. ${number}` : ""}
+        <p className="font-bold">
+          {dateLabel} · Št. {editionNo}
         </p>
-        {editorName && <p className="mt-1">Avtor: {editorName}</p>}
+        {showEditor && <p className="mt-1">Avtor: {editorName}</p>}
         {fact && <span className="mt-3 inline-block rounded-[6px] bg-card px-2.5 py-1 text-xs font-bold">{fact}</span>}
       </footer>
     </main>
