@@ -76,7 +76,7 @@ export function HomeShelves({ today, playerId }: { today: string; playerId?: str
       [0, 1].map((h) => {
         const b = shift(to, -14 * h);
         const a = shift(b, -13);
-        return pack(days, k, a, b, `${NAMES[k]} · ${CROSSWORDS[k as "mini"].size ?? ""}`.replace(/ · $/, ""), range(a, b), solved);
+        return pack(days, k, a, b, ({ mini: "Mini · 5 × 5", midi: "Midi · 7 × 7", skandi: "Vikend · 13 × 13" } as Record<string, string>)[k], range(a, b), solved);
       }),
     ).filter(Boolean) as Card[];
     if (cw.length) out.push({ title: "Križanke", filter: "mini", cards: cw });
