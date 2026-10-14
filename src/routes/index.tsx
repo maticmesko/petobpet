@@ -345,7 +345,7 @@ function HomePage() {
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setStory(true)}
-              className="text-muted-foreground shrink-0 whitespace-nowrap"
+              className="text-muted-foreground shrink-0 whitespace-nowrap uppercase"
             >
               Kako igrati
             </button>
