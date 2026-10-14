@@ -15,7 +15,8 @@ export function adaptResult(game: GameKey | string, result: ResultInfo): ResultP
   if (game === "puscice") return {
     title: "Razpleteno.",
     subtitle: !result.mistakes && !result.hintsUsed ? "Brez napake in brez namiga. Vse puščice so na prostem." : `Vse puščice na prostem. Napak: ${result.mistakes}, namigov: ${result.hintsUsed}.`,
-    secondLabel: "Čas", thirdLabel: "Napake", thirdValue: String(result.mistakes),
+    secondLabel: "Čas", secondValue: (() => { const t = Math.round(result.totalMs / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; })(),
+    thirdLabel: "Napake", thirdValue: String(result.mistakes),
   };
   if (game === "kraljice") return {
     title, subtitle: "Vseh šest kraljic na svojem mestu.",
