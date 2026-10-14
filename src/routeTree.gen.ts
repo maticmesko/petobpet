@@ -23,6 +23,7 @@ import { Route as PrijavaRouteImport } from './routes/prijava'
 import { Route as PusciceRouteImport } from './routes/puscice'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatistikaRouteImport } from './routes/statistika'
+import { Route as SudokuRouteImport } from './routes/sudoku'
 import { Route as ZasebnostRouteImport } from './routes/zasebnost'
 import { Route as AuthenticatedNastavitveRouteImport } from './routes/_authenticated/nastavitve'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -110,6 +111,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const StatistikaRoute = StatistikaRouteImport.update({
   id: '/statistika',
   path: '/statistika',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SudokuRoute = SudokuRouteImport.update({
+  id: '/sudoku',
+  path: '/sudoku',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZasebnostRoute = ZasebnostRouteImport.update({
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/puscice': typeof PusciceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistika': typeof StatistikaRoute
+  '/sudoku': typeof SudokuRoute
   '/zasebnost': typeof ZasebnostRoute
   '/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/puscice': typeof PusciceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistika': typeof StatistikaRoute
+  '/sudoku': typeof SudokuRoute
   '/zasebnost': typeof ZasebnostRoute
   '/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
@@ -292,6 +300,7 @@ export interface FileRoutesById {
   '/puscice': typeof PusciceRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistika': typeof StatistikaRoute
+  '/sudoku': typeof SudokuRoute
   '/zasebnost': typeof ZasebnostRoute
   '/_authenticated/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
@@ -328,6 +337,7 @@ export interface FileRouteTypes {
     | '/puscice'
     | '/sitemap.xml'
     | '/statistika'
+    | '/sudoku'
     | '/zasebnost'
     | '/nastavitve'
     | '/druzba/$code'
@@ -361,6 +371,7 @@ export interface FileRouteTypes {
     | '/puscice'
     | '/sitemap.xml'
     | '/statistika'
+    | '/sudoku'
     | '/zasebnost'
     | '/nastavitve'
     | '/druzba/$code'
@@ -396,6 +407,7 @@ export interface FileRouteTypes {
     | '/puscice'
     | '/sitemap.xml'
     | '/statistika'
+    | '/sudoku'
     | '/zasebnost'
     | '/_authenticated/nastavitve'
     | '/druzba/$code'
@@ -432,6 +444,7 @@ export interface RootRouteChildren {
   PusciceRoute: typeof PusciceRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatistikaRoute: typeof StatistikaRoute
+  SudokuRoute: typeof SudokuRoute
   ZasebnostRoute: typeof ZasebnostRoute
   DruzbaCodeRoute: typeof DruzbaCodeRoute
   IgraGameRoute: typeof IgraGameRoute
@@ -546,6 +559,13 @@ declare module '@tanstack/react-router' {
       path: '/statistika'
       fullPath: '/statistika'
       preLoaderRoute: typeof StatistikaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sudoku': {
+      id: '/sudoku'
+      path: '/sudoku'
+      fullPath: '/sudoku'
+      preLoaderRoute: typeof SudokuRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zasebnost': {
@@ -726,6 +746,7 @@ const rootRouteChildren: RootRouteChildren = {
   PusciceRoute: PusciceRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatistikaRoute: StatistikaRoute,
+  SudokuRoute: SudokuRoute,
   ZasebnostRoute: ZasebnostRoute,
   DruzbaCodeRoute: DruzbaCodeRoute,
   IgraGameRoute: IgraGameRoute,
