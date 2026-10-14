@@ -1,57 +1,134 @@
 import { Link } from "@tanstack/react-router";
-import { SectionHeader } from "@/components/SectionHeader";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getArchiveRange, type ArchiveDay } from "@/lib/archive.functions";
+import { archiveDoneFor, subscribeArchiveProgress } from "@/lib/archive-progress";
+import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
+import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import povezaveArt from "@/assets/icons/povezave-art.png";
+import casovnicaArt from "@/assets/icons/casovnica-art.png";
+import vijugaArt from "@/assets/icons/vijuga-art.png";
+import odmevArt from "@/assets/icons/odmev-art.png";
+import planinkaArt from "@/assets/icons/planinka-art.png";
+import preklopArt from "@/assets/icons/preklop-art.png";
 
-type Item = { name: string; meta: string; color: string; to: string; params?: Record<string, string> };
-
-const G: Record<string, Item> = {
-  povezave: { name: "Povezave", meta: "Štiri skupine besed", color: "povezave", to: "/igra/$game", params: { game: "povezave" } },
-  casovnica: { name: "Časovnica", meta: "Dogodki po vrsti", color: "casovnica", to: "/igra/$game", params: { game: "casovnica" } },
-  vijuga: { name: "Vijuga", meta: "Besede v mreži", color: "vijuga", to: "/igra/$game", params: { game: "vijuga" } },
-  odmev: { name: "Odmev", meta: "Prepoznaj pesem", color: "odmev", to: "/igra/$game", params: { game: "odmev" } },
-  planinka: { name: "Planinka", meta: "Pot na vrh", color: "planinka", to: "/igra/$game", params: { game: "planinka" } },
-  flux: { name: "Preklop", meta: "Od besede do besede", color: "flux", to: "/igra/$game", params: { game: "flux" } },
-  kraljice: { name: "Kraljice", meta: "6 × 6 · ~4 min", color: "kraljice", to: "/igra/kraljice" },
-  puscice: { name: "Puščice", meta: "18 × 18 · ~8 min", color: "puscice", to: "/igra/puscice" },
-  sudoku: { name: "Sudoku", meta: "6 × 6 ali 9 × 9", color: "sudoku", to: "/igra/sudoku" },
-  mini: { name: "Mini križanka", meta: "5 × 5 · ~3 min", color: "mini", to: "/igra/krizanka/$variant", params: { variant: "mini" } },
-  midi: { name: "Midi križanka", meta: "7 × 7 · ~8 min", color: "midi", to: "/igra/krizanka/$variant", params: { variant: "midi" } },
-  skandi: { name: "Skandinavka", meta: "13 × 13 · vikend", color: "skandi", to: "/igra/krizanka/$variant", params: { variant: "skandi" } },
+const ART: Record<string, string> = {
+  povezave: povezaveArt, casovnica: casovnicaArt, vijuga: vijugaArt,
+  odmev: odmevArt, planinka: planinkaArt, flux: preklopArt,
 };
+const NAMES: Record<string, string> = {
+  povezave: "Povezave", casovnica: "Časovnica", vijuga: "Vijuga", odmev: "Odmev",
+  planinka: "Planinka", flux: "Preklop", mini: "Mini", midi: "Midi", skandi: "Skandinavka",
+};
+const GEN = { povezave: "Povezav", casovnica: "Časovnice", vijuga: "Vijuge", planinka: "Planinke", odmev: "Odmeva" } as Record<string, string>;
+const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 
-const SHELVES: { title: string; aside: string; keys: string[] }[] = [
-  { title: "Za jutranjo kavo", aside: "Do 5 minut", keys: ["povezave", "casovnica", "mini", "kraljice", "odmev"] },
-  { title: "Logika in števila", aside: "Brez besed", keys: ["sudoku", "kraljice", "puscice", "planinka"] },
-  { title: "Besedne igre", aside: "Za ljubitelje jezika", keys: ["povezave", "vijuga", "flux", "mini", "midi", "skandi"] },
-  { title: "Za dolg vikend", aside: "Večji izzivi", keys: ["skandi", "puscice", "sudoku", "midi"] },
-  { title: "Splošna razgledanost", aside: "Zgodovina, glasba, svet", keys: ["casovnica", "odmev", "planinka"] },
-];
+function shift(date: string, days: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d) + days * 86_400_000).toISOString().slice(0, 10);
+}
+const sd = (d: string) => `${Number(d.slice(8))}. ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
+const range = (a: string, b: string) => `${sd(a)} – ${sd(b)}`;
+const ugank = (n: number) => (n === 1 ? "uganka" : n === 2 ? "uganki" : n <= 4 ? "uganke" : "ugank");
 
-export function HomeShelves() {
+type Card = { key: string; kicker: string; title: string; total: number; done: number; next: string };
+type Shelf = { title: string; filter: string; cards: Card[] };
+
+function pack(days: ArchiveDay[], key: string, from: string, to: string, kicker: string, title: string, solved: (d: ArchiveDay, k: string) => boolean): Card | null {
+  const items = days.filter((d) => d.date >= from && d.date <= to && d.games.some((g) => g.key === key));
+  if (items.length < 2) return null;
+  const done = items.filter((d) => solved(d, key)).length;
+  const open = [...items].reverse().find((d) => !solved(d, key)) ?? items[items.length - 1];
+  return { key, kicker, title, total: items.length, done, next: open.date };
+}
+
+export function HomeShelves({ today, playerId }: { today: string; playerId?: string }) {
+  const to = shift(today, -1);
+  const from = shift(today, -28);
+  const [, setV] = useState(0);
+  useEffect(() => subscribeArchiveProgress(() => setV((v) => v + 1)), []);
+  const q = useQuery({
+    queryKey: ["home-shelves", from, to, playerId ?? ""],
+    queryFn: () => getArchiveRange({ data: { from, to, ...(playerId ? { playerId } : {}) } }),
+    staleTime: 10 * 60 * 1000,
+  });
+
+  const shelves = useMemo<Shelf[]>(() => {
+    const days = (q.data?.days ?? []).filter((d) => d.date < today);
+    if (!days.length) return [];
+    const solved = (d: ArchiveDay, k: string) => d.solved?.includes(k) || archiveDoneFor(d.date).includes(k);
+    const weeks = [0, 1, 2, 3].map((i) => ({ a: shift(to, -7 * i - 6), b: shift(to, -7 * i) }));
+    const out: Shelf[] = [];
+
+    const recent = ["povezave", "casovnica", "vijuga", "odmev", "planinka", "flux"]
+      .map((k) => pack(days, k, weeks[0].a, weeks[0].b, "Zadnjih 7 dni", range(weeks[0].a, weeks[0].b), solved))
+      .filter(Boolean) as Card[];
+    if (recent.length) out.push({ title: "Zamujeno ta teden", filter: "all", cards: recent });
+
+    for (const k of ["povezave", "casovnica", "planinka", "vijuga"]) {
+      const cards = weeks
+        .map((w, i) => pack(days, k, w.a, w.b, i === 0 ? "Ta teden" : `Pred ${i} ${i === 1 ? "tednom" : "tedni"}`, range(w.a, w.b), solved))
+        .filter(Boolean) as Card[];
+      if (cards.length >= 2) out.push({ title: `Zbirke ${GEN[k]}`, filter: k, cards });
+    }
+
+    const cw = ["mini", "midi", "skandi"].flatMap((k) =>
+      [0, 1].map((h) => {
+        const b = shift(to, -14 * h);
+        const a = shift(b, -13);
+        return pack(days, k, a, b, `${NAMES[k]} · ${CROSSWORDS[k as "mini"].size ?? ""}`.replace(/ · $/, ""), range(a, b), solved);
+      }),
+    ).filter(Boolean) as Card[];
+    if (cw.length) out.push({ title: "Križanke", filter: "mini", cards: cw });
+    return out;
+  }, [q.data, today, to]);
+
+  if (!shelves.length) return null;
   return (
     <div>
-      {SHELVES.map((s) => (
-        <section key={s.title}>
-          <SectionHeader className="mt-12" title={s.title} aside={s.aside} />
-          <div className="-mx-4 mt-3 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {s.keys.map((k) => {
-              const g = G[k];
-              return (
-                <Link
-                  key={k}
-                  to={g.to as never}
-                  params={g.params as never}
-                  className="w-[148px] shrink-0 snap-start rounded-[14px] p-3.5 active:opacity-70"
-                  style={{ backgroundColor: `var(--${g.color}-soft)` }}
-                >
-                  <span aria-hidden className="block h-[3px] w-8 rounded-[2px]" style={{ backgroundColor: `var(--${g.color})` }} />
-                  <span className="mt-3 block font-serif text-[18px] font-black leading-[1.1]">{g.name}</span>
-                  <span className="mt-1 block text-[12px] leading-[1.3] text-muted-foreground">{g.meta}</span>
-                </Link>
-              );
-            })}
+      {shelves.map((s) => (
+        <section key={s.title} className="mt-[52px]" aria-label={s.title}>
+          <div className="flex items-baseline justify-between gap-4 border-b border-foreground pb-2.5">
+            <h2 className="font-serif text-[22px] font-black leading-none">{s.title}</h2>
+            <Link to="/arhiv" search={{ d: to }} className="shrink-0 text-[11px] font-bold uppercase tracking-[.12em] text-foreground">Vse ›</Link>
+          </div>
+          <div className="-mx-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pt-4 [scrollbar-width:none] md:-mx-10 md:px-10 xl:mx-0 xl:px-0 [&::-webkit-scrollbar]:hidden">
+            {s.cards.map((c) => <ShelfCard key={c.key + c.next + c.title} c={c} />)}
           </div>
         </section>
       ))}
     </div>
+  );
+}
+
+function ShelfCard({ c }: { c: Card }) {
+  const cw = isCrosswordVariant(c.key) ? c.key : null;
+  const color = cw ? CROSSWORDS[cw].color : c.key;
+  const complete = c.done >= c.total;
+  const body = (
+    <>
+      <div className="flex items-center gap-1.5">
+        <span className="size-2 rounded-[2px]" style={{ background: `var(--${color})` }} />
+        <span className="text-[12px] font-bold">{NAMES[c.key]}</span>
+      </div>
+      {complete && (
+        <span aria-label="Rešeno" className="absolute top-2.5 right-2.5 grid size-[22px] place-items-center rounded-full bg-foreground text-[12px] font-bold text-background">✓</span>
+      )}
+      <div className="grid flex-1 place-items-center">
+        {cw ? <CrosswordIcon variant={cw} size={56} className="text-foreground" /> : <img src={ART[c.key]} alt="" width={64} height={64} className="t5-game-art size-16 object-contain" />}
+      </div>
+      <p className="text-[11px] font-bold uppercase tracking-[.12em] text-muted-foreground">{c.kicker}</p>
+      <h3 className="mt-0.5 font-serif text-[17px] font-bold leading-[1.15]">{c.title}</h3>
+      <p className="mt-1.5 text-[11px] tabular-nums text-muted-foreground">
+        {c.done > 0 ? `${c.done}/${c.total}${complete ? " · rešeno" : ""}` : `${c.total} ${ugank(c.total)}`}
+      </p>
+    </>
+  );
+  const cls = "relative flex h-[206px] w-[156px] shrink-0 snap-start flex-col rounded-[14px] p-3 active:opacity-80";
+  const style = { background: `var(--${color}-soft)` };
+  return cw ? (
+    <Link to="/igra/krizanka/$variant" params={{ variant: cw }} search={{ d: c.next }} className={cls} style={style}>{body}</Link>
+  ) : (
+    <Link to="/igra/$game" params={{ game: c.key }} search={{ d: c.next }} className={cls} style={style}>{body}</Link>
   );
 }
