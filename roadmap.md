@@ -32,3 +32,4 @@
 - [x] Admin: Ponudbe & akcije (8 akcij z cenami/datumi, božični način stikalo, dostop dodatnih iger)
 - [ ] Ponudbe vezane na igralca (7 dni, rojstni dan, ne-odidi, oglas) — čakajo na račune/plačila
 - [ ] Božični videz naslovnice (stikalo že obstaja)
+- [x] Puščice: dnevni motor (težavnost po dnevih), welcome, igra, čestitka, povezava na naslovnici
