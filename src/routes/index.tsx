@@ -461,7 +461,7 @@ function HomePage() {
             style={{ backgroundColor: "var(--kraljice-soft)" }}
           >
             <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: "var(--kraljice)" }} />
-            <span aria-hidden className="grid h-11 w-11 place-items-center font-serif text-[34px] leading-none" style={{ color: "var(--kraljice)" }}>{"\u265B\uFE0E"}</span>
+            <KraljiceIcon />
             <div className="min-w-0">
               <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Kraljice</h3>
               <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">Postavi šest kraljic: eno v vsako vrstico, stolpec in barvno polje.</p>
