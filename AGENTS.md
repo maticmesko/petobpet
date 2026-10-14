@@ -15,3 +15,4 @@
 - Keep game welcome, rules, result presentation, and sharing in shared adapters/components so all current and future games use one flow.
 - Streak moment modals are queued in browser storage and shown only outside game screens; never interrupt an active game.
 - Kraljice puzzles are generated deterministically from the puzzle date with a uniqueness check (src/lib/kraljice.ts); keep engine separate from the /kraljice view.
+- Kraljice uses shared welcome/rules adapters with a shared homepage icon; derive Auto-X separately from manual marks so undo and stored progress remain unchanged.

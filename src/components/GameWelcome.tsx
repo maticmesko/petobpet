@@ -3,6 +3,8 @@ import type { GameMeta } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { Button } from "@/components/ui/button";
 import { formatDateGenitive } from "@/lib/time";
+import type { ReactNode } from "react";
+import { getGame } from "@/lib/game-config";
 
 const GAME_FACTS: Partial<Record<GameMeta["key"], string>> = {
   povezave: "16 pojmov · ~3 min",
@@ -21,16 +23,19 @@ export function GameWelcome({
   archiveDate,
   onPlay,
   onRules,
+  icon,
 }: {
-  game: GameMeta;
+  game: Omit<GameMeta, "key"> & { key: GameMeta["key"] | "kraljice" };
   date: string;
   number?: number;
   editorName?: string | null;
   archiveDate?: string | null;
   onPlay: () => void;
   onRules: () => void;
+  icon?: ReactNode;
 }) {
-  const fact = GAME_FACTS[game.key];
+  const knownGame = getGame(game.key);
+  const fact = knownGame ? GAME_FACTS[knownGame.key] : "6 × 6";
   return (
     <main
       className="flex min-h-[100dvh] flex-col px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[max(1.375rem,env(safe-area-inset-top))] text-foreground"
@@ -47,7 +52,7 @@ export function GameWelcome({
       </div>
 
       <section className="mx-auto flex w-full max-w-[560px] flex-1 flex-col items-center justify-center py-8 text-center">
-        <GameIcon game={game.key} size={96} className="shrink-0 text-foreground" />
+        {icon ?? (knownGame && <GameIcon game={knownGame.key} size={96} className="shrink-0 text-foreground" />)}
         <h1 className="mt-[18px] font-serif text-[44px] font-black leading-none tracking-[-0.03em]">
           {game.name}
         </h1>

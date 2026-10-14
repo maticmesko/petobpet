@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { GameMeta } from "@/lib/game-config";
+import { getGame } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { Button } from "@/components/ui/button";
 
@@ -41,14 +42,19 @@ export function GameRulesSheet({
   startLabel,
   onClose,
   onConfirm,
+  icon,
+  rules: customRules,
 }: {
-  game: GameMeta;
+  game: Omit<GameMeta, "key"> & { key: GameMeta["key"] | "kraljice" };
   startLabel: string;
   onClose: () => void;
   onConfirm: () => void;
+  icon?: ReactNode;
+  rules?: readonly string[];
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const rules = RULES[game.key] ?? [game.shortHow, game.tagline, "Reši uganko in preveri svoj rezultat."];
+  const knownGame = getGame(game.key);
+  const rules = customRules ?? (knownGame ? RULES[knownGame.key] : undefined) ?? [game.shortHow, game.tagline, "Reši uganko in preveri svoj rezultat."];
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -76,7 +82,7 @@ export function GameRulesSheet({
         <div className="mx-auto h-1 w-9 rounded-sm bg-border" aria-hidden />
         <header className="mt-4 grid grid-cols-[3px_40px_minmax(0,1fr)] items-center gap-3 border-b border-foreground pb-3">
           <span className="h-10 rounded-sm" style={{ backgroundColor: `var(--${game.color})` }} aria-hidden />
-          <GameIcon game={game.key} size={40} className="shrink-0 text-foreground" />
+          {icon ?? (knownGame && <GameIcon game={knownGame.key} size={40} className="shrink-0 text-foreground" />)}
           <div className="min-w-0">
             <p className="eyebrow text-muted-foreground">Kako igrati</p>
             <h2 className="truncate font-serif text-[28px] font-bold leading-none">{game.name}</h2>
