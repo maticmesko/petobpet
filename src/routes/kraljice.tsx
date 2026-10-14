@@ -1,32 +1,33 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { getPuzzleDate } from "@/lib/time";
 import { conflicts, generateKraljice, isSolved } from "@/lib/kraljice";
+import { autoExcluded } from "@/lib/kraljice-auto-x";
+import { GameWelcome } from "@/components/GameWelcome";
+import { GameRulesSheet } from "@/components/GameRulesSheet";
+import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/kraljice")({
-  head: () => ({
-    meta: [
-      { title: "Kraljice — Top5ob5" },
-      { name: "description", content: "Dnevna logična uganka: postavi šest kraljic, eno v vsako vrstico, stolpec in barvno polje." },
-      { property: "og:title", content: "Kraljice — Top5ob5" },
-      { property: "og:description", content: "Postavi šest kraljic: eno v vsako vrstico, stolpec in barvno polje." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => ({ meta: [
+    { title: "Kraljice — Top5ob5" },
+    { name: "description", content: "Dnevna logična uganka: postavi šest kraljic, eno v vsako vrstico, stolpec in barvno polje." },
+    { property: "og:title", content: "Kraljice — Top5ob5" },
+    { property: "og:description", content: "Postavi šest kraljic: eno v vsako vrstico, stolpec in barvno polje." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: KraljicePage,
 });
 
-/** Pastelne barve polj iz prototipa v4 (enake v obeh načinih — ploščica je papir). */
-const REGION_COLORS = ["#F2C6BC", "#F5E2A3", "#C7DEBF", "#BCD5EB", "#D8C8EC", "#F1D0AE", "#E6D3C2", "#CFE6E2"];
-const INK = "#1A1A1A";
-
-interface Saved {
-  m: number[];
-  start: number;
-  end?: number;
-}
-
+const GAME = { key: "kraljice" as const, name: "Kraljice", shortHow: "Postavi šest kraljic: eno v vsako vrstico, stolpec in barvno polje.", tagline: "Kraljice se ne dotikajo.", color: "kraljice", emoji: "♛", route: "/kraljice" };
+const RULES = [
+  "V vsaki vrstici, stolpcu in barvnem polju mora biti natanko ena kraljica. Kraljice se ne smejo dotikati, niti diagonalno.",
+  "Tapni polje enkrat za ×, dvakrat za kraljico in tretjič, da ga izprazniš. Kršitve se obarvajo rdeče.",
+  "Auto-X označi polja, ki jih postavljena kraljica izključi. Ko jo odstraniš, se samodejne oznake umaknejo. Poteze lahko razveljaviš ali počistiš.",
+];
+interface Saved { m: number[]; start: number; end?: number }
 function fmt(ms: number) {
   const s = Math.max(0, Math.round(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -34,160 +35,86 @@ function fmt(ms: number) {
 
 function KraljicePage() {
   const [date, setDate] = useState<string | null>(null);
-  useEffect(() => setDate(getPuzzleDate()), []);
-  const puzzle = useMemo(() => (date ? generateKraljice(date) : null), [date]);
-  const n = puzzle?.size ?? 6;
-  const key = `t5:kraljice:${date}`;
-
+  const [playing, setPlaying] = useState(false);
+  const [ready, setReady] = useState(false);
   const [marks, setMarks] = useState<number[]>(() => Array(36).fill(0));
   const [hist, setHist] = useState<number[][]>([]);
-  const [start, setStart] = useState<number>(0);
+  const [start, setStart] = useState(0);
   const [end, setEnd] = useState<number | undefined>();
   const [now, setNow] = useState(0);
   const [showRules, setShowRules] = useState(false);
-
+  const [autoX, setAutoX] = useState(false);
   useEffect(() => {
-    if (!date) return;
+    const day = getPuzzleDate();
+    setDate(day);
     try {
-      const raw = window.localStorage.getItem(key);
+      const raw = localStorage.getItem(`t5:kraljice:${day}`);
       if (raw) {
-        const s = JSON.parse(raw) as Saved;
-        setMarks(s.m);
-        setStart(s.start);
-        setEnd(s.end);
-        return;
+        const saved = JSON.parse(raw) as Saved;
+        if (Array.isArray(saved.m) && saved.m.length === 36 && saved.m.every(v => v === 0 || v === 1 || v === 2) && Number.isFinite(saved.start)) {
+          setMarks(saved.m); setStart(saved.start); setEnd(saved.end);
+        }
       }
-    } catch {
-      /* ignore */
-    }
-    setMarks(Array(n * n).fill(0));
-    setStart(Date.now());
-  }, [date]);
-
+      setAutoX(localStorage.getItem("t5:kraljice:autoX") === "true");
+    } catch { /* Storage is optional. */ }
+    setReady(true);
+  }, []);
+  const puzzle = useMemo(() => date ? generateKraljice(date) : null, [date]);
+  const n = puzzle?.size ?? 6;
   useEffect(() => {
-    if (!date || !start) return;
-    try {
-      window.localStorage.setItem(key, JSON.stringify({ m: marks, start, end } satisfies Saved));
-    } catch {
-      /* ignore */
-    }
-  }, [marks, start, end, date]);
-
+    if (!date || !start || !ready) return;
+    try { localStorage.setItem(`t5:kraljice:${date}`, JSON.stringify({ m: marks, start, end } satisfies Saved)); } catch { /* Storage is optional. */ }
+  }, [marks, start, end, date, ready]);
   useEffect(() => {
-    if (end) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    if (!playing || end) return;
     setNow(Date.now());
-    return () => clearInterval(t);
-  }, [end]);
-
-  const bad = useMemo(() => (puzzle ? conflicts(puzzle, marks) : new Set<number>()), [puzzle, marks]);
-  const left = n - marks.filter((v) => v === 2).length;
-  const done = !!end;
-
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [playing, end]);
+  const bad = useMemo(() => puzzle ? conflicts(puzzle, marks) : new Set<number>(), [puzzle, marks]);
+  const excluded = useMemo(() => puzzle && autoX ? autoExcluded(puzzle, marks) : new Set<number>(), [puzzle, marks, autoX]);
+  const left = n - marks.filter(v => v === 2).length;
+  const done = end !== undefined;
+  function play() { if (!ready) return; if (!start) setStart(Date.now()); setNow(Date.now()); setPlaying(true); }
   function tap(i: number) {
     if (!puzzle || done) return;
-    const m = [...marks];
-    m[i] = (m[i] + 1) % 3;
-    setHist((h) => [...h, marks]);
-    setMarks(m);
-    if (isSolved(puzzle, m)) setEnd(Date.now());
+    const next = [...marks];
+    next[i] = excluded.has(i) ? 2 : (next[i] + 1) % 3;
+    setHist(h => [...h, marks]); setMarks(next);
+    if (isSolved(puzzle, next)) setEnd(Date.now());
   }
   function undo() {
-    if (done || !hist.length) return;
-    setMarks(hist[hist.length - 1]);
-    setHist((h) => h.slice(0, -1));
+    const previous = hist.at(-1);
+    if (done || !previous) return;
+    setMarks(previous); setHist(h => h.slice(0, -1));
   }
-  function reset() {
-    if (done) return;
-    setHist((h) => [...h, marks]);
-    setMarks(Array(n * n).fill(0));
-  }
-
+  function reset() { if (done) return; setHist(h => [...h, marks]); setMarks(Array(n * n).fill(0)); }
+  const rules = showRules && <GameRulesSheet game={GAME} icon={<KraljiceIcon size={40} />} rules={RULES} startLabel={playing ? "Razumem" : "Igraj"} onClose={() => setShowRules(false)} onConfirm={() => { setShowRules(false); if (!playing) play(); }} />;
+  if (!playing) return <><GameWelcome game={GAME} date={date ?? getPuzzleDate()} icon={<KraljiceIcon size={96} />} onPlay={play} onRules={() => setShowRules(true)} />{rules}</>;
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto flex min-h-screen max-w-md flex-col px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5">
-        <header className="flex items-center justify-between">
-          <Link to="/" className="text-[11px] font-bold uppercase tracking-[0.12em]">‹ Domov</Link>
-          <span className="font-serif text-[15px] tabular-nums text-muted-foreground">
-            {start ? fmt((end ?? now) - start) : "0:00"}
-          </span>
-          <button onClick={() => setShowRules((v) => !v)} className="text-[11px] font-bold uppercase tracking-[0.12em]">
-            Kako igrati
-          </button>
-        </header>
-
-        <div className="mt-6 flex items-center gap-3 border-b border-foreground pb-3">
-          <span aria-hidden className="h-[34px] w-[3px] rounded-[2px]" style={{ background: "var(--kraljice)" }} />
-          <div>
-            <h1 className="font-serif text-[28px] font-black leading-none">Kraljice</h1>
-            <p className="mt-1 text-[12px] text-muted-foreground">{n} × {n} · ne šteje v niz</p>
-          </div>
-        </div>
-
-        {showRules && (
-          <ul className="mt-4 space-y-1.5 rounded-[14px] p-4 text-[14px] leading-snug" style={{ background: "var(--kraljice-soft)" }}>
-            <li>V vsaki vrstici, vsakem stolpcu in vsakem barvnem polju mora biti natanko ena kraljica.</li>
-            <li>Kraljici se ne smeta dotikati, niti diagonalno.</li>
-            <li>Tapni polje enkrat za ×, dvakrat za kraljico. Kršitve se obarvajo rdeče.</li>
-          </ul>
-        )}
-
-        <div className="mt-6 flex flex-1 flex-col items-center gap-4">
-          {puzzle ? (
-            <div
-              className="grid w-full max-w-[360px] overflow-hidden rounded-[6px]"
-              style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, border: `2.5px solid ${INK}` }}
-              role="grid"
-              aria-label="Plošča Kraljice"
-            >
-              {marks.map((v, i) => {
-                const r = Math.floor(i / n), c = i % n, g = puzzle.regions[i];
-                const isBad = bad.has(i);
-                const col = REGION_COLORS[g % REGION_COLORS.length];
-                return (
-                  <button
-                    key={i}
-                    onClick={() => tap(i)}
-                    aria-label={`Vrstica ${r + 1}, stolpec ${c + 1}${v === 2 ? ", kraljica" : v === 1 ? ", ×" : ""}`}
-                    className="grid aspect-square place-items-center font-bold leading-none active:brightness-95"
-                    style={{
-                      background: isBad ? `repeating-linear-gradient(135deg, ${col} 0 6px, rgba(192,38,45,.28) 6px 9px)` : col,
-                      borderTop: r ? (puzzle.regions[i - n] !== g ? `2.5px solid ${INK}` : "1px solid rgba(26,26,26,.18)") : undefined,
-                      borderLeft: c ? (puzzle.regions[i - 1] !== g ? `2.5px solid ${INK}` : "1px solid rgba(26,26,26,.18)") : undefined,
-                      color: isBad ? "var(--error)" : INK,
-                      fontSize: v === 2 ? 30 : 18,
-                    }}
-                  >
-                    {v === 2 ? "\u265B\uFE0E" : v === 1 ? "×" : ""}
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="aspect-square w-full max-w-[360px] rounded-[6px] bg-muted" />
-          )}
-
-          {done ? (
-            <div className="w-full max-w-[360px] text-center">
-              <p className="font-serif text-[24px] font-black">Rešeno!</p>
-              <p className="mt-1 text-[14px] text-muted-foreground">Čas {fmt(end! - start)} · nove kraljice jutri ob 5:00.</p>
-              <Link to="/" className="mt-5 block h-[50px] rounded-[12px] bg-foreground text-[15px] font-bold leading-[50px] text-background">
-                Na naslovnico
-              </Link>
-            </div>
-          ) : (
-            <>
-              <p className="text-[13px] text-muted-foreground">
-                Še <b className="tabular-nums text-foreground">{left}</b> kraljic · tapni enkrat za ×, dvakrat za kraljico
-              </p>
-              <div className="mt-auto flex w-full max-w-[340px] gap-2.5">
-                <button onClick={undo} className="flex-1 rounded-[12px] border border-border py-3 text-[14px] font-bold">Razveljavi</button>
-                <button onClick={reset} className="flex-1 rounded-[12px] border border-border py-3 text-[14px] font-bold">Počisti</button>
-              </div>
-            </>
-          )}
-        </div>
+    <main className="flex min-h-[100dvh] flex-col bg-background text-foreground pt-[env(safe-area-inset-top)]">
+      <header className="grid h-[52px] shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
+        <Link to="/" aria-label="Nazaj domov" className="justify-self-start text-[22px] leading-none">←</Link>
+        <div className="flex items-center gap-2"><KraljiceIcon size={22} /><h1 className="font-serif text-[17px] font-bold">Kraljice</h1></div>
+        <div className="flex items-center justify-self-end gap-3"><span className="text-[14px] font-bold tabular-nums">{fmt((end ?? now) - start)}</span><Button variant="ghost" size="icon" aria-label="Pravila" onClick={() => setShowRules(true)} className="size-6 rounded-full border-[1.5px] border-foreground p-0 text-[13px] font-bold">?</Button></div>
+      </header>
+      <div className="mx-auto flex w-full max-w-[390px] flex-1 flex-col px-[25px] pb-[max(1.875rem,env(safe-area-inset-bottom))]">
+        <p className="-mx-2 mt-4 text-center text-[15px] leading-[21px]">Ena kraljica v vsaki vrstici, stolpcu in barvnem polju.<br />Kraljice se ne dotikajo.</p>
+        {puzzle && <div role="group" aria-label="Plošča Kraljice" className={`kr-board mt-4 grid w-full overflow-hidden rounded-[8px] ${done ? "kr-won" : ""}`} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+          {marks.map((v, i) => {
+            const r = Math.floor(i / n), c = i % n, g = puzzle.regions[i], isAuto = excluded.has(i);
+            return <Button key={i} variant="ghost" onClick={() => tap(i)} disabled={done} aria-label={`Vrstica ${r + 1}, stolpec ${c + 1}${v === 2 ? ", kraljica" : v === 1 || isAuto ? ", ×" : ""}`} aria-pressed={v === 2} data-conflict={bad.has(i)} data-top={r ? puzzle.regions[i - n] !== g ? "region" : "thin" : "none"} data-left={c ? puzzle.regions[i - 1] !== g ? "region" : "thin" : "none"} className="kr-cell aspect-square h-auto w-full font-bold leading-none disabled:opacity-100" style={{ "--kr-region": `var(--kr-region-${g % 8})` } as CSSProperties}>
+              {v === 2 ? <span className="kr-queen text-[30px]" style={{ animationDelay: done ? `${r * 110}ms` : undefined }}>{"\u265B\uFE0E"}</span> : v === 1 || isAuto ? <span className={`text-[18px] ${isAuto ? "kr-auto" : ""}`}>×</span> : null}
+            </Button>;
+          })}
+        </div>}
+        {done ? <section className="kr-result mt-5 text-center" aria-live="polite"><KraljiceIcon size={52} className="mx-auto" /><h2 className="mt-2 font-serif text-[28px] font-black">Kraljevsko rešeno!</h2><p className="mt-2 text-[14px] text-muted-foreground">Vseh šest kraljic na svojem mestu.</p><p className="mt-2 text-[14px] font-bold tabular-nums">Čas {fmt((end ?? now) - start)}</p><p className="mt-2 text-[13px] text-muted-foreground">Nove kraljice jutri ob 5:00.</p><Button asChild size="lg" className="mt-6 w-full"><Link to="/">Na naslovnico</Link></Button></section> : <>
+          <p className="mt-3 text-center text-[13px] leading-5 text-muted-foreground" aria-live="polite">Še <b className="text-foreground">{left}</b> kraljic · tapni enkrat za ×, dvakrat za kraljico</p>
+          <label className="mx-auto mt-3 flex items-center gap-2.5 text-[13px] font-bold" htmlFor="kraljice-auto-x">Auto-X<Switch id="kraljice-auto-x" checked={autoX} onCheckedChange={value => { setAutoX(value); try { localStorage.setItem("t5:kraljice:autoX", String(value)); } catch { /* optional */ } }} /></label>
+          <div className="mt-auto flex gap-2.5 pt-8"><Button variant="outline" size="lg" className="flex-1 border-foreground font-bold shadow-none" onClick={undo} disabled={!hist.length}>Razveljavi</Button><Button variant="outline" size="lg" className="flex-1 border-foreground font-bold shadow-none" onClick={reset}>Počisti</Button></div>
+        </>}
       </div>
+      {rules}
     </main>
   );
 }
