@@ -8,6 +8,9 @@ import { GameRulesSheet } from "@/components/GameRulesSheet";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { ResultModal } from "@/components/ResultModal";
+import { useCompletion } from "@/components/completion/GameCompletion";
+import { GameFlowProvider } from "@/lib/game-flow";
 
 export const Route = createFileRoute("/kraljice")({
   head: () => ({ meta: [
@@ -44,6 +47,10 @@ function KraljicePage() {
   const [now, setNow] = useState(0);
   const [showRules, setShowRules] = useState(false);
   const [autoX, setAutoX] = useState(false);
+  const [viewingSolution, setViewingSolution] = useState(false);
+  const [savedComplete, setSavedComplete] = useState(false);
+  const completionMeta = { key: GAME.key, name: GAME.name, color: GAME.color, daily: false, hideScore: true, hideStreak: true, canViewSolution: true, icon: <KraljiceIcon size={64} /> };
+  const completion = useCompletion(completionMeta);
   useEffect(() => {
     const day = getPuzzleDate();
     setDate(day);
@@ -53,6 +60,7 @@ function KraljicePage() {
         const saved = JSON.parse(raw) as Saved;
         if (Array.isArray(saved.m) && saved.m.length === 36 && saved.m.every(v => v === 0 || v === 1 || v === 2) && Number.isFinite(saved.start)) {
           setMarks(saved.m); setStart(saved.start); setEnd(saved.end);
+          if (typeof saved.end === "number") { setPlaying(true); setSavedComplete(true); }
         }
       }
       setAutoX(localStorage.getItem("t5:kraljice:autoX") === "true");
@@ -81,7 +89,11 @@ function KraljicePage() {
     const next = [...marks];
     next[i] = excluded.has(i) ? 2 : (next[i] + 1) % 3;
     setHist(h => [...h, marks]); setMarks(next);
-    if (isSolved(puzzle, next)) setEnd(Date.now());
+    if (isSolved(puzzle, next)) {
+      const finished = Date.now();
+      setEnd(finished);
+      completion.finish({ solved: true, gaveUp: false, totalMs: finished - start, hintsUsed: 0, mistakes: 0, hideHintFacts: true });
+    }
   }
   function undo() {
     const previous = hist.at(-1);
@@ -92,6 +104,7 @@ function KraljicePage() {
   const rules = showRules && <GameRulesSheet game={GAME} icon={<KraljiceIcon size={40} />} rules={RULES} startLabel={playing ? "Razumem" : "Igraj"} onClose={() => setShowRules(false)} onConfirm={() => { setShowRules(false); if (!playing) play(); }} />;
   if (!playing) return <><GameWelcome game={GAME} date={date ?? getPuzzleDate()} icon={<KraljiceIcon size={96} />} onPlay={play} onRules={() => setShowRules(true)} />{rules}</>;
   return (
+    <GameFlowProvider value={{ date: date ?? "", plays: {}, viewSolution: () => setViewingSolution(true) }}>
     <main className="flex min-h-[100dvh] flex-col bg-background text-foreground pt-[env(safe-area-inset-top)]">
       <header className="grid h-[52px] shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
         <Link to="/" aria-label="Nazaj domov" className="justify-self-start text-[22px] leading-none">←</Link>
@@ -108,7 +121,7 @@ function KraljicePage() {
             </Button>;
           })}
         </div>}
-        {done ? <section className="kr-result mt-5 text-center" aria-live="polite"><KraljiceIcon size={52} className="mx-auto" /><h2 className="mt-2 font-serif text-[28px] font-black">Kraljevsko rešeno!</h2><p className="mt-2 text-[14px] text-muted-foreground">Vseh šest kraljic na svojem mestu.</p><p className="mt-2 text-[14px] font-bold tabular-nums">Čas {fmt((end ?? now) - start)}</p><p className="mt-2 text-[13px] text-muted-foreground">Nove kraljice jutri ob 5:00.</p><Button asChild size="lg" className="mt-6 w-full"><Link to="/">Na naslovnico</Link></Button></section> : <>
+        {done ? <div className="mt-4 text-center"><p className="text-sm text-muted-foreground">Rešeno · {fmt((end ?? now) - start)}</p><Button className="mt-4" variant="outline" onClick={() => { setViewingSolution(false); setSavedComplete(true); }}>Poglej rezultat</Button></div> : <>
           <p className="mt-3 text-center text-[13px] leading-5 text-muted-foreground" aria-live="polite">Še <b className="text-foreground">{left}</b> kraljic · tapni enkrat za ×, dvakrat za kraljico</p>
           <label className="mx-auto mt-3 flex items-center gap-2.5 text-[13px] font-bold" htmlFor="kraljice-auto-x">Auto-X<Switch id="kraljice-auto-x" checked={autoX} onCheckedChange={value => { setAutoX(value); try { localStorage.setItem("t5:kraljice:autoX", String(value)); } catch { /* optional */ } }} /></label>
           <div className="mt-auto flex gap-2.5 pt-8"><Button variant="outline" size="lg" className="flex-1 border-foreground font-bold shadow-none" onClick={undo} disabled={!hist.length}>Razveljavi</Button><Button variant="outline" size="lg" className="flex-1 border-foreground font-bold shadow-none" onClick={reset}>Počisti</Button></div>
@@ -116,5 +129,8 @@ function KraljicePage() {
       </div>
       {rules}
     </main>
+    {completion.node}
+    {savedComplete && !viewingSolution && <ResultModal meta={completionMeta} quiet result={{ solved: true, gaveUp: false, totalMs: (end ?? start) - start, hintsUsed: 0, mistakes: 0, hideHintFacts: true }} onClose={() => setViewingSolution(true)} />}
+    </GameFlowProvider>
   );
 }

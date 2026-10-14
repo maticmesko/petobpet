@@ -14,6 +14,11 @@ import { PageNav, PageShell } from "@/components/layout/PageShell";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { CrosswordSkeleton } from "@/components/GameSkeleton";
+import { GameWelcome } from "@/components/GameWelcome";
+import { GameRulesSheet } from "@/components/GameRulesSheet";
+import { ResultModal } from "@/components/ResultModal";
+import { loadResult } from "@/lib/crossword/engine";
+import { GameFlowProvider } from "@/lib/game-flow";
 
 import { useGameTracking } from "@/lib/analytics/hooks";
 import { markArchiveDone, markArchiveStarted } from "@/lib/archive-progress";
@@ -62,6 +67,15 @@ function CrosswordPage() {
   });
 
   const meta = CROSSWORDS[variant];
+  const [started, setStarted] = useState(false);
+  const [welcomeRules, setWelcomeRules] = useState(false);
+  const [checkedSaved, setCheckedSaved] = useState(false);
+  useEffect(() => {
+    if (!q.data?.puzzle) return;
+    setStarted(!!loadResult(q.data.puzzle.id));
+    setCheckedSaved(true);
+  }, [q.data?.puzzle?.id]);
+  const welcomeMeta = { ...meta, key: variant, emoji: "", route: `/krizanka/${variant}` };
 
   useEffect(() => {
     if (archiveDate) markArchiveStarted(archiveDate, variant);
@@ -103,8 +117,17 @@ function CrosswordPage() {
     );
   }
 
+  if (!started || !checkedSaved) return <>
+    <GameWelcome game={welcomeMeta} date={date} archiveDate={archiveDate} fact={`${q.data.puzzle.cols} × ${q.data.puzzle.rows}`} icon={<CrosswordIcon variant={variant} size={96} />} onPlay={() => setStarted(true)} onRules={() => setWelcomeRules(true)} />
+    {welcomeRules && <GameRulesSheet game={welcomeMeta} icon={<CrosswordIcon variant={variant} size={40} />} rules={[
+      variant === "skandi" ? "Namigi so v mreži; puščica določa smer gesla." : "Izberi polje in vpiši geslo po oštevilčenem opisu.",
+      "Ponoven dotik istega polja zamenja smer. Med gesli se lahko premikaš s puščicama.",
+      "Namig razkrije črko. Ko pravilno izpolniš mrežo, se prikaže tvoj rezultat.",
+    ]} startLabel="Igraj" onClose={() => setWelcomeRules(false)} onConfirm={() => { setWelcomeRules(false); setStarted(true); }} />}
+  </>;
   return (
     <CrosswordGame
+      key={puzzleKey(variant, date)}
       variant={variant}
       date={date}
       archiveDate={archiveDate}
@@ -112,6 +135,8 @@ function CrosswordPage() {
     />
   );
 }
+
+function puzzleKey(variant: string, date: string) { return `${variant}:${date}`; }
 
 function CrosswordGame({
   variant,
@@ -127,16 +152,19 @@ function CrosswordGame({
   const meta = CROSSWORDS[variant];
 
   const [help, setHelp] = useState(false);
+  const [viewingSolution, setViewingSolution] = useState(false);
   const state = useCrossword(puzzle, { hints: meta.hints });
 
   // Enak zaključni zaslon kot pri dnevnih igrah.
-  const completion = useCompletion({
+  const completionMeta = {
     key: variant,
     name: meta.name,
     color: meta.color,
     daily: false,
+    canViewSolution: true,
     icon: <CrosswordIcon variant={meta.variant} size={64} className="text-foreground" />,
-  });
+  };
+  const completion = useCompletion(completionMeta);
 
   // Merjenje enako kot pri obveznih igrah (začetek, namigi, zaključek).
   const { trackView, trackStart, trackHint, trackComplete } = useGameTracking({
@@ -194,7 +222,7 @@ function CrosswordGame({
   ]);
 
   return (
-    <>
+    <GameFlowProvider value={{ date, plays: {}, archiveDate, viewSolution: () => setViewingSolution(true) }}>
       <CrosswordShell
         meta={meta}
         state={state}
@@ -210,6 +238,7 @@ function CrosswordGame({
       {help && <CrosswordExplainer meta={meta} onClose={() => setHelp(false)} />}
 
       {completion.node}
-    </>
+      {state.lockedResult && !viewingSolution && <ResultModal meta={completionMeta} quiet result={{ solved: !state.lockedResult.gaveUp, gaveUp: state.lockedResult.gaveUp, totalMs: state.lockedResult.totalMs, hintsUsed: state.lockedResult.hintsUsed, mistakes: 0, hideTimeFacts: true }} onClose={() => setViewingSolution(true)} />}
+    </GameFlowProvider>
   );
 }
