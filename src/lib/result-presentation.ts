@@ -66,6 +66,13 @@ export function adaptResult(game: GameKey | string, result: ResultInfo): ResultP
     thirdLabel: "Napake",
     thirdValue: String(result.mistakes),
   };
+  if (game === "sudoku") return {
+    title: "Rešeno.",
+    subtitle: result.hintsUsed ? `Mreža ${result.metric?.title ?? ""} je izpolnjena.` : `Mreža ${result.metric?.title ?? ""} brez namigov.`,
+    secondLabel: "Čas",
+    thirdLabel: "Namigi",
+    thirdValue: String(result.hintsUsed),
+  };
   return {
     title,
     subtitle: result.solved ? "Uganka je rešena." : "Rešitev je razkrita.",

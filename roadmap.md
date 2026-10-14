@@ -33,3 +33,4 @@
 - [ ] Ponudbe vezane na igralca (7 dni, rojstni dan, ne-odidi, oglas) — čakajo na račune/plačila
 - [ ] Božični videz naslovnice (stikalo že obstaja)
 - [x] Puščice: dnevni motor (težavnost po dnevih), welcome, igra, čestitka, povezava na naslovnici
+- [x] Sudoku 6×6/9×9 na /igra/sudoku (dnevni generator, težavnost proti vikendu)
