@@ -150,7 +150,7 @@ function SudokuPage() {
   });
 
   const sizeToggle = (
-    <div role="group" aria-label="Velikost mreže" className="mx-auto flex gap-1.5 rounded-full border-[1.5px] border-foreground p-1">
+    <div role="group" aria-label="Velikost mreže" className="mx-auto flex w-fit gap-1.5 rounded-full border-[1.5px] border-foreground p-1">
       {([6, 9] as SudokuSize[]).map(s => (
         <button key={s} onClick={() => switchSize(s)} aria-pressed={size === s} className={`rounded-full px-4 py-1.5 text-[13px] font-bold tabular-nums ${size === s ? "bg-foreground text-background" : "text-foreground"}`}>{s}×{s}</button>
       ))}
@@ -196,7 +196,7 @@ function SudokuPage() {
           })}
         </div>}
         {done ? <div className="mt-2 text-center"><p className="text-sm text-muted-foreground">Rešeno · {fmt(st.end! - st.start)}</p><Button className="mt-4" variant="outline" onClick={() => { setViewingSolution(false); setSavedComplete(true); }}>Poglej rezultat</Button>
-          <div className="mt-4">{sizeToggle}</div></div> : <>
+          <div className="mt-4 flex justify-center">{sizeToggle}</div></div> : <>
           <div className="flex gap-1.5">
             {[
               { ic: "↶", l: "Razveljavi", f: undo },
