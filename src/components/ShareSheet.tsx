@@ -60,7 +60,7 @@ export function ShareSheet({
             <span className="shrink-0 text-xs text-muted-foreground">5ob5.si</span>
           </div>
           {color && <BrandBars variant="single" active={color as never} size="share" className="mt-2.5" />}
-          {gameName && typeof score === "number" && typeof totalMs === "number" && <p className="mt-2.5 text-[15px]">{gameName} · {score} točk · {formatDuration(totalMs)}</p>}
+          {gameName && typeof totalMs === "number" && <p className="mt-2.5 text-[15px]">{gameName}{typeof score === "number" ? ` · ${score} točk` : ""} · {formatDuration(totalMs)}</p>}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button size="lg" variant="outline" onClick={copy}>{copied ? "Kopirano" : "Kopiraj"}</Button>

@@ -108,6 +108,10 @@ export interface CompletionMeta {
   icon?: ReactNode;
   /** Ali igra spada v dnevni peterček (peterček napredka, "Nadaljuj"). */
   daily?: boolean;
+  /** Only show scoring/streaks where these are actually tracked. */
+  hideScore?: boolean;
+  hideStreak?: boolean;
+  canViewSolution?: boolean;
 }
 
 /** Luksuzno naraščanje števila (ease-out) ob prikazu rezultata. */
@@ -292,8 +296,8 @@ export function ResultModal({
   const shareText = daily
     ? buildShareText(flow.date, plays)
     : `Top5ob5 · ${game.name}\n${formatDuration(solveMs)}` +
-      (result.hintsUsed === 0 ? " · brez namigov" : ` · ${result.hintsUsed} namigov`) +
-      `\n${score} točk`;
+      (result.hideHintFacts ? "" : result.hintsUsed === 0 ? " · brez namigov" : ` · ${result.hintsUsed} namigov`) +
+      (meta.hideScore ? "" : `\n${score} točk`);
 
   function goNext() {
     if (next)
@@ -348,13 +352,13 @@ export function ResultModal({
             </section>
 
             <section className="flex flex-1 flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[18px] md:px-[30px]">
-              <div className="grid grid-cols-4 items-start gap-2 py-3">
-                <Stat
+              <div className={`grid ${meta.hideScore && meta.hideStreak ? "grid-cols-2" : meta.hideScore || meta.hideStreak ? "grid-cols-3" : "grid-cols-4"} items-start gap-2 py-3`}>
+                {!meta.hideScore && <Stat
                   label="točke"
                   target={score}
                   format={(v) => String(Math.round(v))}
                   delay={250}
-                />
+                />}
                 <Stat
                   label={presentation.secondLabel}
                   target={presentation.secondValue ? 0 : solveMs}
@@ -367,10 +371,10 @@ export function ResultModal({
                   format={() => presentation.thirdValue}
                   delay={590}
                 />
-                <div className="min-w-0 text-center animate-fade-in" style={{ animationDelay: "720ms", animationFillMode: "both" }}>
+                {!meta.hideStreak && <div className="min-w-0 text-center animate-fade-in" style={{ animationDelay: "720ms", animationFillMode: "both" }}>
                   <div className="font-serif text-[clamp(1.45rem,6vw,2rem)] font-black leading-none tabular-nums">{streak ?? "—"}</div>
                   <div className="mt-1.5 text-[10px] font-bold uppercase text-muted-foreground">dni v nizu</div>
-                </div>
+                </div>}
               </div>
 
               {result.solved && !result.practice && pct !== null && (
@@ -411,7 +415,7 @@ export function ResultModal({
               </div>
 
               <div className="mt-4 flex items-baseline justify-between gap-3">
-                {daily ? (
+                {daily || meta.canViewSolution ? (
                   <Button
                     variant="link"
                     onClick={() => {
@@ -428,7 +432,7 @@ export function ResultModal({
                 <ReportIssueLink game={game} date={flow.date} />
               </div>
             </section>
-            {shareOpen && <ShareSheet gameName={game.name} number={puzzleNumberForSurvey} score={score} totalMs={solveMs} color={game.color} text={shareText} onClose={() => setShareOpen(false)} />}
+            {shareOpen && <ShareSheet gameName={game.name} number={puzzleNumberForSurvey} score={meta.hideScore ? undefined : score} totalMs={solveMs} color={game.color} text={shareText} onClose={() => setShareOpen(false)} />}
           </>
         ) : (
           <>
