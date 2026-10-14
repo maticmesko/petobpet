@@ -22,7 +22,9 @@ import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
-import { OfferSheet, UPCOMING_GAMES, SudokuGlyph, LockGlyph, type OfferContext } from "@/components/OfferSheet";
+import { UPCOMING_GAMES, SudokuGlyph } from "@/components/OfferSheet";
+import { HomeShelves } from "@/components/HomeShelves";
+const SOON_KEYS: string[] = ["cvetober", "lestvica", "mozaik"];
 import { PusciceIcon } from "@/components/icons/PusciceIcon";
 import { StreakLabel } from "@/components/StreakLabel";
 import { linkStreakAccount } from "@/lib/streak.functions";
@@ -227,12 +229,10 @@ function HomePage() {
 
   /* --- 5/5 praznovanje: shared-element animacija iz dejanskih črtic --- */
   const barsHostRef = useRef<HTMLDivElement | null>(null);
-  const [offer, setOffer] = useState<OfferContext | null>(null);
+  const [soon, setSoon] = useState<string | null>(null);
   const promoQ = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
   const promoCfg = promoQ.data ?? DEFAULT_PROMO;
   const promoToday = getPuzzleDate();
-  const freeWeek = isOfferLive(promoCfg.offers.freeweek, promoToday);
-  const priceDeal = activePriceOffer(promoCfg, promoToday);
   const [celebration, setCelebration] = useState<BarOrigin[] | null>(null);
   const [barsHidden, setBarsHidden] = useState(false);
   const armedRef = useRef(false);
@@ -418,22 +418,6 @@ function HomePage() {
         {(
           <SectionHeader className="mt-12" title="Več iger" aside="Ne štejejo v niz" />
         )}
-        {freeWeek ? (
-          <div className="mt-4 rounded-[14px] border border-border bg-card p-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{promoCfg.offers.freeweek.badge || "Brezplačni teden"}</div>
-            <div className="mt-1 font-serif text-[18px] font-bold leading-[1.2]">Ta teden so vse igre brezplačne</div>
-            {promoCfg.offers.freeweek.note && <div className="mt-[3px] text-[13px] leading-[1.4] text-muted-foreground">{promoCfg.offers.freeweek.note}</div>}
-          </div>
-        ) : (
-        <div className="mt-4 flex flex-wrap items-center gap-3.5 rounded-[14px] border border-border bg-card p-4">
-          <div className="min-w-[180px] flex-1">
-            {priceDeal.badge && priceDeal !== promoCfg.offers.osnovno && <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{priceDeal.badge}</div>}
-            <div className="font-serif text-[18px] font-bold leading-[1.2]">Odkleni vse igre</div>
-            <div className="mt-[3px] text-[13px] leading-[1.4] text-muted-foreground">Pet ugank dneva je brezplačnih. Ostale igre, arhiv in celotna statistika za {priceDeal.monthPrice || "2,99 €"} na mesec.</div>
-          </div>
-          <button onClick={() => setOffer({ ctx: "banner" })} className="whitespace-nowrap rounded-[10px] bg-foreground px-4 py-2.5 text-[14px] font-bold text-background active:opacity-80">Naroči se</button>
-        </div>
-        )}
         <section className="mt-2.5 grid gap-2.5 xl:grid-cols-3">
           {visibleBonus.map((game, i) => (
             <GameCard
@@ -495,7 +479,7 @@ function HomePage() {
             </div>
             <span aria-hidden className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground">›</span>
           </Link>}
-          {promoCfg.games.puscice !== "hidden" && (promoCfg.games.puscice === "free" || freeWeek) && <Link
+          {promoCfg.games.puscice !== "hidden" && <Link
             to="/igra/puscice"
             className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
             style={{ backgroundColor: "var(--puscice-soft)" }}
@@ -508,7 +492,7 @@ function HomePage() {
             </div>
             <span aria-hidden className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground">›</span>
           </Link>}
-          {promoCfg.games.sudoku !== "hidden" && (promoCfg.games.sudoku === "free" || freeWeek) && <Link
+          {promoCfg.games.sudoku !== "hidden" && <Link
             to="/igra/sudoku"
             className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
             style={{ backgroundColor: "var(--sudoku-soft)" }}
@@ -521,11 +505,11 @@ function HomePage() {
             </div>
             <span aria-hidden className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground">›</span>
           </Link>}
-          {UPCOMING_GAMES.filter((g) => promoCfg.games[g.key] !== "hidden" && !((g.key === "puscice" || g.key === "sudoku") && (promoCfg.games[g.key] === "free" || freeWeek))).map((g) => (
+          {UPCOMING_GAMES.filter((g) => SOON_KEYS.includes(g.key) && promoCfg.games[g.key] !== "hidden").map((g) => (
             <button
               key={g.key}
-              onClick={() => setOffer({ ctx: "game", key: g.key, name: g.name })}
-              className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 text-left active:opacity-70"
+              onClick={() => { setSoon(g.name); window.setTimeout(() => setSoon(null), 2600); }}
+              className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 text-left opacity-80 active:opacity-60"
               style={{ backgroundColor: `var(--${g.key}-soft)` }}
             >
               <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: `var(--${g.key})` }} />
@@ -536,11 +520,12 @@ function HomePage() {
                 <span className="block truncate font-serif text-[20px] font-black leading-[1.05]">{g.name}</span>
                 <span className="mt-1 block truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">{g.meta}</span>
               </span>
-              <LockGlyph />
+              <span className="self-center rounded-full bg-foreground px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.12em] text-background">Kmalu</span>
             </button>
           ))}
         </section>
-        <OfferSheet open={!!offer} context={offer ?? { ctx: "banner" }} onClose={() => setOffer(null)} />
+        {soon && <div role="status" className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit max-w-[90vw] rounded-[10px] bg-foreground px-4 py-2.5 text-[14px] font-bold text-background shadow-lg">{soon} prihaja kmalu.</div>}
+        <HomeShelves />
         {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
         <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
 
