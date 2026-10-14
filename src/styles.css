@@ -57,6 +57,8 @@
   --color-mozaik-soft: var(--mozaik-soft);
   --color-cvetober: var(--cvetober);
   --color-cvetober-soft: var(--cvetober-soft);
+  --color-puscice: var(--puscice);
+  --color-puscice-soft: var(--puscice-soft);
   --color-kraljice: var(--kraljice);
   --color-kraljice-soft: var(--kraljice-soft);
   --color-odmev: var(--odmev);
@@ -530,3 +532,9 @@ body[data-fiveam-active] main > *:not([data-fiveam]) {
 @media (prefers-reduced-motion: reduce) {
   .t5-pulse-in, .t5-pulse-bar, .t5-pulse-dot, .t5-pulse-rule, .t5-archive-day, .t5-continue-card, .t5-burst, .t5-pop, .t5-ring { animation: none; }
 }
+
+@keyframes t5pc { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.pc-hint { animation: t5pc 1s ease-in-out infinite; }
+@keyframes t5pcwon { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+.pc-won { animation: t5pcwon .6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pc-hint, .pc-won { animation: none; } }
