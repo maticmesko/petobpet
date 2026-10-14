@@ -42,6 +42,7 @@ import { HomeNavigation } from "@/components/HomeNavigation";
 import { SectionHeader } from "@/components/SectionHeader";
 import { HomeStatsStrip } from "@/components/HomeStatsStrip";
 import { AdSlot } from "@/components/AdSlot";
+import { Button } from "@/components/ui/button";
 
 
 export const Route = createFileRoute("/")({
@@ -339,16 +340,16 @@ function HomePage() {
         />
       )}
       <HomeNavigation onHowTo={() => setStory(true)} streak={<StreakLabel playerId={playerId} />} />
-      <div className="mx-auto max-w-md px-6 pt-[27px] md:max-w-[754px] md:px-10 xl:max-w-[1180px] xl:px-0 xl:pt-0">
+      <div className="mx-auto max-w-md px-6 pt-5 md:max-w-[808px] md:px-10 xl:max-w-[1180px] xl:px-0 xl:pt-0">
         {/* Top utility bar */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 eyebrow xl:hidden">
           <div className="flex min-w-0 items-center gap-3">
-            <button
+            <Button variant="ghost"
               onClick={() => setStory(true)}
-              className="text-muted-foreground shrink-0 whitespace-nowrap uppercase"
+              className="h-auto rounded-none p-0 text-[11px] font-bold text-muted-foreground shrink-0 whitespace-nowrap uppercase hover:bg-transparent"
             >
               Kako igrati
-            </button>
+            </Button>
             <ThemeToggle className="-ml-1" />
           </div>
           <div className="flex shrink-0 items-center gap-3">
@@ -366,11 +367,11 @@ function HomePage() {
 
 
         {/* Masthead — uredniška glava izdaje */}
-        <header className="mt-[18px] border-b border-foreground pb-4 text-center md:mt-9 md:pb-6 xl:mt-11">
-          <h1 className="font-serif text-[52px] font-black leading-[0.86] md:text-[60px]">
+        <header className="mt-[18px] border-b border-foreground pb-6 text-center md:mt-9 md:pb-7 xl:mt-11">
+          <h1 className="font-serif text-[48px] font-black leading-none md:text-[52px]">
             Top5<span className="italic font-normal">ob</span>5
           </h1>
-          <div ref={barsHostRef} className="mt-[20px] flex justify-center">
+          <div ref={barsHostRef} className="mt-4 flex justify-center">
             <BrandBars variant="progress" size="lg" invisible={barsHidden} solved={preview ? [...activeDailyKeys] : activeDailyKeys.filter((k) => plays.get(k)?.solved)} />
           </div>
           <EditionLine date={date} number={puzzleNumber(date)} stamp={editionStamp.active && !rollover} />
@@ -388,34 +389,25 @@ function HomePage() {
           ))}
         </section>
 
-        <AdSlot variant="banner" className="mt-12" />
-
-         {archiveEnabled && (
-          <div className="mt-5 border-y border-foreground py-4 text-center">
-            <Link to="/arhiv" className="eyebrow border-b border-foreground">
-              Igraj več iger ›
-            </Link>
-          </div>
-        )}
-
-
-
-
         </div>
-        <aside className="mt-12 xl:mt-11">
+        <aside className="hidden xl:mt-11 xl:block">
         <HomeStatsStrip playerId={playerId} ms={ms} points={totalPoints} />
 
         {allSolved && (
-          <button onClick={shareResult} className="mt-3 eyebrow border-b border-foreground">
+          <Button variant="ghost" onClick={shareResult} className="mt-3 h-auto p-0 eyebrow">
             Deli rezultat →
-          </button>
+          </Button>
         )}
+        <AdSlot variant="rectangle" className="mt-12" />
+        </aside>
+        </div>
+        <AdSlot variant="banner" className="mt-12" />
 
         {/* Poskusi tudi — občasne uganke */}
         {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (
           <SectionHeader className="mt-12" title="Več iger" aside="Ne štejejo v niz" />
         )}
-        <section className="mt-2.5 space-y-2.5">
+        <section className="mt-2.5 grid gap-2.5 xl:grid-cols-3">
           {visibleBonus.map((game, i) => (
             <GameCard
               key={game.key}
@@ -464,10 +456,8 @@ function HomePage() {
             );
           })}
         </section>
-        </aside>
-        </div>
         {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
-        {archiveEnabled && <AdSlot variant="rectangle" className="mt-12" />}
+        <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
 
       </div>
       {celebration && (

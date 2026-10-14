@@ -38,7 +38,7 @@ export function EditionLine({
         </span>
         {stamp && <span aria-hidden className="t5-stamp-shine" />}
       </p>
-      <div className="h-3">
+      <div className="absolute inset-x-0 top-full">
         {stamp && (
           <span
             className={`block text-[9px] md:text-[10px] uppercase tracking-[0.3em] text-foreground/70 transition-all duration-700 ${
