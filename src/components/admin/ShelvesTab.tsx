@@ -61,10 +61,6 @@ export function ShelvesTab() {
     if (t.trim()) titles[`${g}:${d}`] = t; else delete titles[`${g}:${d}`];
     update({ ...cfg, titles });
   };
-  const moveCol = (i: number, dir: -1 | 1) => {
-    const list = [...cfg.collections]; const j = i + dir; if (j < 0 || j >= list.length) return;
-    [list[i], list[j]] = [list[j], list[i]]; update({ ...cfg, collections: list });
-  };
   const inCol = (g: string, d: string) => !!col?.items.some((i) => i.game === g && i.date === d);
   const shelfNames = [...new Set(cfg.collections.map((c) => c.shelf).filter(Boolean))];
 
