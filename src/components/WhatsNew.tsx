@@ -43,9 +43,9 @@ export function WhatsNew() {
         <p className="mt-3 text-[16px] text-muted-foreground">Največja posodobitev do sedaj. Poglej, kaj vse te čaka.</p>
 
         <div className="mt-6 flex items-center gap-4 rounded-[14px] border border-border p-4">
-          <span className="h-11 w-11" style={{ color: "var(--puscice)" }}><PusciceIcon className="h-11 w-11" /></span>
-          <span className="h-11 w-11"><KraljiceIcon className="h-11 w-11" /></span>
-          <span className="font-serif text-[34px] font-black leading-none">{SudokuGlyph ? <SudokuGlyph /> : "9"}</span>
+          <PusciceIcon size={44} />
+          <KraljiceIcon size={44} />
+          <SudokuGlyph size={40} />
           <span className="ml-auto rounded-full px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.12em]" style={{ backgroundColor: "var(--novo)", color: "var(--novo-foreground)" }}>Novo</span>
         </div>
 
