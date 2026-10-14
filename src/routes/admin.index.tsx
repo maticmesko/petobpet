@@ -796,7 +796,7 @@ function EventTable({ table }: { table: EvTable }) {
   const [filter, setFilter] = useState<"vse" | "neuporabljene" | "nacrtovane" | "uporabljene">("vse");
   const game = ({ povezave_events: "povezave", casovnica_events: "casovnica", vijuga_events: "vijuga", planinka_events: "planinka" } as const)[table];
   const plan = useMutation({
-    mutationFn: (v: { id: string; date?: string }) => v.date
+    mutationFn: async (v: { id: string; date?: string }): Promise<unknown> => v.date
       ? adminSetDailyEvent({ data: { date: v.date, game, eventId: v.id } })
       : adminAutoAssignEvent({ data: { game, eventId: v.id } }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["ev"] }); qc.invalidateQueries(); },
