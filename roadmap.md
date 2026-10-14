@@ -29,3 +29,6 @@
 - [x] Kraljice: match v4 screen 21, shared homepage logo and welcome, Auto-X, placement and victory animations; verify persistence and solving
 - [x] Faza 4: Več iger z zaklenjenimi karticami (Puščice, Cvetober, Lestvica, Mozaik, Sudoku), pasica in naročniško okno po v4
 - [ ] Faza 4: pravo plačilo naročnine (čaka na odločitev o ponudniku plačil)
+- [x] Admin: Ponudbe & akcije (8 akcij z cenami/datumi, božični način stikalo, dostop dodatnih iger)
+- [ ] Ponudbe vezane na igralca (7 dni, rojstni dan, ne-odidi, oglas) — čakajo na račune/plačila
+- [ ] Božični videz naslovnice (stikalo že obstaja)
