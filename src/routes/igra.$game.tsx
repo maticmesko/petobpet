@@ -33,7 +33,7 @@ import { markArchiveDone, markArchiveStarted } from "@/lib/archive-progress";
 
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
 import { SolutionViewProvider } from "@/lib/solution-view";
-import { DAILY_GAME_ORDER, type GameKey as DailyKey } from "@/lib/game-config";
+import { DAILY_GAME_ORDER, isDailyGame, type GameKey as DailyKey } from "@/lib/game-config";
 import { supabase } from "@/integrations/supabase/client";
 import { unlockCelebrationAudio } from "@/lib/celebrationAudio";
 import { useGameTracking } from "@/lib/analytics/hooks";
@@ -443,7 +443,7 @@ function GamePage() {
           >
             {alreadyDone && !viewing && lockedResult && (
               <ResultModal
-                meta={{ key: game.key, name: game.name, color: game.color, daily: true }}
+                meta={{ key: game.key, name: game.name, color: game.color, daily: isDailyGame(game.key), canViewSolution: true }}
                 result={lockedResult}
                 quiet
                 onClose={() => {

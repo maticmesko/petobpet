@@ -70,6 +70,7 @@ function CrosswordPage() {
   const [started, setStarted] = useState(false);
   const [welcomeRules, setWelcomeRules] = useState(false);
   const [checkedSaved, setCheckedSaved] = useState(false);
+  useEffect(() => { setStarted(false); setCheckedSaved(false); }, [variant, date]);
   useEffect(() => {
     if (!q.data?.puzzle) return;
     setStarted(!!loadResult(q.data.puzzle.id));
@@ -127,7 +128,7 @@ function CrosswordPage() {
   </>;
   return (
     <CrosswordGame
-      key={puzzleKey(variant, date)}
+      key={`${variant}:${date}`}
       variant={variant}
       date={date}
       archiveDate={archiveDate}
@@ -135,8 +136,6 @@ function CrosswordPage() {
     />
   );
 }
-
-function puzzleKey(variant: string, date: string) { return `${variant}:${date}`; }
 
 function CrosswordGame({
   variant,
