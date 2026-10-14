@@ -33,7 +33,7 @@ import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 import { useScrollDepthTracking } from "@/lib/analytics/hooks";
 import { track } from "@/lib/analytics/client";
 import type { GameKey } from "@/lib/game-config";
-import druzbeIcon from "@/assets/druzbe-icon.png.asset.json";
+
 import { HowToStory } from "@/components/story/HowToStory";
 import { HomeArchiveSections } from "@/components/HomeArchiveSections";
 import { getSiteSettings } from "@/lib/site-settings.functions";
@@ -345,31 +345,21 @@ function HomePage() {
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setStory(true)}
-              className="text-muted-foreground shrink-0 whitespace-nowrap"
+              className="text-muted-foreground shrink-0 whitespace-nowrap uppercase"
             >
               Kako igrati
             </button>
             <ThemeToggle className="-ml-1" />
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <div className="border-r border-border pr-3">{<StreakLabel playerId={playerId} />}</div>
-            {signedIn && (
-              <Link to="/nastavitve" className="text-muted-foreground shrink-0">
-                Nastavitve
-              </Link>
-            )}
+            <StreakLabel playerId={playerId} />
+            <span aria-hidden className="h-3 w-px bg-border" />
             <Link
               to={signedIn ? "/druzbe" : "/prijava"}
-              aria-label="Družbe"
-              className="flex items-center gap-1.5 text-foreground shrink-0 whitespace-nowrap"
+              className="flex items-center gap-1 text-foreground shrink-0 whitespace-nowrap"
             >
-              <img src={druzbeIcon.url} alt="" aria-hidden className="h-5 w-5 sm:h-[22px] sm:w-[22px] object-contain" />
-              {!signedIn && (
-                <>
-                  <span>Družbe</span>
-                  <span aria-hidden className="text-muted-foreground">›</span>
-                </>
-              )}
+              <span>Družbe</span>
+              <span aria-hidden className="text-muted-foreground">›</span>
             </Link>
           </div>
         </div>
@@ -392,7 +382,7 @@ function HomePage() {
         <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-14">
         <div>
         <SectionHeader className="mt-[34px] xl:mt-11" title="Današnje uganke" aside={<><strong className="text-foreground">{solvedDaily}</strong> od {activeDailyKeys.length}</>} />
-        <section className="mt-3 space-y-3">
+        <section className="mt-2.5 space-y-2.5">
           {visibleDaily.map((game, i) => (
             <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} next={i === nextDailyIndex} />
           ))}
@@ -423,7 +413,7 @@ function HomePage() {
 
         {/* Poskusi tudi — občasne uganke */}
         {(visibleBonus.length > 0 || visibleCrosswords.length > 0) && (
-          <SectionHeader className="mt-12" title="Poskusi tudi te" aside="Ne štejejo v niz" />
+          <SectionHeader className="mt-12" title="Več iger" aside="Ne štejejo v niz" />
         )}
         <section className="mt-2.5 space-y-2.5">
           {visibleBonus.map((game, i) => (
@@ -442,12 +432,12 @@ function HomePage() {
                 key={v}
                 to="/krizanka/$variant"
                 params={{ variant: v }}
-                className="group grid min-h-[83px] grid-cols-[3px_48px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[14px] py-3.5 pl-3.5 pr-4 active:opacity-70 md:min-h-[88px] md:grid-cols-[3px_52px_minmax(0,1fr)_auto] md:gap-x-4 md:px-4"
+                className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
                 style={{ backgroundColor: `var(--${cw.color}-soft)` }}
               >
                 <span
                   aria-hidden
-                  className="h-[52px] self-center rounded-[2px] md:h-[58px]"
+                  className="h-[52px] self-center rounded-[2px]"
                   style={{ backgroundColor: `var(--${cw.color})` }}
                 />
                 <CrosswordIcon
@@ -456,7 +446,7 @@ function HomePage() {
                   className="shrink-0 text-foreground"
                 />
                 <div className="min-w-0">
-                  <h3 className="truncate font-serif text-[21px] font-black leading-[1.05] md:text-[23px]">
+                  <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">
                     {cw.name}
                   </h3>
                   <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">
