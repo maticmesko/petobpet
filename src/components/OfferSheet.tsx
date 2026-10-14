@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getPromoConfig } from "@/lib/promo.functions";
+import { activePriceOffer, DEFAULT_PROMO } from "@/lib/promo-config";
+import { getPuzzleDate } from "@/lib/time";
 import puscice from "@/assets/icons/puscice.svg.asset.json";
 import cvetober from "@/assets/icons/cvetober.png.asset.json";
 import lestvica from "@/assets/icons/lestvica.png.asset.json";
@@ -47,6 +51,7 @@ const iconCls = "block object-contain dark:[filter:invert(1)_hue-rotate(180deg)]
 export function OfferSheet({ open, context, onClose }: { open: boolean; context: OfferContext; onClose: () => void }) {
   const [plan, setPlan] = useState<"year" | "month">("year");
   const [notice, setNotice] = useState(false);
+  const promo = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
   useEffect(() => {
     if (!open) return;
     setNotice(false);
@@ -58,9 +63,11 @@ export function OfferSheet({ open, context, onClose }: { open: boolean; context:
 
   const game = context.ctx === "game" ? UPCOMING_GAMES.find((g) => g.key === context.key) : undefined;
   const title = context.ctx === "game" ? `${context.name} je za naročnike` : "Odkleni vse igre";
+  const deal = activePriceOffer(promo.data ?? DEFAULT_PROMO, getPuzzleDate());
+  const isBase = deal === (promo.data ?? DEFAULT_PROMO).offers.osnovno;
   const plans = [
-    { key: "year" as const, title: "Letno", price: "29,99 €", per: "na leto", note: "2,50 € na mesec · prihraniš 16 %", badge: "Najugodneje" },
-    { key: "month" as const, title: "Mesečno", price: "2,99 €", per: "na mesec", note: "Prekličeš kadarkoli" },
+    { key: "year" as const, title: "Letno", price: deal.yearPrice || "29,99 €", per: "na leto", note: isBase ? "2,50 € na mesec · prihraniš 16 %" : deal.note || deal.label, badge: isBase ? "Najugodneje" : deal.badge || "Najugodneje" },
+    { key: "month" as const, title: "Mesečno", price: deal.monthPrice || "2,99 €", per: "na mesec", note: "Prekličeš kadarkoli" },
   ];
   const sel = plans.find((p) => p.key === plan)!;
   const strip = [

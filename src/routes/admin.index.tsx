@@ -25,6 +25,7 @@ import { PlaninkaEditor } from "@/components/admin/PlaninkaEditor";
 import { UniversalImporter } from "@/components/admin/UniversalImporter";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { AvailabilityTab } from "@/components/admin/AvailabilityTab";
+import { PromoTab } from "@/components/admin/PromoTab";
 import EmailTab from "@/components/admin/EmailTab";
 import MessagesTab from "@/components/admin/MessagesTab";
 import SocialStudioTab from "@/components/admin/SocialStudioTab";
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "analitika" | "komunikacija" | "social";
+type Tab = "pregled" | "urnik" | "uganke" | "vidnost" | "ponudbe" | "analitika" | "komunikacija" | "social";
 
 const NAV_GROUPS: AdminNavGroup<Tab>[] = [
   {
@@ -68,6 +69,7 @@ const NAV_GROUPS: AdminNavGroup<Tab>[] = [
     label: "Nadzor",
     items: [
       { id: "vidnost", label: "Vidnost", description: "Izklop posamezne uganke ali cele igre.", icon: "visibility" },
+      { id: "ponudbe", label: "Ponudbe & akcije", description: "Akcije, cene, božični način in dostop do iger.", icon: "promo" },
       { id: "analitika", label: "Analitika", description: "Obisk, uspešnost reševanja in ankete.", icon: "analytics" },
     ],
   },
@@ -139,6 +141,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       {tab === "urnik" && <TabUrnik />}
       {tab === "uganke" && <TabUganke />}
       {tab === "vidnost" && <AvailabilityTab />}
+      {tab === "ponudbe" && <PromoTab />}
       {tab === "analitika" && <AnalyticsTab />}
       {tab === "social" && <SocialStudioTab />}
       {tab === "komunikacija" && <TabKomunikacija />}

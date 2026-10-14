@@ -17,3 +17,5 @@
 - Kraljice puzzles are generated deterministically from the puzzle date with a uniqueness check (src/lib/kraljice.ts); keep engine separate from the /kraljice view.
 - Kraljice uses shared welcome/rules adapters with a shared homepage icon; derive Auto-X separately from manual marks so undo and stored progress remain unchanged.
 - All game types reuse GameWelcome and ResultModal/GameCompletion; adapt real metrics and restored results in route-level presentation without changing puzzle engines or saved-result formats.
+
+- Promotions, seasonal mode and extra-game access live as one JSON row (key "promo") in site_config, merged with defaults in src/lib/promo-config.ts; why: admin edits apply instantly without schema changes per offer.
