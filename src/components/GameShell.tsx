@@ -268,7 +268,7 @@ export function GameShell({
       {/* ===== Drsno igralno območje ===== */}
       <div
         ref={scrollRef}
-        className={`relative min-h-0 flex-1 overscroll-contain ${freeScroll ? "overflow-y-auto" : "overflow-hidden"}`}
+        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         {/* Obvestila plavajo NAD igro pri DNU, da ne prekrivajo igralne površine. */}
         {(solutionView || showNudge) && (
@@ -302,10 +302,6 @@ export function GameShell({
         <div
           ref={contentRef}
           className="mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8 pb-2"
-          style={{
-            transform: fitScale < 0.999 ? `scale(${fitScale})` : undefined,
-            transformOrigin: "top center",
-          }}
         >
           {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
           <div

@@ -207,6 +207,7 @@ export function PlaninkaGame({
   function onBoardDown(e: React.PointerEvent) {
     if (solved || showSolution) return;
     e.preventDefault();
+    try { (e.target as Element).releasePointerCapture?.(e.pointerId); } catch { /* iOS */ }
     drawingRef.current = true;
     const cell = cellFromPoint(e.clientX, e.clientY);
     if (cell !== null) tryExtend(cell);
