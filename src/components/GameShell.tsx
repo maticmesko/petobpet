@@ -254,7 +254,7 @@ export function GameShell({
         </header>
         <div className="mx-auto w-full max-w-[600px] px-4 pt-2.5 lg:max-w-[560px]">
           {(DAILY_GAME_KEYS as readonly string[]).includes(game.key) && <BrandBars variant="single" active={game.key} size="game" />}
-          {puzzleTitle && !collapsed && <p className="mt-3.5 truncate text-center text-[15px]">{puzzleTitle}</p>}
+          {puzzleTitle && <p className={`${collapsed ? "mt-1.5" : "mt-3.5"} truncate text-center font-serif text-[16px] font-bold`}>{puzzleTitle}</p>}
           {!solutionView && onHint && (
             <div className="mt-2 flex justify-end">
               <Button variant="ghost" size="sm" onClick={triggerHint} disabled={cooling} className={showNudge || hintPulse ? "underline underline-offset-4" : "text-muted-foreground"}>
