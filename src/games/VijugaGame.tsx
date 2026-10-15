@@ -271,6 +271,7 @@ export function VijugaGame({
   function onBoardDown(e: React.PointerEvent) {
     if (gameOver) return;
     e.preventDefault();
+    try { (e.target as Element).releasePointerCapture?.(e.pointerId); } catch { /* iOS */ }
     drawingRef.current = true;
     movedRef.current = false;
     startPtRef.current = [e.clientX, e.clientY];

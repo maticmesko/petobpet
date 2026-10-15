@@ -95,5 +95,11 @@ export function useBoardCell({
   const fromH = Math.floor((height - effReserve - (dim - 1) * gap) / dim);
   const fromW = Math.floor((width - (dim - 1) * gap) / dim);
   const ceiling = Math.round(base * effMaxFactor);
+  // Telefon pokončno: kot v prototipu plošča zapolni širino (merilo 1, brez
+  // krčenja). Če zmanjka višine, se igralno območje raje drsi.
+  if (bp === 1 && !short && width < 640) {
+    const phoneCap = Math.max(ceiling, Math.round(base * 1.6), 60);
+    return Math.max(min, Math.min(phoneCap, fromW, Math.max(fromH, Math.floor(fromW * 0.82))));
+  }
   return Math.max(min, Math.min(ceiling, fromH, fromW));
 }
