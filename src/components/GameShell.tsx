@@ -57,9 +57,7 @@ export function GameShell({
 }) {
   const solutionView = useSolutionView();
   const archiveDate = useGameFlow().archiveDate ?? null;
-  const [cooldownUntil, setCooldownUntil] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
-  const [hintPulse, setHintPulse] = useState(false);
+  const [hintSince, setHintSince] = useState(0);
   const [nudge, setNudge] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const lastActivity = useRef(Date.now());
@@ -97,21 +95,18 @@ export function GameShell({
   }, [mistakes, tracker]);
 
   useEffect(() => {
-    if (cooldownUntil <= now) return;
-    tick.current = setInterval(() => setNow(Date.now()), 250);
-    return () => { if (tick.current) clearInterval(tick.current); };
-  }, [cooldownUntil, now]);
-  const remaining = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
-  const cooling = remaining > 0;
+    if (!hintSince) return;
+    const t = setTimeout(() => setHintSince((s) => (s === hintSince ? 0 : s)), HINT_COOLDOWN_MS);
+    return () => clearTimeout(t);
+  }, [hintSince]);
+  const cooling = hintSince > 0;
   function triggerHint() {
     if (cooling || !onHint) return;
     markActivity();
     onHint();
-    setCooldownUntil(Date.now() + HINT_COOLDOWN_MS);
-    setNow(Date.now());
-    setHintPulse(true);
-    setTimeout(() => setHintPulse(false), 700);
+    setHintSince(Date.now());
   }
+  const hintCtx = onHint && !solutionView ? { use: triggerHint, since: hintSince } : null;
 
   const showNudge = nudge && !!onHint && !cooling && !solutionView;
 
@@ -255,13 +250,6 @@ export function GameShell({
         <div className="mx-auto w-full max-w-[600px] px-4 pt-2.5 lg:max-w-[560px]">
           {(DAILY_GAME_KEYS as readonly string[]).includes(game.key) && <BrandBars variant="single" active={game.key} size="game" />}
           {puzzleTitle && <p className={`${collapsed ? "mt-1.5" : "mt-3.5"} truncate text-center font-serif text-[16px] font-bold`}>{puzzleTitle}</p>}
-          {!solutionView && onHint && (
-            <div className="mt-2 flex justify-end">
-              <Button variant="ghost" size="sm" onClick={triggerHint} disabled={cooling} className={showNudge || hintPulse ? "underline underline-offset-4" : "text-muted-foreground"}>
-                {cooling ? `Namig ${remaining}s` : "Namig"}
-              </Button>
-            </div>
-          )}
         </div>
       </div>
 
