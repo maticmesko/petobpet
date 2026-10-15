@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ShellHint, ACTION_BTN, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
@@ -177,9 +178,12 @@ export function FluxGame({
           Poteze: <strong className="font-serif text-foreground tabular">{presses}</strong>
         </p>
         <GameActionBar>
-          <Button variant="outline" size="lg" onClick={reset} disabled={done} className="w-full border-[1.5px] border-foreground bg-background shadow-none">
-            Ponastavi
-          </Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" size="xl" onClick={reset} disabled={done} className={ACTION_BTN_OUTLINE}>
+              Ponastavi
+            </Button>
+            <ShellHint disabled={done} />
+          </div>
         </GameActionBar>
       </GameShell>
       {completion.node}

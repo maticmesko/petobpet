@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ShellHint, ACTION_BTN, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
@@ -497,21 +498,22 @@ export function VijugaGame({
         </div>
 
         <GameActionBar>
-          <div className="grid grid-cols-[1fr_1.3fr] gap-2">
+          <div className="grid grid-cols-[1fr_1fr_1.4fr] gap-2">
             <Button
               variant="outline"
               size="xl"
               onClick={() => setDrag([])}
               disabled={gameOver || drag.length === 0}
-              className="w-full shadow-none"
+              className={ACTION_BTN_OUTLINE}
             >
               Počisti
             </Button>
+            <ShellHint disabled={gameOver} />
             <Button
               size="xl"
               onClick={() => commit()}
               disabled={gameOver || drag.length < 2}
-              className="w-full shadow-none"
+              className={`${ACTION_BTN} disabled:bg-background`}
             >
               Potrdi besedo
             </Button>

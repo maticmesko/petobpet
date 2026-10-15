@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ShellHint, ACTION_BTN, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
@@ -462,13 +463,13 @@ export function PlaninkaGame({
               : hintNote ?? `Naslednja markacija: ${Math.min(nextChk, maxChk)}`
           }
         >
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <Button
               variant="outline"
               size="xl"
               onClick={() => setPath((p) => p.slice(0, -1))}
               disabled={solved || path.length === 0}
-              className="w-full border-[1.5px] border-foreground bg-background px-2 shadow-none disabled:border-border disabled:text-muted-foreground disabled:opacity-40"
+              className={ACTION_BTN_OUTLINE}
             >
               Razveljavi
             </Button>
@@ -477,10 +478,11 @@ export function PlaninkaGame({
               size="xl"
               onClick={() => setPath([])}
               disabled={solved || path.length === 0}
-              className="w-full border-[1.5px] border-foreground bg-background px-2 shadow-none disabled:border-border disabled:text-muted-foreground disabled:opacity-40"
+              className={ACTION_BTN_OUTLINE}
             >
               Ponastavi
             </Button>
+            <ShellHint disabled={solved} />
           </div>
         </GameActionBar>
       </GameShell>

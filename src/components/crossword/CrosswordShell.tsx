@@ -16,7 +16,7 @@ function fmt(ms: number) {
 const LETTERS = new Set(QWERTZ_ROWS.flat());
 
 /** Enak cooldown kot pri obveznih petih igrah. */
-const HINT_COOLDOWN_MS = 10_000;
+import { HintButton, HINT_COOLDOWN_MS } from "@/components/HintButton";
 
 /** Na večjih zaslonih z miško uporabljamo pravo tipkovnico, na dotik pa narisano. */
 function useHardwareKeyboard() {
@@ -134,20 +134,17 @@ export function CrosswordShell({
   }, [hwKeyboard]);
 
   // Namigi so neomejeni, a z 10-sekundnim premorom — enako kot pri glavnih igrah.
-  const [cooldownUntil, setCooldownUntil] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
+  const [hintSince, setHintSince] = useState(0);
   useEffect(() => {
-    if (cooldownUntil <= now) return;
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
-  }, [cooldownUntil, now]);
-  const remaining = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
-  const cooling = remaining > 0;
+    if (!hintSince) return;
+    const t = setTimeout(() => setHintSince(0), HINT_COOLDOWN_MS);
+    return () => clearTimeout(t);
+  }, [hintSince]);
+  const cooling = hintSince > 0;
   function triggerHint() {
     if (cooling || state.done || !state.cur) return;
     state.useHint();
-    setCooldownUntil(Date.now() + HINT_COOLDOWN_MS);
-    setNow(Date.now());
+    setHintSince(Date.now());
   }
 
   // Fizična tipkovnica: črke, vračalka, tabulator/puščice za menjavo gesla.
@@ -216,20 +213,6 @@ export function CrosswordShell({
           </div>
         </header>
         <div className="mx-auto w-full max-w-[600px] px-4 lg:max-w-[560px]">
-          {!state.locked && (
-            <div className={`flex justify-end ${short ? "mt-1" : "mt-2"}`}>
-              <button
-                onClick={triggerHint}
-                disabled={!state.cur || state.done || cooling}
-                className={`h-8 px-2 text-[13px] font-bold disabled:opacity-40 disabled:cursor-not-allowed ${
-                  state.showWrong && !cooling ? "underline underline-offset-4 pulse" : "text-muted-foreground hover:text-foreground"
-                }`}
-                title={cooling ? `Še ${remaining} s` : "Namig"}
-              >
-                {cooling ? `Namig ${remaining}s` : "Namig"}
-              </button>
-            </div>
-          )}
           <div className="mt-1 h-[2px] w-full bg-border">
             <div className="h-full transition-[width] duration-300" style={{ width: `${pct}%`, backgroundColor: color }} />
           </div>
@@ -268,7 +251,7 @@ export function CrosswordShell({
                   disabled={!state.cur || cooling}
                   className="eyebrow shrink-0 underline underline-offset-4 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  {cooling ? `Namig ${remaining}s` : "Namig"}
+                  Namig
                 </button>
               </div>
             )}
@@ -316,6 +299,15 @@ export function CrosswordShell({
             >
               ›
             </button>
+            {!state.locked && (
+              <HintButton
+                since={hintSince}
+                onUse={triggerHint}
+                disabled={!state.cur || state.done}
+                pulse={state.showWrong}
+                className="h-11 w-[88px] shrink-0 text-[14px]"
+              />
+            )}
           </div>
         </div>
 
