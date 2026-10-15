@@ -13,9 +13,9 @@ import { isShortViewport } from "@/lib/use-board-scale";
 import { useGameFlow } from "@/lib/game-flow";
 import { GameRulesSheet } from "@/components/GameRulesSheet";
 import { Button } from "@/components/ui/button";
+import { HINT_COOLDOWN_MS, ShellHintContext } from "@/components/HintButton";
 
 
-const HINT_COOLDOWN_MS = 10_000;
 const IDLE_NUDGE_MS = 15_000;
 
 /** Dejanska notranja širina igralne površine (brez robov vsebnika). */
@@ -61,7 +61,6 @@ export function GameShell({
   const [nudge, setNudge] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const lastActivity = useRef(Date.now());
-  const tick = useRef<ReturnType<typeof setInterval> | null>(null);
   const tracker = useGameTracker();
 
   // Če igralec 15 s ne stori ničesar, nežno predlagamo namig.
@@ -300,7 +299,7 @@ export function GameShell({
             }}
           >
             <GameViewportContext.Provider value={viewport}>
-              {children}
+              <ShellHintContext.Provider value={hintCtx}>{children}</ShellHintContext.Provider>
             </GameViewportContext.Provider>
           </div>
         </div>
