@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ShellHint, ACTION_BTN, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
@@ -353,14 +354,17 @@ export function CasovnicaGame({
               : "Ko si zadovoljen z vrstnim redom, preveri."
           }
         >
-          <Button
-            size="xl"
-            onClick={confirm}
-            disabled={solved || !dirty || cooldownLeft > 0}
-            className="w-full"
-          >
-            {cooldownLeft > 0 ? `Počakaj ${cooldownLeft} s` : "Preveri"}
-          </Button>
+          <div className="grid grid-cols-[1fr_1.6fr] gap-2">
+            <ShellHint disabled={solved} />
+            <Button
+              size="xl"
+              onClick={confirm}
+              disabled={solved || !dirty || cooldownLeft > 0}
+              className={`${ACTION_BTN} disabled:bg-background`}
+            >
+              {cooldownLeft > 0 ? `Počakaj ${cooldownLeft} s` : "Preveri"}
+            </Button>
+          </div>
         </GameActionBar>
 
         <style>{`@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}`}</style>

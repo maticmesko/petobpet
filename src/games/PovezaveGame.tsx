@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ShellHint, ACTION_BTN, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import type { ResultInfo } from "@/components/ResultModal";
@@ -343,13 +344,13 @@ export function PovezaveGame({
               : "Izberi štiri besede iz iste skupine."
           }
         >
-          <div className="grid grid-cols-[1fr_1fr_1.3fr] gap-2">
+          <div className="grid grid-cols-[1fr_1fr_1fr_1.25fr] gap-2">
             <Button
               variant="outline"
               size="xl"
               onClick={shuffleTiles}
               disabled={locked || gameOver}
-              className="min-w-0 border-[1.5px] border-foreground bg-background px-2 text-[15px] font-bold shadow-none"
+              className={ACTION_BTN_OUTLINE}
             >
               Premešaj
             </Button>
@@ -358,15 +359,16 @@ export function PovezaveGame({
               size="xl"
               onClick={() => setSelected([])}
               disabled={locked || gameOver || selected.length === 0}
-              className="min-w-0 border-[1.5px] border-foreground bg-background px-2 text-[15px] font-bold shadow-none disabled:opacity-40"
+              className={ACTION_BTN_OUTLINE}
             >
               Počisti
             </Button>
+            <ShellHint disabled={locked || gameOver} />
             <Button
               size="xl"
               onClick={submit}
               disabled={selected.length !== 4 || locked || gameOver}
-              className="min-w-0 border-[1.5px] border-foreground px-2 text-[15px] font-bold shadow-none disabled:border-border disabled:bg-background disabled:text-muted-foreground disabled:opacity-40"
+              className={`${ACTION_BTN} disabled:bg-background`}
             >
               Potrdi
             </Button>
