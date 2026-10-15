@@ -242,7 +242,7 @@ export function PovezaveGame({
   }
 
   const sortedSolved = [...solvedIds]
-    .map((id) => groups.find((g) => g.id === id)!)
+    .flatMap((id) => { const group = groups.find((g) => g.id === id); return group ? [group] : []; })
     .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
 
   function fontFor(w: string) {
@@ -290,7 +290,8 @@ export function PovezaveGame({
               const isSel = selected.includes(w);
               const isPop = popId !== null && wordToGroup.get(w)?.id === popId;
               const isRev = revealed.includes(w);
-              const g = wordToGroup.get(w)!;
+              const g = wordToGroup.get(w);
+              if (!g) return null;
               const bg = isPop
                 ? COLOR_MAP[g.color]
                 : isSel

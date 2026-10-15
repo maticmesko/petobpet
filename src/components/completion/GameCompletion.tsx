@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useEffect, useCallback, useRef, useState, type ReactNode } from "react";
+import { prepareGameAssets } from "@/lib/game-assets";
 import { SolveBurst, SOLVE_BURST_MS } from "@/components/SolveBurst";
 import { ResultModal, type CompletionMeta, type ResultInfo } from "@/components/ResultModal";
 
@@ -41,6 +42,7 @@ export function useCompletion(meta: CompletionMeta): {
   result: ResultInfo | null;
   node: ReactNode;
 } {
+  useEffect(() => { if (meta.key !== "odmev") void prepareGameAssets(); }, [meta.key]);
   const [result, setResult] = useState<ResultInfo | null>(null);
   const [burst, setBurst] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
