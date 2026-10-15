@@ -6,7 +6,9 @@ import type { CrosswordState } from "@/lib/crossword/use-crossword";
 import type { CrosswordMeta } from "@/lib/crossword/config";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { isShortViewport } from "@/lib/use-board-scale";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { GameHeader } from "@/components/GameHeader";
+import { Button } from "@/components/ui/button";
+import { useGameFlow } from "@/lib/game-flow";
 
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
@@ -56,6 +58,7 @@ export function CrosswordShell({
   children: ReactNode;
   onHelp: () => void;
 }) {
+  const { archiveDate } = useGameFlow();
   const color = `var(--${meta.color})`;
   const pct = Math.round((state.filledCount / state.totalCount) * 100);
   const clue = state.cur;
@@ -189,29 +192,10 @@ export function CrosswordShell({
   }, [state]);
 
   return (
-    <main className="flex h-[100dvh] flex-col overflow-hidden bg-background">
+    <main className="game-presentation flex h-[100dvh] flex-col overflow-hidden bg-background">
       {/* ===== Fiksna glava (6.3, brez peterčka in navodila) ===== */}
       <div className="shrink-0 bg-background pt-[env(safe-area-inset-top)]" data-collapsed={collapsed || undefined}>
-        <header className="grid h-[52px] grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
-          <Link to="/" aria-label="Nazaj domov" className="justify-self-start text-[22px] leading-none">←</Link>
-          <div className="flex min-w-0 items-center gap-2">
-            <CrosswordIcon variant={meta.variant} size={22} className="text-foreground" />
-            <h1 className="truncate font-serif text-[17px] font-bold">{meta.name}</h1>
-          </div>
-          <div className="flex items-center justify-self-end gap-2.5">
-            {!state.locked && (
-              <span className="text-[13px] font-bold tabular-nums text-muted-foreground">{fmt(state.elapsedMs)}</span>
-            )}
-            {state.locked && <span className="text-xs font-bold text-muted-foreground">Rešitev</span>}
-            <ThemeToggle />
-            <button
-              onClick={onHelp}
-              aria-label="Pravila"
-              title="Pravila"
-              className="grid size-6 place-items-center rounded-full border-[1.5px] border-foreground text-[13px] font-bold"
-            >?</button>
-          </div>
-        </header>
+        <GameHeader name={meta.name} icon={<CrosswordIcon variant={meta.variant} size={22} />} timer={state.locked ? "Rešitev" : fmt(state.elapsedMs)} onRules={onHelp} archiveDate={archiveDate} />
         <div className="mx-auto w-full max-w-[600px] px-4 lg:max-w-[560px]">
           <div className="mt-1 h-[2px] w-full bg-border">
             <div className="h-full transition-[width] duration-300" style={{ width: `${pct}%`, backgroundColor: color }} />
@@ -222,15 +206,11 @@ export function CrosswordShell({
       {/* ===== Mreža — edini drsni del ===== */}
       <div
         ref={scrollRef}
-        className="relative flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain"
+        className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
       >
         <div
           ref={contentRef}
           className="flex min-h-full flex-1 flex-col"
-          style={{
-            transform: fitScale < 0.999 ? `scale(${fitScale})` : undefined,
-            transformOrigin: "top center",
-          }}
         >
           {children}
         </div>
@@ -246,13 +226,7 @@ export function CrosswordShell({
                 <span className="eyebrow normal-case text-muted-foreground">
                   Križanka vsebuje napake — napačne črke so označene rdeče.
                 </span>
-                <button
-                  onClick={triggerHint}
-                  disabled={!state.cur || cooling}
-                  className="eyebrow shrink-0 underline underline-offset-4 disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  Namig
-                </button>
+
               </div>
             )}
             {state.locked && (
@@ -275,37 +249,37 @@ export function CrosswordShell({
       >
         <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
           <div className="flex items-center gap-2 rule-top py-2.5">
-            <button
+            <Button variant="ghost" size="icon"
               onClick={() => state.stepWord(-1)}
               aria-label="Prejšnje geslo"
-              className="h-10 w-8 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
+              className="h-12 w-10 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
             >
               ‹
-            </button>
+            </Button>
             <div className="min-w-0 flex-1 text-center">
               <div className="eyebrow text-muted-foreground">
                 {clue
                   ? `${clue.num ? `${clue.num} · ` : ""}${clue.dir === "H" ? "Vodoravno" : "Navpično"} · ${clue.len} črk`
                   : "Geslo"}
               </div>
-              <div className="mt-1 font-serif text-[17px] md:text-lg leading-snug">
+              <div className="mt-1 font-sans text-[16px] font-medium leading-snug">
                 {clue ? clue.clue : hwKeyboard ? "Kliknite v mrežo in tipkajte" : "Dotaknite se mreže"}
               </div>
             </div>
-            <button
+            <Button variant="ghost" size="icon"
               onClick={() => state.stepWord(1)}
               aria-label="Naslednje geslo"
-              className="h-10 w-8 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
+              className="h-12 w-10 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
             >
               ›
-            </button>
+            </Button>
             {!state.locked && (
               <HintButton
                 since={hintSince}
                 onUse={triggerHint}
                 disabled={!state.cur || state.done}
                 pulse={state.showWrong}
-                className="h-11 w-[88px] shrink-0 text-[14px]"
+                className="w-[88px] shrink-0"
               />
             )}
           </div>

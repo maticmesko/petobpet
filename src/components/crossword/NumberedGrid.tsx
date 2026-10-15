@@ -50,17 +50,17 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
                           : inWord
                             ? `var(--${color}-soft)`
                             : "var(--color-card)",
-                        color: active ? "#fff" : undefined,
+                        color: active ? "var(--primary-foreground)" : undefined,
                         fontSize: denseGrid
                           ? `calc(0.55 * ${cellSize})`
-                          : `clamp(1rem, 5.2vw, ${1.6 * scale}rem)`,
+                          : `min(30px, calc(0.55 * ${cellSize}))`,
                       }
                 }
               >
                 {!block && g.nums[k] !== undefined && (
                   <span
                     className="absolute left-[3px] top-[1px] font-sans text-[9px] sm:text-[11px] leading-none opacity-55"
-                    style={{ color: active ? "#fff" : undefined }}
+                    style={{ color: active ? "var(--primary-foreground)" : undefined }}
                   >
                     {g.nums[k]}
                   </span>

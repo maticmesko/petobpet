@@ -23,3 +23,6 @@
 - Editorial shelves (collections) and per-puzzle title overrides live in site_config key "shelves" (src/lib/shelves.ts); generated games get deterministic auto-titles; why: admin edits apply instantly without schema changes.
 
 - Hint UI lives only in src/components/HintButton.tsx (ShellHint reads GameShell context); why: one look and one 10 s recharge across all games.
+
+- GameHeader and GameFrame own non-Odmev game navigation and fixed-footer presentation; why: typography and accessible controls stay consistent without shrinking puzzle content.
+- Game animation keyframes load from global CSS, and prepareGameAssets decodes game art/fonts from the welcome screen; why: transitions do not depend on first-use downloads.
