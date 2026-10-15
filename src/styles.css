@@ -552,3 +552,18 @@ body[data-fiveam-active] main > *:not([data-fiveam]) {
 .t5-hint-fill { animation-name: t5hintfill; animation-timing-function: linear; animation-fill-mode: both; }
 @keyframes t5hintready { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--foreground) 35%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
 .t5-hint-ready { animation: t5hintready .7s ease-out; }
+
+/* Shared game presentation; Odmev deliberately keeps its own presentation. */
+.game-presentation { font-family: var(--font-sans); letter-spacing: 0; }
+.game-header { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; align-items: center; min-height: 56px; padding: 0 8px; border-bottom: 1px solid var(--border); }
+.game-header-name { font-family: var(--font-serif); font-size: 18px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.game-timer, .game-timer > span { font-family: var(--font-sans); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.game-puzzle-title { margin-top: 14px; font-family: var(--font-serif); font-size: 18px; line-height: 1.35; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.game-instruction { font-family: var(--font-sans); font-size: 15px; line-height: 1.45; color: var(--muted-foreground); text-align: center; }
+.game-presentation [class*="tracking-"] { letter-spacing: 0; }
+@keyframes shk { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } }
+@keyframes t5in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .game-presentation *, .sud-pop, .sud-won, .t5-hint-ready { animation: none !important; }
+  .game-presentation * { transition-duration: 0s !important; }
+}

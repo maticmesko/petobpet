@@ -392,7 +392,7 @@ export function VijugaGame({
             return (
               <span
                 key={i}
-                className={`inline-flex h-[38px] items-center justify-center rounded-[6px] border px-[10px] text-[13px] font-bold uppercase tracking-[0.12em] ${
+                className={`inline-flex h-[38px] items-center justify-center rounded-[6px] border px-[10px] text-[13px] font-bold uppercase tracking-normal ${
                   isFound
                     ? "border-vijuga bg-vijuga-soft text-foreground"
                     : "border-border bg-card text-muted-foreground"
@@ -471,7 +471,7 @@ export function VijugaGame({
                     top: r * STEP,
                     width: CELL,
                     height: CELL,
-                    fontSize: 28,
+                    fontSize: Math.min(30, CELL * 0.55),
                     background: isLocked ? "var(--vijuga)" : inDrag ? "var(--foreground)" : "var(--card)",
                     borderColor: isLocked ? "var(--vijuga)" : inDrag ? "var(--foreground)" : isRev ? "var(--vijuga)" : "var(--border)",
                     color: isLocked ? "var(--vijuga-foreground)" : inDrag ? "var(--primary-foreground)" : "var(--foreground)",
@@ -489,7 +489,7 @@ export function VijugaGame({
           {gameOver
             ? null
             : drag.length > 0
-            ? <span className="text-[22px] font-bold uppercase tracking-[0.12em] text-foreground">{currentWord}</span>
+            ? <span className="text-[22px] font-bold uppercase tracking-normal text-foreground">{currentWord}</span>
             : null}
         </div>
 

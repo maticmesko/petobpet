@@ -6,7 +6,7 @@ export const HINT_COOLDOWN_MS = 10_000;
 
 /** Enoten videz vseh spodnjih gumbov v igrah. */
 export const ACTION_BTN =
-  "min-w-0 border-[1.5px] border-foreground px-2 text-[15px] font-bold shadow-none disabled:border-border disabled:text-muted-foreground disabled:opacity-40";
+  "h-12 rounded-[var(--r-btn)] font-sans leading-tight whitespace-normal min-w-0 border-[1.5px] border-foreground px-2 text-[15px] font-bold shadow-none disabled:border-border disabled:text-muted-foreground disabled:opacity-40";
 export const ACTION_BTN_OUTLINE = `${ACTION_BTN} bg-background`;
 
 /** GameShell deli stanje namiga, da gumb lahko stoji med spodnjimi gumbi igre. */

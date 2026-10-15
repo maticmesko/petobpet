@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { getGame } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
+import { ACTION_BTN } from "@/components/HintButton";
 import { Button } from "@/components/ui/button";
 
 const RULES: Partial<Record<GameMeta["key"], [string, string, string]>> = {
@@ -96,7 +97,7 @@ export function GameRulesSheet({
             </li>
           ))}
         </ol>
-        <Button size="xl" className="w-full" onClick={onConfirm}>{startLabel}</Button>
+        <Button size="xl" className={`w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`} onClick={onConfirm}>{startLabel}</Button>
       </div>
     </div>
   );

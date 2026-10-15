@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Poenoti glave, naslove, tipografijo in spodnje gumbe vseh iger razen Odmeva.
+- [x] Pripravi vire animacij vnaprej; preveri namig, rešitev Sudokuja in ponovni prikaz shranjenega rezultata.
 - [x] Unify welcome and completion for all games; immediately reopen saved results with solution access; verify live flows
 
 - [x] Match v4 homepage screenshots: layout, separators, stats, archive cards; verify light/dark at phone/tablet/desktop

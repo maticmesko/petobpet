@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { GameFrame } from "@/components/GameFrame";
+import { GameHeader } from "@/components/GameHeader";
+import { GameActionBar } from "@/components/GameActionBar";
+import { usePuzzleTitle } from "@/lib/game-presentation";
 import { getPuzzleDate } from "@/lib/time";
 import { dayFromUrl } from "@/lib/shelves";
 import { boxOf, defaultSize, generateSudoku, type SudokuSize } from "@/lib/sudoku";
@@ -48,6 +52,7 @@ const empty = (n: number): Saved => ({ vals: Array(n * n).fill(0), notes: Array.
 function SudokuPage() {
   const [date, setDate] = useState<string | null>(null);
   const [size, setSize] = useState<SudokuSize>(6);
+  const title = usePuzzleTitle(GAME.key, date);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [st, setSt] = useState<Saved>(() => empty(6));
@@ -155,7 +160,7 @@ function SudokuPage() {
   const sizeToggle = (
     <div role="group" aria-label="Velikost mreže" className="mx-auto flex w-fit gap-1.5 rounded-full border-[1.5px] border-foreground p-1">
       {([6, 9] as SudokuSize[]).map(s => (
-        <button key={s} onClick={() => switchSize(s)} aria-pressed={size === s} className={`rounded-full px-4 py-1.5 text-[13px] font-bold tabular-nums ${size === s ? "bg-foreground text-background" : "text-foreground"}`}>{s}×{s}</button>
+        <Button variant="ghost" size="sm" key={s} onClick={() => switchSize(s)} aria-pressed={size === s} className={`rounded-full px-4 py-1.5 text-[13px] font-bold tabular-nums ${size === s ? "bg-foreground text-background" : "text-foreground"}`}>{s}×{s}</Button>
       ))}
     </div>
   );
@@ -173,13 +178,9 @@ function SudokuPage() {
   const sr = sel != null ? Math.floor(sel / n) : -1, sc = sel != null ? sel % n : -1;
   return (
     <GameFlowProvider value={{ date: date ?? "", plays: {}, viewSolution: () => setViewingSolution(true) }}>
-    <main className="flex min-h-[100dvh] flex-col bg-background text-foreground pt-[env(safe-area-inset-top)]">
-      <header className="grid h-[52px] shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
-        <Link to="/" aria-label="Nazaj domov" className="justify-self-start text-[22px] leading-none">←</Link>
-        <div className="flex items-center gap-2"><SudokuIcon size={22} /><h1 className="font-serif text-[17px] font-bold">Sudoku</h1></div>
-        <div className="flex items-center justify-self-end gap-3"><span className="text-[14px] font-bold tabular-nums">{fmt((st.end ?? now) - st.start)}</span><Button variant="ghost" size="icon" aria-label="Pravila" onClick={() => setShowRules(true)} className="size-6 rounded-full border-[1.5px] border-foreground p-0 text-[13px] font-bold">?</Button></div>
-      </header>
-      <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-3.5 px-3 pb-[max(1.625rem,env(safe-area-inset-bottom))] pt-4">
+    <GameFrame header={<GameHeader name={GAME.name} icon={<SudokuIcon size={22} />} timer={fmt((st.end ?? now) - st.start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
+      <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col gap-3.5 px-3 pb-[max(1.625rem,env(safe-area-inset-bottom))] pt-4">
+        {title && <p className="game-puzzle-title">{title}</p>}
         {!done && sizeToggle}
         {puzzle && <div role="grid" aria-label={`Sudoku ${n} × ${n}`} className={`grid overflow-hidden rounded-[6px] border-2 border-foreground ${done ? "sud-won" : ""}`} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
           {puzzle.sol.map((sol, i) => {
@@ -191,36 +192,36 @@ function SudokuPage() {
             return <button key={i} role="gridcell" onClick={() => !done && setSel(i)} aria-label={`Vrstica ${r + 1}, stolpec ${c + 1}${v ? `, ${v}` : ", prazno"}`}
               className="relative -ml-px -mt-px grid aspect-square place-items-center transition-colors"
               style={{ background: bg, borderTop: r % puzzle.br === 0 && r ? "2px solid var(--foreground)" : "1px solid var(--border)", borderLeft: c % puzzle.bc === 0 && c ? "2px solid var(--foreground)" : "1px solid var(--border)", animationDelay: done ? `${(r + c) * 45}ms` : undefined }}>
-              <span className={`font-serif tabular-nums ${done ? "sud-pop" : ""}`} style={{ fontSize: n === 9 ? 20 : 26, fontWeight: given ? 700 : 500, color: wrong ? "var(--error)" : given ? "var(--foreground)" : "var(--midi)", animationDelay: done ? `${(r + c) * 45}ms` : undefined }}>{v || ""}</span>
+              <span className={`font-sans tabular-nums ${done ? "sud-pop" : ""}`} style={{ fontSize: n === 9 ? 20 : 26, fontWeight: given ? 700 : 500, color: wrong ? "var(--danger)" : given ? "var(--foreground)" : "var(--midi)", animationDelay: done ? `${(r + c) * 45}ms` : undefined }}>{v || ""}</span>
               {!v && notes.length > 0 && <span className="absolute inset-0.5 grid grid-cols-3 text-center leading-[1.2] text-muted-foreground" style={{ fontSize: n === 9 ? 8 : 10 }}>
                 {Array.from({ length: n }, (_, j) => <span key={j}>{notes.includes(j + 1) ? j + 1 : ""}</span>)}
               </span>}
             </button>;
           })}
         </div>}
-        {done ? <div className="mt-2 text-center"><p className="text-sm text-muted-foreground">Rešeno · {fmt(st.end! - st.start)}</p><Button className="mt-4" variant="outline" onClick={() => { setViewingSolution(false); setSavedComplete(true); }}>Poglej rezultat</Button>
+        {done ? <div className="mt-2 text-center"><p className="text-sm text-muted-foreground">Rešeno · {fmt((st.end ?? now) - st.start)}</p><Button className="mt-4" variant="outline" onClick={() => { setViewingSolution(false); setSavedComplete(true); }}>Poglej rezultat</Button>
           <div className="mt-4 flex justify-center">{sizeToggle}</div></div> : <>
-          <div className="grid grid-cols-4 gap-1.5">
+          <GameActionBar><div className="grid grid-cols-4 gap-2">
             {[
               { l: "Razveljavi", f: undo },
               { l: "Briši", f: erase },
               { l: "Opombe", f: () => setPencil(p => !p), on: pencil },
-            ].map(b => <Button key={b.l} variant="outline" size="lg" onClick={b.f} aria-pressed={b.on} className={`${ACTION_BTN_OUTLINE} text-[13px] ${b.on ? "bg-foreground text-background hover:bg-foreground hover:text-background" : ""}`}>{b.l}</Button>)}
-            <HintButton className="h-12 text-[13px]" onUse={hint} />
+            ].map(b => <Button key={b.l} variant="outline" size="xl" onClick={b.f} aria-pressed={b.on} className={`${ACTION_BTN_OUTLINE} ${b.on ? "bg-foreground text-background hover:bg-foreground hover:text-background" : ""}`}>{b.l}</Button>)}
+            <HintButton  onUse={hint} />
           </div>
-          <div className="flex gap-1.5">
+          <div className="mt-2 flex gap-1.5">
             {puzzle && Array.from({ length: n }, (_, j) => {
               const v = j + 1, left = puzzle.sol.filter((s, i) => s === v && !(puzzle.giv[i] || st.vals[i] === v)).length;
-              return <button key={v} onClick={() => num(v)} className="flex h-[58px] flex-1 flex-col items-center justify-center rounded-[10px] bg-muted active:opacity-60">
-                <span className="font-serif text-[22px] font-bold leading-none">{v}</span>
+              return <Button variant="secondary" key={v} onClick={() => num(v)} className="flex h-12 min-w-0 gap-0 px-0 flex-1 flex-col items-center justify-center rounded-[10px] bg-muted active:opacity-60">
+                <span className="font-sans text-[22px] font-bold leading-none">{v}</span>
                 <span className="mt-0.5 text-[11px] text-muted-foreground">{left}</span>
-              </button>;
+              </Button>;
             })}
-          </div>
+          </div></GameActionBar>
         </>}
       </div>
       {rules}
-    </main>
+    </GameFrame>
     {completion.node}
     {savedComplete && !viewingSolution && <ResultModal meta={completionMeta} quiet result={{ solved: true, gaveUp: false, totalMs: (st.end ?? st.start) - st.start, hintsUsed: st.hints, mistakes: 0, metric: { title: `${n} × ${n}` } }} onClose={() => setViewingSolution(true)} />}
     </GameFlowProvider>

@@ -270,7 +270,7 @@ export function CasovnicaGame({
         puzzleTitle={puzzleTitle ?? undefined}
         freeScroll={solved || solutionView}
       >
-        <div className="text-[13px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">▲ Najstarejše</div>
+        <div className="text-[13px] font-extrabold uppercase tracking-normal text-muted-foreground">▲ Najstarejše</div>
         <div className={`mt-1.5 space-y-1 select-none ${solved ? "" : "touch-none"}`}>
 
           {order.map((itemIdx, pos) => {
@@ -283,7 +283,7 @@ export function CasovnicaGame({
                 key={itemIdx}
                 ref={(el) => { rowRefs.current[pos] = el; }}
                 onPointerDown={(e) => onPointerDown(e, pos)}
-                className={`grid ${items.length >= 6 ? "min-h-[52px] py-1.5" : "min-h-16 py-2.5"} grid-cols-[30px_minmax(0,1fr)_40px] items-center gap-3 rounded-[14px] border bg-card pl-3 pr-2 transition-colors duration-200 ${
+                className={`grid ${items.length >= 6 ? "min-h-[52px] py-1.5" : "min-h-16 py-2.5"} grid-cols-[30px_minmax(0,1fr)_40px] items-center gap-3 rounded-[var(--r-cell)] border bg-card pl-3 pr-2 transition-colors duration-200 ${
                   isLocked ? "border-casovnica bg-casovnica-soft" : isWrong ? "border-destructive" : "border-border"
                 } ${isDragging ? "opacity-50" : ""} ${isWrong && shake ? "motion-safe:animate-[shk_0.5s_ease]" : ""} ${isLocked || solved ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}
               >
@@ -295,7 +295,7 @@ export function CasovnicaGame({
                   {isLocked ? "✓" : pos + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className={`font-serif font-bold leading-snug ${items.length >= 6 ? "text-[16px]" : "text-[17px]"}`}>{item.label}</div>
+                  <div className={`font-sans font-bold leading-snug ${items.length >= 6 ? "text-[16px]" : "text-[17px]"}`}>{item.label}</div>
 
                   {(showYears || revealedYears.includes(itemIdx)) && (
                     <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
@@ -339,7 +339,7 @@ export function CasovnicaGame({
             );
           })}
         </div>
-        <div className="mt-1.5 text-[13px] font-extrabold uppercase tracking-[0.12em] text-muted-foreground">▼ Najnovejše</div>
+        <div className="mt-1.5 text-[13px] font-extrabold uppercase tracking-normal text-muted-foreground">▼ Najnovejše</div>
 
         <GameActionBar
           hint={
@@ -367,7 +367,7 @@ export function CasovnicaGame({
           </div>
         </GameActionBar>
 
-        <style>{`@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}`}</style>
+
       </GameShell>
       {completion.node}
     </>

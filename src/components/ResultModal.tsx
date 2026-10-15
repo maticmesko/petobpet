@@ -12,6 +12,7 @@ import { PuzzleSurvey } from "@/components/PuzzleSurvey";
 import { surveyPlan } from "@/lib/analytics/survey";
 import { FeedbackForm } from "@/components/FeedbackForm";
 import { useCurrentPuzzleNumber } from "@/lib/puzzle-number-context";
+import { ACTION_BTN, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import { Button } from "@/components/ui/button";
 import { ShareSheet } from "@/components/ShareSheet";
 import { adaptResult } from "@/lib/result-presentation";
@@ -331,7 +332,7 @@ export function ResultModal({
   const pct = typeof result.percentileFaster === "number" ? result.percentileFaster : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch justify-center bg-dim md:items-start md:p-6 lg:pt-10 animate-fade-in">
+    <div className={`${game.key !== "odmev" ? "game-presentation" : ""} fixed inset-0 z-50 flex items-stretch justify-center bg-dim md:items-start md:p-6 lg:pt-10 animate-fade-in`}>
       <div className="flex h-[100dvh] w-full flex-col overflow-y-auto bg-background md:mt-[66px] md:h-auto md:max-h-[calc(100dvh-8rem)] md:max-w-[520px] md:rounded-[18px] md:border md:border-border lg:mt-0">
         {slide === 1 ? (
           <>
@@ -392,7 +393,7 @@ export function ResultModal({
                 </div>
               )}
 
-              <Button size="xl" className="mt-5 w-full" onClick={() => setShareOpen(true)}>Deli rezultat</Button>
+              <Button size="xl" className={`mt-5 w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`} onClick={() => setShareOpen(true)}>Deli rezultat</Button>
 
               {daily && <div className="mt-5 border-t border-border pt-4">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
@@ -410,7 +411,7 @@ export function ResultModal({
                     <Button size="sm" onClick={primaryAction}>Igraj</Button>
                   </div>
                 ) : (
-                  <Button size="lg" variant="outline" className="w-full" onClick={primaryAction}>{nextLabel}</Button>
+                  <Button size="lg" variant="outline" className={`w-full ${game.key !== "odmev" ? ACTION_BTN_OUTLINE : ""}`} onClick={primaryAction}>{nextLabel}</Button>
                 )}
               </div>
 
@@ -448,7 +449,7 @@ export function ResultModal({
             <div className="p-6 pt-0">
               <Button size="xl"
                 onClick={goNext}
-                className="w-full"
+                className={`w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`}
               >
                 {nextLabel}
               </Button>

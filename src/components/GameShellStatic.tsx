@@ -36,11 +36,11 @@ export function GameShellStatic({
         <header className="mt-5 border-t border-b border-foreground py-4">
           <div className="flex items-center gap-2 eyebrow" style={{ color }}>
             <GameIcon game={game.key} size={20} className="text-foreground" />
-            <h1 className="m-0 p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
+            <h1 className={game.key !== "odmev" ? "game-header-name" : "m-0 p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]"}>
               {game.name}
             </h1>
           </div>
-          <p className="mt-2 font-serif text-lg leading-snug">{game.shortHow}</p>
+          <p className={game.key !== "odmev" ? "mt-2 game-instruction" : "mt-2 font-serif text-lg leading-snug"}>{game.shortHow}</p>
           {(DAILY_GAME_KEYS as readonly string[]).includes(game.key) && (
             <div className="mt-3">
               <BrandBars variant="single" active={game.key} size="sm" />

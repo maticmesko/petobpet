@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { GameFrame } from "@/components/GameFrame";
+import { GameHeader } from "@/components/GameHeader";
+import { GameActionBar } from "@/components/GameActionBar";
+import { usePuzzleTitle } from "@/lib/game-presentation";
 import { getPuzzleDate } from "@/lib/time";
 import { dayFromUrl } from "@/lib/shelves";
 import { conflicts, generateKraljice, isSolved } from "@/lib/kraljice";
@@ -42,6 +46,7 @@ function fmt(ms: number) {
 function KraljicePage() {
   const [date, setDate] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
+  const title = usePuzzleTitle(GAME.key, date);
   const [ready, setReady] = useState(false);
   const [marks, setMarks] = useState<number[]>(() => Array(36).fill(0));
   const [hist, setHist] = useState<number[][]>([]);
@@ -123,14 +128,10 @@ function KraljicePage() {
   if (!playing) return <><GameWelcome game={GAME} date={date ?? getPuzzleDate()} icon={<KraljiceIcon size={96} />} onPlay={play} onRules={() => setShowRules(true)} />{rules}</>;
   return (
     <GameFlowProvider value={{ date: date ?? "", plays: {}, viewSolution: () => setViewingSolution(true) }}>
-    <main className="flex min-h-[100dvh] flex-col bg-background text-foreground pt-[env(safe-area-inset-top)]">
-      <header className="grid h-[52px] shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
-        <Link to="/" aria-label="Nazaj domov" className="justify-self-start text-[22px] leading-none">←</Link>
-        <div className="flex items-center gap-2"><KraljiceIcon size={22} /><h1 className="font-serif text-[17px] font-bold">Kraljice</h1></div>
-        <div className="flex items-center justify-self-end gap-3"><span className="text-[14px] font-bold tabular-nums">{fmt((end ?? now) - start)}</span><Button variant="ghost" size="icon" aria-label="Pravila" onClick={() => setShowRules(true)} className="size-6 rounded-full border-[1.5px] border-foreground p-0 text-[13px] font-bold">?</Button></div>
-      </header>
-      <div className="mx-auto flex w-full max-w-[390px] flex-1 flex-col px-[25px] pb-[max(1.875rem,env(safe-area-inset-bottom))]">
-        <p className="-mx-[14px] mt-4 text-center text-[15px] leading-[21px]">Ena kraljica v vsaki vrstici, stolpcu in barvnem polju.<br />Kraljice se ne dotikajo.</p>
+    <GameFrame header={<GameHeader name={GAME.name} icon={<KraljiceIcon size={22} />} timer={fmt((end ?? now) - start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
+      <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col px-4 pt-4 pb-[max(1.875rem,env(safe-area-inset-bottom))]">
+        {title && <p className="game-puzzle-title">{title}</p>}
+        <p className="mt-3.5 text-center text-[15px] leading-[21px]">Ena kraljica v vsaki vrstici, stolpcu in barvnem polju.<br />Kraljice se ne dotikajo.</p>
         {puzzle && <div role="group" aria-label="Plošča Kraljice" className={`kr-board mt-4 grid w-full overflow-hidden rounded-[8px] ${done ? "kr-won" : ""}`} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
           {marks.map((v, i) => {
             const r = Math.floor(i / n), c = i % n, g = puzzle.regions[i], isAuto = excluded.has(i);
@@ -142,11 +143,11 @@ function KraljicePage() {
         {done ? <div className="mt-4 text-center"><p className="text-sm text-muted-foreground">Rešeno · {fmt((end ?? now) - start)}</p><Button className="mt-4" variant="outline" onClick={() => { setViewingSolution(false); setSavedComplete(true); }}>Poglej rezultat</Button></div> : <>
           <p className="mt-3 text-center text-[13px] leading-5 text-muted-foreground" aria-live="polite">Še <b className="text-foreground">{left}</b> kraljic · tapni enkrat za ×, dvakrat za kraljico</p>
           <label className="mx-auto mt-3 flex items-center gap-2.5 text-[13px] font-bold" htmlFor="kraljice-auto-x">Auto-X<Switch id="kraljice-auto-x" checked={autoX} onCheckedChange={value => { setAutoX(value); try { localStorage.setItem("t5:kraljice:autoX", String(value)); } catch { /* optional */ } }} /></label>
-          <div className="mt-auto grid grid-cols-3 gap-2 pt-8"><Button variant="outline" size="xl" className={ACTION_BTN_OUTLINE} onClick={undo} disabled={!hist.length}>Razveljavi</Button><Button variant="outline" size="xl" className={ACTION_BTN_OUTLINE} onClick={reset}>Počisti</Button><HintButton onUse={hintQueen} /></div>
+          <GameActionBar><div className="grid grid-cols-3 gap-2"><Button variant="outline" size="xl" className={ACTION_BTN_OUTLINE} onClick={undo} disabled={!hist.length}>Razveljavi</Button><Button variant="outline" size="xl" className={ACTION_BTN_OUTLINE} onClick={reset}>Počisti</Button><HintButton onUse={hintQueen} /></div></GameActionBar>
         </>}
       </div>
       {rules}
-    </main>
+    </GameFrame>
     {completion.node}
     {savedComplete && !viewingSolution && <ResultModal meta={completionMeta} quiet result={{ solved: true, gaveUp: false, totalMs: (end ?? start) - start, hintsUsed: 0, mistakes: 0, hideHintFacts: true }} onClose={() => setViewingSolution(true)} />}
     </GameFlowProvider>

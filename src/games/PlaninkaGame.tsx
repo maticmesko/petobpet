@@ -304,11 +304,11 @@ export function PlaninkaGame({
         onGiveUp={reveal}
         puzzleTitle={peakName}
       >
-        <p className="mx-auto max-w-xl text-center text-[13px] leading-snug text-muted-foreground md:text-base md:text-foreground">
+        <p className="mx-auto max-w-xl text-center game-instruction">
           Poveži markacije po vrsti, stopi na vsako polje in končaj na vrhu.
         </p>
 
-        <div className="mt-3 flex justify-center md:mt-7">
+        <div className="mt-3.5 flex justify-center">
           <div
             ref={boardRef}
             className="relative touch-none select-none rounded-[10px] bg-muted"

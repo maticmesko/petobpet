@@ -142,7 +142,7 @@ export function FluxGame({
         onHint={useHint}
         onGiveUp={reveal}
       >
-        <p className="mx-auto max-w-[520px] text-center text-[15px] leading-[1.45]">
+        <p className="mx-auto max-w-[520px] game-instruction">
           Klik na polje preklopi njega in njegove sosede. Prižgi vsa polja!
         </p>
 
@@ -175,7 +175,7 @@ export function FluxGame({
           )}
         </div>
         <p className="mt-4 text-center text-[13px] text-muted-foreground">
-          Poteze: <strong className="font-serif text-foreground tabular">{presses}</strong>
+          Poteze: <strong className="font-sans text-foreground tabular">{presses}</strong>
         </p>
         <GameActionBar>
           <div className="grid grid-cols-2 gap-2">
