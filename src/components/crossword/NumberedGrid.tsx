@@ -10,7 +10,7 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
   // višine — sicer je uganka na tablici v landscape po nepotrebnem majhna.
   const { short } = useViewportShape();
   const vhShare = short ? 78 : 58;
-  const remCap = 3.4 * (scale > 1 ? scale * 1.2 : 1) * (short ? 1.35 : 1);
+  const remCap = 4.5 * (scale > 1 ? scale * 1.2 : 1) * (short ? 1.35 : 1);
   // Pri gostejših mrežah (midi 7×7) so polja manjša, zato črko vežemo na
   // velikost polja (~55 % višine), da ni videti prevelika kot pri mini 5×5.
   const denseGrid = g.cols > 5;
