@@ -275,9 +275,9 @@ export function PlaninkaGame({
     dim: N,
     base: N <= 5 ? 56 : N === 6 ? 47 : N === 7 ? 40 : N === 8 ? 35 : N === 9 ? 31 : 28,
     gap: GAP,
-    reserve: 164,
+    reserve: 120,
     min: 28,
-    maxFactor: 1,
+    maxFactor: 1.45,
   });
   const STEP = CELL + GAP;
   const BOARD = N * CELL + (N - 1) * GAP;
@@ -302,11 +302,11 @@ export function PlaninkaGame({
         onGiveUp={reveal}
         puzzleTitle={peakName}
       >
-        <p className="mx-auto max-w-xl text-center text-[15px] leading-snug text-foreground md:text-base">
+        <p className="mx-auto max-w-xl text-center text-[13px] leading-snug text-muted-foreground md:text-base md:text-foreground">
           Poveži markacije po vrsti, stopi na vsako polje in končaj na vrhu.
         </p>
 
-        <div className="mt-6 flex justify-center md:mt-7">
+        <div className="mt-3 flex justify-center md:mt-7">
           <div
             ref={boardRef}
             className="relative touch-none select-none rounded-[10px] bg-muted"

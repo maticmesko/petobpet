@@ -358,7 +358,7 @@ export function VijugaGame({
     dim: Math.max(ROWS, COLS),
     base: 72,
     gap: GAP,
-    reserve: 178,
+    reserve: 120,
     min: 32,
     maxFactor: 1,
   });
