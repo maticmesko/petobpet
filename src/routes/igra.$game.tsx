@@ -129,6 +129,8 @@ function GamePage() {
   const [viewing, setViewing] = useState(false);
   const [viewKey, setViewKey] = useState(0);
   const alreadyDoneRef = useRef(false);
+  // Uganka je bila zaključena v tej seji — zaključni zaslon vodi igra sama.
+  const finishedHereRef = useRef(false);
   const goingToSolution = useRef(false);
 
 
@@ -173,6 +175,8 @@ function GamePage() {
   }): Promise<ResultInfo> {
     // Odklep zvoka mora teči sinhrono v uporabnikovem kliku (iOS Safari).
     if (input.solved) unlockCelebrationAudio();
+    const wasDone = alreadyDoneRef.current;
+    finishedHereRef.current = true;
     const durationMs = input.durationMs;
     const penaltyMs = input.hintsUsed * 30_000;
     tracker.trackComplete({
@@ -183,7 +187,7 @@ function GamePage() {
       reported_duration_ms: durationMs,
       penalty_ms: penaltyMs,
     });
-    if (archiveDate || viewing || alreadyDoneRef.current) {
+    if (archiveDate || viewing || wasDone) {
       if (archiveDate && input.solved) markArchiveDone(archiveDate, gameKey);
       return {
         solved: input.solved,
@@ -316,7 +320,7 @@ function GamePage() {
 
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
   // V arhivu se vedno igra na novo (za vajo), zato stari rezultat ne zaklene uganke.
-  const alreadyDone = !archiveDate && !!(existingPlay?.solved || existingPlay?.gave_up);
+  const alreadyDone = !archiveDate && !finishedHereRef.current && !!(existingPlay?.solved || existingPlay?.gave_up);
   alreadyDoneRef.current = alreadyDone;
 
   const lockedResult: ResultInfo | null =
