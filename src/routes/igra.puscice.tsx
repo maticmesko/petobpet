@@ -7,6 +7,7 @@ import { GameWelcome } from "@/components/GameWelcome";
 import { GameRulesSheet } from "@/components/GameRulesSheet";
 import { PusciceIcon } from "@/components/icons/PusciceIcon";
 import { Button } from "@/components/ui/button";
+import { HintButton, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import { ResultModal } from "@/components/ResultModal";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import { GameFlowProvider } from "@/lib/game-flow";
@@ -191,8 +192,8 @@ function PuscicePage() {
         <div className="flex justify-center gap-[18px] text-[13px] text-muted-foreground"><span>Napake: <b className="tabular-nums text-foreground">{mist}</b></span><span>Namigi: <b className="tabular-nums text-foreground">{hints}</b></span></div>
         {done ? <div className="text-center"><Button variant="outline" onClick={() => { setViewingSolution(false); setSavedComplete(true); }}>Poglej rezultat</Button></div> :
           <div className="mt-auto flex gap-2.5 pt-4">
-            <Button variant="outline" size="lg" className="flex-1 border-[1.5px] border-foreground font-bold shadow-none" onClick={restart}>Začni znova</Button>
-            <Button variant="outline" size="lg" className="flex-1 border-[1.5px] border-foreground font-bold shadow-none" style={{ backgroundColor: "var(--puscice-soft)" }} onClick={hint}>Namig</Button>
+            <Button variant="outline" size="xl" className={`flex-1 ${ACTION_BTN_OUTLINE}`} onClick={restart}>Začni znova</Button>
+            <HintButton className="flex-1" onUse={hint} />
           </div>}
       </div>
       {rules}

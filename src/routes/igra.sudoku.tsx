@@ -7,6 +7,7 @@ import { GameWelcome } from "@/components/GameWelcome";
 import { GameRulesSheet } from "@/components/GameRulesSheet";
 import { SudokuIcon } from "@/components/icons/SudokuIcon";
 import { Button } from "@/components/ui/button";
+import { HintButton, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import { ResultModal } from "@/components/ResultModal";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import { GameFlowProvider } from "@/lib/game-flow";
@@ -199,13 +200,13 @@ function SudokuPage() {
         </div>}
         {done ? <div className="mt-2 text-center"><p className="text-sm text-muted-foreground">Rešeno · {fmt(st.end! - st.start)}</p><Button className="mt-4" variant="outline" onClick={() => { setViewingSolution(false); setSavedComplete(true); }}>Poglej rezultat</Button>
           <div className="mt-4 flex justify-center">{sizeToggle}</div></div> : <>
-          <div className="flex gap-1.5">
+          <div className="grid grid-cols-4 gap-1.5">
             {[
-              { ic: "↶", l: "Razveljavi", f: undo },
-              { ic: "⌫", l: "Briši", f: erase },
-              { ic: "✎", l: pencil ? "Opombe: vklop" : "Opombe", f: () => setPencil(p => !p), on: pencil },
-              { ic: "?", l: `Namig · ${st.hints}`, f: hint },
-            ].map(b => <button key={b.ic} onClick={b.f} aria-pressed={b.on} className={`flex flex-1 flex-col items-center gap-1 rounded-[10px] py-2 text-[12px] font-bold ${b.on ? "bg-foreground text-background" : ""}`}><span className="text-[20px] leading-none">{b.ic}</span>{b.l}</button>)}
+              { l: "Razveljavi", f: undo },
+              { l: "Briši", f: erase },
+              { l: "Opombe", f: () => setPencil(p => !p), on: pencil },
+            ].map(b => <Button key={b.l} variant="outline" size="lg" onClick={b.f} aria-pressed={b.on} className={`${ACTION_BTN_OUTLINE} text-[13px] ${b.on ? "bg-foreground text-background hover:bg-foreground hover:text-background" : ""}`}>{b.l}</Button>)}
+            <HintButton className="h-12 text-[13px]" onUse={hint} />
           </div>
           <div className="flex gap-1.5">
             {puzzle && Array.from({ length: n }, (_, j) => {

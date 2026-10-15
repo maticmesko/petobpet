@@ -8,6 +8,7 @@ import { GameWelcome } from "@/components/GameWelcome";
 import { GameRulesSheet } from "@/components/GameRulesSheet";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
 import { Button } from "@/components/ui/button";
+import { HintButton, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import { Switch } from "@/components/ui/switch";
 import { ResultModal } from "@/components/ResultModal";
 import { useCompletion } from "@/components/completion/GameCompletion";
@@ -69,6 +70,7 @@ function KraljicePage() {
     } catch { /* Storage is optional. */ }
     setReady(true);
   }, []);
+  const [hintsUsed, setHintsUsed] = useState(0);
   const puzzle = useMemo(() => date ? generateKraljice(date) : null, [date]);
   const n = puzzle?.size ?? 6;
   useEffect(() => {
@@ -94,7 +96,21 @@ function KraljicePage() {
     if (isSolved(puzzle, next)) {
       const finished = Date.now();
       setEnd(finished);
-      completion.finish({ solved: true, gaveUp: false, totalMs: finished - start, hintsUsed: 0, mistakes: 0, hideHintFacts: true });
+      completion.finish({ solved: true, gaveUp: false, totalMs: finished - start, hintsUsed, mistakes: 0, hideHintFacts: hintsUsed === 0 });
+    }
+  }
+  function hintQueen() {
+    if (!puzzle || done) return;
+    const r = puzzle.solution.findIndex((c, row) => marks[row * n + c] !== 2);
+    if (r < 0) return;
+    const next = [...marks];
+    for (let c = 0; c < n; c++) if (next[r * n + c] === 2) next[r * n + c] = 0;
+    next[r * n + puzzle.solution[r]] = 2;
+    setHist(h => [...h, marks]); setMarks(next); setHintsUsed(h => h + 1);
+    if (isSolved(puzzle, next)) {
+      const finished = Date.now();
+      setEnd(finished);
+      completion.finish({ solved: true, gaveUp: false, totalMs: finished - start, hintsUsed: hintsUsed + 1, mistakes: 0 });
     }
   }
   function undo() {
@@ -126,7 +142,7 @@ function KraljicePage() {
         {done ? <div className="mt-4 text-center"><p className="text-sm text-muted-foreground">Rešeno · {fmt((end ?? now) - start)}</p><Button className="mt-4" variant="outline" onClick={() => { setViewingSolution(false); setSavedComplete(true); }}>Poglej rezultat</Button></div> : <>
           <p className="mt-3 text-center text-[13px] leading-5 text-muted-foreground" aria-live="polite">Še <b className="text-foreground">{left}</b> kraljic · tapni enkrat za ×, dvakrat za kraljico</p>
           <label className="mx-auto mt-3 flex items-center gap-2.5 text-[13px] font-bold" htmlFor="kraljice-auto-x">Auto-X<Switch id="kraljice-auto-x" checked={autoX} onCheckedChange={value => { setAutoX(value); try { localStorage.setItem("t5:kraljice:autoX", String(value)); } catch { /* optional */ } }} /></label>
-          <div className="mt-auto flex gap-2.5 pt-8"><Button variant="outline" size="lg" className="flex-1 border-foreground font-bold shadow-none" onClick={undo} disabled={!hist.length}>Razveljavi</Button><Button variant="outline" size="lg" className="flex-1 border-foreground font-bold shadow-none" onClick={reset}>Počisti</Button></div>
+          <div className="mt-auto grid grid-cols-3 gap-2 pt-8"><Button variant="outline" size="xl" className={ACTION_BTN_OUTLINE} onClick={undo} disabled={!hist.length}>Razveljavi</Button><Button variant="outline" size="xl" className={ACTION_BTN_OUTLINE} onClick={reset}>Počisti</Button><HintButton onUse={hintQueen} /></div>
         </>}
       </div>
       {rules}
