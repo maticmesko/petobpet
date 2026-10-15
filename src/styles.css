@@ -546,3 +546,9 @@ body[data-fiveam-active] main > *:not([data-fiveam]) {
 .sud-pop { display: inline-block; animation: t5sudpop .5s cubic-bezier(.3,1.6,.5,1) both; }
 .sud-won { animation: t5pcwon .6s ease-out .4s; }
 .dark .t5-game-art { filter: invert(1) hue-rotate(180deg); }
+
+/* Gumb Namig: polnjenje po uporabi in nežen utrip, ko je spet na voljo. */
+@keyframes t5hintfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.t5-hint-fill { animation-name: t5hintfill; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes t5hintready { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--foreground) 35%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+.t5-hint-ready { animation: t5hintready .7s ease-out; }
