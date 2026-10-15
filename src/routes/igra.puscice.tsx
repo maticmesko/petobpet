@@ -1,5 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { GameFrame } from "@/components/GameFrame";
+import { GameHeader } from "@/components/GameHeader";
+import { GameActionBar } from "@/components/GameActionBar";
+import { usePuzzleTitle } from "@/lib/game-presentation";
 import { getPuzzleDate } from "@/lib/time";
 import { dayFromUrl } from "@/lib/shelves";
 import { blocker, firstFree, generatePuscice, head, PC_N, type Arrow, type Cell } from "@/lib/puscice";
@@ -63,6 +67,7 @@ function tone(f: number, dur: number, vol: number, delay = 0) {
 
 function PuscicePage() {
   const [date, setDate] = useState<string | null>(null);
+  const title = usePuzzleTitle(GAME.key, date);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [out, setOut] = useState<number[]>([]);
@@ -174,14 +179,10 @@ function PuscicePage() {
 
   return (
     <GameFlowProvider value={{ date: date ?? "", plays: {}, viewSolution: () => setViewingSolution(true) }}>
-    <main className="flex min-h-[100dvh] flex-col bg-background text-foreground pt-[env(safe-area-inset-top)]">
-      <header className="grid h-[52px] shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
-        <Link to="/" aria-label="Nazaj domov" className="justify-self-start text-[22px] leading-none">←</Link>
-        <div className="flex items-center gap-2"><PusciceIcon size={22} /><h1 className="font-serif text-[17px] font-bold">Puščice</h1></div>
-        <div className="flex items-center justify-self-end gap-3"><span className="text-[14px] font-bold tabular-nums">{fmt((end ?? now) - start)}</span><Button variant="ghost" size="icon" aria-label="Pravila" onClick={() => setShowRules(true)} className="size-6 rounded-full border-[1.5px] border-foreground p-0 text-[13px] font-bold">?</Button></div>
-      </header>
+    <GameFrame header={<GameHeader name={GAME.name} icon={<PusciceIcon size={22} />} timer={fmt((end ?? now) - start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
       <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col gap-3 px-4 pt-4 pb-[max(1.875rem,env(safe-area-inset-bottom))]">
-        <div className="flex items-baseline justify-between text-[13px]">
+        {title && <p className="game-puzzle-title">{title}</p>}
+        <div className="flex flex-wrap gap-2 items-baseline justify-between text-[13px]">
           <span aria-live="polite" style={{ color: msg?.bad ? "var(--error, var(--destructive))" : msg ? "var(--puscice)" : undefined }} className={msg ? "font-bold" : "text-muted-foreground"}>{done ? "Razpleteno." : msg?.t ?? "Tapni puščico, ki ima prosto pot."}</span>
           <span className="font-bold tabular-nums">{outN} / {total}</span>
         </div>
@@ -191,13 +192,13 @@ function PuscicePage() {
         </div>
         <div className="flex justify-center gap-[18px] text-[13px] text-muted-foreground"><span>Napake: <b className="tabular-nums text-foreground">{mist}</b></span><span>Namigi: <b className="tabular-nums text-foreground">{hints}</b></span></div>
         {done ? <div className="text-center"><Button variant="outline" onClick={() => { setViewingSolution(false); setSavedComplete(true); }}>Poglej rezultat</Button></div> :
-          <div className="mt-auto flex gap-2.5 pt-4">
+          <GameActionBar><div className="grid grid-cols-2 gap-2">
             <Button variant="outline" size="xl" className={`flex-1 ${ACTION_BTN_OUTLINE}`} onClick={restart}>Začni znova</Button>
             <HintButton className="flex-1" onUse={hint} />
-          </div>}
+          </div></GameActionBar>}
       </div>
       {rules}
-    </main>
+    </GameFrame>
     {completion.node}
     {savedComplete && !viewingSolution && <ResultModal meta={completionMeta} quiet result={result} onClose={() => setViewingSolution(true)} />}
     </GameFlowProvider>

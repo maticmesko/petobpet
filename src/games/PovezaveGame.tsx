@@ -246,9 +246,9 @@ export function PovezaveGame({
     .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
 
   function fontFor(w: string) {
-    if (w.length <= 5) return "14px";
-    if (w.length <= 7) return "12.5px";
-    return "11px";
+    if (w.length <= 5) return "16px";
+    if (w.length <= 7) return "15px";
+    return "14px";
   }
 
 
@@ -261,7 +261,7 @@ export function PovezaveGame({
         hintsUsed={hintsUsed}
         onHint={useHint}
         onGiveUp={reveal}
-        puzzleTitle="Sestavi štiri skupine po štiri."
+        puzzleTitle={puzzleTitle ?? undefined}
       >
         {sortedSolved.length > 0 && (
           <div className="mx-auto w-full max-w-[600px] space-y-[7px]">
@@ -275,7 +275,7 @@ export function PovezaveGame({
                   borderRadius: "10px",
                 }}
               >
-                <div className="text-[13px] font-extrabold uppercase tracking-[0.12em]">{g.theme}</div>
+                <div className="text-[13px] font-extrabold uppercase tracking-normal">{g.theme}</div>
                 <div className="mt-1 text-[13px] font-bold">{g.words.join(" · ")}</div>
               </div>
             ))}
@@ -303,7 +303,7 @@ export function PovezaveGame({
                   key={w}
                   onClick={() => toggle(w)}
                   aria-pressed={isSel}
-                  className={`grid h-20 min-w-0 place-items-center overflow-hidden rounded-[10px] px-1 text-center font-bold uppercase leading-tight tracking-[0.02em] transition-[background-color,color] duration-100 ${
+                  className={`grid h-20 min-w-0 place-items-center overflow-hidden rounded-[10px] px-1 text-center font-bold uppercase leading-tight tracking-normal transition-[background-color,color] duration-100 ${
                     isSel && shake ? "motion-safe:animate-[shk_0.5s_ease]" : ""
                   }`}
                   style={{
@@ -375,7 +375,7 @@ export function PovezaveGame({
           </div>
         </GameActionBar>
 
-        <style>{`@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}@keyframes t5in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}`}</style>
+
       </GameShell>
       {completion.node}
     </>

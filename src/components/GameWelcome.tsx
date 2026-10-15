@@ -3,7 +3,9 @@ import type { GameMeta } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { Button } from "@/components/ui/button";
 import { formatDateGenitive, puzzleNumber } from "@/lib/time";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { prepareGameAssets } from "@/lib/game-assets";
+import { ACTION_BTN, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import { getGame } from "@/lib/game-config";
 
 const GAME_FACTS: Partial<Record<GameMeta["key"], string>> = {
@@ -37,6 +39,7 @@ export function GameWelcome({
   fact?: string;
 }) {
   const knownGame = getGame(game.key);
+  useEffect(() => { if (game.key !== "odmev") void prepareGameAssets(); }, [game.key]);
   const fact = customFact ?? (knownGame ? GAME_FACTS[knownGame.key] : game.key === "kraljice" ? "6 × 6" : undefined);
   // Enotna številka izdaje za vse igre (dan od zagona), kot na naslovnici.
   const editionNo = puzzleNumber(date);
@@ -66,8 +69,8 @@ export function GameWelcome({
         </h1>
         <p className="mt-[18px] max-w-[290px] font-serif text-xl leading-[1.3]">{game.shortHow}</p>
         <div className="mt-7 grid w-full max-w-[260px] gap-2.5">
-          <Button size="xl" onClick={onPlay}>Igraj</Button>
-          <Button size="xl" variant="outline" onClick={onRules}>Pravila</Button>
+          <Button size="xl" className={game.key !== "odmev" ? ACTION_BTN : undefined} onClick={onPlay}>Igraj</Button>
+          <Button size="xl" variant="outline" className={game.key !== "odmev" ? ACTION_BTN_OUTLINE : undefined} onClick={onRules}>Pravila</Button>
         </div>
       </section>
 

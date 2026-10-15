@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { GameHeader } from "@/components/GameHeader";
+import { usePuzzleTitle } from "@/lib/game-presentation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { DAILY_GAME_KEYS } from "@/lib/game-config";
@@ -56,7 +58,10 @@ export function GameShell({
   children: ReactNode;
 }) {
   const solutionView = useSolutionView();
-  const archiveDate = useGameFlow().archiveDate ?? null;
+  const flow = useGameFlow();
+  const archiveDate = flow.archiveDate ?? null;
+  const title = usePuzzleTitle(game.key, flow.date, puzzleTitle);
+  const unified = game.key !== "odmev";
   const [hintSince, setHintSince] = useState(0);
   const [nudge, setNudge] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -223,9 +228,9 @@ export function GameShell({
 
 
   return (
-    <main className="flex h-[100dvh] flex-col overflow-hidden bg-background">
+    <main className={`${unified ? "game-presentation" : ""} flex h-[100dvh] flex-col overflow-hidden bg-background`}>
       <div className="shrink-0 bg-background pt-[env(safe-area-inset-top)]">
-        <header className="grid h-[52px] grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
+        {unified ? <GameHeader name={game.name} icon={<GameIcon game={game.key} size={22} />} archiveDate={archiveDate} timer={solutionView ? "Rešitev" : !hideTimer ? <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} /> : undefined} onRules={() => { track("explainer_opened", { source: "game_shell" }, { gameKey: game.key }); setRulesOpen(true); }} /> : <header className="grid h-[52px] grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
           <Link to={archiveDate ? "/arhiv" : "/"} search={archiveDate ? { d: archiveDate } : {}} aria-label={archiveDate ? "Nazaj v arhiv" : "Nazaj domov"} className="justify-self-start text-[22px] leading-none">←</Link>
           <div className="flex min-w-0 items-center gap-2">
             <GameIcon game={game.key} size={22} className="text-foreground" />
@@ -245,10 +250,10 @@ export function GameShell({
               className="size-6 rounded-full border-[1.5px] border-foreground p-0 text-[13px] font-bold"
             >?</Button>
           </div>
-        </header>
+        </header>}
         <div className="mx-auto w-full max-w-[600px] px-4 pt-2.5 lg:max-w-[560px]">
           {(DAILY_GAME_KEYS as readonly string[]).includes(game.key) && <BrandBars variant="single" active={game.key} size="game" />}
-          {puzzleTitle && <p className={`${collapsed ? "mt-1.5" : "mt-3.5"} truncate text-center font-serif text-[16px] font-bold`}>{puzzleTitle}</p>}
+          {(unified ? title : puzzleTitle) && <p className={unified ? "game-puzzle-title" : `${collapsed ? "mt-1.5" : "mt-3.5"} truncate text-center font-serif text-[16px] font-bold`}>{unified ? title : puzzleTitle}</p>}
         </div>
       </div>
 
@@ -292,7 +297,7 @@ export function GameShell({
         >
           {/* Sledenje dejanjem znotraj igralne površine — brez vpliva na videz. */}
           <div
-            className={short ? "mt-1 space-y-2" : "mt-4 space-y-4"}
+            className={unified ? "mt-3.5 space-y-3.5" : short ? "mt-1 space-y-2" : "mt-4 space-y-4"}
             onPointerDownCapture={() => {
               markActivity();
               tracker?.trackAction("interaction");
