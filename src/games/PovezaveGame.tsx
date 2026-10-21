@@ -245,10 +245,18 @@ export function PovezaveGame({
     .flatMap((id) => { const group = groups.find((g) => g.id === id); return group ? [group] : []; })
     .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
 
+  /** Velikost glede na najdaljšo neprekinjeno besedo, da se nikoli ne odreže. */
   function fontFor(w: string) {
-    if (w.length <= 5) return "16px";
-    if (w.length <= 7) return "15px";
-    return "14px";
+    const n = Math.max(...w.split(/\s+/).map((p) => p.length));
+    if (n <= 5) return "clamp(13px, 3.9vw, 16px)";
+    if (n <= 7) return "clamp(12px, 3.5vw, 15px)";
+    if (n <= 8) return "clamp(11px, 3.1vw, 14px)";
+    if (n <= 10) return "clamp(9.5px, 2.75vw, 14px)";
+    return "clamp(8.5px, 2.4vw, 13px)";
+  }
+  function trackFor(w: string) {
+    const n = Math.max(...w.split(/\s+/).map((p) => p.length));
+    return n >= 8 ? "-0.025em" : "0";
   }
 
 
