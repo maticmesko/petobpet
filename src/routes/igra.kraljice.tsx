@@ -37,7 +37,7 @@ const RULES = [
   "Tapni polje enkrat za ×, dvakrat za kraljico in tretjič, da ga izprazniš. Kršitve se obarvajo rdeče.",
   "Auto-X označi polja, ki jih postavljena kraljica izključi. Ko jo odstraniš, se samodejne oznake umaknejo. Poteze lahko razveljaviš ali počistiš.",
 ];
-interface Saved { m: number[]; start: number; end?: number }
+interface Saved { m: number[]; start: number; end?: number; h?: number }
 function fmt(ms: number) {
   const s = Math.max(0, Math.round(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -67,7 +67,7 @@ function KraljicePage() {
       if (raw) {
         const saved = JSON.parse(raw) as Saved;
         if (Array.isArray(saved.m) && saved.m.length === 36 && saved.m.every(v => v === 0 || v === 1 || v === 2) && Number.isFinite(saved.start)) {
-          setMarks(saved.m); setStart(saved.start); setEnd(saved.end);
+          setMarks(saved.m); setStart(saved.start); setEnd(saved.end); if (typeof saved.h === "number") setHintsUsed(saved.h);
           if (typeof saved.end === "number") { setPlaying(true); setSavedComplete(true); }
         }
       }
@@ -80,8 +80,8 @@ function KraljicePage() {
   const n = puzzle?.size ?? 6;
   useEffect(() => {
     if (!date || !start || !ready) return;
-    try { localStorage.setItem(`t5:kraljice:${date}`, JSON.stringify({ m: marks, start, end } satisfies Saved)); } catch { /* Storage is optional. */ }
-  }, [marks, start, end, date, ready]);
+    try { localStorage.setItem(`t5:kraljice:${date}`, JSON.stringify({ m: marks, start, end, h: hintsUsed } satisfies Saved)); } catch { /* Storage is optional. */ }
+  }, [marks, start, end, date, ready, hintsUsed]);
   useEffect(() => {
     if (!playing || end) return;
     setNow(Date.now());
