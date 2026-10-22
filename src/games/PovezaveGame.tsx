@@ -318,7 +318,7 @@ export function PovezaveGame({
                   style={{
                     fontSize: fontFor(w),
                     backgroundColor: bg,
-                    color: isPop || isRev ? "var(--conn-ink)" : isSel ? "var(--primary-foreground)" : "var(--foreground)",
+                    color: isPop ? "var(--conn-ink)" : isSel ? "var(--primary-foreground)" : isRev ? "var(--conn-ink)" : "var(--foreground)",
                   }}
                 >
                   {w}

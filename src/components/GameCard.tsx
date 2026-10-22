@@ -79,7 +79,7 @@ export function GameCard({
         </p>
       </div>
       <span className="shrink-0 self-center text-sm font-bold tabular-nums text-foreground">
-        {state.kind === "done" ? `${state.score} t.` : state.kind === "revealed" ? "0" : <span aria-hidden className="text-[30px] font-bold leading-none text-muted-foreground">›</span>}
+        {state.kind === "done" ? `${state.score}` : state.kind === "revealed" ? "0" : <span aria-hidden className="text-[30px] font-bold leading-none text-muted-foreground">›</span>}
       </span>
     </Link>
   );
