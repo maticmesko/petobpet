@@ -57,7 +57,7 @@ function KraljicePage() {
   const [autoX, setAutoX] = useState(false);
   const [viewingSolution, setViewingSolution] = useState(false);
   const [savedComplete, setSavedComplete] = useState(false);
-  const completionMeta = { key: GAME.key, name: GAME.name, color: GAME.color, daily: false, hideScore: true, hideStreak: true, canViewSolution: true, icon: <KraljiceIcon size={64} /> };
+  const completionMeta = { key: GAME.key, name: GAME.name, color: GAME.color, daily: false, hideStreak: true, canViewSolution: true, icon: <KraljiceIcon size={64} /> };
   const completion = useCompletion(completionMeta);
   useEffect(() => {
     const day = dayFromUrl();

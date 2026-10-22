@@ -63,7 +63,7 @@ function SudokuPage() {
   const [showRules, setShowRules] = useState(false);
   const [viewingSolution, setViewingSolution] = useState(false);
   const [savedComplete, setSavedComplete] = useState(false);
-  const completionMeta = { key: GAME.key, name: GAME.name, color: GAME.color, daily: false, hideScore: true, hideStreak: true, canViewSolution: true, icon: <SudokuIcon size={64} /> };
+  const completionMeta = { key: GAME.key, name: GAME.name, color: GAME.color, daily: false, hideStreak: true, canViewSolution: true, icon: <SudokuIcon size={64} /> };
   const completion = useCompletion(completionMeta);
   const key = (d: string, n: number) => `t5:sudoku${n}:${d}`;
 

@@ -84,7 +84,7 @@ function PuscicePage() {
   const [, force] = useState(0);
   const anim = useRef<{ id: number; t0: number; dur: number } | null>(null);
   const bump = useRef<{ id: number; bid: number; cell: Cell; t0: number } | null>(null);
-  const completionMeta = { key: GAME.key, name: GAME.name, color: GAME.color, daily: false, hideScore: true, hideStreak: true, canViewSolution: true, icon: <PusciceIcon size={64} /> };
+  const completionMeta = { key: GAME.key, name: GAME.name, color: GAME.color, daily: false, hideStreak: true, canViewSolution: true, icon: <PusciceIcon size={64} /> };
   const completion = useCompletion(completionMeta);
 
   useEffect(() => {
