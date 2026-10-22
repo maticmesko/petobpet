@@ -515,6 +515,7 @@ function HomePage() {
           })}
           {promoCfg.games.kraljice !== "hidden" && <Link
             to="/igra/kraljice"
+            onClick={() => markNewGameSeen("kraljice")}
             className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
             style={{ backgroundColor: "var(--kraljice-soft)" }}
           >
@@ -524,10 +525,11 @@ function HomePage() {
               <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Kraljice</h3>
               <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">Postavi šest kraljic: eno v vsako vrstico, stolpec in barvno polje.</p>
             </div>
-            <NovoBadge />
+            <NovoBadge game="kraljice" />
           </Link>}
           {promoCfg.games.puscice !== "hidden" && <Link
             to="/igra/puscice"
+            onClick={() => markNewGameSeen("puscice")}
             className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
             style={{ backgroundColor: "var(--puscice-soft)" }}
           >
@@ -537,10 +539,11 @@ function HomePage() {
               <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Puščice</h3>
               <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">18 × 18 · nova plošča vsak dan · ~8 min</p>
             </div>
-            <NovoBadge />
+            <NovoBadge game="puscice" />
           </Link>}
           {promoCfg.games.sudoku !== "hidden" && <Link
             to="/igra/sudoku"
+            onClick={() => markNewGameSeen("sudoku")}
             className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
             style={{ backgroundColor: "var(--sudoku-soft)" }}
           >
@@ -550,7 +553,7 @@ function HomePage() {
               <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Sudoku</h3>
               <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">6 × 6 ali 9 × 9 · ~5–12 min</p>
             </div>
-            <NovoBadge />
+            <NovoBadge game="sudoku" />
           </Link>}
           {UPCOMING_GAMES.filter((g) => SOON_KEYS.includes(g.key) && promoCfg.games[g.key] !== "hidden").map((g) => (
             <button
