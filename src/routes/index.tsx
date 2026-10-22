@@ -46,7 +46,7 @@ function newGameScore(game: NewGameKey, day: string): number | null {
   return best;
 }
 
-export function markNewGameSeen(game: NewGameKey) {
+function markNewGameSeen(game: NewGameKey) {
   try { localStorage.setItem(`t5:seen:${game}`, "1"); } catch { /* optional */ }
 }
 
