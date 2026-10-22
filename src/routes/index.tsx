@@ -27,15 +27,46 @@ import { HomeShelves } from "@/components/HomeShelves";
 import { WhatsNew } from "@/components/WhatsNew";
 const SOON_KEYS: string[] = ["cvetober", "lestvica", "mozaik"];
 
-function NovoBadge() {
+type NewGameKey = "kraljice" | "puscice" | "sudoku";
+
+/** Prebere današnji shranjeni rezultat nove igre in vrne točke (ali null). */
+function newGameScore(game: NewGameKey, day: string): number | null {
+  const keys = game === "sudoku" ? [`t5:sudoku6:${day}`, `t5:sudoku9:${day}`] : [`t5:${game}:${day}`];
+  let best: number | null = null;
+  for (const k of keys) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const s = JSON.parse(raw) as { start?: number; end?: number; hints?: number; h?: number };
+      if (typeof s.end !== "number" || typeof s.start !== "number") continue;
+      const score = computeScore({ solved: true, durationMs: s.end - s.start, hintsUsed: s.hints ?? s.h ?? 0 });
+      best = best === null ? score : Math.max(best, score);
+    } catch { /* optional */ }
+  }
+  return best;
+}
+
+export function markNewGameSeen(game: NewGameKey) {
+  try { localStorage.setItem(`t5:seen:${game}`, "1"); } catch { /* optional */ }
+}
+
+function NovoBadge({ game }: { game: NewGameKey }) {
+  const [state, setState] = useState<{ seen: boolean; score: number | null }>({ seen: false, score: null });
+  useEffect(() => {
+    let seen = false;
+    try { seen = localStorage.getItem(`t5:seen:${game}`) === "1"; } catch { /* optional */ }
+    setState({ seen, score: newGameScore(game, getPuzzleDate()) });
+  }, [game]);
+  if (state.score !== null)
+    return <span className="shrink-0 self-center text-sm font-bold tabular-nums text-foreground">{state.score}</span>;
   return (
     <span className="flex flex-col items-center gap-1.5 self-center">
-      <span
+      {!state.seen && <span
         className="rounded-full px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.12em]"
         style={{ backgroundColor: "var(--novo)", color: "var(--novo-foreground)" }}
       >
         Novo
-      </span>
+      </span>}
       <span aria-hidden className="text-[30px] font-bold leading-none text-muted-foreground">›</span>
     </span>
   );
