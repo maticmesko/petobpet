@@ -20,29 +20,23 @@ const LETTERS = new Set(QWERTZ_ROWS.flat());
 /** Enak cooldown kot pri obveznih petih igrah. */
 import { HintButton, HINT_COOLDOWN_MS } from "@/components/HintButton";
 
-/** Na večjih zaslonih z miško uporabljamo pravo tipkovnico, na dotik pa narisano. */
+/**
+ * Narisana tipkovnica je privzeta povsod, razen na namizju (≥1280 px, miška, brez
+ * zaslona na dotik). Uporabnik jo lahko kadarkoli ročno skrije ali prikaže.
+ */
 function useHardwareKeyboard() {
-  const [hw, setHw] = useState(false);
+  const [auto, setAuto] = useState(false);
+  const [manual, setManual] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px) and (pointer: fine)");
-    const apply = () => setHw(mq.matches);
+    const mq = window.matchMedia("(min-width: 1280px) and (pointer: fine) and (hover: hover)");
+    const touch = (navigator.maxTouchPoints ?? 0) > 0;
+    const apply = () => setAuto(mq.matches && !touch);
     apply();
     mq.addEventListener("change", apply);
-    // Hibridi (Surface, iPad s tipkovnico): ob prvi pravi tipki skrij narisano
-    // tipkovnico, ob prvem dotiku pa jo vrni.
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key.length === 1 || e.key === "Backspace" || e.key === "Tab") setHw(true);
-    };
-    const onTouch = () => setHw(false);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("touchstart", onTouch, { passive: true });
-    return () => {
-      mq.removeEventListener("change", apply);
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("touchstart", onTouch);
-    };
+    return () => mq.removeEventListener("change", apply);
   }, []);
-  return hw;
+  const hw = manual ?? auto;
+  return [hw, () => setManual(!hw)] as const;
 }
 
 
@@ -62,7 +56,7 @@ export function CrosswordShell({
   const color = `var(--${meta.color})`;
   const pct = Math.round((state.filledCount / state.totalCount) * 100);
   const clue = state.cur;
-  const hwKeyboard = useHardwareKeyboard();
+  const [hwKeyboard, toggleKeyboard] = useHardwareKeyboard();
 
   // Glava/merilo se izbereta enkrat na velikost viewporta. Bannerji in posledična
   // sprememba višine igralnega dela ne smejo povzročiti preklapljanja med stanji.
@@ -293,11 +287,18 @@ export function CrosswordShell({
           />
         )}
 
-        {hwKeyboard && (
-          <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8 pb-4 pt-1 eyebrow normal-case tracking-normal text-muted-foreground">
-            Tipkajte s tipkovnico · Tab za naslednje geslo · ⌫ za popravek
-          </div>
-        )}
+        <div className="mx-auto flex w-full max-w-md items-center justify-between gap-3 px-5 pb-3 pt-1 sm:max-w-2xl md:max-w-3xl md:px-8 lg:max-w-3xl">
+          <span className="eyebrow normal-case tracking-normal text-muted-foreground">
+            {hwKeyboard ? "Tipkajte s tipkovnico · Tab za naslednje geslo · ⌫ za popravek" : ""}
+          </span>
+          <button
+            type="button"
+            onClick={toggleKeyboard}
+            className="shrink-0 font-sans text-[13px] font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            {hwKeyboard ? "Pokaži tipkovnico" : "Skrij tipkovnico"}
+          </button>
+        </div>
       </div>
     </main>
   );
