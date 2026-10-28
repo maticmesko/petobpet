@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminGetPromoConfig, adminSavePromoConfig } from "@/lib/promo.functions";
-import { OFFER_KEYS, OFFER_TRIGGER, isOfferLive, isXmasLive, type GameAccess, type OfferKey, type OfferMode, type PromoConfig } from "@/lib/promo-config";
+import { OFFER_KEYS, OFFER_TRIGGER, isOfferLive, isXmasLive, isHalloweenLive, type GameAccess, type OfferKey, type OfferMode, type PromoConfig } from "@/lib/promo-config";
 import { getPuzzleDate } from "@/lib/time";
 
 const MODE_LABEL: Record<OfferMode, string> = { off: "Izklopljeno", auto: "Samodejno (po datumih)", force: "Vklopljeno zdaj" };
@@ -73,6 +73,14 @@ export function PromoTab() {
         <p className="mt-1 text-xs text-muted-foreground">Samodejno velja od 1. do 26. decembra. Trenutno: {isXmasLive(cfg, today) ? "vklopljen" : "izklopljen"}.</p>
         <select className={`${inp} mt-2`} value={cfg.xmas} onChange={(e) => setCfg({ ...cfg, xmas: e.target.value as OfferMode })}>
           <option value="auto">Samodejno (1.–26. december)</option><option value="force">Vklopljeno zdaj</option><option value="off">Izklopljeno</option>
+        </select>
+      </section>
+
+      <section>
+        <h2 className="font-bold">Noč čarovnic (Halloween)</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Samodejno velja od 28. oktobra do 2. novembra. Izklopljeno = stran je natanko taka kot prej. Trenutno: {isHalloweenLive(cfg, today) ? "vklopljen" : "izklopljen"}.</p>
+        <select className={`${inp} mt-2`} value={cfg.halloween} onChange={(e) => setCfg({ ...cfg, halloween: e.target.value as OfferMode })}>
+          <option value="auto">Samodejno (28. 10. – 2. 11.)</option><option value="force">Vklopljeno zdaj</option><option value="off">Izklopljeno</option>
         </select>
       </section>
 
