@@ -567,3 +567,71 @@ body[data-fiveam-active] main > *:not([data-fiveam]) {
   .game-presentation *, .sud-pop, .sud-won, .t5-hint-ready { animation: none !important; }
   .game-presentation * { transition-duration: 0s !important; }
 }
+
+/* ── Noč čarovnic: vse je vezano na html.halloween; brez razreda ni sprememb ── */
+.halloween {
+  --hw-orange: oklch(0.7 0.18 50);
+  --hw-orange-2: oklch(0.74 0.17 58);
+  --hw-stem: oklch(0.45 0.08 130);
+  --hw-glow: oklch(0.92 0.17 95);
+  --hw-ghost: oklch(0.98 0.005 280);
+  --hw-ink: oklch(0.2 0.02 280);
+  --hw-bat: oklch(0.22 0.03 300);
+  --hw-accent: oklch(0.58 0.19 45);
+}
+.halloween.dark {
+  --hw-bat: oklch(0.82 0.06 300);
+  --hw-accent: oklch(0.74 0.17 55);
+  --background: oklch(0.17 0.025 300);
+  --card: oklch(0.21 0.03 300);
+}
+.halloween body {
+  background-image:
+    radial-gradient(60rem 30rem at 100% 0%, color-mix(in oklab, var(--hw-orange) 9%, transparent), transparent 70%),
+    radial-gradient(50rem 28rem at 0% 100%, color-mix(in oklab, oklch(0.45 0.15 300) 8%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+.halloween ::selection { background: color-mix(in oklab, var(--hw-orange) 40%, transparent); }
+
+.hw-layer { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.hw-spider { position: absolute; top: 0; right: 14%; color: var(--hw-bat); display: flex; flex-direction: column; align-items: center; animation: hw-drop 9s ease-in-out infinite; transform-origin: top center; }
+.hw-thread { width: 1px; height: 46px; background: color-mix(in oklab, var(--hw-bat) 55%, transparent); }
+@keyframes hw-drop {
+  0%, 100% { transform: translateY(-34px) rotate(0); }
+  40% { transform: translateY(18px) rotate(4deg); }
+  55% { transform: translateY(12px) rotate(-4deg); }
+  70% { transform: translateY(16px) rotate(2deg); }
+}
+.hw-bat { position: absolute; color: var(--hw-bat); opacity: 0; animation: hw-fly 22s linear infinite; }
+.hw-bat path { transform-origin: 32px 12px; animation: hw-flap 0.35s ease-in-out infinite alternate; }
+.hw-bat-0 { top: 12%; animation-delay: 1s; }
+.hw-bat-1 { top: 26%; animation-delay: 8s; width: 30px; }
+.hw-bat-2 { top: 8%; animation-delay: 15s; width: 36px; }
+@keyframes hw-fly {
+  0% { transform: translate(-60px, 0); opacity: 0; }
+  3% { opacity: 0.85; }
+  25% { transform: translate(35vw, -30px); }
+  50% { transform: translate(70vw, 20px); opacity: 0.85; }
+  55% { transform: translate(110vw, -10px); opacity: 0; }
+  100% { transform: translate(110vw, -10px); opacity: 0; }
+}
+@keyframes hw-flap { from { transform: scaleY(1); } to { transform: scaleY(0.45); } }
+.hw-pumpkin { position: absolute; left: 12px; bottom: 12px; filter: drop-shadow(0 4px 10px color-mix(in oklab, var(--hw-orange) 45%, transparent)); animation: hw-bob 4s ease-in-out infinite; }
+.hw-face { animation: hw-flicker 3.2s steps(1) infinite; }
+@keyframes hw-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+@keyframes hw-flicker { 0%, 100% { opacity: 1; } 42% { opacity: 0.55; } 45% { opacity: 1; } 71% { opacity: 0.7; } 73% { opacity: 1; } }
+.hw-ghost { position: absolute; right: -50px; bottom: 22%; opacity: 0; animation: hw-ghost 28s ease-in-out infinite 4s; filter: drop-shadow(0 6px 12px color-mix(in oklab, var(--hw-ink) 25%, transparent)); }
+@keyframes hw-ghost {
+  0%, 60% { transform: translate(0, 0); opacity: 0; }
+  64% { opacity: 0.9; }
+  72% { transform: translate(-90px, -14px); opacity: 0.9; }
+  80% { transform: translate(-70px, 4px); opacity: 0.9; }
+  88%, 100% { transform: translate(0, 0); opacity: 0; }
+}
+/* Igre: buča manjša in prosojna, da ne zakriva gumbov */
+@media (max-width: 767px) { .hw-pumpkin { width: 38px; left: 6px; bottom: auto; top: 60px; opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) {
+  .hw-spider, .hw-pumpkin, .hw-face, .hw-bat path { animation: none; }
+  .hw-bat, .hw-ghost { display: none; }
+  .hw-spider { transform: translateY(0); }
+}

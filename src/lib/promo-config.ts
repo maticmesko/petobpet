@@ -17,6 +17,7 @@ export interface OfferConfig {
 
 export interface PromoConfig {
   xmas: OfferMode; // auto = 1.–26. december
+  halloween: OfferMode; // auto = 28. oktober – 2. november
   offers: Record<OfferKey, OfferConfig>;
   games: Record<string, GameAccess>;
 }
@@ -39,6 +40,7 @@ const o = (label: string, badge: string, yearPrice: string, monthPrice: string, 
 
 export const DEFAULT_PROMO: PromoConfig = {
   xmas: "auto",
+  halloween: "auto",
   offers: {
     osnovno: o("Poziv k odklepu", "", "29,99 €", "2,99 €", "auto"),
     trial: o("7 dni brezplačno", "7 dni brezplačno", "29,99 €", "2,99 €"),
@@ -56,7 +58,7 @@ export function mergePromo(raw: unknown): PromoConfig {
   const r = (raw ?? {}) as Partial<PromoConfig>;
   const offers = { ...DEFAULT_PROMO.offers };
   for (const k of OFFER_KEYS) offers[k] = { ...offers[k], ...(r.offers?.[k] ?? {}) };
-  return { xmas: r.xmas ?? DEFAULT_PROMO.xmas, offers, games: { ...DEFAULT_PROMO.games, ...(r.games ?? {}) } };
+  return { xmas: r.xmas ?? DEFAULT_PROMO.xmas, halloween: r.halloween ?? DEFAULT_PROMO.halloween, offers, games: { ...DEFAULT_PROMO.games, ...(r.games ?? {}) } };
 }
 
 function inWindow(c: OfferConfig, today: string) {
@@ -75,6 +77,13 @@ export function isXmasLive(cfg: PromoConfig, today: string) {
   if (cfg.xmas === "off") return false;
   const [, m, d] = today.split("-").map(Number);
   return m === 12 && d <= 26;
+}
+
+export function isHalloweenLive(cfg: PromoConfig, today: string) {
+  if (cfg.halloween === "force") return true;
+  if (cfg.halloween === "off") return false;
+  const [, m, d] = today.split("-").map(Number);
+  return (m === 10 && d >= 28) || (m === 11 && d <= 2);
 }
 
 /** Site-wide price offer shown in the subscription sheet (player-specific triggers are not applied yet). */
