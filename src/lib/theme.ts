@@ -5,12 +5,12 @@ export type ThemeChoice = "light" | "dark";
 const KEY = "t5_theme";
 const EVENT = "t5-theme-change";
 
-export const THEME_INIT_SCRIPT = `(function(){try{var d=localStorage.getItem('${KEY}')==='dark';var r=document.documentElement;r.classList.toggle('dark',d);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0B0E14':'#F9FAFB');}catch(e){}})();`;
+export const THEME_INIT_SCRIPT = `(function(){try{var v=localStorage.getItem('${KEY}');var d=v!=='light';var r=document.documentElement;r.classList.toggle('dark',d);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#0B0E14':'#F9FAFB');}catch(e){}})();`;
 
 export function readChoice(): ThemeChoice {
-  if (typeof localStorage === "undefined") return "light";
+  if (typeof localStorage === "undefined") return "dark";
   const v = localStorage.getItem(KEY);
-  return v === "dark" ? "dark" : "light";
+  return v === "light" ? "light" : "dark";
 }
 
 export function resolveDark(choice: ThemeChoice): boolean {
@@ -37,8 +37,8 @@ export function setTheme(choice: ThemeChoice) {
 
 /** Trenutna izbira + ali je temni videz aktiven. */
 export function useTheme() {
-  const [choice, setChoice] = useState<ThemeChoice>("light");
-  const [isDark, setIsDark] = useState(false);
+  const [choice, setChoice] = useState<ThemeChoice>("dark");
+  const [isDark, setIsDark] = useState(true);
 
   useEffect(() => {
     const sync = () => {
