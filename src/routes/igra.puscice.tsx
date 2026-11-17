@@ -65,6 +65,8 @@ function tone(f: number, dur: number, vol: number, delay = 0) {
   } catch { /* audio optional */ }
 }
 
+const FLY_BASE_MS = 200, FLY_PER_CELL_MS = 10, FLY_MAX_MS = 420, BUMP_MS = 280;
+
 function PuscicePage() {
   const [date, setDate] = useState<string | null>(null);
   const title = usePuzzleTitle(GAME.key, date);
@@ -82,7 +84,9 @@ function PuscicePage() {
   const [viewingSolution, setViewingSolution] = useState(false);
   const [savedComplete, setSavedComplete] = useState(false);
   const [, force] = useState(0);
-  const anim = useRef<{ id: number; t0: number; dur: number } | null>(null);
+  const flying = useRef(new Map<number, { a: Arrow; t0: number; dur: number }>());
+  const outRef = useRef<number[]>([]);
+  const looping = useRef(false);
   const bump = useRef<{ id: number; bid: number; cell: Cell; t0: number } | null>(null);
   const completionMeta = { key: GAME.key, name: GAME.name, color: GAME.color, daily: false, hideStreak: true, canViewSolution: true, icon: <PusciceIcon size={64} /> };
   const completion = useCompletion(completionMeta);
@@ -94,7 +98,7 @@ function PuscicePage() {
       if (raw) {
         const s = JSON.parse(raw) as Saved;
         if (Array.isArray(s.out) && Number.isFinite(s.start)) {
-          setOut(s.out); setMist(s.mist || 0); setHints(s.hints || 0); setStart(s.start); setEnd(s.end);
+          outRef.current = s.out; setOut(s.out); setMist(s.mist || 0); setHints(s.hints || 0); setStart(s.start); setEnd(s.end);
           if (typeof s.end === "number") { setPlaying(true); setSavedComplete(true); }
         }
       }
@@ -115,62 +119,79 @@ function PuscicePage() {
     setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t);
   }, [playing, done]);
 
-  function loop(dur: number, after: () => void) {
-    const t0 = performance.now();
-    const step = () => { force(n => n + 1); if (performance.now() - t0 < dur) requestAnimationFrame(step); else after(); };
+  // One shared animation loop; arrows fly concurrently so taps never wait for each other.
+  function ensureLoop() {
+    if (looping.current) return;
+    looping.current = true;
+    const step = () => {
+      const now = performance.now();
+      const b = bump.current;
+      if (b && now - b.t0 >= BUMP_MS) bump.current = null;
+      for (const [id, f] of flying.current) if (now - f.t0 >= f.dur) flying.current.delete(id);
+      force(n => n + 1);
+      if (flying.current.size || bump.current) requestAnimationFrame(step); else looping.current = false;
+    };
     requestAnimationFrame(step);
   }
   function play() { if (!ready) return; if (!start) setStart(Date.now()); setNow(Date.now()); setPlaying(true); }
   function tap(a: Arrow) {
-    if (done || anim.current || bump.current) return;
-    const b = blocker(a, arrows);
+    if (done || flying.current.has(a.id) || outRef.current.includes(a.id)) return;
+    const gone = new Set(outRef.current);
+    const live = all.filter(x => !gone.has(x.id));
+    const b = blocker(a, live);
     if (b) {
       bump.current = { id: a.id, bid: b.id, cell: b.cell, t0: performance.now() };
       setMist(m => m + 1); setHintId(null); setMsg({ t: "Pot je zaprta. Poskusi drugo puščico.", bad: true });
       tone(196, 0.18, 0.07); navigator.vibrate?.(40);
-      return loop(430, () => { bump.current = null; force(n => n + 1); });
+      return ensureLoop();
     }
-    const dur = Math.min(900, 420 + a.cells.length * 30);
-    anim.current = { id: a.id, t0: performance.now(), dur }; setHintId(null);
-    const left = arrows.length - 1;
+    const dur = Math.min(FLY_MAX_MS, FLY_BASE_MS + a.cells.length * FLY_PER_CELL_MS);
+    flying.current.set(a.id, { a, t0: performance.now(), dur });
+    if (bump.current?.id === a.id) bump.current = null;
+    outRef.current = [...outRef.current, a.id];
+    setOut(outRef.current);
+    setHintId(h => (h === a.id ? null : h));
+    const left = live.length - 1;
     tone(660 + (60 - Math.min(60, left)) * 9, 0.14, 0.05);
-    loop(dur, () => {
-      anim.current = null;
-      setOut(o => [...o, a.id]);
-      setMsg({ t: left > 1 ? "Lepo. Katera je naslednja?" : left ? "Še zadnja. Pot je prosta." : "Plošča je prazna!" });
-      if (!left) {
-        const fin = Date.now(); setEnd(fin);
+    setMsg({ t: left > 1 ? "Lepo. Katera je naslednja?" : left ? "Še zadnja. Pot je prosta." : "Plošča je prazna!" });
+    ensureLoop();
+    if (!left) {
+      const fin = Date.now();
+      window.setTimeout(() => {
+        setEnd(fin);
         [523, 659, 784, 1046.5].forEach((f, i) => tone(f, 0.5, 0.1, i * 0.1)); navigator.vibrate?.([30, 40, 120]);
         completion.finish({ solved: true, gaveUp: false, totalMs: fin - start, hintsUsed: hints, mistakes: mist });
-      }
-    });
+      }, dur);
+    }
   }
   function hint() {
-    if (done || anim.current) return;
+    if (done) return;
     const f = firstFree(arrows); if (!f) return;
     setHintId(f.id); setHints(h => h + 1); setMsg({ t: "Obarvana puščica ima prosto pot." });
   }
-  function restart() { if (done) return; anim.current = bump.current = null; setOut([]); setMist(0); setHints(0); setHintId(null); setMsg(null); setStart(Date.now()); }
+  function restart() { if (done) return; flying.current.clear(); bump.current = null; outRef.current = []; setOut([]); setMist(0); setHints(0); setHintId(null); setMsg(null); setStart(Date.now()); }
 
   const rules = showRules && <GameRulesSheet game={GAME} icon={<PusciceIcon size={40} />} rules={RULES} startLabel={playing ? "Razumem" : "Igraj"} onClose={() => setShowRules(false)} onConfirm={() => { setShowRules(false); if (!playing) play(); }} />;
   if (!playing) return <><GameWelcome game={GAME} date={date ?? getPuzzleDate()} fact={puzzle ? `18 × 18 · ${puzzle.arrows.length} puščic · ${puzzle.difficulty.label}` : "18 × 18 · ~8 min"} icon={<PusciceIcon size={96} />} onPlay={play} onRules={() => setShowRules(true)} />{rules}</>;
 
-  const t = performance.now(), A = anim.current, B = bump.current, total = all.length, outN = total - arrows.length;
+  const t = performance.now(), B = bump.current, total = all.length, outN = total - arrows.length;
   const kids: React.ReactNode[] = [];
   for (let i = 0; i < PC_N * PC_N; i++) { const [cx, cy] = P([i % PC_N, Math.floor(i / PC_N)]); kids.push(<circle key={"d" + i} cx={cx} cy={cy} r={2} fill="currentColor" opacity={0.16} />); }
   if (B) { const blk = arrows.find(a => a.id === B.id); if (blk) kids.push(<path key="guide" d={pd([P(blk.cells[blk.cells.length - 1]), P(B.cell)])} stroke="var(--error, var(--destructive))" strokeWidth={2} strokeDasharray="5 7" opacity={0.6} fill="none" />); }
-  for (const a of arrows) {
+  const drawn = [...arrows, ...[...flying.current.values()].map(f => f.a)];
+  for (const a of drawn) {
     let pts = a.cells.map(P); const d = head(a); let col = "currentColor"; let tr: string | undefined; let cls: string | undefined;
-    if (A && A.id === a.id) {
+    const A = flying.current.get(a.id);
+    if (A) {
       const p = Math.min(1, (t - A.t0) / A.dur), e = p * p * (3 - 2 * p), len = plen(pts), trav = len + 700, h = pts[pts.length - 1];
       pts = slice([...pts, [h[0] + d[0] * trav, h[1] + d[1] * trav]], trav * e, len + trav * e); col = "var(--puscice)";
     }
-    if (B && (B.id === a.id || B.bid === a.id)) { col = "var(--error, var(--destructive))"; if (B.id === a.id) { const amt = Math.sin(Math.min(1, (t - B.t0) / 430) * Math.PI) * 9; tr = `translate(${d[0] * amt},${d[1] * amt})`; } }
+    if (B && (B.id === a.id || B.bid === a.id)) { col = "var(--error, var(--destructive))"; if (B.id === a.id) { const amt = Math.sin(Math.min(1, (t - B.t0) / BUMP_MS) * Math.PI) * 9; tr = `translate(${d[0] * amt},${d[1] * amt})`; } }
     if (hintId === a.id) { col = "var(--puscice)"; cls = "pc-hint"; }
     if (pts.length < 2) continue;
     const dir = d[0] > 0 ? "desno" : d[0] < 0 ? "levo" : d[1] > 0 ? "dol" : "gor";
-    kids.push(<g key={"a" + a.id} transform={tr} onClick={() => tap(a)} role="button" aria-label={`Puščica, smer ${dir}`} className={cls} style={{ color: col, cursor: "pointer" }}>
-      <path d={pd(a.cells.map(P))} fill="none" stroke="transparent" strokeWidth={G * 0.85} strokeLinecap="round" strokeLinejoin="round" style={{ pointerEvents: "stroke" }} />
+    kids.push(<g key={"a" + a.id} transform={tr} onClick={A ? undefined : () => tap(a)} role="button" aria-label={`Puščica, smer ${dir}`} className={cls} style={{ color: col, cursor: "pointer" }}>
+      <path d={pd(a.cells.map(P))} fill="none" stroke="transparent" strokeWidth={G * 0.85} strokeLinecap="round" strokeLinejoin="round" style={{ pointerEvents: A ? "none" : "stroke" }} />
       <path d={pd(pts)} fill="none" stroke="currentColor" strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />
       <path d={tip(pts, d)} fill="none" stroke="currentColor" strokeWidth={SW} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />
     </g>);
