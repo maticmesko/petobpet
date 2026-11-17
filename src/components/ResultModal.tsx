@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { ShareSheet } from "@/components/ShareSheet";
 import { adaptResult } from "@/lib/result-presentation";
 import { readStreakMirror } from "@/lib/streak-client";
+import { readAdventPlay, markAdventSolved, clearAdventPlay } from "@/lib/advent";
 
 function playSuccessSound() {
   try {
@@ -209,6 +210,9 @@ export function ResultModal({
 
   /** Uganka iz arhiva — igra se za vajo, a napredek dneva vseeno pokažemo. */
   const archive = flow.archiveDate ?? null;
+  /** Igra, odprta iz adventnega okenca: zaključek vodi nazaj k smrečici. */
+  const [adventPlay] = useState(() => readAdventPlay(game.key));
+  useEffect(() => { if (adventPlay && result.solved) markAdventSolved(adventPlay.d); }, [adventPlay, result.solved]);
 
   // Današnje stanje z upoštevanjem pravkar zaključene igre.
   const plays = useMemo(() => {
@@ -301,6 +305,7 @@ export function ResultModal({
       (meta.hideScore ? "" : `\n${score} točk`);
 
   function goNext() {
+    if (adventPlay) { clearAdventPlay(); navigate({ href: `/advent?celebrate=${adventPlay.d}${result.solved ? "" : "&miss=1"}` }); return; }
     if (next)
       navigate({
         to: "/igra/$game",
@@ -321,7 +326,7 @@ export function ResultModal({
   }
 
   const presentation = adaptResult(game.key, result);
-  const nextLabel = next
+  const nextLabel = adventPlay ? "Nazaj k smrečici →" : next
     ? `Nadaljuj: ${next.name} →`
     : archive
       ? "Nazaj v arhiv →"
@@ -404,7 +409,7 @@ export function ResultModal({
               </div>}
 
               <div className="mt-4">
-                {next ? (
+                {next && !adventPlay ? (
                   <div className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] border border-border p-3">
                     <div className="grid size-12 place-items-center rounded-[10px]" style={{ backgroundColor: `var(--${next.color}-soft)` }}><GameIcon game={next.key} size={34} className="text-foreground" /></div>
                     <div className="min-w-0"><p className="eyebrow text-muted-foreground">Naslednja</p><p className="truncate text-[17px] font-bold">{next.name}</p></div>

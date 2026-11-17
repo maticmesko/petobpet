@@ -1,4 +1,5 @@
-import { setAdventSlots } from "@/lib/advent";
+import { setAdventSlots, readDebugDay, setDebugDay } from "@/lib/advent";
+import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
@@ -9,9 +10,22 @@ import { getPuzzleDate } from "@/lib/time";
 export function useXmasLive() {
   const q = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
   const [today, setToday] = useState<string | null>(null);
-  useEffect(() => setToday(getPuzzleDate()), []);
+  const [dbg, setDbg] = useState<number | null>(null);
+  useEffect(() => {
+    const sync = () => {
+      const p = new URLSearchParams(window.location.search);
+      const allowed = import.meta.env.DEV || !!localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
+      if (allowed && p.get("xday")) setDebugDay(Number(p.get("xday")) || null);
+      else if (allowed && p.get("debug") === "1" && !readDebugDay()) setDebugDay(1);
+      setDbg(allowed ? readDebugDay() : null);
+    };
+    sync(); setToday(getPuzzleDate());
+    window.addEventListener("t5:xday", sync);
+    return () => window.removeEventListener("t5:xday", sync);
+  }, []);
   setAdventSlots(q.data?.advent);
-  return { live: !!today && isXmasLive(q.data ?? DEFAULT_PROMO, today), today };
+  if (dbg) return { live: true, today: `2026-12-${String(dbg).padStart(2, "0")}`, debugDay: dbg };
+  return { live: !!today && isXmasLive(q.data ?? DEFAULT_PROMO, today), today, debugDay: null as number | null };
 }
 
 export function Snow({ n = 36, className = "" }: { n?: number; className?: string }) {

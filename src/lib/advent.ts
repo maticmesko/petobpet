@@ -1,5 +1,6 @@
 // Advent calendar layout and door → real daily puzzle mapping (prototype v4).
-export const ADVENT_ROWS = [[24], [7, 15], [3, 19, 11], [9, 22], [1, 13, 5], [17, 2, 20, 8], [12, 6, 23, 10], [4, 18, 14, 21, 16]];
+// Vrstice se proti dnu širijo (1·2·3·4·4·5·5 = 24), da sledijo obliki smreke.
+export const ADVENT_ROWS = [[24], [7, 15], [3, 19, 11], [9, 22, 13, 1], [5, 17, 2, 20], [8, 12, 6, 23, 10], [4, 18, 14, 21, 16]];
 
 // Ekstra uganka okenca: dodatna igra (ni med dnevnimi petimi), uganka tistega datuma.
 export type AdventGame = "kraljice" | "puscice" | "sudoku" | "povezave" | "casovnica" | "vijuga" | "planinka" | "flux";
@@ -35,6 +36,7 @@ export function isAdventSolved(d: number, year = 2026): boolean {
   const date = adventPuzzleDate(d, year), g = adventGame(d).key;
   const keys = g === "sudoku" ? [`t5:sudoku6:${date}`, `t5:sudoku9:${date}`] : [`t5:${g}:${date}`];
   try {
+    if (readAdventDone().includes(d)) return true;
     if (localStorage.getItem("t5_advent_debug_solved")?.split(",").includes(String(d))) return true;
     if (!GENERATED_ADVENT.includes(g)) {
       const st = JSON.parse(localStorage.getItem("t5:archiveDone") || "{}") as Record<string, string[]>;
@@ -61,4 +63,35 @@ export function daysToXmasLabel(today: string) {
   if (n === 0) return "Sveti večer";
   if (n < 0) return "Vesele praznike";
   return `Še ${n} ${n === 1 ? "dan" : n === 2 ? "dneva" : n < 5 ? "dnevi" : "dni"} do božiča`;
+}
+
+const DONE = "t5_advent_done", PLAY = "t5_advent_play";
+/** Neposredna sled rešenih okenc (zanesljivo za vse vrste iger). */
+export function readAdventDone(): number[] {
+  try { return JSON.parse(localStorage.getItem(DONE) || "[]"); } catch { return []; }
+}
+export function markAdventSolved(d: number) {
+  try { const s = new Set(readAdventDone()); s.add(d); localStorage.setItem(DONE, JSON.stringify([...s])); } catch { /* ignore */ }
+}
+/** Zapomni si, da je igra odprta iz okenca (velja 6 ur, samo za isto igro). */
+export function startAdventPlay(d: number, game: string) {
+  try { sessionStorage.setItem(PLAY, JSON.stringify({ d, game, at: Date.now() })); } catch { /* ignore */ }
+}
+export function readAdventPlay(gameKey: string): { d: number; game: string } | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(PLAY) || "null");
+    if (!v || Date.now() - v.at > 6 * 36e5) return null;
+    const g = String(gameKey);
+    if (v.game !== g && !(v.game === "sudoku" && g.startsWith("sudoku"))) return null;
+    return v;
+  } catch { return null; }
+}
+export function clearAdventPlay() { try { sessionStorage.removeItem(PLAY); } catch { /* ignore */ } }
+
+/** Debug simulacija adventnega dne (samo admin/dev, ?debug=1&xday=N), shranjeno za sejo. */
+export function readDebugDay(): number | null {
+  try { const v = Number(sessionStorage.getItem("t5_xday")); return v >= 1 && v <= 25 ? v : null; } catch { return null; }
+}
+export function setDebugDay(d: number | null) {
+  try { d ? sessionStorage.setItem("t5_xday", String(d)) : sessionStorage.removeItem("t5_xday"); } catch { /* ignore */ }
 }

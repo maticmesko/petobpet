@@ -665,3 +665,21 @@ html.xmas.dark {
 .xm-bulb { animation: xm-bulb 1.5s ease-in-out infinite; }
 .xm-star { animation: xm-star 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .xm-bulb, .xm-star { animation: none; opacity: 1; } }
+
+/* Advent: prižig okraska, utrip ostalih, easter egg */
+@keyframes xm-lit { 0% { transform: scale(.4); filter: brightness(2.4); } 45% { transform: scale(1.45); filter: brightness(1.8); } 100% { transform: scale(1); filter: none; } }
+@keyframes xm-spark { 0% { transform: translate(-50%,-50%) rotate(var(--a)) translateY(0); opacity: 1; } 100% { transform: translate(-50%,-50%) rotate(var(--a)) translateY(-56px); opacity: 0; } }
+@keyframes xm-blink { 0%,100% { filter: none; } 50% { filter: brightness(1.6); } }
+@keyframes xm-shake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-2.5deg); } 40% { transform: rotate(2deg); } 60% { transform: rotate(-1.2deg); } 80% { transform: rotate(.6deg); } }
+@keyframes xm-peek { 0% { transform: translateY(40px) scale(.6); opacity: 0; } 20%,75% { transform: translateY(0) scale(1) rotate(-8deg); opacity: 1; } 100% { transform: translateY(40px) scale(.6); opacity: 0; } }
+@keyframes xm-pop { 0% { transform: translateY(30px) scale(.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes xm-star-full { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.2); } }
+.xm-lit { animation: xm-lit 1.2s .5s cubic-bezier(.3,1.4,.5,1) both; z-index: 2; }
+.xm-spark { animation: xm-spark 1s 1s ease-out both; }
+.xm-blink { animation: xm-blink .6s 1.4s ease-in-out 3; }
+.xm-shake { animation: xm-shake .9s ease-in-out; }
+.xm-peek { animation: xm-peek 2.6s ease-in-out both; pointer-events: none; }
+.xm-egg-snow span { animation-duration: 2.5s !important; animation-iteration-count: 1 !important; }
+.xm-pop { animation: xm-pop .45s 1.6s ease-out both; }
+.xm-star-full { animation: xm-star-full 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .xm-lit, .xm-spark, .xm-blink, .xm-shake, .xm-peek, .xm-pop, .xm-star-full { animation: none; } .xm-spark { display: none; } }
