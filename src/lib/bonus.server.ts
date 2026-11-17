@@ -348,8 +348,8 @@ export async function listCrosswords(variant?: CrosswordVariant) {
   let q = sb
     .from("crossword_puzzles" as never)
     .select("id, variant, slug, title, rows, cols, publication_date, created_at, entries")
-    .order("publication_date", { ascending: true, nullsFirst: false })
-    .order("created_at", { ascending: false })
+    .order("publication_date", { ascending: true, nullsFirst: true })
+    .order("created_at", { ascending: true })
     .limit(400);
   if (variant) q = q.eq("variant", variant);
   const { data } = await q;
@@ -394,12 +394,15 @@ export async function setCrosswordDate(id: string, date: string | null) {
   const sb = await adm();
   const row = await getCrossword(id);
   if (!row) throw new Error("Križanke ni.");
+  if (date && !/^20\d{2}-\d{2}-\d{2}$/.test(date)) throw new Error("Neveljaven datum — uporabi leto 20xx.");
   if (date) {
     const { error } = await sb.from("crossword_schedule" as never).upsert(
       { puzzle_date: date, variant: row.variant, crossword_id: id } as never,
       { onConflict: "puzzle_date,variant" },
     );
     if (error) throw new Error(error.message);
+  } else {
+    await sb.from("crossword_schedule" as never).delete().eq("crossword_id", id);
   }
   // Prvi načrtovani dan ostane "publication_date" (arhiv, številka).
   const { data: firstRow } = await sb

@@ -264,7 +264,20 @@ function CrosswordSection({ lockVariant }: { lockVariant?: Variant } = {}) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["crosswords"] }),
   });
 
-  const items = list.data?.items ?? [];
+  const today = new Date().toISOString().slice(0, 10);
+  const all = list.data?.items ?? [];
+  const [view, setView] = useState<"zaloga" | "prihodnje" | "pretekle">("zaloga");
+  const isFuture = (d: string[] | undefined) => (d ?? []).some((x) => x >= today);
+  const items = all.filter((it) =>
+    view === "zaloga" ? !it.scheduledDates?.length
+      : view === "prihodnje" ? isFuture(it.scheduledDates)
+      : (it.scheduledDates?.length ?? 0) > 0 && !isFuture(it.scheduledDates),
+  ).sort((a, b) => view === "zaloga" ? 0 : (a.scheduledDates?.[0] ?? "").localeCompare(b.scheduledDates?.[0] ?? "") * (view === "pretekle" ? -1 : 1));
+  const counts = {
+    zaloga: all.filter((it) => !it.scheduledDates?.length).length,
+    prihodnje: all.filter((it) => isFuture(it.scheduledDates)).length,
+    pretekle: all.filter((it) => (it.scheduledDates?.length ?? 0) > 0 && !isFuture(it.scheduledDates)).length,
+  };
 
   return (
     <section>
@@ -307,7 +320,15 @@ function CrosswordSection({ lockVariant }: { lockVariant?: Variant } = {}) {
         ))}
       </div>
 
-      <div className="mt-3 divide-y rounded-lg border bg-card">
+      <div className="mt-4 flex flex-wrap gap-1 text-xs font-bold">
+        {([["zaloga", "Zaloga (neuporabljene)"], ["prihodnje", "Načrtovane"], ["pretekle", "Že objavljene"]] as const).map(([k, l]) => (
+          <button key={k} onClick={() => setView(k)}
+            className={`rounded-full border px-3 py-1.5 ${view === k ? "bg-foreground text-background" : "text-muted-foreground"}`}>
+            {l} ({counts[k]})
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 max-h-[60vh] overflow-y-auto divide-y rounded-lg border bg-card">
         {items.map((it) => (
           <div key={it.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
             <span className="rounded-full border px-2 py-0.5 text-[11px] uppercase">{it.variant}</span>
@@ -315,12 +336,20 @@ function CrosswordSection({ lockVariant }: { lockVariant?: Variant } = {}) {
             <span className="text-xs text-muted-foreground">
               {it.cols}×{it.rows} · {it.entryCount} vnosov {it.slug ? `· ${it.slug}` : ""}
             </span>
-            <input
-              type="date"
-              value={it.publicationDate ?? ""}
-              onChange={(e) => setDate.mutate({ id: it.id, date: e.target.value || null })}
-              className="ml-auto rounded border px-2 py-1 text-xs"
-            />
+            {it.scheduledDates?.length ? (
+              <span className="ml-auto text-xs font-bold tabular-nums">{it.scheduledDates.join(", ")}</span>
+            ) : (
+              <input
+                type="date"
+                min="2026-01-01"
+                max="2099-12-31"
+                defaultValue=""
+                onBlur={(e) => { const v = e.target.value; if (/^20\d{2}-\d{2}-\d{2}$/.test(v)) setDate.mutate({ id: it.id, date: v }); }}
+                onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+                className="ml-auto rounded border px-2 py-1 text-xs"
+                title="Vpiši datum in pritisni Enter"
+              />
+            )}
             {it.publicationDate && (
               <button
                 onClick={() => setDate.mutate({ id: it.id, date: null })}
