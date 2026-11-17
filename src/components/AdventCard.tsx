@@ -2,13 +2,17 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useXmasLive } from "@/components/ChristmasLayer";
 import { adventDay, } from "@/lib/promo-config";
-import { readAdventOpened, daysToXmasLabel } from "@/lib/advent";
+import { readAdventSolved, isAdventSolved, daysToXmasLabel } from "@/lib/advent";
+import xmasHero from "@/assets/xmas-hero.jpg";
 
 /** Gold star above the masthead logo during Christmas mode. */
 export function XmasStar() {
   const { live } = useXmasLive();
   if (!live) return null;
-  return <div aria-hidden className="mb-2 text-[20px] leading-none" style={{ color: "var(--xgold)" }}>★</div>;
+  return <>
+    <img src={xmasHero} alt="Zasnežen Ljubljanski trg z božično smreko in stojnicami" width={1536} height={640} className="mb-[22px] h-[132px] w-full rounded-[14px] object-cover md:h-[180px]" />
+    <div aria-hidden className="mb-2 text-[20px] leading-none" style={{ color: "var(--xgold)" }}>★</div>
+  </>;
 }
 
 export function XmasCountdownLine() {
@@ -21,13 +25,13 @@ export function XmasCountdownLine() {
 export function AdventCard() {
   const { live, today } = useXmasLive();
   const [count, setCount] = useState(0);
-  useEffect(() => setCount(readAdventOpened().length), []);
+  useEffect(() => setCount(readAdventSolved().length), []);
   if (!live || !today) return null;
   const day = adventDay(today);
   if (day > 24) return null;
   const before = day === 0;
-  const opened = !before && readAdventOpenedSafe().includes(day);
-  const title = before ? "Adventni koledar se odpre 1. decembra" : opened ? `Okence ${day} je odprto` : `Okence ${day} te čaka`;
+  const opened = !before && isAdventSolvedSafe(day);
+  const title = before ? "Adventni koledar se odpre 1. decembra" : opened ? `Okence ${day} sveti` : `Okence ${day} te čaka`;
   const pct = `${Math.round((count / 24) * 100)}%`;
   const body = (
     <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-2xl p-[18px] pl-5" style={{ background: "var(--xg)", color: "#FBF6EE" }}>
@@ -35,7 +39,7 @@ export function AdventCard() {
         <div className="text-[11px] font-bold uppercase tracking-[.14em]" style={{ color: "#E9C46A" }}>Adventni koledar</div>
         <div className="font-serif text-[23px] font-black leading-[1.05]">{title}</div>
         <div className="text-[13px] leading-snug" style={{ color: "rgba(251,246,238,.82)" }}>
-          {before ? "Od 1. do 24. decembra vsako jutro ob 5:00 nov okrasek z uganko." : "Vsak dan do 24. decembra nova uganka. Odpri vseh 24 okraskov."}
+          {before ? "Od 1. do 24. decembra vsako jutro ob 5:00 nov okrasek z uganko." : "Vsak dan do 24. decembra ekstra uganka. Reši jo in prižgi okrasek na smreki."}
         </div>
         {!before && (
           <div className="mt-1 flex items-center gap-2.5">
@@ -56,4 +60,4 @@ export function AdventCard() {
   );
   return before ? body : <Link to="/advent" className="block active:opacity-85">{body}</Link>;
 }
-function readAdventOpenedSafe() { try { return readAdventOpened(); } catch { return []; } }
+function isAdventSolvedSafe(d: number) { try { return isAdventSolved(d); } catch { return false; } }

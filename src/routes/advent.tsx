@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Snow, useXmasLive } from "@/components/ChristmasLayer";
 import { adventDay } from "@/lib/promo-config";
-import { ADVENT_ROWS, adventDate, adventGame, adventWeekday, markAdventOpened, readAdventOpened } from "@/lib/advent";
+import { ADVENT_ROWS, adventDate, adventGame, adventWeekday, markAdventOpened, readAdventOpened, readAdventSolved } from "@/lib/advent";
 
 export const Route = createFileRoute("/advent")({
   head: () => ({
@@ -24,13 +24,14 @@ function AdventPage() {
   const { live, today } = useXmasLive();
   const navigate = useNavigate();
   const [opened, setOpened] = useState<number[]>([]);
+  const [solved, setSolved] = useState<number[]>([]);
   const [door, setDoor] = useState<{ d: number; anim: boolean } | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
-  useEffect(() => setOpened(readAdventOpened()), []);
+  useEffect(() => { setOpened(readAdventOpened()); setSolved(readAdventSolved()); }, []);
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(null), 2400); return () => clearTimeout(t); }, [flash]);
 
   const day = today ? adventDay(today) : 0;
-  const count = opened.length;
+  const count = solved.length;
   const pct = `${Math.round((count / 24) * 100)}%`;
   const label = day === 0 ? "začne se 1. decembra" : day > 24 ? "zaključen" : `${adventWeekday(day)}, ${day}. december`;
 
@@ -42,8 +43,9 @@ function AdventPage() {
   };
   const play = (d: number) => {
     const g = adventGame(d).key, date = adventDate(d);
-    if (g === "mini") navigate({ to: "/igra/krizanka/$variant", params: { variant: "mini" }, search: { d: date } });
-    else navigate({ to: "/igra/$game", params: { game: g }, search: { d: date } });
+    if (g === "kraljice") navigate({ to: "/igra/kraljice", search: { d: date } });
+    else if (g === "puscice") navigate({ to: "/igra/puscice", search: { d: date } });
+    else navigate({ to: "/igra/sudoku", search: { d: date } });
   };
 
   return (
@@ -56,7 +58,7 @@ function AdventPage() {
         <div className="flex flex-col gap-2 text-center">
           <div className="text-[11px] font-bold uppercase tracking-[.14em]" style={{ color: GOLD }}>Advent 2026 · {label}</div>
           <h1 className="m-0 font-serif text-[34px] font-black leading-none tracking-[-.02em]">Adventni koledar</h1>
-          <p className="text-sm leading-[1.45]" style={{ color: "rgba(251,246,238,.78)" }}>Vsako jutro ob 5:00 se odpre en okrasek z uganko tistega dne.</p>
+          <p className="text-sm leading-[1.45]" style={{ color: "rgba(251,246,238,.78)" }}>Vsako jutro ob 5:00 se odpre okence z ekstra uganko. Reši jo in okrasek na smreki zasije. Zamujena okenca lahko nadoknadiš.</p>
         </div>
         {!live && <p className="text-center text-sm" style={{ color: "rgba(251,246,238,.7)" }}>Božični način trenutno ni vklopljen.</p>}
 
@@ -70,7 +72,7 @@ function AdventPage() {
             {ADVENT_ROWS.map((r, i) => (
               <div key={i} className="flex justify-center gap-2">
                 {r.map((d) => {
-                  const st = opened.includes(d), isT = d === day, fut = d > day, miss = !st && d < day;
+                  const st = solved.includes(d), isT = d === day, fut = d > day, miss = !st && d < day;
                   return (
                     <button key={d} type="button" onClick={() => pick(d)} aria-label={`Okence ${d}${fut ? ", kmalu" : st ? ", odprto" : isT ? ", danes" : ", zamujeno"}`}
                       className={`grid h-[38px] w-[38px] place-items-center rounded-full font-serif text-[15px] font-black tabular-nums active:scale-[.92] ${isT && !st ? "xm-today" : ""}`}
@@ -88,7 +90,7 @@ function AdventPage() {
         </div>
 
         <div className="flex flex-wrap justify-center gap-3.5 text-xs" style={{ color: "rgba(251,246,238,.8)" }}>
-          <Legend bg={GOLD}>Danes</Legend><Legend bg="#E25C4F">Odprto</Legend><Legend bg="rgba(255,255,255,.14)">Zamujeno</Legend>
+          <Legend bg={GOLD}>Danes</Legend><Legend bg="#E25C4F">Rešeno</Legend><Legend bg="rgba(255,255,255,.14)">Za nadoknaditi</Legend>
           <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full" style={{ border: "1.5px dashed rgba(251,246,238,.45)" }} />Kmalu</span>
         </div>
 
@@ -96,7 +98,7 @@ function AdventPage() {
           <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full text-[22px]" style={{ border: `1.5px solid ${GOLD}`, color: GOLD }}>★</div>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <div className="text-[15px] font-bold">Značka Božična zvezda{count >= 24 ? " · osvojena!" : ""}</div>
-            <div className="text-[13px]" style={{ color: "rgba(251,246,238,.75)" }}>Odpri vseh 24 okraskov. Odprtih {count} od 24.</div>
+            <div className="text-[13px]" style={{ color: "rgba(251,246,238,.75)" }}>Reši vseh 24 okenc. Prižganih {count} od 24.</div>
             <div className="h-1 overflow-hidden rounded-sm" style={{ background: "rgba(255,255,255,.14)" }}><div className="h-full" style={{ width: pct, background: GOLD }} /></div>
           </div>
         </div>
@@ -113,9 +115,9 @@ function AdventPage() {
               <div className="relative flex min-h-[330px] flex-col gap-3 rounded-2xl px-[22px] pb-5 pt-6" style={{ background: CREAM, color: "#1A1A1A", boxShadow: `0 0 0 6px ${GOLD},0 24px 60px rgba(0,0,0,.45)` }}>
                 <div className="text-[11px] font-bold uppercase tracking-[.12em]" style={{ color: "#6B6B6B" }}>Okence {door.d} · {adventWeekday(door.d)}, {door.d}. dec</div>
                 <div className="flex items-center gap-2 text-sm font-bold"><span className="h-3 w-3 rounded-full" style={{ background: g.color }} />{g.name}</div>
-                <div className="font-serif text-[28px] font-black leading-tight">Uganka {door.d}. decembra</div>
-                <p className="flex-1 text-sm leading-snug" style={{ color: "#444" }}>{g.text}</p>
-                <button type="button" onClick={() => play(door.d)} className="h-12 rounded-[10px] text-[15px] font-bold" style={{ background: "#1E5B3E", color: CREAM }}>Igraj</button>
+                <div className="font-serif text-[28px] font-black leading-tight">Ekstra uganka {door.d}. decembra</div>
+                <p className="flex-1 text-sm leading-snug" style={{ color: "#444" }}>{solved.includes(door.d) ? "To uganko si že rešil — okrasek sveti." : g.text}</p>
+                <button type="button" onClick={() => play(door.d)} className="h-12 rounded-[10px] text-[15px] font-bold" style={{ background: "#1E5B3E", color: CREAM }}>{solved.includes(door.d) ? "Poglej rešitev" : "Igraj"}</button>
                 <button type="button" onClick={() => setDoor(null)} className="text-xs font-bold uppercase tracking-[.12em]">Zapri</button>
                 {door.anim && (
                   <div className="xm-door pointer-events-none absolute inset-0 grid place-items-center rounded-2xl" style={{ background: "#B3261E", boxShadow: `inset 0 0 0 10px #9A1F18, inset 0 0 0 12px ${GOLD}` }}>
