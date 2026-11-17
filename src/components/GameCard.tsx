@@ -26,9 +26,9 @@ export function GameCard({
   hideMeta?: boolean;
   next?: boolean;
 }) {
-  const xmas = useXmasLive().live && isDaily;
   const position = (index ?? 0) + 1;
   const isDaily = countsTowardDailyGoal(game.key);
+  const xmas = useXmasLive().live && isDaily;
   const impressionRef = useCardImpression(game.key, { position, isDaily });
   const subline =
     state.kind === "done"
