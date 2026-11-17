@@ -20,6 +20,8 @@ export interface PromoConfig {
   halloween: OfferMode; // auto = 28. oktober – 2. november
   offers: Record<OfferKey, OfferConfig>;
   games: Record<string, GameAccess>;
+  /** Advent bonus per day "1".."24": which game and (optional) which puzzle date to load. */
+  advent: Record<string, { game: string; date: string | null }>;
 }
 
 export const OFFER_KEYS: OfferKey[] = ["osnovno", "trial", "nedodi", "freeweek", "uvod", "oglas", "rojstni", "sezona"];
@@ -51,6 +53,7 @@ export const DEFAULT_PROMO: PromoConfig = {
     rojstni: o("Rojstni dan · obletnica", "−50 %", "14,99 €", "1,49 €"),
     sezona: { ...o("Black Friday", "−50 % letno", "14,99 €", "2,99 €"), from: "2026-11-27", to: "2026-11-30" },
   },
+  advent: {},
   games: { puscice: "sub", cvetober: "sub", lestvica: "sub", mozaik: "sub", sudoku: "sub", kraljice: "free", flux: "free", mini: "free", midi: "free", skandi: "free" },
 };
 
@@ -58,7 +61,7 @@ export function mergePromo(raw: unknown): PromoConfig {
   const r = (raw ?? {}) as Partial<PromoConfig>;
   const offers = { ...DEFAULT_PROMO.offers };
   for (const k of OFFER_KEYS) offers[k] = { ...offers[k], ...(r.offers?.[k] ?? {}) };
-  return { xmas: r.xmas ?? DEFAULT_PROMO.xmas, halloween: r.halloween ?? DEFAULT_PROMO.halloween, offers, games: { ...DEFAULT_PROMO.games, ...(r.games ?? {}) } };
+  return { xmas: r.xmas ?? DEFAULT_PROMO.xmas, halloween: r.halloween ?? DEFAULT_PROMO.halloween, offers, games: { ...DEFAULT_PROMO.games, ...(r.games ?? {}) }, advent: { ...(r.advent ?? {}) } };
 }
 
 function inWindow(c: OfferConfig, today: string) {

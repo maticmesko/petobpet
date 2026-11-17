@@ -3,16 +3,26 @@ import { Link } from "@tanstack/react-router";
 import { useXmasLive } from "@/components/ChristmasLayer";
 import { adventDay, } from "@/lib/promo-config";
 import { readAdventSolved, isAdventSolved, daysToXmasLabel } from "@/lib/advent";
-import xmasHero from "@/assets/xmas-hero.jpg";
 
-/** Gold star above the masthead logo during Christmas mode. */
+/** Animated festive garland + star above the masthead logo during Christmas mode. */
+const LIGHTS = ["#B3261E", "#E9C46A", "#1E5B3E", "#E9C46A", "#B3261E", "#E9C46A", "#1E5B3E", "#E9C46A", "#B3261E"];
 export function XmasStar() {
   const { live } = useXmasLive();
   if (!live) return null;
-  return <>
-    <img src={xmasHero} alt="Zasnežen Ljubljanski trg z božično smreko in stojnicami" width={1536} height={640} className="mb-[22px] h-[132px] w-full rounded-[14px] object-cover md:h-[180px]" />
-    <div aria-hidden className="mb-2 text-[20px] leading-none" style={{ color: "var(--xgold)" }}>★</div>
-  </>;
+  return (
+    <div aria-hidden className="relative mx-auto mb-3 h-[46px] w-[260px] md:w-[300px]">
+      <div className="xm-star absolute left-1/2 top-0 -translate-x-1/2 text-[26px] leading-none" style={{ color: "var(--xgold)" }}>★</div>
+      <svg viewBox="0 0 300 40" className="absolute inset-x-0 top-[12px] h-[34px] w-full" preserveAspectRatio="none">
+        <path d="M4 6 Q150 44 296 6" fill="none" stroke="currentColor" strokeWidth="1" className="text-muted-foreground" />
+      </svg>
+      {LIGHTS.map((c, i) => {
+        const t = (i + 1) / (LIGHTS.length + 1);
+        const x = t * 100, y = 12 + (6 + 76 * t * (1 - t)) * 0.85 - 4.5;
+        return <span key={i} className="xm-bulb absolute h-[9px] w-[7px] rounded-full"
+          style={{ left: `calc(${x}% - 3.5px)`, top: y, background: c, color: c, animationDelay: `${(i % 3) * 0.5}s` }} />;
+      })}
+    </div>
+  );
 }
 
 export function XmasCountdownLine() {

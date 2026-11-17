@@ -1,3 +1,4 @@
+import { setAdventSlots } from "@/lib/advent";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
@@ -9,6 +10,7 @@ export function useXmasLive() {
   const q = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
   const [today, setToday] = useState<string | null>(null);
   useEffect(() => setToday(getPuzzleDate()), []);
+  setAdventSlots(q.data?.advent);
   return { live: !!today && isXmasLive(q.data ?? DEFAULT_PROMO, today), today };
 }
 

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminGetPromoConfig, adminSavePromoConfig } from "@/lib/promo.functions";
 import { OFFER_KEYS, OFFER_TRIGGER, isOfferLive, isXmasLive, isHalloweenLive, type GameAccess, type OfferKey, type OfferMode, type PromoConfig } from "@/lib/promo-config";
 import { getPuzzleDate } from "@/lib/time";
+import { ALL_ADVENT_GAMES, ADVENT_GAMES, GENERATED_ADVENT, adventDate, type AdventGame } from "@/lib/advent";
 
 const MODE_LABEL: Record<OfferMode, string> = { off: "Izklopljeno", auto: "Samodejno (po datumih)", force: "Vklopljeno zdaj" };
 const GAMES: Array<[string, string]> = [
@@ -74,6 +75,30 @@ export function PromoTab() {
         <select className={`${inp} mt-2`} value={cfg.xmas} onChange={(e) => setCfg({ ...cfg, xmas: e.target.value as OfferMode })}>
           <option value="auto">Samodejno (17. 11. – 26. 12.)</option><option value="force">Vklopljeno zdaj</option><option value="off">Izklopljeno</option>
         </select>
+      </section>
+
+      <section>
+        <h2 className="font-bold">Adventni koledar · bonus igre</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Za vsak dan izberi bonus igro. Kraljice, Puščice in Sudoku se sestavijo same. Za Povezave, Časovnico, Vijugo, Planinko ali Preklop najprej pripravi uganko v zalogi, jo načrtuj na izbran datum in ta datum vpiši tu. <a className="underline" href="/advent?debug=1" target="_blank" rel="noreferrer">Predogled 1.–24. 12. →</a></p>
+        <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+          {Array.from({ length: 24 }, (_, i) => i + 1).map((d) => {
+            const slot = cfg.advent[String(d)];
+            const game = (slot?.game ?? ADVENT_GAMES[(d - 1) % 3].key) as AdventGame;
+            const set = (patch: Partial<{ game: string; date: string | null }>) =>
+              setCfg({ ...cfg, advent: { ...cfg.advent, [String(d)]: { game, date: slot?.date ?? null, ...patch } } });
+            const needsDate = !GENERATED_ADVENT.includes(game);
+            return (
+              <div key={d} className="flex items-center gap-2 rounded border px-2 py-1.5 text-xs">
+                <span className="w-8 font-bold tabular-nums">{d}.</span>
+                <select className={inp} value={game} onChange={(e) => set({ game: e.target.value })}>
+                  {ALL_ADVENT_GAMES.map((g) => <option key={g.key} value={g.key}>{g.name}</option>)}
+                </select>
+                <input type="date" className={inp} value={slot?.date ?? ""} placeholder={adventDate(d)} onChange={(e) => set({ date: e.target.value || null })} />
+                {needsDate && !slot?.date && <span className="text-destructive">vpiši datum uganke</span>}
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       <section>

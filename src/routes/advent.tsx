@@ -2,7 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Snow, useXmasLive } from "@/components/ChristmasLayer";
 import { adventDay } from "@/lib/promo-config";
-import { ADVENT_ROWS, adventDate, adventGame, adventWeekday, markAdventOpened, readAdventOpened, readAdventSolved } from "@/lib/advent";
+import { ADMIN_TOKEN_STORAGE_KEY } from "@/lib/admin-token-middleware";
+import { ADVENT_ROWS, adventPuzzleDate, adventGame, adventWeekday, markAdventOpened, readAdventOpened, readAdventSolved } from "@/lib/advent";
 
 export const Route = createFileRoute("/advent")({
   head: () => ({
@@ -30,7 +31,20 @@ function AdventPage() {
   useEffect(() => { setOpened(readAdventOpened()); setSolved(readAdventSolved()); }, []);
   useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(null), 2400); return () => clearTimeout(t); }, [flash]);
 
-  const day = today ? adventDay(today) : 0;
+  const [debug, setDebug] = useState(false);
+  const [dbgDay, setDbgDay] = useState<number | null>(null);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("debug") === "1" && (import.meta.env.DEV || !!localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY))) { setDebug(true); setDbgDay(1); }
+  }, []);
+  const refresh = () => { setOpened(readAdventOpened()); setSolved(readAdventSolved()); };
+  const dbgSolved = (): string[] => (localStorage.getItem("t5_advent_debug_solved") || "").split(",").filter(Boolean);
+  const toggleSolved = (d: number) => {
+    const s = new Set(dbgSolved()); s.has(String(d)) ? s.delete(String(d)) : s.add(String(d));
+    localStorage.setItem("t5_advent_debug_solved", [...s].join(",")); refresh();
+  };
+  const resetDebug = () => { localStorage.removeItem("t5_advent_debug_solved"); localStorage.removeItem("t5_advent"); refresh(); };
+  const day = dbgDay ?? (today ? adventDay(today) : 0);
   const count = solved.length;
   const pct = `${Math.round((count / 24) * 100)}%`;
   const label = day === 0 ? "začne se 1. decembra" : day > 24 ? "zaključen" : `${adventWeekday(day)}, ${day}. december`;
@@ -42,10 +56,11 @@ function AdventPage() {
     setDoor({ d, anim: first });
   };
   const play = (d: number) => {
-    const g = adventGame(d).key, date = adventDate(d);
+    const g = adventGame(d).key, date = adventPuzzleDate(d);
     if (g === "kraljice") navigate({ to: "/igra/kraljice", search: { d: date } });
     else if (g === "puscice") navigate({ to: "/igra/puscice", search: { d: date } });
-    else navigate({ to: "/igra/sudoku", search: { d: date } });
+    else if (g === "sudoku") navigate({ to: "/igra/sudoku", search: { d: date } });
+    else navigate({ to: "/igra/$game", params: { game: g }, search: { d: date } });
   };
 
   return (
@@ -60,7 +75,23 @@ function AdventPage() {
           <h1 className="m-0 font-serif text-[34px] font-black leading-none tracking-[-.02em]">Adventni koledar</h1>
           <p className="text-sm leading-[1.45]" style={{ color: "rgba(251,246,238,.78)" }}>Vsako jutro ob 5:00 se odpre okence z ekstra uganko. Reši jo in okrasek na smreki zasije. Zamujena okenca lahko nadoknadiš.</p>
         </div>
-        {!live && <p className="text-center text-sm" style={{ color: "rgba(251,246,238,.7)" }}>Božični način trenutno ni vklopljen.</p>}
+        {debug && (
+          <div className="rounded-[14px] p-3 text-xs" style={{ border: `1px dashed ${GOLD}` }}>
+            <div className="mb-2 font-bold uppercase tracking-[.12em]" style={{ color: GOLD }}>Debug · simuliran dan {day}. december</div>
+            <div className="grid grid-cols-8 gap-1">
+              {Array.from({ length: 24 }, (_, i) => i + 1).map((d) => (
+                <button key={d} type="button" onClick={() => setDbgDay(d)} className="h-7 rounded font-bold tabular-nums"
+                  style={{ background: d === day ? GOLD : "rgba(255,255,255,.1)", color: d === day ? "#1E5B3E" : CREAM }}>{d}</button>
+              ))}
+            </div>
+            <div className="mt-2" style={{ color: "rgba(251,246,238,.75)" }}>Danes: {adventGame(day || 1).name} · uganka {adventPuzzleDate(day || 1)}</div>
+            <div className="mt-2 flex gap-2">
+              <button type="button" onClick={() => toggleSolved(day || 1)} className="rounded px-2 py-1 font-bold" style={{ background: CREAM, color: "#1A1A1A" }}>Preklopi »rešeno« za {day || 1}.</button>
+              <button type="button" onClick={resetDebug} className="rounded px-2 py-1 font-bold" style={{ border: `1px solid ${CREAM}` }}>Ponastavi</button>
+            </div>
+          </div>
+        )}
+        {!live && !debug && <p className="text-center text-sm" style={{ color: "rgba(251,246,238,.7)" }}>Božični način trenutno ni vklopljen.</p>}
 
         <div className="relative mx-auto h-[470px] w-[340px]">
           <div className="absolute left-[105px] top-[30px] h-[150px] w-[130px]" style={{ background: "#1E5B3E", clipPath: "polygon(50% 0,100% 100%,0 100%)" }} />

@@ -658,3 +658,10 @@ html.xmas.dark {
   .xm-today, .xm-door { animation: none; }
   .xm-door { display: none; }
 }
+
+/* Praznični logotip: utripajoče lučke in zvezda */
+@keyframes xm-bulb { 0%,100% { opacity: .35; box-shadow: none; } 50% { opacity: 1; box-shadow: 0 0 10px 2px currentColor; } }
+@keyframes xm-star { 0%,100% { transform: translateX(-50%) scale(1) rotate(0); filter: drop-shadow(0 0 0 transparent); } 50% { transform: translateX(-50%) scale(1.15) rotate(8deg); filter: drop-shadow(0 0 8px var(--xgold)); } }
+.xm-bulb { animation: xm-bulb 1.5s ease-in-out infinite; }
+.xm-star { animation: xm-star 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .xm-bulb, .xm-star { animation: none; opacity: 1; } }
