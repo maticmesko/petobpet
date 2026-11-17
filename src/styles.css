@@ -683,3 +683,6 @@ html.xmas.dark {
 .xm-pop { animation: xm-pop .45s 1.6s ease-out both; }
 .xm-star-full { animation: xm-star-full 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .xm-lit, .xm-spark, .xm-blink, .xm-shake, .xm-peek, .xm-pop, .xm-star-full { animation: none; } .xm-spark { display: none; } }
+@keyframes xm-sway { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+.xm-bauble { transform-origin: top center; animation: xm-sway 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .xm-bauble { animation: none; } }

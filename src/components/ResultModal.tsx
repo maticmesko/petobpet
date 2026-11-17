@@ -213,6 +213,12 @@ export function ResultModal({
   /** Igra, odprta iz adventnega okenca: zaključek vodi nazaj k smrečici. */
   const [adventPlay] = useState(() => readAdventPlay(game.key));
   useEffect(() => { if (adventPlay && result.solved) markAdventSolved(adventPlay.d); }, [adventPlay, result.solved]);
+  // Rešena adventna igra: po kratkem ogledu rezultata samodejno nazaj k smrečici, kjer zasveti lučka.
+  useEffect(() => {
+    if (!adventPlay || !result.solved) return;
+    const t = setTimeout(() => { clearAdventPlay(); navigate({ href: `/advent?celebrate=${adventPlay.d}` }); }, 3500);
+    return () => clearTimeout(t);
+  }, [adventPlay, result.solved]);
 
   // Današnje stanje z upoštevanjem pravkar zaključene igre.
   const plays = useMemo(() => {

@@ -5,6 +5,7 @@ import { pluralizePoints } from "@/lib/scoring";
 import { useCardImpression } from "@/lib/analytics/hooks";
 import { track } from "@/lib/analytics/client";
 import { countsTowardDailyGoal } from "@/lib/analytics/catalog";
+import { useXmasLive } from "@/components/ChristmasLayer";
 
 type State =
   | { kind: "todo" }
@@ -25,6 +26,7 @@ export function GameCard({
   hideMeta?: boolean;
   next?: boolean;
 }) {
+  const xmas = useXmasLive().live && isDaily;
   const position = (index ?? 0) + 1;
   const isDaily = countsTowardDailyGoal(game.key);
   const impressionRef = useCardImpression(game.key, { position, isDaily });
@@ -58,12 +60,16 @@ export function GameCard({
         className="h-[52px] self-center rounded-[2px]"
         style={{ backgroundColor: `var(--${game.color})` }}
       />
-      <GameIcon
-        game={game.key}
-        size={44}
-        framed={false}
-        className="text-foreground shrink-0"
-      />
+      <span className="relative shrink-0">
+        <GameIcon game={game.key} size={44} framed={false} className="text-foreground shrink-0" />
+        {xmas && (
+          <span aria-hidden className="xm-bauble pointer-events-none absolute -top-[14px] right-[2px] flex flex-col items-center">
+            <span className="h-[9px] w-px bg-muted-foreground" />
+            <span className="h-[3px] w-[5px] rounded-[1px] bg-muted-foreground" />
+            <span className="size-[11px] rounded-full" style={{ backgroundColor: `var(--${game.color})`, boxShadow: "inset -2px -2px 0 rgba(0,0,0,.2)" }} />
+          </span>
+        )}
+      </span>
 
       <div className="min-w-0">
         <h3 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-serif text-[20px] font-black leading-[1.05]">
