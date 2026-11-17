@@ -70,9 +70,9 @@ export function PromoTab() {
 
       <section>
         <h2 className="font-bold">Božični / adventni način</h2>
-        <p className="mt-1 text-xs text-muted-foreground">Samodejno velja od 1. do 26. decembra. Trenutno: {isXmasLive(cfg, today) ? "vklopljen" : "izklopljen"}.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Samodejno velja od 17. novembra do 26. decembra; adventni koledar se odpira od 1. do 24. decembra. Izklopljeno = stran je natanko taka kot prej. Trenutno: {isXmasLive(cfg, today) ? "vklopljen" : "izklopljen"}.</p>
         <select className={`${inp} mt-2`} value={cfg.xmas} onChange={(e) => setCfg({ ...cfg, xmas: e.target.value as OfferMode })}>
-          <option value="auto">Samodejno (1.–26. december)</option><option value="force">Vklopljeno zdaj</option><option value="off">Izklopljeno</option>
+          <option value="auto">Samodejno (17. 11. – 26. 12.)</option><option value="force">Vklopljeno zdaj</option><option value="off">Izklopljeno</option>
         </select>
       </section>
 

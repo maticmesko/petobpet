@@ -1,6 +1,7 @@
 import { getPromoConfig } from "@/lib/promo.functions";
 import { activePriceOffer, DEFAULT_PROMO, isOfferLive } from "@/lib/promo-config";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AdventCard, XmasStar, XmasCountdownLine } from "@/components/AdventCard";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getDailyBundle, ensurePlayer } from "@/lib/games.functions";
@@ -426,6 +427,7 @@ function HomePage() {
 
         {/* Masthead — uredniška glava izdaje */}
         <header className="mt-[18px] border-b border-foreground pb-6 text-center md:mt-9 md:pb-7 xl:mt-11">
+          <XmasStar />
           <h1 className="font-serif text-[48px] font-black leading-none md:text-[52px]">
             Top5<span className="italic font-normal">ob</span>5
           </h1>
@@ -434,10 +436,12 @@ function HomePage() {
           </div>
           <EditionLine date={date} number={puzzleNumber(date)} stamp={editionStamp.active && !rollover} />
 
+          <XmasCountdownLine />
           {editorName && <span className="sr-only">Danes pripravil {editorName}</span>}
         </header>
 
 
+        <AdventCard />
         <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-14">
         <div>
         <SectionHeader className="mt-[30px] xl:mt-8" title="Današnje uganke" aside={<><strong className="text-foreground">{solvedDaily}</strong> od {activeDailyKeys.length}</>} />

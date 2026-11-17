@@ -16,7 +16,7 @@ export interface OfferConfig {
 }
 
 export interface PromoConfig {
-  xmas: OfferMode; // auto = 1.–26. december
+  xmas: OfferMode; // auto = 17. november – 26. december (advent 1.–24. 12.)
   halloween: OfferMode; // auto = 28. oktober – 2. november
   offers: Record<OfferKey, OfferConfig>;
   games: Record<string, GameAccess>;
@@ -76,7 +76,14 @@ export function isXmasLive(cfg: PromoConfig, today: string) {
   if (cfg.xmas === "force") return true;
   if (cfg.xmas === "off") return false;
   const [, m, d] = today.split("-").map(Number);
-  return m === 12 && d <= 26;
+  return (m === 11 && d >= 17) || (m === 12 && d <= 26);
+}
+
+/** Advent day 1–24 for today, or 0 before 1. 12., or 25 after the 24th. */
+export function adventDay(today: string): number {
+  const [, m, d] = today.split("-").map(Number);
+  if (m !== 12) return m === 1 ? 25 : 0;
+  return Math.min(25, d);
 }
 
 export function isHalloweenLive(cfg: PromoConfig, today: string) {

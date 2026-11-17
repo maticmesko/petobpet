@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdventRouteImport } from './routes/advent'
 import { Route as ArhivRouteImport } from './routes/arhiv'
 import { Route as KakoIgratiRouteImport } from './routes/kako-igrati'
 import { Route as KontaktRouteImport } from './routes/kontakt'
@@ -57,6 +58,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdventRoute = AdventRouteImport.update({
+  id: '/advent',
+  path: '/advent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArhivRoute = ArhivRouteImport.update({
@@ -224,6 +230,7 @@ const IgraKrizankaVariantRoute = IgraKrizankaVariantRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/advent': typeof AdventRoute
   '/arhiv': typeof ArhivRoute
   '/kako-igrati': typeof KakoIgratiRoute
   '/kontakt': typeof KontaktRoute
@@ -259,6 +266,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/advent': typeof AdventRoute
   '/arhiv': typeof ArhivRoute
   '/kako-igrati': typeof KakoIgratiRoute
   '/kontakt': typeof KontaktRoute
@@ -297,6 +305,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
+  '/advent': typeof AdventRoute
   '/arhiv': typeof ArhivRoute
   '/kako-igrati': typeof KakoIgratiRoute
   '/kontakt': typeof KontaktRoute
@@ -335,6 +344,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/advent'
     | '/arhiv'
     | '/kako-igrati'
     | '/kontakt'
@@ -370,6 +380,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/advent'
     | '/arhiv'
     | '/kako-igrati'
     | '/kontakt'
@@ -407,6 +418,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/admin'
+    | '/advent'
     | '/arhiv'
     | '/kako-igrati'
     | '/kontakt'
@@ -445,6 +457,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
+  AdventRoute: typeof AdventRoute
   ArhivRoute: typeof ArhivRoute
   KakoIgratiRoute: typeof KakoIgratiRoute
   KontaktRoute: typeof KontaktRoute
@@ -495,6 +508,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/advent': {
+      id: '/advent'
+      path: '/advent'
+      fullPath: '/advent'
+      preLoaderRoute: typeof AdventRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/arhiv': {
@@ -755,6 +775,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
+  AdventRoute: AdventRoute,
   ArhivRoute: ArhivRoute,
   KakoIgratiRoute: KakoIgratiRoute,
   KontaktRoute: KontaktRoute,

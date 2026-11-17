@@ -20,6 +20,7 @@ import { PIXEL_SNIPPET } from "@/lib/pixel";
 import { PixelRouteTracker } from "@/components/PixelRouteTracker";
 import { CookieConsent } from "@/components/CookieConsent";
 import { HalloweenLayer } from "@/components/HalloweenLayer";
+import { ChristmasLayer } from "@/components/ChristmasLayer";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 function NotFoundComponent() {
@@ -176,6 +177,7 @@ function RootComponent() {
       <PixelRouteTracker />
       <CookieConsent />
       <HalloweenLayer />
+      <ChristmasLayer />
     </QueryClientProvider>
   );
 }
