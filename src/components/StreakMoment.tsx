@@ -111,7 +111,7 @@ export function StreakMoment() {
 
   if (kind === "first") {
     title = "Prvi plamen gori";
-    body = "Rešil si današnjo peterko. Jutri ob 5:00 pridejo nove in plamen bo zrasel.";
+    body = "Današnje igranje šteje v tvoj niz. Jutri ob 5:00 pridejo nove uganke in plamen bo zrasel.";
     cta = "Se vidiva jutri";
   } else if (kind === "day") {
     const nm = nextMedal(current);

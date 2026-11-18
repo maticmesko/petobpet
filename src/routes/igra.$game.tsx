@@ -415,6 +415,17 @@ function GamePage() {
       );
       break;
   }
+  // Uvodni podatki iz dejanske objavljene uganke, ne iz statičnega besedila.
+  const welcomeFact: string | undefined = (() => {
+    switch (gameKey as GameKey) {
+      case "povezave": return b.povezave?.length ? `${b.povezave.reduce((n, g) => n + ((g as { words?: unknown[] }).words?.length ?? 4), 0)} pojmov · ~3 min` : undefined;
+      case "casovnica": return b.casovnica?.length ? `${b.casovnica.length} dogodkov · ~2 min` : undefined;
+      case "vijuga": return b.wend?.grid?.length ? `${b.wend.grid.length} × ${(b.wend.grid[0] as unknown as { length: number })?.length ?? b.wend.grid.length} · ~2 min` : undefined;
+      case "flux": return b.flux ? `${b.flux.size} × ${b.flux.size} · ~3 min` : undefined;
+      case "planinka": return b.zip ? `${b.zip.size} × ${b.zip.size} · ~3 min` : undefined;
+      default: return undefined;
+    }
+  })();
   const dayPlays: Partial<Record<DailyKey, DayPlay>> = {};
   for (const p of b.plays) {
     if (!(DAILY_GAME_ORDER as readonly string[]).includes(p.game)) continue;
@@ -467,6 +478,7 @@ function GamePage() {
                   number={puzzleNumber ?? undefined}
                   editorName={(b as unknown as { editorName?: string | null }).editorName}
                   archiveDate={archiveDate}
+                  fact={welcomeFact}
                   onPlay={() => setStarted(true)}
                   onRules={() => setWelcomeRulesOpen(true)}
                 />

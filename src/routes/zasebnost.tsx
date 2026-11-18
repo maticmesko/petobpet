@@ -30,10 +30,11 @@ function Page() {
           prikažemo članom tvojih družb. Ne prodajamo in ne delimo podatkov.
         </p>
         <p>
-          <strong>Piškotki.</strong> Ne uporabljamo oglaševalskih ali sledilnih piškotkov tretjih
-          oseb. Uporabljamo le tehnično nujne piškotke za prijavo ter shrambo v brskalniku
-          (localStorage) za tvoj napredek, nastavitve in anonimno merjenje uporabe naše strani.
-          Zato tudi ne prikazujemo okna za soglasje.
+          <strong>Piškotki.</strong> Brez tvojega soglasja uporabljamo le tehnično nujne piškotke
+          za prijavo ter shrambo v brskalniku (localStorage) za tvoj napredek, nastavitve in
+          anonimno merjenje uporabe naše strani. Merilni in oglaševalski piksel (Meta) se naloži
+          šele, ko na pasici za piškotke izbereš »Sprejmi«. Če izbereš »Zavrni«, se ne naloži.
+          Izbiro lahko kadar koli spremeniš tako, da počistiš podatke strani v brskalniku.
         </p>
 
       </Prose>

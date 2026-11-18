@@ -10,11 +10,7 @@ import { getGame } from "@/lib/game-config";
 
 const GAME_FACTS: Partial<Record<GameMeta["key"], string>> = {
   povezave: "16 pojmov · ~3 min",
-  casovnica: "5 dogodkov · ~2 min",
-  vijuga: "4 × 4 · ~2 min",
   odmev: "5 odlomkov · ~2 min",
-  planinka: "7 × 7 · ~3 min",
-  flux: "5 × 5 · ~3 min",
 };
 
 export function GameWelcome({

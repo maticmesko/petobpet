@@ -166,7 +166,7 @@ function SudokuPage() {
   );
   const rules = showRules && <GameRulesSheet game={GAME} icon={<SudokuIcon size={40} />} rules={RULES} startLabel={playing ? "Razumem" : "Igraj"} onClose={() => setShowRules(false)} onConfirm={() => { setShowRules(false); if (!playing) play(); }} />;
   if (!playing) {
-    const fact = `${size} × ${size} · ${puzzle?.level ?? ""} · ${size === 6 ? "~5 min" : "~12 min"}`;
+    const fact = [`${size} × ${size}`, puzzle?.level, size === 6 ? "~5 min" : "~12 min"].filter(Boolean).join(" · ");
     return <>
       <GameWelcome game={GAME} date={date ?? getPuzzleDate()} icon={<SudokuIcon size={96} />} fact={fact} onPlay={play} onRules={() => setShowRules(true)} />
       <div className="fixed inset-x-0 top-[max(4rem,calc(env(safe-area-inset-top)+3.5rem))] z-10 flex justify-center">{sizeToggle}</div>

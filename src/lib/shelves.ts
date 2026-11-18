@@ -53,23 +53,12 @@ export function mergeShelves(v: unknown): ShelvesConfig {
 }
 
 /* ---------- Samodejna imena za igre brez uredniškega naslova ---------- */
-const WORDS: Record<string, [string[], string[]]> = {
-  sudoku: [
-    ["Kraljevska", "Tiha", "Dvojna", "Jutranja", "Nedeljska", "Skrita", "Zlata", "Mirna", "Lovska", "Zvita", "Prva", "Zadnja"],
-    ["šestica", "devetica", "diagonala", "vrsta", "mreža", "zanka", "simetrija", "kocka", "stopnica", "sled", "past", "izbira"],
-  ],
-  puscice: [
-    ["Spirala", "Vozel", "Severni", "Južni", "Labirint", "Zanka", "Mirna", "Divja", "Ozka", "Gosta", "Prepletena", "Tiha"],
-    ["senc", "v kotu", "prehod", "pot", "reka", "struga", "voda", "ulica", "soteska", "sled", "past", "smer"],
-  ],
-  kraljice: [
-    ["Dvorna", "Prepletene", "Kraljičin", "Prazni", "Tihi", "Zlati", "Barvni", "Skrivni", "Stari", "Novi", "Tesni", "Mirni"],
-    ["spletka", "krone", "branik", "vogali", "ples", "vrt", "grad", "sprevod", "dvor", "prestol", "pakt", "mozaik"],
-  ],
-  flux: [
-    ["Trije", "Simetrični", "Zadnja", "Tiha", "Hitri", "Ostri", "Mehki", "Nočni", "Jutranji", "Dvojni", "Prvi", "Svetli"],
-    ["koti", "blisk", "luč", "šahovnica", "preklop", "val", "utrip", "vzorec", "križ", "kvadrat", "odsev", "žarek"],
-  ],
+/** Celi, slovnično preverjeni naslovi (brez naključnega sestavljanja pridevnika in samostalnika). */
+const TITLES: Record<string, string[]> = {
+  sudoku: ["Tiha mreža", "Skrita šestica", "Jutranja devetica", "Zlata diagonala", "Mirna vrsta", "Zvita zanka", "Dvojna simetrija", "Prva kocka", "Lovska sled", "Kraljevska past", "Stopnice števil", "Zadnja izbira", "Jasen začetek", "Skrivni stolpec", "Ravna črta", "Devet poti"],
+  puscice: ["Spirala senc", "Vozel v kotu", "Gost prehod", "Severna pot", "Južna struga", "Labirint ulic", "Mirna reka", "Divja soteska", "Ozka sled", "Prepletena smer", "Tiha voda", "Zanka na zanki", "Vetrovnica", "Križišče puščic", "Odprta vrata", "Zadnji izhod"],
+  kraljice: ["Dvorna spletka", "Prepletene krone", "Kraljičin branik", "Prazni vogali", "Tihi ples", "Zlati vrt", "Barvni grad", "Skrivni sprevod", "Stari dvor", "Novi prestol", "Tesni pakt", "Mirni mozaik", "Šest kron", "Kraljevski sprehod", "Grajsko dvorišče", "Barvne sobane"],
+  flux: ["Trije koti", "Simetrični blisk", "Zadnja luč", "Tiha šahovnica", "Hitri preklop", "Ostri val", "Mehki utrip", "Nočni vzorec", "Jutranji križ", "Dvojni kvadrat", "Prvi odsev", "Svetli žarek"],
 };
 
 function hash(s: string) {
@@ -79,11 +68,9 @@ function hash(s: string) {
 }
 
 export function autoTitle(game: string, date: string): string | null {
-  const w = WORDS[game];
-  if (!w) return null;
-  const h = hash(`${game}:${date}`);
-  const [a, b] = w;
-  return `${a[h % a.length]} ${b[(h >>> 8) % b.length]}`;
+  const list = TITLES[game];
+  if (!list) return null;
+  return list[hash(`${game}:${date}`) % list.length];
 }
 
 export function puzzleTitle(cfg: ShelvesConfig | undefined, game: string, date: string, archiveTitle?: string) {

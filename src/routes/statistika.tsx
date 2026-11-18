@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -92,7 +93,10 @@ function StatsPage() {
         {s && s.playsCount > 0 ? (
           <Details plays={s.plays} today={s.today} tab={tab} setTab={setTab} />
         ) : s ? (
-          <p className="mt-10 text-center text-[15px] text-muted-foreground">Ko rešiš prvo dnevno uganko, se tu pokažejo porazdelitev točk, rekordi in aktivnost.</p>
+          <div className="mt-10 text-center">
+            <p className="text-[15px] text-muted-foreground">Ko rešiš prvo dnevno uganko, se tu pokažejo porazdelitev točk, rekordi in aktivnost.</p>
+            <Link to="/" className="mt-5 inline-flex h-12 items-center rounded-[var(--r-btn)] bg-foreground px-6 text-[15px] font-bold text-background">Začni prvo uganko</Link>
+          </div>
         ) : null}
       </div>
       <EditorialFooter />
