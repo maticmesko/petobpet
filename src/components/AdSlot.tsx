@@ -1,25 +1,31 @@
 /**
  * Oglasni prostor (spec 5.10).
  * Okvir: 1 px --border zgoraj/spodaj, padding 10px 0 14px, eyebrow »Oglas«.
- * Prostor: radius 6px, črtica --border; črtast vzorec kot nadomestek.
  * Velikosti: pasica 320×100 (telefon) / 728×90 (tablica+), pravokotnik 300×250.
+ * Kreative: hišni oglasi Brainbolt; ob vsakem obisku se naključno izbere ena.
  */
+import { useEffect, useState } from "react";
+
+const mods = import.meta.glob("@/assets/promo/*.asset.json", { eager: true, import: "default" }) as Record<string, { url: string }>;
+const pick = (suffix: string) =>
+  Object.entries(mods).filter(([k]) => k.includes(suffix)).sort(([a], [b]) => a.localeCompare(b)).map(([, v]) => v.url);
+const MOBILE = pick("_320x100"), DESKTOP = pick("_728x90"), RECT = pick("_300x250");
+const ALT = "Brainbolt — kviz, ki prihaja kmalu";
+
 export function AdSlot({ variant, className = "" }: { variant: "banner" | "rectangle"; className?: string }) {
-  const size =
-    variant === "banner"
-      ? "h-[100px] w-full max-w-[320px] md:h-[90px] md:max-w-[728px]"
-      : "h-[250px] w-full max-w-[300px]";
+  const [i, setI] = useState(0);
+  useEffect(() => setI(Math.floor(Math.random() * Math.max(1, RECT.length))), []);
   return (
     <div className={`border-y border-border pt-2.5 pb-3.5 ${className}`} data-ad-slot={variant}>
       <p className="eyebrow text-center text-muted-foreground">Oglas</p>
-      <div
-        aria-hidden
-        className={`mx-auto mt-2 rounded-[6px] border border-dashed border-border ${size}`}
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(135deg, color-mix(in oklab, var(--border) 30%, transparent) 0 8px, transparent 8px 16px)",
-        }}
-      />
+      {variant === "banner" ? (
+        <picture className="mx-auto mt-2 block w-full max-w-[320px] md:max-w-[728px]">
+          <source media="(min-width: 768px)" srcSet={DESKTOP[i % DESKTOP.length]} width={728} height={90} />
+          <img src={MOBILE[i % MOBILE.length]} alt={ALT} width={320} height={100} loading="lazy" className="block h-auto w-full rounded-[6px]" />
+        </picture>
+      ) : (
+        <img src={RECT[i % RECT.length]} alt={ALT} width={300} height={250} loading="lazy" className="mx-auto mt-2 block h-auto w-full max-w-[300px] rounded-[6px]" />
+      )}
     </div>
   );
 }
