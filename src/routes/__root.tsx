@@ -124,7 +124,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", href: "/favicon.png?v=3" },
 
     ],
-    scripts: [{ children: THEME_INIT_SCRIPT }, { children: PIXEL_SNIPPET }],
+    scripts: [{ children: THEME_INIT_SCRIPT }, { children: PIXEL_SNIPPET }, { src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3527477776054147", async: true, crossOrigin: "anonymous" }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
