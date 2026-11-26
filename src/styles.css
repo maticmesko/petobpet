@@ -686,3 +686,6 @@ html.xmas.dark {
 @keyframes xm-sway { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 .xm-bauble { transform-origin: top center; animation: xm-sway 3s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .xm-bauble { animation: none; } }
+
+/* Google AdSense: brez oglasa ne pušča praznega prostora */
+ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
