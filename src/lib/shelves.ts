@@ -3,18 +3,18 @@ import { getPuzzleDate } from "@/lib/time";
 
 export const SHELF_GAMES = [
   "povezave", "casovnica", "vijuga", "odmev", "planinka", "flux",
-  "sudoku", "puscice", "kraljice", "mini", "midi", "skandi",
+  "sudoku", "puscice", "kraljice", "mozaik", "mini", "midi", "skandi",
 ] as const;
 export type ShelfGame = (typeof SHELF_GAMES)[number];
 
 export const SHELF_GAME_NAMES: Record<ShelfGame, string> = {
   povezave: "Povezave", casovnica: "Časovnica", vijuga: "Vijuga", odmev: "Odmev",
   planinka: "Planinka", flux: "Preklop", sudoku: "Sudoku", puscice: "Puščice",
-  kraljice: "Kraljice", mini: "Mini", midi: "Midi", skandi: "Skandinavka",
+  kraljice: "Kraljice", mozaik: "Mozaik", mini: "Mini", midi: "Midi", skandi: "Skandinavka",
 };
 
 /** Samodejno generirane igre: obstajajo za vsak dan. */
-export const GENERATED_GAMES: ShelfGame[] = ["sudoku", "puscice", "kraljice"];
+export const GENERATED_GAMES: ShelfGame[] = ["sudoku", "puscice", "kraljice", "mozaik"];
 
 export type ShelfItem = { game: ShelfGame; date: string };
 export type Collection = {
@@ -58,6 +58,7 @@ const TITLES: Record<string, string[]> = {
   sudoku: ["Tiha mreža", "Skrita šestica", "Jutranja devetica", "Zlata diagonala", "Mirna vrsta", "Zvita zanka", "Dvojna simetrija", "Prva kocka", "Lovska sled", "Kraljevska past", "Stopnice števil", "Zadnja izbira", "Jasen začetek", "Skrivni stolpec", "Ravna črta", "Devet poti"],
   puscice: ["Spirala senc", "Vozel v kotu", "Gost prehod", "Severna pot", "Južna struga", "Labirint ulic", "Mirna reka", "Divja soteska", "Ozka sled", "Prepletena smer", "Tiha voda", "Zanka na zanki", "Vetrovnica", "Križišče puščic", "Odprta vrata", "Zadnji izhod"],
   kraljice: ["Dvorna spletka", "Prepletene krone", "Kraljičin branik", "Prazni vogali", "Tihi ples", "Zlati vrt", "Barvni grad", "Skrivni sprevod", "Stari dvor", "Novi prestol", "Tesni pakt", "Mirni mozaik", "Šest kron", "Kraljevski sprehod", "Grajsko dvorišče", "Barvne sobane"],
+  mozaik: ["Modro dvorišče", "Stari tlakovec", "Zlati vzorec", "Lizbonsko jutro", "Dvanajst zvezd", "Tiha rozeta", "Beli križ", "Vrt iz gline", "Morska mreža", "Peščena klepsidra", "Kamniti cvet", "Nočna stena", "Tla v kuhinji", "Osem kotov", "Glazura", "Drobni listi"],
   flux: ["Trije koti", "Simetrični blisk", "Zadnja luč", "Tiha šahovnica", "Hitri preklop", "Ostri val", "Mehki utrip", "Nočni vzorec", "Jutranji križ", "Dvojni kvadrat", "Prvi odsev", "Svetli žarek"],
 };
 
@@ -89,7 +90,7 @@ export function dayFromUrl(): string {
 
 export function shelfItemLink(i: ShelfItem): { to: string; params?: Record<string, string>; search: { d: string } } {
   if (i.game === "mini" || i.game === "midi" || i.game === "skandi") return { to: "/igra/krizanka/$variant", params: { variant: i.game }, search: { d: i.date } };
-  if (i.game === "sudoku" || i.game === "puscice" || i.game === "kraljice") return { to: `/igra/${i.game}`, search: { d: i.date } };
+  if (GENERATED_GAMES.includes(i.game)) return { to: `/igra/${i.game}`, search: { d: i.date } };
   return { to: "/igra/$game", params: { game: i.game }, search: { d: i.date } };
 }
 

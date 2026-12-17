@@ -3,14 +3,15 @@
  * Pripravljenost dneva + SOS mehanizmi.
  *
  * 1) `evaluateDay` preveri, ali so za dani datum pripravljene vse pet ugank.
- * 2) `repairDay` (SOS) manjkajoče uganke samodejno nadomesti s starimi ali
- *    še neuporabljenimi uankami iz baze — nikoli se ne sme zgoditi, da za
- *    dan ni uganke.
+ * 2) `repairDay` (SOS) manjkajoče uganke samodejno nadomesti s še neuporabljenimi
+ *    ali ponovljenimi ugankami iz baze — nikoli se ne sme zgoditi, da za dan ni
+ *    uganke. Ponovitev je vedno KOPIJA: stari dan v arhivu svojo uganko obdrži.
  * 3) `runReadinessCheck` (cron ob 00:00) najprej popravi, kar se popraviti da,
- *    nato pošlje adminu poročilo, če je bilo kaj narobe.
+ *    nato pošlje adminu poročilo, če kaj manjka ali če se uganke ponavljajo.
  */
 
 import { formatDateGenitive } from "./time";
+import { eventContentKey, pickLeastRecent, songKey } from "./readiness-pick";
 
 export type GameKey = "povezave" | "casovnica" | "vijuga" | "planinka" | "odmev";
 
@@ -49,6 +50,8 @@ export type GameStatus = {
   /** "urejeno" = admin izbral, "sos" = nadomeščeno, "manjka" = ni na voljo */
   source: "urejeno" | "sos" | "manjka";
   note?: string;
+  /** Zaloge ni bilo, zato se ponavlja že objavljena uganka. */
+  reused?: boolean;
 };
 
 export type DayReadiness = {
@@ -94,71 +97,65 @@ export async function evaluateDay(date: string): Promise<DayReadiness> {
   return { date, ready: games.every((x) => x.ok), games };
 }
 
-/** Poišči nadomestno uganko: najprej še neuporabljeno, sicer najstarejšo uporabljeno. */
+/**
+ * Poišči nadomestno uganko: najprej še neuporabljeno, sicer ponovi tisto, ki je
+ * bila objavljena najdlje nazaj. Unikatni indeksi dovolijo eno objavo na zapis,
+ * zato ponovitev shranimo kot nov zapis z isto vsebino.
+ */
 async function pickReplacementEvent(
   sb: any,
   game: Exclude<GameKey, "odmev">,
-  allowSteal: boolean,
-): Promise<string | null> {
+  allowReuse: boolean,
+): Promise<{ id: string; reused: boolean } | null> {
   const col = EVENT_COL[game];
   const { data: usedRows } = await sb
     .from("daily_puzzles")
     .select(`puzzle_date, ${col}`)
     .not(col, "is", null)
     .order("puzzle_date", { ascending: true });
-
-  const used = new Map<string, string>(); // id -> najstarejši datum uporabe
-  for (const r of (usedRows ?? []) as any[]) {
-    const id = r[col] as string;
-    if (id && !used.has(id)) used.set(id, r.puzzle_date as string);
-  }
+  const usedOn = new Map<string, string>();
+  for (const r of (usedRows ?? []) as any[]) usedOn.set(r[col] as string, r.puzzle_date as string);
 
   const { data: all } = await sb
     .from(EVENT_TABLE[game])
-    .select("id, created_at")
+    .select("*")
     .order("created_at", { ascending: true })
     .limit(2000);
-  const rows = ((all ?? []) as any[]).map((r) => r.id as string);
-  if (rows.length === 0) return null;
+  const rows = (all ?? []) as Array<Record<string, unknown> & { id: string }>;
 
-  const unused = rows.find((id) => !used.has(id));
-  if (unused) return unused;
-  // Brez "kraje" pri drugih dnevih (npr. za pretekle datume) ne gremo naprej.
-  if (!allowSteal) return null;
-
-  // Vse je že bilo v uporabi — vzemi tisto, ki je bila uporabljena najdlje nazaj,
-  // in jo sprosti pri starem dnevu (unikatni indeksi dovolijo eno uporabo).
-  let best: string | null = null;
-  let bestDate = "9999-12-31";
-  for (const id of rows) {
-    const d = used.get(id) ?? "0000-01-01";
-    if (d < bestDate) {
-      bestDate = d;
-      best = id;
-    }
+  const pick = pickLeastRecent(rows, eventContentKey, (r) => usedOn.get(r.id));
+  if (!pick) return null;
+  if (pick.lastUsed === null) return { id: pick.row.id, reused: false };
+  // Za pretekle datume ponovitev ne ustvarjamo.
+  if (!allowReuse) return null;
+  if (pick.free) return { id: pick.free.id, reused: true };
+  const { id: _id, created_at: _created, updated_at: _updated, ...content } = pick.row;
+  const { data: copy, error } = await sb
+    .from(EVENT_TABLE[game])
+    .insert(content)
+    .select("id")
+    .single();
+  if (error || !copy) {
+    console.error(`[SOS] ${game}:`, error?.message ?? "kopija ni uspela");
+    return null;
   }
-  if (best) {
-    await sb
-      .from("daily_puzzles")
-      .update({ [col]: null })
-      .eq(col, best);
-  }
-  return best;
+  return { id: copy.id as string, reused: true };
 }
 
-/** SOS: prekopiraj staro pesem na dani datum (in jo sprosti pri starem dnevu). */
-async function repairOdmev(sb: any, date: string, allowSteal: boolean): Promise<boolean> {
+/**
+ * SOS: ponovi pesem, ki je bila na sporedu najdlje nazaj. Stari dan jo obdrži.
+ * Indeks na itunes_track_id dovoli vsako skladbo enkrat, zato je pri ponovitvi prazen.
+ */
+async function repairOdmev(sb: any, date: string, allowReuse: boolean): Promise<boolean> {
+  if (!allowReuse) return false;
   const { data: rows } = await sb
     .from("daily_song")
     .select("*")
     .neq("puzzle_date", date)
-    .order("puzzle_date", { ascending: true })
-    .limit(1);
-  const src = ((rows ?? []) as any[])[0];
+    .order("puzzle_date", { ascending: true });
+  const songs = (rows ?? []) as Array<Record<string, unknown> & { puzzle_date: string }>;
+  const src = pickLeastRecent(songs, songKey, (r) => r.puzzle_date)?.row;
   if (!src) return false;
-  if (!allowSteal) return false;
-  // Unikatni indeks na itunes_track_id — staro objavo sprostimo.
-  await sb.from("daily_song").delete().eq("puzzle_date", src.puzzle_date);
   const { error } = await sb.from("daily_song").upsert(
     {
       puzzle_date: date,
@@ -166,8 +163,9 @@ async function repairOdmev(sb: any, date: string, allowSteal: boolean): Promise<
       artist: src.artist,
       preview_url: src.preview_url,
       artwork_url: src.artwork_url,
-      itunes_track_id: src.itunes_track_id,
+      itunes_track_id: null,
       category: src.category,
+      clip_start_ms: src.clip_start_ms ?? 0,
     },
     { onConflict: "puzzle_date" },
   );
@@ -181,29 +179,29 @@ async function repairOdmev(sb: any, date: string, allowSteal: boolean): Promise<
  */
 export async function repairDay(
   date: string,
-  opts?: { allowSteal?: boolean },
+  opts?: { allowReuse?: boolean },
 ): Promise<DayReadiness> {
-  const allowSteal = opts?.allowSteal !== false;
+  const allowReuse = opts?.allowReuse !== false;
   const before = await evaluateDay(date);
   if (before.ready) return before;
 
   const sb = await admin();
   const patch: Record<string, unknown> = {};
-  const repaired = new Set<GameKey>();
+  const repaired = new Map<GameKey, { reused: boolean }>();
   const failed = new Map<GameKey, string>();
 
   for (const s of before.games) {
     if (s.ok) continue;
     if (s.game === "odmev") {
-      const ok = await repairOdmev(sb, date, allowSteal);
-      if (ok) repaired.add("odmev");
+      const ok = await repairOdmev(sb, date, allowReuse);
+      if (ok) repaired.set("odmev", { reused: true });
       else failed.set("odmev", "v bazi ni nobene pesmi za nadomestitev");
       continue;
     }
-    const id = await pickReplacementEvent(sb, s.game as Exclude<GameKey, "odmev">, allowSteal);
-    if (id) {
-      patch[EVENT_COL[s.game as Exclude<GameKey, "odmev">]] = id;
-      repaired.add(s.game);
+    const pick = await pickReplacementEvent(sb, s.game as Exclude<GameKey, "odmev">, allowReuse);
+    if (pick) {
+      patch[EVENT_COL[s.game as Exclude<GameKey, "odmev">]] = pick.id;
+      repaired.set(s.game, { reused: pick.reused });
     } else {
       failed.set(s.game, "v bazi ni nobene uganke za nadomestitev");
     }
@@ -220,8 +218,11 @@ export async function repairDay(
   return {
     ...after,
     games: after.games.map((s) => {
-      if (s.ok && repaired.has(s.game))
-        return { ...s, source: "sos" as const, note: "SOS nadomestilo" };
+      const fix = repaired.get(s.game);
+      if (s.ok && fix) {
+        const note = fix.reused ? "zaloga je prazna, ponovljena stara uganka" : "vzeto iz zaloge";
+        return { ...s, source: "sos" as const, reused: fix.reused, note };
+      }
       if (!s.ok && failed.has(s.game)) return { ...s, note: failed.get(s.game)! };
       return s;
     }),
@@ -272,13 +273,14 @@ export async function runReadinessCheck(date: string) {
   // jo vnaprej napolnimo iz arhiva/zaloge (najprej neuporabljene, nato najstarejše).
   const prefill = await prefillUpcoming(date, 3);
 
-  const before = await evaluateDay(date);
-  if (before.ready) {
-    return { date, ready: true, alerted: false, state: before, prefill };
+  // Opozorilo gre ven, ko dan ni pripravljen ali ko je zaloga prazna in se uganke
+  // ponavljajo. Prej ga ni bilo nikoli, ker je bil dan do preverjanja že zapolnjen.
+  const troubled = prefill.filter((s) => !s.ready || s.games.some((g) => g.reused));
+  for (const s of troubled) {
+    await sendReadinessAlert(s, { repaired: s.games.some((g) => g.source === "sos") });
   }
-  const after = await repairDay(date);
-  await sendReadinessAlert(after, { repaired: after.games.some((g) => g.source === "sos") });
-  return { date, ready: after.ready, alerted: true, state: after, prefill };
+  const state = prefill[0];
+  return { date, ready: state.ready, alerted: troubled.length > 0, state, prefill };
 }
 
 function addDays(date: string, n: number): string {
@@ -289,16 +291,8 @@ function addDays(date: string, n: number): string {
 
 /** Vnaprej napolni naslednjih `days` dni (vključno z `from`), da nikoli ni luknje. */
 export async function prefillUpcoming(from: string, days = 3) {
-  const out: Array<{ date: string; ready: boolean }> = [];
-  for (let i = 0; i < days; i++) {
-    const d = addDays(from, i);
-    const state = await evaluateDay(d);
-    if (state.ready) {
-      out.push({ date: d, ready: true });
-      continue;
-    }
-    const after = await repairDay(d);
-    out.push({ date: d, ready: after.ready });
-  }
+  const out: DayReadiness[] = [];
+  // repairDay pripravljenega dneva ne spreminja.
+  for (let i = 0; i < days; i++) out.push(await repairDay(addDays(from, i)));
   return out;
 }

@@ -64,8 +64,8 @@ export const GAMES: GameMeta[] = [
   {
     key: "flux",
     name: "Preklop",
-    tagline: "Ugasni vsa polja s premišljenimi dotiki.",
-    shortHow: "Ugasni vsa polja.",
+    tagline: "Prižgi vsa polja s premišljenimi dotiki.",
+    shortHow: "Prižgi vsa polja.",
     emoji: "⬡",
     color: "flux",
     route: "/igra/flux",

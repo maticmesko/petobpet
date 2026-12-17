@@ -26,3 +26,6 @@
 
 - GameHeader and GameFrame own non-Odmev game navigation and fixed-footer presentation; why: typography and accessible controls stay consistent without shrinking puzzle content.
 - Game animation keyframes load from global CSS, and prepareGameAssets decodes game art/fonts from the welcome screen; why: transitions do not depend on first-use downloads.
+
+- The nightly fill (src/lib/readiness.server.ts) reuses a puzzle by inserting a COPY and never clears or deletes an older day; why: unique indexes allow one use per row, and the archive must keep what it published.
+- Mozaik boards are generated from the puzzle date (src/lib/mozaik.ts) with every layer in pairs, so any order of play can clear the board; keep the engine separate from the /igra/mozaik view.

@@ -1,15 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { getArchiveRange, type ArchiveDay } from "@/lib/archive.functions";
 import { archiveDoneFor, subscribeArchiveProgress } from "@/lib/archive-progress";
 import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { SudokuIcon } from "@/components/icons/SudokuIcon";
+import { MozaikIcon } from "@/components/icons/MozaikIcon";
 import { PusciceIcon } from "@/components/icons/PusciceIcon";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
 import { getShelvesConfig } from "@/lib/shelves.functions";
-import { SHELF_GAME_NAMES, solvedLocally, puzzleTitle, type ShelfItem } from "@/lib/shelves";
+import { GENERATED_GAMES, SHELF_GAME_NAMES, solvedLocally, puzzleTitle, type ShelfItem } from "@/lib/shelves";
 import povezaveArt from "@/assets/icons/povezave-art.png";
 import casovnicaArt from "@/assets/icons/casovnica-art.png";
 import vijugaArt from "@/assets/icons/vijuga-art.png";
@@ -36,6 +37,19 @@ const sd = (d: string) => `${Number(d.slice(8))}. ${MONTHS[Number(d.slice(5, 7))
 const range = (a: string, b: string) => `${sd(a)} – ${sd(b)}`;
 const ugank = (n: number) => (n === 1 ? "uganka" : n === 2 ? "uganki" : n <= 4 ? "uganke" : "ugank");
 
+/** Arhiv vrne največ 92 dni naenkrat, zato daljše obdobje razdelimo. */
+function archiveWindows(dates: string[]): { from: string; to: string }[] {
+  const out: { from: string; to: string }[] = [];
+  for (const d of [...dates].sort()) {
+    const last = out.at(-1);
+    if (last && d <= shift(last.from, 91)) last.to = d;
+    else out.push({ from: d, to: d });
+  }
+  return out;
+}
+/** Te igre obstajajo za vsak datum, ostale samo, če je uganka res v arhivu. */
+const ALWAYS_PLAYABLE: string[] = [...GENERATED_GAMES, "flux", "planinka"];
+
 type Card = { key: string; label?: string; kicker: string; title: string; total: number; done: number; next: string; nextGame?: string; single?: boolean };
 type Shelf = { title: string; filter: string; cards: Card[] };
 
@@ -60,19 +74,36 @@ export function HomeShelves({ today, playerId }: { today: string; playerId?: str
 
   const cfgQ = useQuery({ queryKey: ["shelves-config"], queryFn: () => getShelvesConfig(), staleTime: 5 * 60 * 1000 });
 
+  // Zbirke kažejo tudi na starejše dni, zato zanje preberemo točno njihova obdobja.
+  const windows = useMemo(
+    () => archiveWindows((cfgQ.data?.collections ?? []).filter((c) => c.enabled).flatMap((c) => c.items).map((i) => i.date).filter((d) => d < today)),
+    [cfgQ.data, today],
+  );
+  const collectionDays = useQueries({
+    queries: windows.map((w) => ({
+      queryKey: ["home-shelves", w.from, w.to, playerId ?? ""],
+      queryFn: () => getArchiveRange({ data: { ...w, ...(playerId ? { playerId } : {}) } }),
+      staleTime: 10 * 60 * 1000,
+    })),
+    combine: (results) => ({ ready: results.every((r) => r.isSuccess), days: results.flatMap((r) => r.data?.days ?? []) }),
+  });
+
   const shelves = useMemo<Shelf[]>(() => {
     const cols = (cfgQ.data?.collections ?? []).filter((c) => c.enabled && c.items.some((i) => i.date < today));
     if (cols.length) {
-      const isDone = (i: ShelfItem) => archiveDoneFor(i.date).includes(i.game) || (q.data?.days ?? []).some((d) => d.date === i.date && d.solved?.includes(i.game)) || solvedLocally(i);
-      const archTitle = (i: ShelfItem) => q.data?.days?.find((d) => d.date === i.date)?.games.find((g) => g.key === i.game)?.title;
+      if (!collectionDays.ready) return [];
+      const byDate = new Map(collectionDays.days.map((d) => [d.date, d]));
+      const entry = (i: ShelfItem) => byDate.get(i.date)?.games.find((g) => g.key === i.game);
+      const isDone = (i: ShelfItem) => archiveDoneFor(i.date).includes(i.game) || !!byDate.get(i.date)?.solved?.includes(i.game) || solvedLocally(i);
+      const archTitle = (i: ShelfItem) => entry(i)?.title;
       return cols.map((c) => ({
         title: c.title || c.shelf || "Zbirka",
         filter: "all",
-        cards: c.items.filter((i) => i.date < today).map((i) => ({
+        cards: c.items.filter((i) => i.date < today && (ALWAYS_PLAYABLE.includes(i.game) || !!entry(i))).map((i) => ({
           key: i.game, kicker: sd(i.date), title: puzzleTitle(cfgQ.data, i.game, i.date, archTitle(i) ?? undefined),
           total: 1, done: isDone(i) ? 1 : 0, next: i.date, nextGame: i.game, single: true,
         })),
-      }));
+      })).filter((s) => s.cards.length > 0);
     }
     const days = (q.data?.days ?? []).filter((d) => d.date < today);
     if (!days.length) return [];
@@ -101,7 +132,7 @@ export function HomeShelves({ today, playerId }: { today: string; playerId?: str
     ).filter(Boolean) as Card[];
     if (cw.length) out.push({ title: "Križanke", filter: "mini", cards: cw });
     return out;
-  }, [q.data, cfgQ.data, today, to]);
+  }, [q.data, cfgQ.data, collectionDays, today, to]);
 
   if (!shelves.length) return null;
   return (
@@ -129,6 +160,7 @@ function ShelfCard({ c }: { c: Card }) {
     : c.key === "sudoku" ? <SudokuIcon size={64} />
     : c.key === "puscice" ? <PusciceIcon size={64} />
     : c.key === "kraljice" ? <KraljiceIcon size={64} />
+    : c.key === "mozaik" ? <MozaikIcon size={64} />
     : <img src={ART[c.key]} alt="" width={64} height={64} className="t5-game-art size-16 object-contain" />;
   const body = (
     <>
@@ -155,6 +187,7 @@ function ShelfCard({ c }: { c: Card }) {
   if (isCrosswordVariant(g)) return <Link to="/igra/krizanka/$variant" params={{ variant: g }} search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
   if (g === "sudoku") return <Link to="/igra/sudoku" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
   if (g === "puscice") return <Link to="/igra/puscice" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
+  if (g === "mozaik") return <Link to="/igra/mozaik" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
   if (g === "kraljice") return <Link to="/igra/kraljice" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
   return <Link to="/igra/$game" params={{ game: g }} search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
 }

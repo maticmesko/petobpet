@@ -15,6 +15,7 @@ import { EditorialFooter } from "@/components/EditorialFooter";
 import { HomeNavigation } from "@/components/HomeNavigation";
 import { Button } from "@/components/ui/button";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
+import { MozaikIcon } from "@/components/icons/MozaikIcon";
 import { PusciceIcon } from "@/components/icons/PusciceIcon";
 import { SudokuIcon } from "@/components/icons/SudokuIcon";
 import { autoTitle, solvedLocally } from "@/lib/shelves";
@@ -25,11 +26,12 @@ const MONTH_NAMES = [
   "Julij", "Avgust", "September", "Oktober", "November", "December",
 ];
 const DAILY_KEYS = ["povezave", "casovnica", "vijuga", "odmev", "planinka"] as const;
-const GENERATED_KEYS = ["kraljice", "puscice", "sudoku"] as const;
+const GENERATED_KEYS = ["kraljice", "puscice", "sudoku", "mozaik"] as const;
 const GENERATED_META: Record<(typeof GENERATED_KEYS)[number], { name: string; color: string; Icon: typeof SudokuIcon }> = {
   kraljice: { name: "Kraljice", color: "kraljice", Icon: KraljiceIcon },
   puscice: { name: "Puščice", color: "puscice", Icon: PusciceIcon },
   sudoku: { name: "Sudoku", color: "sudoku", Icon: SudokuIcon },
+  mozaik: { name: "Mozaik", color: "mozaik", Icon: MozaikIcon },
 };
 const isGenerated = (k: string): k is (typeof GENERATED_KEYS)[number] => (GENERATED_KEYS as readonly string[]).includes(k);
 const OTHER_KEYS = ["flux", ...GENERATED_KEYS, "mini", "midi", "skandi"] as const;
@@ -130,7 +132,7 @@ function ArchivePage() {
   });
 
   const archiveClosed = archive.data?.disabled === true || (!settings.isLoading && settings.data?.archiveEnabled !== true);
-  // Samodejno generirane igre (Kraljice, Puščice, Sudoku) obstajajo za vsak objavljen dan.
+  // Samodejno generirane igre (Kraljice, Puščice, Sudoku, Mozaik) obstajajo za vsak objavljen dan.
   const days = useMemo(
     () =>
       (archive.data?.days ?? []).map((day) =>

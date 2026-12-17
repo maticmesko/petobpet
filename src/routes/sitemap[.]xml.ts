@@ -58,6 +58,11 @@ export const Route = createFileRoute("/sitemap.xml")({
             changefreq: "daily",
             priority: "0.8",
           },
+          ...["kraljice", "puscice", "sudoku", "mozaik"].map((game): SitemapEntry => ({
+            path: `/igra/${game}`,
+            changefreq: "daily",
+            priority: "0.8",
+          })),
 
           {
             path: "/kako-igrati",
