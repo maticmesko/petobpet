@@ -25,6 +25,8 @@ import { PlaninkaEditor } from "@/components/admin/PlaninkaEditor";
 import { UniversalImporter } from "@/components/admin/UniversalImporter";
 import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { AvailabilityTab } from "@/components/admin/AvailabilityTab";
+import { ExtraPuzzlesTab } from "@/components/admin/ExtraPuzzlesTab";
+import { ExtraSummary } from "@/components/admin/ExtraSummary";
 import { PromoTab } from "@/components/admin/PromoTab";
 import { ShelvesTab } from "@/components/admin/ShelvesTab";
 import EmailTab from "@/components/admin/EmailTab";
@@ -63,7 +65,7 @@ const NAV_GROUPS: AdminNavGroup<Tab>[] = [
     items: [
       { id: "pregled", label: "Pregled", description: "Pokritost baze, dnevna statistika in opozorila.", icon: "dashboard" },
       { id: "urnik", label: "Koledar", description: "Načrtovanje ugank po dnevih in urejanje dneva.", icon: "calendar" },
-      { id: "uganke", label: "Uganke", description: "Uvoz vsebine, eventi in arhiv ugank.", icon: "puzzle" },
+      { id: "uganke", label: "Uganke", description: "Uvoz vsebine, eventi, dodatne uganke in arhiv.", icon: "puzzle" },
       { id: "zbirke", label: "Police & zbirke", description: "Zbirke ugank za police na naslovnici in imena ugank.", icon: "shelves" },
     ],
   },
@@ -71,7 +73,7 @@ const NAV_GROUPS: AdminNavGroup<Tab>[] = [
     label: "Nadzor",
     items: [
       { id: "vidnost", label: "Vidnost", description: "Izklop posamezne uganke ali cele igre.", icon: "visibility" },
-      { id: "ponudbe", label: "Ponudbe & akcije", description: "Akcije, cene, božični način in dostop do iger.", icon: "promo" },
+      { id: "ponudbe", label: "Ponudbe & akcije", description: "Naročnina, akcije, cene, božični način in dostop do iger.", icon: "promo" },
       { id: "analitika", label: "Analitika", description: "Obisk, uspešnost reševanja in ankete.", icon: "analytics" },
     ],
   },
@@ -107,14 +109,16 @@ function SubTabs<T extends string>({ value, onChange, options }: { value: T; onC
 }
 
 function TabUganke() {
-  const [sub, setSub] = useState<"eventi" | "arhiv">("eventi");
+  const [sub, setSub] = useState<"eventi" | "dodatne" | "arhiv">("eventi");
   return (
     <div className="space-y-4">
       <SubTabs value={sub} onChange={setSub} options={[
         { id: "eventi", label: "Uvoz & eventi" },
+        { id: "dodatne", label: "Dodatne uganke" },
         { id: "arhiv", label: "Arhiv" },
       ]} />
       {sub === "eventi" && <TabEventi />}
+      {sub === "dodatne" && <ExtraPuzzlesTab />}
       {sub === "arhiv" && <TabArhiv />}
     </div>
   );
@@ -145,7 +149,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       {tab === "vidnost" && <AvailabilityTab />}
       {tab === "ponudbe" && <PromoTab />}
       {tab === "zbirke" && <ShelvesTab />}
-      {tab === "analitika" && <AnalyticsTab />}
+      {tab === "analitika" && <div className="space-y-10"><AnalyticsTab /><ExtraSummary /></div>}
       {tab === "social" && <SocialStudioTab />}
       {tab === "komunikacija" && <TabKomunikacija />}
     </AdminShell>

@@ -2,10 +2,18 @@ import { Link } from "@tanstack/react-router";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { getPlayerStats, STATS_GAMES, SCORE_BUCKETS, scoreBucket, type StatsGame, type StatsPlay } from "@/lib/stats.functions";
+import { getPlayerStats, STATS_GAMES, SCORE_BUCKETS, scoreBucket } from "@/lib/stats.functions";
+import { OfferSheet } from "@/components/billing/OfferSheet";
+import { PlayerProfile } from "@/components/stats/PlayerProfile";
+import { useAccess } from "@/lib/billing/use-access";
+import { addDays, EXTRA_GAMES, EXTRA_KEYS, isEditorial } from "@/lib/extra/games";
+import { getExtraDays } from "@/lib/extra/puzzles.functions";
+import { getExtraPlays } from "@/lib/extra/results.functions";
+import { syncLocalResults } from "@/lib/extra/send-results";
+import { gameColor, gameName } from "@/lib/stats/games";
+import type { Play } from "@/lib/stats/profile";
 import { getOrCreatePlayer } from "@/lib/player";
 import { formatDayMonthGenitive, formatDuration } from "@/lib/time";
-import { getGame } from "@/lib/game-config";
 import { HomeNavigation } from "@/components/HomeNavigation";
 import { EditorialFooter } from "@/components/EditorialFooter";
 
@@ -13,7 +21,7 @@ export const Route = createFileRoute("/statistika")({
   head: () => ({
     meta: [
       { title: "Statistika — Top5ob5" },
-      { name: "description", content: "Tvoj niz, povprečni čas, porazdelitev točk in osebni rekordi v dnevnih ugankah Top5ob5." },
+      { name: "description", content: "Tvoj tip igralca, niz, povprečni čas, porazdelitev točk in osebni rekordi v vseh igrah Top5ob5." },
       { property: "og:title", content: "Statistika — Top5ob5" },
       { property: "og:description", content: "Tvoj niz, povprečni čas in osebni rekordi v dnevnih ugankah Top5ob5." },
       { property: "og:type", content: "website" },
@@ -24,7 +32,8 @@ export const Route = createFileRoute("/statistika")({
   component: StatsPage,
 });
 
-type Tab = "all" | StatsGame;
+type Tab = string;
+const ORDER: string[] = [...STATS_GAMES, "flux", ...EXTRA_KEYS, "mini", "midi", "skandi"];
 const MONTHS_GEN = ["januarja", "februarja", "marca", "aprila", "maja", "junija", "julija", "avgusta", "septembra", "oktobra", "novembra", "decembra"];
 const SHORT = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 
@@ -48,7 +57,7 @@ function shift(date: string, days: number) {
   return new Date(Date.UTC(y, m - 1, d) + days * 86_400_000).toISOString().slice(0, 10);
 }
 const fmtInt = (n: number) => n.toLocaleString("sl-SI");
-const colorOf = (t: Tab) => (t === "all" ? "var(--foreground)" : `var(--${t})`);
+const colorOf = (t: Tab) => (t === "all" ? "var(--foreground)" : gameColor(t));
 
 function longestRun(dates: string[]): { len: number; end: string | null } {
   const sorted = [...new Set(dates)].sort();
@@ -70,7 +79,26 @@ function StatsPage() {
     queryFn: () => getPlayerStats({ data: { playerId } }),
     enabled: !!playerId,
   });
+  // Najprej pošljemo rezultate, ki so ostali samo na napravi, nato preberemo vse.
+  const extra = useQuery({
+    queryKey: ["extra-plays", playerId],
+    queryFn: async () => { await syncLocalResults(); return getExtraPlays({ data: { playerId } }); },
+    enabled: !!playerId,
+  });
   const s = q.data;
+  const access = useAccess();
+  const [offer, setOffer] = useState(false);
+  const locked = access.locked({ kind: "stats" });
+  const today = s?.today ?? "";
+  const days = useQuery({ queryKey: ["extra-days", today], queryFn: () => getExtraDays({ data: { from: today, to: today } }), enabled: !!today, staleTime: 5 * 60_000 });
+  const plays = useMemo<Play[]>(() => [...(s?.plays ?? []), ...(extra.data ?? [])], [s, extra.data]);
+  const loaded = !!s && !extra.isLoading;
+  const firstDate = plays.reduce<string | null>((m, p) => (!m || p.date < m ? p.date : m), null);
+  const suggestions = useMemo(() => {
+    if (!today) return [];
+    const recent = new Set(plays.filter((p) => p.date > addDays(today, -28)).map((p) => p.game));
+    return EXTRA_KEYS.filter((k) => !recent.has(k) && access.cfg.games[k] !== "hidden" && (!isEditorial(k) || days.data?.some((d) => d.game === k))).slice(0, 2).map((k) => ({ game: k, meta: EXTRA_GAMES[k].meta }));
+  }, [plays, today, access.cfg, days.data]);
 
   return (
     <main className="min-h-screen bg-background pb-24 xl:pb-0">
@@ -79,7 +107,7 @@ function StatsPage() {
         <header className="border-y border-foreground border-t-2 pb-3.5 pt-[18px] text-center">
           <h1 className="font-serif text-[32px] font-black leading-none tracking-[-0.02em]">Statistika</h1>
           <p className="eyebrow mt-2 text-muted-foreground">
-            {s?.firstDate ? `OD ${sinceLabel(s.firstDate).toUpperCase()} · ${s.playsCount} ${gamesWord(s.playsCount)}` : q.isLoading || !playerId ? "\u00a0" : "ŠE BREZ ODIGRANIH UGANK"}
+            {firstDate ? `OD ${sinceLabel(firstDate).toUpperCase()} · ${plays.length} ${gamesWord(plays.length)}` : !loaded ? "\u00a0" : "ŠE BREZ ODIGRANIH UGANK"}
           </p>
         </header>
 
@@ -90,11 +118,27 @@ function StatsPage() {
           <Big value={s?.fasterPct != null ? String(s.fasterPct) : "—"} suffix={s?.fasterPct != null ? "%" : undefined} label="hitrejši od igralcev" left />
         </div>
 
-        {s && s.playsCount > 0 ? (
-          <Details plays={s.plays} today={s.today} tab={tab} setTab={setTab} />
-        ) : s ? (
+        {extra.isError && <p role="alert" className="mt-4 text-[13px] text-muted-foreground">Rezultatov dodatnih iger ni bilo mogoče naložiti. <button type="button" className="font-bold underline" onClick={() => void extra.refetch()}>Poskusi znova</button></p>}
+        {s && loaded && plays.length > 0 ? (
+          <div className="relative">
+            <div inert={locked || undefined} className={locked ? "pointer-events-none select-none opacity-50 blur-[6px]" : undefined}>
+              <PlayerProfile plays={plays} today={s.today} suggestions={suggestions} />
+              <Details plays={plays} today={s.today} tab={tab} setTab={setTab} />
+            </div>
+            {locked && (
+              <div className="absolute inset-0 flex items-start justify-center pt-10">
+                <div className="sticky top-10 flex w-full max-w-[320px] flex-col items-center gap-2.5 rounded-[14px] border border-foreground bg-background p-5 text-center shadow-lg">
+                  <h2 className="text-balance font-serif text-[22px] font-black leading-[1.15]">Podrobna statistika je za naročnike</h2>
+                  <p className="text-pretty text-[14px] leading-[1.45] text-muted-foreground">Tip igralca, porazdelitev rezultatov, rekordi, koledar igranja in vsaka igra posebej.</p>
+                  <button type="button" onClick={() => setOffer(true)} className="mt-1 w-full rounded-[10px] bg-foreground p-[13px] text-[15px] font-bold text-background">Poglej ponudbo</button>
+                </div>
+              </div>
+            )}
+            {offer && <OfferSheet access={access} context={{ ctx: "stats" }} onClose={() => setOffer(false)} />}
+          </div>
+        ) : loaded ? (
           <div className="mt-10 text-center">
-            <p className="text-[15px] text-muted-foreground">Ko rešiš prvo dnevno uganko, se tu pokažejo porazdelitev točk, rekordi in aktivnost.</p>
+            <p className="text-[15px] text-muted-foreground">Ko rešiš prvo uganko, se tu pokažejo porazdelitev točk, rekordi in aktivnost.</p>
             <Link to="/" className="mt-5 inline-flex h-12 items-center rounded-[var(--r-btn)] bg-foreground px-6 text-[15px] font-bold text-background">Začni prvo uganko</Link>
           </div>
         ) : null}
@@ -128,7 +172,8 @@ function Section({ title, right, children }: { title: string; right?: string; ch
   );
 }
 
-function Details({ plays, today, tab, setTab }: { plays: StatsPlay[]; today: string; tab: Tab; setTab: (t: Tab) => void }) {
+function Details({ plays, today, tab, setTab }: { plays: Play[]; today: string; tab: Tab; setTab: (t: Tab) => void }) {
+  const present = useMemo(() => ORDER.filter((g) => (STATS_GAMES as readonly string[]).includes(g) || plays.some((p) => p.game === g)), [plays]);
   const filtered = useMemo(() => (tab === "all" ? plays : plays.filter((p) => p.game === tab)), [plays, tab]);
   const color = colorOf(tab);
 
@@ -143,22 +188,23 @@ function Details({ plays, today, tab, setTab }: { plays: StatsPlay[]; today: str
 
   const records = useMemo(() => {
     const out: { key: string; color: string; title: string; sub: string; value: string }[] = [];
-    const games: StatsGame[] = tab === "all" ? [...STATS_GAMES] : [tab];
+    const games = tab === "all" ? present : [tab];
     for (const g of games) {
-      const name = getGame(g)?.name ?? g;
+      const name = gameName(g);
       const solved = plays.filter((p) => p.game === g && p.solved);
       if (!solved.length) continue;
       const best = solved.reduce((a, b) => (b.totalMs < a.totalMs ? b : a));
       const extra = best.hintsUsed === 0 ? (best.mistakes === 0 ? "brez napak" : "brez namigov") : `${best.hintsUsed} namig${best.hintsUsed === 1 ? "" : best.hintsUsed === 2 ? "a" : "i"}`;
-      out.push({ key: `f-${g}`, color: `var(--${g})`, title: `Najhitrejša: ${name}`, sub: `${shortDate(best.date)} · ${extra}`, value: formatDuration(best.totalMs) });
+      out.push({ key: `f-${g}`, color: gameColor(g), title: `Najhitrejša: ${name}`, sub: `${shortDate(best.date)} · ${extra}`, value: formatDuration(best.totalMs) });
       if (tab !== "all") {
         const run = longestRun(solved.map((p) => p.date));
-        if (run.end) out.push({ key: `r-${g}`, color: `var(--${g})`, title: `Najdaljši niz: ${name}`, sub: `do ${shortDate(run.end)}`, value: String(run.len) });
+        if (run.end) out.push({ key: `r-${g}`, color: gameColor(g), title: `Najdaljši niz: ${name}`, sub: `do ${shortDate(run.end)}`, value: String(run.len) });
       }
     }
     if (tab === "all") {
       const byDay = new Map<string, { sum: number; n: number }>();
       for (const p of plays) {
+        if (!(STATS_GAMES as readonly string[]).includes(p.game)) continue;
         const r = byDay.get(p.date) ?? { sum: 0, n: 0 };
         r.sum += p.score; if (p.solved) r.n++;
         byDay.set(p.date, r);
@@ -170,7 +216,7 @@ function Details({ plays, today, tab, setTab }: { plays: StatsPlay[]; today: str
       }
     }
     return out;
-  }, [plays, tab]);
+  }, [plays, tab, present]);
 
   // Aktivnost: 12 tednov (ponedeljek–nedelja), štejemo rešene uganke na izdajo.
   const activity = useMemo(() => {
@@ -192,7 +238,7 @@ function Details({ plays, today, tab, setTab }: { plays: StatsPlay[]; today: str
   }, [filtered, today]);
   const maxPerDay = tab === "all" ? 5 : 1;
 
-  const perGame = STATS_GAMES.map((g) => {
+  const perGame = present.map((g) => {
     const list = plays.filter((p) => p.game === g);
     const solved = list.filter((p) => p.solved);
     return {
@@ -207,7 +253,7 @@ function Details({ plays, today, tab, setTab }: { plays: StatsPlay[]; today: str
     <>
       <div className="-mx-5 mt-6 overflow-x-auto border-b border-border px-5 md:-mx-10 md:px-10" role="tablist" aria-label="Igre">
         <div className="flex min-w-max gap-6">
-          {(["all", ...STATS_GAMES] as Tab[]).map((t) => (
+          {["all", ...present].map((t) => (
             <button
               key={t}
               role="tab"
@@ -215,7 +261,7 @@ function Details({ plays, today, tab, setTab }: { plays: StatsPlay[]; today: str
               onClick={() => setTab(t)}
               className={`relative py-3 text-[13px] font-bold ${tab === t ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
             >
-              {t === "all" ? "Vse" : getGame(t)?.name}
+              {t === "all" ? "Vse" : gameName(t)}
               {tab === t && <span className="absolute inset-x-0 bottom-[-1px] h-0.5" style={{ background: colorOf(t) }} />}
             </button>
           ))}
@@ -280,8 +326,8 @@ function Details({ plays, today, tab, setTab }: { plays: StatsPlay[]; today: str
         </div>
         {perGame.map((r) => (
           <div key={r.g} className="grid grid-cols-[3px_1fr_46px_46px_46px] items-center gap-x-3 border-t border-border py-3 text-[13px] tabular">
-            <span className="h-6 rounded-full" style={{ background: `var(--${r.g})` }} />
-            <span className="font-serif text-[17px] font-bold">{getGame(r.g)?.name}</span>
+            <span className="h-6 rounded-full" style={{ background: gameColor(r.g) }} />
+            <span className="font-serif text-[17px] font-bold">{gameName(r.g)}</span>
             <span className="text-right">{r.n}</span>
             <span className="text-right">{r.avg ?? "—"}</span>
             <span className="text-right">{r.time != null ? formatDuration(r.time) : "—"}</span>
