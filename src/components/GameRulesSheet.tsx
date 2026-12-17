@@ -33,7 +33,7 @@ const RULES: Partial<Record<GameMeta["key"], [string, string, string]>> = {
   ],
   flux: [
     "Z dotikom preklopiš izbrano polje in njegove sosede.",
-    "Poišči zaporedje potez, ki ugasne vsa polja.",
+    "Poišči zaporedje potez, ki prižge vsa polja.",
     "Poteze lahko razveljaviš ali ploščo začneš znova.",
   ],
 };

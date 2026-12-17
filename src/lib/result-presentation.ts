@@ -18,6 +18,10 @@ export function adaptResult(game: GameKey | string, result: ResultInfo): ResultP
     secondLabel: "Čas", secondValue: (() => { const t = Math.round(result.totalMs / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; })(),
     thirdLabel: "Napake", thirdValue: String(result.mistakes),
   };
+  if (game === "mozaik") return {
+    title: "Počiščeno.", subtitle: result.metric?.body ?? "Vse plasti so odstranjene.",
+    secondLabel: "Čas", thirdLabel: "Veriga", thirdValue: result.metric?.title ?? "—",
+  };
   if (game === "kraljice") return {
     title, subtitle: "Vseh šest kraljic na svojem mestu.",
     secondLabel: "Čas", thirdLabel: "Kraljice", thirdValue: "6/6",

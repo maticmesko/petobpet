@@ -26,9 +26,9 @@ import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
 import { UPCOMING_GAMES, SudokuGlyph } from "@/components/OfferSheet";
 import { HomeShelves } from "@/components/HomeShelves";
 import { WhatsNew } from "@/components/WhatsNew";
-const SOON_KEYS: string[] = ["cvetober", "lestvica", "mozaik"];
+const SOON_KEYS: string[] = ["cvetober", "lestvica"];
 
-type NewGameKey = "kraljice" | "puscice" | "sudoku";
+type NewGameKey = "kraljice" | "puscice" | "sudoku" | "mozaik";
 
 /** Prebere današnji shranjeni rezultat nove igre in vrne točke (ali null). */
 function newGameScore(game: NewGameKey, day: string): number | null {
@@ -72,6 +72,7 @@ function NovoBadge({ game }: { game: NewGameKey }) {
     </span>
   );
 }
+import { MozaikIcon } from "@/components/icons/MozaikIcon";
 import { PusciceIcon } from "@/components/icons/PusciceIcon";
 import { StreakLabel } from "@/components/StreakLabel";
 import { linkStreakAccount } from "@/lib/streak.functions";
@@ -558,6 +559,20 @@ function HomePage() {
               <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">6 × 6 ali 9 × 9 · ~5–12 min</p>
             </div>
             <NovoBadge game="sudoku" />
+          </Link>}
+          {promoCfg.games.mozaik !== "hidden" && <Link
+            to="/igra/mozaik"
+            onClick={() => markNewGameSeen("mozaik")}
+            className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
+            style={{ backgroundColor: "var(--mozaik-soft)" }}
+          >
+            <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: "var(--mozaik)" }} />
+            <MozaikIcon />
+            <div className="min-w-0">
+              <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Mozaik</h3>
+              <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">30 ploščic · ~4 min</p>
+            </div>
+            <NovoBadge game="mozaik" />
           </Link>}
           {UPCOMING_GAMES.filter((g) => SOON_KEYS.includes(g.key) && promoCfg.games[g.key] !== "hidden").map((g) => (
             <button

@@ -1,6 +1,7 @@
 // Arhiv izdaj: kateri dnevi so na voljo, katere uganke ima dan in kaj je igralec že rešil.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { revealsSong } from "./song-spoiler";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -196,9 +197,9 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       const key = String(row.puzzle_date).slice(0, 10);
       odmevDays.add(key);
       const st = (row.title ?? "").trim();
-      if (st) songTitles.set(key, st.toLowerCase());
+      if (st) songTitles.set(key, st);
       const cat = (row.category ?? "").trim();
-      if (!cat) continue;
+      if (!cat || revealsSong(cat, st)) continue;
       const entry = titlesByDate.get(key) ?? {};
       entry["odmev"] = cat;
       titlesByDate.set(key, entry);
@@ -257,7 +258,7 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       if (!t || !r.publication_date) continue;
       const key = String(r.publication_date).slice(0, 10);
       // Varovalka: pri Odmevu naslov pesmi ne sme razkriti rešitve.
-      if (r.game_type === "odmev" && songTitles.get(key) === t.toLowerCase()) continue;
+      if (r.game_type === "odmev" && revealsSong(t, songTitles.get(key) ?? "")) continue;
       const entry = titlesByDate.get(key) ?? {};
       entry[r.game_type] = t;
       titlesByDate.set(key, entry);
