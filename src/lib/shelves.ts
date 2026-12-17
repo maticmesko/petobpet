@@ -1,20 +1,23 @@
 // Uredniške police (zbirke) in imena ugank. Brskalniško varno.
+import { isExtraKey } from "@/lib/extra/games";
 import { getPuzzleDate } from "@/lib/time";
 
 export const SHELF_GAMES = [
   "povezave", "casovnica", "vijuga", "odmev", "planinka", "flux",
-  "sudoku", "puscice", "kraljice", "mozaik", "mini", "midi", "skandi",
+  "sudoku", "puscice", "kraljice", "mozaik", "sestavljanka",
+  "nit", "stopnice", "lestvica", "cvetober", "mini", "midi", "skandi",
 ] as const;
 export type ShelfGame = (typeof SHELF_GAMES)[number];
 
 export const SHELF_GAME_NAMES: Record<ShelfGame, string> = {
   povezave: "Povezave", casovnica: "Časovnica", vijuga: "Vijuga", odmev: "Odmev",
   planinka: "Planinka", flux: "Preklop", sudoku: "Sudoku", puscice: "Puščice",
-  kraljice: "Kraljice", mozaik: "Mozaik", mini: "Mini", midi: "Midi", skandi: "Skandinavka",
+  kraljice: "Kraljice", mozaik: "Mozaik", sestavljanka: "Sestavljanka",
+  nit: "Rdeča nit", stopnice: "Stopnice", lestvica: "Lestvica", cvetober: "Cvetober", mini: "Mini", midi: "Midi", skandi: "Skandinavka",
 };
 
 /** Samodejno generirane igre: obstajajo za vsak dan. */
-export const GENERATED_GAMES: ShelfGame[] = ["sudoku", "puscice", "kraljice", "mozaik"];
+export const GENERATED_GAMES: ShelfGame[] = ["sudoku", "puscice", "kraljice", "mozaik", "sestavljanka"];
 
 export type ShelfItem = { game: ShelfGame; date: string };
 export type Collection = {
@@ -90,7 +93,7 @@ export function dayFromUrl(): string {
 
 export function shelfItemLink(i: ShelfItem): { to: string; params?: Record<string, string>; search: { d: string } } {
   if (i.game === "mini" || i.game === "midi" || i.game === "skandi") return { to: "/igra/krizanka/$variant", params: { variant: i.game }, search: { d: i.date } };
-  if (GENERATED_GAMES.includes(i.game)) return { to: `/igra/${i.game}`, search: { d: i.date } };
+  if (isExtraKey(i.game)) return { to: `/igra/${i.game}`, search: { d: i.date } };
   return { to: "/igra/$game", params: { game: i.game }, search: { d: i.date } };
 }
 

@@ -6,6 +6,7 @@ import { GameActionBar } from "@/components/GameActionBar";
 import { usePuzzleTitle } from "@/lib/game-presentation";
 import { getPuzzleDate } from "@/lib/time";
 import { dayFromUrl } from "@/lib/shelves";
+import { AccessGate } from "@/components/billing/AccessGate";
 import { boxOf, defaultSize, generateSudoku, type SudokuSize } from "@/lib/sudoku";
 import { GameWelcome } from "@/components/GameWelcome";
 import { GameRulesSheet } from "@/components/GameRulesSheet";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/igra/sudoku")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: SudokuPage,
+  component: () => <AccessGate game="sudoku" date={Route.useSearch().d ?? getPuzzleDate()}><SudokuPage /></AccessGate>,
 });
 
 const GAME = { key: "sudoku" as const, name: "Sudoku", shortHow: "Izpolni mrežo tako, da je vsaka številka natanko enkrat v vsaki vrstici, stolpcu in bloku.", tagline: "Ena rešitev, nič ugibanja.", color: "sudoku", emoji: "9", route: "/igra/sudoku" };

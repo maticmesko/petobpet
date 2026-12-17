@@ -36,6 +36,7 @@ import { SolutionViewProvider } from "@/lib/solution-view";
 import { DAILY_GAME_ORDER, isDailyGame, type GameKey as DailyKey } from "@/lib/game-config";
 import { supabase } from "@/integrations/supabase/client";
 import { unlockCelebrationAudio } from "@/lib/celebrationAudio";
+import { AccessGate } from "@/components/billing/AccessGate";
 import { useGameTracking } from "@/lib/analytics/hooks";
 import { fbCustom } from "@/lib/pixel";
 import { GameTrackingValueProvider } from "@/lib/analytics/game-context";
@@ -72,9 +73,14 @@ export const Route = createFileRoute("/igra/$game")({
       links: [{ rel: "canonical", href: `https://5ob5.si/igra/${params.game}` }],
     };
   },
-  component: GamePage,
+  component: GatedGamePage,
   notFoundComponent: () => <div className="p-8 text-center">Igra ne obstaja.</div>,
 });
+
+function GatedGamePage() {
+  const { game } = Route.useParams();
+  return <AccessGate game={game} date={Route.useSearch().d ?? getPuzzleDate()}><GamePage /></AccessGate>;
+}
 
 function GamePage() {
   const { game: gameKey } = Route.useParams();

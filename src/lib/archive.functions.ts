@@ -267,6 +267,15 @@ export const getArchiveRange = createServerFn({ method: "POST" })
 
 
 
+    // Dodatne igre z uredniško vsebino. Napaka tu ne sme zapreti arhiva.
+    const extrasByDate = new Map<string, { game: string; title: string }[]>();
+    try {
+      const { publishedBetween } = await import("./extra/puzzles.server");
+      for (const e of await publishedBetween(from, to < today ? to : today)) extrasByDate.set(e.date, [...(extrasByDate.get(e.date) ?? []), e]);
+    } catch (e) {
+      console.error("[arhiv] dodatne igre:", e instanceof Error ? e.message : e);
+    }
+
     const solvedByDate = new Map<string, Set<string>>();
     const revealedByDate = new Map<string, Set<string>>();
     for (const p of (playsRes.data ?? []) as unknown as Array<{
@@ -314,6 +323,7 @@ export const getArchiveRange = createServerFn({ method: "POST" })
           flux_board_id: string | null;
         }>).find((row) => String(row.puzzle_date).slice(0, 10) === d);
         if (!blocked.has("flux") && fluxRow?.flux_board_id) games.push(withTitle("flux", "bonus"));
+        for (const e of extrasByDate.get(d) ?? []) games.push({ key: e.game, kind: "bonus", title: e.title });
         for (const v of CROSSWORD_VARIANTS) {
           if (blocked.has(v)) continue;
           if (crosswords.get(d)?.has(v)) games.push(withTitle(v, "crossword"));

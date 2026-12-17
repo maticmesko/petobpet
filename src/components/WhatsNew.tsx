@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
 import { PusciceIcon } from "@/components/icons/PusciceIcon";
-import { SudokuGlyph } from "@/components/OfferSheet";
+import { SudokuIcon } from "@/components/icons/SudokuIcon";
 
 const KEY = "t5_whats_new_oct2026";
 const UNTIL = new Date("2026-10-22T03:00:00Z").getTime();
@@ -45,7 +45,7 @@ export function WhatsNew() {
         <div className="mt-6 flex items-center gap-4 rounded-[14px] border border-border p-4">
           <PusciceIcon size={44} />
           <KraljiceIcon size={44} />
-          <SudokuGlyph size={40} />
+          <SudokuIcon size={44} />
           <span className="ml-auto rounded-full px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.12em]" style={{ backgroundColor: "var(--novo)", color: "var(--novo-foreground)" }}>Novo</span>
         </div>
 

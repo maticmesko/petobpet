@@ -6,6 +6,7 @@ import { GameActionBar } from "@/components/GameActionBar";
 import { usePuzzleTitle } from "@/lib/game-presentation";
 import { getPuzzleDate } from "@/lib/time";
 import { dayFromUrl } from "@/lib/shelves";
+import { AccessGate } from "@/components/billing/AccessGate";
 import { conflicts, generateKraljice, isSolved } from "@/lib/kraljice";
 import { autoExcluded } from "@/lib/kraljice-auto-x";
 import { GameWelcome } from "@/components/GameWelcome";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/igra/kraljice")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: KraljicePage,
+  component: () => <AccessGate game="kraljice" date={Route.useSearch().d ?? getPuzzleDate()}><KraljicePage /></AccessGate>,
 });
 
 const GAME = { key: "kraljice" as const, name: "Kraljice", shortHow: "Postavi šest kraljic: eno v vsako vrstico, stolpec in barvno polje.", tagline: "Kraljice se ne dotikajo.", color: "kraljice", emoji: "♛", route: "/igra/kraljice" };

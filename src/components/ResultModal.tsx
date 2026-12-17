@@ -16,6 +16,8 @@ import { ACTION_BTN, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import { Button } from "@/components/ui/button";
 import { ShareSheet } from "@/components/ShareSheet";
 import { adaptResult } from "@/lib/result-presentation";
+import { isResultGame, MAX_DURATION_MS } from "@/lib/extra/results";
+import { sendExtraResults } from "@/lib/extra/send-results";
 import { readStreakMirror } from "@/lib/streak-client";
 import { readAdventPlay, markAdventSolved, clearAdventPlay } from "@/lib/advent";
 
@@ -97,6 +99,14 @@ export interface ResultInfo {
   hideHintFacts?: boolean;
   /** Igra, kjer čas ni bistvo — ne hvali hitrosti. */
   hideTimeFacts?: boolean;
+  /** Točke, kadar jih igra računa po svoje. */
+  score?: number;
+  /** Delež opravljenega (0–1) pri igrah z delnim rezultatom. */
+  progress?: number;
+  /** Lasten naslov zaključka (npr. dosežena stopnja). */
+  headline?: string;
+  /** Dodatna vrstica za deljenje. */
+  shareLine?: string;
   /** Rezultat ni bil shranjen (igra za vajo). */
   practice?: boolean;
 }
@@ -242,11 +252,13 @@ export function ResultModal({
   const allDone = daily && solvedCount === DAILY_GAME_ORDER.length;
   const next = daily ? nextDailyGame(game.key, solvedKeys) : null;
 
-  const solveMs = Math.max(0, result.totalMs - result.hintsUsed * 30_000);
+  // Dnevnim igram in Preklopu strežnik prišteje 30 s na namig, dodatne igre merijo čisti čas.
+  const penalized = daily || game.key === "flux";
+  const solveMs = Math.max(0, result.totalMs - (penalized ? result.hintsUsed * 30_000 : 0));
   const scoredMs = Math.max(0, result.totalMs);
   const score = useMemo(
     () =>
-      computeScore({
+      result.score ?? computeScore({
         solved: result.solved,
         gaveUp: result.gaveUp,
         durationMs: scoredMs,
@@ -278,6 +290,16 @@ export function ResultModal({
     }
   }, [result.solved, quiet]);
 
+  // Rezultat dodatne igre shranimo za statistiko, samo ob pravem zaključku.
+  const recorded = useRef(false);
+  useEffect(() => {
+    if (quiet || daily || recorded.current) return;
+    const key = game.key === "sudoku" ? (result.metric?.title.startsWith("9") ? "sudoku9" : "sudoku6") : game.key;
+    if (!isResultGame(key) || !/^\d{4}-\d{2}-\d{2}$/.test(flow.date)) return;
+    recorded.current = true;
+    void sendExtraResults([{ game: key, date: flow.date, solved: result.solved, durationMs: Math.min(MAX_DURATION_MS, Math.max(0, Math.round(result.totalMs))), hintsUsed: result.hintsUsed, mistakes: result.mistakes, ...(result.progress === undefined ? {} : { progress: result.progress }) }]);
+  }, [quiet, daily, game.key, flow.date, result]);
+
   // Anketa je drugi zaslon (slide 2) — pokaže se šele ob "Nadaljuj".
   const surveyDue =
     !quiet &&
@@ -307,7 +329,8 @@ export function ResultModal({
   const shareText = daily
     ? buildShareText(flow.date, plays)
     : `Top5ob5 · ${game.name}\n${formatDuration(solveMs)}` +
-      (result.hideHintFacts ? "" : result.hintsUsed === 0 ? " · brez namigov" : ` · ${result.hintsUsed} namigov`) +
+      (result.hideHintFacts ? "" : result.hintsUsed === 0 ? " · brez namigov" : ` · namigov: ${result.hintsUsed}`) +
+      (result.shareLine ? `\n${result.shareLine}` : "") +
       (meta.hideScore ? "" : `\n${score} točk`);
 
   function goNext() {

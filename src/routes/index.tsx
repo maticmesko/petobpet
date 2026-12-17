@@ -1,5 +1,3 @@
-import { getPromoConfig } from "@/lib/promo.functions";
-import { activePriceOffer, DEFAULT_PROMO, isOfferLive } from "@/lib/promo-config";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AdventCard, XmasStar, XmasCountdownLine } from "@/components/AdventCard";
 import { useQuery } from "@tanstack/react-query";
@@ -22,58 +20,13 @@ import { loadResult } from "@/lib/crossword/engine";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
-import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
-import { UPCOMING_GAMES, SudokuGlyph } from "@/components/OfferSheet";
+import { SubscriptionBanner } from "@/components/billing/SubscriptionBanner";
+import { ExtraGameCard } from "@/components/extra/ExtraGameCard";
+import { useAccess } from "@/lib/billing/use-access";
+import { EXTRA_KEYS, isEditorial } from "@/lib/extra/games";
+import { getExtraDays } from "@/lib/extra/puzzles.functions";
 import { HomeShelves } from "@/components/HomeShelves";
 import { WhatsNew } from "@/components/WhatsNew";
-const SOON_KEYS: string[] = ["cvetober", "lestvica"];
-
-type NewGameKey = "kraljice" | "puscice" | "sudoku" | "mozaik";
-
-/** Prebere današnji shranjeni rezultat nove igre in vrne točke (ali null). */
-function newGameScore(game: NewGameKey, day: string): number | null {
-  const keys = game === "sudoku" ? [`t5:sudoku6:${day}`, `t5:sudoku9:${day}`] : [`t5:${game}:${day}`];
-  let best: number | null = null;
-  for (const k of keys) {
-    try {
-      const raw = localStorage.getItem(k);
-      if (!raw) continue;
-      const s = JSON.parse(raw) as { start?: number; end?: number; hints?: number; h?: number };
-      if (typeof s.end !== "number" || typeof s.start !== "number") continue;
-      const score = computeScore({ solved: true, durationMs: s.end - s.start, hintsUsed: s.hints ?? s.h ?? 0 });
-      best = best === null ? score : Math.max(best, score);
-    } catch { /* optional */ }
-  }
-  return best;
-}
-
-function markNewGameSeen(game: NewGameKey) {
-  try { localStorage.setItem(`t5:seen:${game}`, "1"); } catch { /* optional */ }
-}
-
-function NovoBadge({ game }: { game: NewGameKey }) {
-  const [state, setState] = useState<{ seen: boolean; score: number | null }>({ seen: false, score: null });
-  useEffect(() => {
-    let seen = false;
-    try { seen = localStorage.getItem(`t5:seen:${game}`) === "1"; } catch { /* optional */ }
-    setState({ seen, score: newGameScore(game, getPuzzleDate()) });
-  }, [game]);
-  if (state.score !== null)
-    return <span className="shrink-0 self-center text-sm font-bold tabular-nums text-foreground">{state.score}</span>;
-  return (
-    <span className="flex flex-col items-center gap-1.5 self-center">
-      {!state.seen && <span
-        className="rounded-full px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.12em]"
-        style={{ backgroundColor: "var(--novo)", color: "var(--novo-foreground)" }}
-      >
-        Novo
-      </span>}
-      <span aria-hidden className="text-[30px] font-bold leading-none text-muted-foreground">›</span>
-    </span>
-  );
-}
-import { MozaikIcon } from "@/components/icons/MozaikIcon";
-import { PusciceIcon } from "@/components/icons/PusciceIcon";
 import { StreakLabel } from "@/components/StreakLabel";
 import { linkStreakAccount } from "@/lib/streak.functions";
 import { EditorialFooter } from "@/components/EditorialFooter";
@@ -233,6 +186,10 @@ function HomePage() {
     }
     setSolvedCrosswords(next);
   }, [crosswordIds.mini, crosswordIds.midi, crosswordIds.skandi]);
+  // Dodatne igre: uredniške se pokažejo samo ob dnevih s potrjeno uganko.
+  const access = useAccess();
+  const extraDays = useQuery({ queryKey: ["extra-days", date], queryFn: () => getExtraDays({ data: { from: date, to: date } }), staleTime: 5 * 60 * 1000 });
+  const visibleExtras = EXTRA_KEYS.filter((k) => access.cfg.games[k] !== "hidden" && (!isEditorial(k) || extraDays.data?.some((d) => d.game === k)));
   const visibleDaily = dailyGames().filter((g) => isVisible(g.key));
   const activeDailyKeys = DAILY_GAME_KEYS.filter((k) => isVisible(k));
   const nextDailyIndex = visibleDaily.findIndex((g) => {
@@ -277,10 +234,6 @@ function HomePage() {
 
   /* --- 5/5 praznovanje: shared-element animacija iz dejanskih črtic --- */
   const barsHostRef = useRef<HTMLDivElement | null>(null);
-  const [soon, setSoon] = useState<string | null>(null);
-  const promoQ = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
-  const promoCfg = promoQ.data ?? DEFAULT_PROMO;
-  const promoToday = getPuzzleDate();
   const [celebration, setCelebration] = useState<BarOrigin[] | null>(null);
   const [barsHidden, setBarsHidden] = useState(false);
   const armedRef = useRef(false);
@@ -518,82 +471,9 @@ function HomePage() {
               </Link>
             );
           })}
-          {promoCfg.games.kraljice !== "hidden" && <Link
-            to="/igra/kraljice"
-            onClick={() => markNewGameSeen("kraljice")}
-            className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
-            style={{ backgroundColor: "var(--kraljice-soft)" }}
-          >
-            <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: "var(--kraljice)" }} />
-            <KraljiceIcon />
-            <div className="min-w-0">
-              <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Kraljice</h3>
-              <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">Postavi šest kraljic: eno v vsako vrstico, stolpec in barvno polje.</p>
-            </div>
-            <NovoBadge game="kraljice" />
-          </Link>}
-          {promoCfg.games.puscice !== "hidden" && <Link
-            to="/igra/puscice"
-            onClick={() => markNewGameSeen("puscice")}
-            className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
-            style={{ backgroundColor: "var(--puscice-soft)" }}
-          >
-            <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: "var(--puscice)" }} />
-            <PusciceIcon />
-            <div className="min-w-0">
-              <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Puščice</h3>
-              <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">18 × 18 · nova plošča vsak dan · ~8 min</p>
-            </div>
-            <NovoBadge game="puscice" />
-          </Link>}
-          {promoCfg.games.sudoku !== "hidden" && <Link
-            to="/igra/sudoku"
-            onClick={() => markNewGameSeen("sudoku")}
-            className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
-            style={{ backgroundColor: "var(--sudoku-soft)" }}
-          >
-            <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: "var(--sudoku)" }} />
-            <span className="grid h-11 w-11 place-items-center"><SudokuGlyph /></span>
-            <div className="min-w-0">
-              <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Sudoku</h3>
-              <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">6 × 6 ali 9 × 9 · ~5–12 min</p>
-            </div>
-            <NovoBadge game="sudoku" />
-          </Link>}
-          {promoCfg.games.mozaik !== "hidden" && <Link
-            to="/igra/mozaik"
-            onClick={() => markNewGameSeen("mozaik")}
-            className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
-            style={{ backgroundColor: "var(--mozaik-soft)" }}
-          >
-            <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: "var(--mozaik)" }} />
-            <MozaikIcon />
-            <div className="min-w-0">
-              <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">Mozaik</h3>
-              <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">30 ploščic · ~4 min</p>
-            </div>
-            <NovoBadge game="mozaik" />
-          </Link>}
-          {UPCOMING_GAMES.filter((g) => SOON_KEYS.includes(g.key) && promoCfg.games[g.key] !== "hidden").map((g) => (
-            <button
-              key={g.key}
-              onClick={() => { setSoon(g.name); window.setTimeout(() => setSoon(null), 2600); }}
-              className="grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 text-left opacity-80 active:opacity-60"
-              style={{ backgroundColor: `var(--${g.key}-soft)` }}
-            >
-              <span aria-hidden className="h-[52px] self-center rounded-[2px]" style={{ backgroundColor: `var(--${g.key})` }} />
-              <span className="grid h-11 w-11 place-items-center">
-                {g.icon ? <img src={g.icon} alt="" className="h-10 w-10 object-contain dark:[filter:invert(1)_hue-rotate(180deg)]" /> : <SudokuGlyph />}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate font-serif text-[20px] font-black leading-[1.05]">{g.name}</span>
-                <span className="mt-1 block truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">{g.meta}</span>
-              </span>
-              <span className="self-center rounded-full bg-foreground px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.12em] text-background">Kmalu</span>
-            </button>
-          ))}
+          {visibleExtras.map((k) => <ExtraGameCard key={k} game={k} date={date} locked={access.locked({ kind: "game", key: k, date })} />)}
         </section>
-        {soon && <div role="status" className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit max-w-[90vw] rounded-[10px] bg-foreground px-4 py-2.5 text-[14px] font-bold text-background shadow-lg">{soon} prihaja kmalu.</div>}
+        <SubscriptionBanner />
         <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
         <HomeShelves today={date} playerId={playerId} />
         {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}

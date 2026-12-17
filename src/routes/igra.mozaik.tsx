@@ -17,6 +17,7 @@ import {
   MZ_COLS, MZ_N, MZ_ROWS, type Move, type MozaikState,
 } from "@/lib/mozaik";
 import { dayFromUrl } from "@/lib/shelves";
+import { AccessGate } from "@/components/billing/AccessGate";
 import { getPuzzleDate } from "@/lib/time";
 
 export const Route = createFileRoute("/igra/mozaik")({
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/igra/mozaik")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: MozaikPage,
+  component: () => <AccessGate game="mozaik" date={Route.useSearch().d ?? getPuzzleDate()}><MozaikPage /></AccessGate>,
 });
 
 const GAME = { key: "mozaik" as const, name: "Mozaik", shortHow: "Odstranjuj enake plasti in gradi verigo.", tagline: "Enake plasti izginejo.", color: "mozaik", emoji: "◆", route: "/igra/mozaik" };

@@ -13,9 +13,24 @@ export interface OfferConfig {
   from: string | null;
   to: string | null;
   note: string;
+  /** Cene v Paddlu (pri_…). Brez njih velja cena osnovne ponudbe s popustom `discountId`. */
+  yearPriceId: string;
+  monthPriceId: string;
+  discountId: string;
+}
+
+/** Naročnina. Dokler je `enabled` false, je vse odprto in igralcem ni nikjer omenjena. */
+export interface BillingConfig {
+  enabled: boolean;
+  environment: "sandbox" | "live";
+  /** Javni ključ za okno plačila Paddle (ni skrivnost). */
+  clientToken: string;
+  lockArchive: boolean;
+  lockStats: boolean;
 }
 
 export interface PromoConfig {
+  billing: BillingConfig;
   xmas: OfferMode; // auto = 17. november – 26. december (advent 1.–24. 12.)
   halloween: OfferMode; // auto = 28. oktober – 2. november
   offers: Record<OfferKey, OfferConfig>;
@@ -28,19 +43,20 @@ export const OFFER_KEYS: OfferKey[] = ["osnovno", "trial", "nedodi", "freeweek",
 
 export const OFFER_TRIGGER: Record<OfferKey, string> = {
   osnovno: "Zaklenjena igra, arhiv, statistika in pasica na naslovnici",
-  trial: "Nov igralec ob prvem prikazu naročniškega okna",
-  nedodi: "Tretje zaprtje okna, preklic ali konec preizkusa · 24 h",
+  trial: "Igralec, ki še ni imel naročnine",
+  nedodi: "Po tretjem zaprtju okna ali poteku naročnine · 24 h, enkrat na pol leta",
   freeweek: "Vsi igralci brez naročnine v izbranem obdobju",
-  uvod: "Nov igralec, mesečni paket",
-  oglas: "Zaklenjena dodatna igra · ena igra za 24 h",
-  rojstni: "Teden rojstnega dne ali obletnice prve igre",
+  uvod: "Prvih 7 dni po prvem obisku, mesečni paket",
+  oglas: "Še ne deluje: potrebuje ponudnika nagradnih oglasov",
+  rojstni: "Teden obletnice prve igre",
   sezona: "Izbrano obdobje (Black Friday, Novo leto …)",
 };
 
 const o = (label: string, badge: string, yearPrice: string, monthPrice: string, mode: OfferMode = "off", note = ""): OfferConfig =>
-  ({ mode, label, badge, yearPrice, monthPrice, from: null, to: null, note });
+  ({ mode, label, badge, yearPrice, monthPrice, from: null, to: null, note, yearPriceId: "", monthPriceId: "", discountId: "" });
 
 export const DEFAULT_PROMO: PromoConfig = {
+  billing: { enabled: false, environment: "sandbox", clientToken: "", lockArchive: true, lockStats: true },
   xmas: "auto",
   halloween: "auto",
   offers: {
@@ -54,14 +70,14 @@ export const DEFAULT_PROMO: PromoConfig = {
     sezona: { ...o("Black Friday", "−50 % letno", "14,99 €", "2,99 €"), from: "2026-11-27", to: "2026-11-30" },
   },
   advent: {},
-  games: { puscice: "sub", cvetober: "sub", lestvica: "sub", mozaik: "sub", sudoku: "sub", kraljice: "free", flux: "free", mini: "free", midi: "free", skandi: "free" },
+  games: { nit: "sub", stopnice: "sub", sestavljanka: "sub", puscice: "sub", cvetober: "sub", lestvica: "sub", mozaik: "sub", sudoku: "sub", kraljice: "free", flux: "free", mini: "free", midi: "free", skandi: "free" },
 };
 
 export function mergePromo(raw: unknown): PromoConfig {
   const r = (raw ?? {}) as Partial<PromoConfig>;
   const offers = { ...DEFAULT_PROMO.offers };
   for (const k of OFFER_KEYS) offers[k] = { ...offers[k], ...(r.offers?.[k] ?? {}) };
-  return { xmas: r.xmas ?? DEFAULT_PROMO.xmas, halloween: r.halloween ?? DEFAULT_PROMO.halloween, offers, games: { ...DEFAULT_PROMO.games, ...(r.games ?? {}) }, advent: { ...(r.advent ?? {}) } };
+  return { billing: { ...DEFAULT_PROMO.billing, ...(r.billing ?? {}) }, xmas: r.xmas ?? DEFAULT_PROMO.xmas, halloween: r.halloween ?? DEFAULT_PROMO.halloween, offers, games: { ...DEFAULT_PROMO.games, ...(r.games ?? {}) }, advent: { ...(r.advent ?? {}) } };
 }
 
 function inWindow(c: OfferConfig, today: string) {
@@ -96,10 +112,16 @@ export function isHalloweenLive(cfg: PromoConfig, today: string) {
   return (m === 10 && d >= 28) || (m === 11 && d <= 2);
 }
 
-/** Site-wide price offer shown in the subscription sheet (player-specific triggers are not applied yet). */
-export function activePriceOffer(cfg: PromoConfig, today: string): OfferConfig {
-  for (const k of ["sezona", "uvod", "trial"] as OfferKey[]) {
-    if (isOfferLive(cfg.offers[k], today)) return cfg.offers[k];
-  }
-  return cfg.offers.osnovno;
+/** Ponudbo je mogoče kupiti, ko ima svoji ceni v Paddlu ali popust na osnovno ceno. */
+export function isPurchasable(cfg: PromoConfig, k: OfferKey): boolean {
+  const c = cfg.offers[k], base = cfg.offers.osnovno;
+  if (c.yearPriceId && c.monthPriceId) return true;
+  return k !== "osnovno" && !!c.discountId && !!base.yearPriceId && !!base.monthPriceId;
+}
+/** Kaj manjka, preden je naročnino mogoče vklopiti; prazen seznam = pripravljeno. */
+export function billingProblems(cfg: PromoConfig): string[] {
+  const out: string[] = [];
+  if (!cfg.billing.clientToken.trim()) out.push("javni ključ Paddle");
+  if (!isPurchasable(cfg, "osnovno")) out.push("letna in mesečna cena osnovne ponudbe (pri_…)");
+  return out;
 }

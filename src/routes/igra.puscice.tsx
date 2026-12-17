@@ -6,6 +6,7 @@ import { GameActionBar } from "@/components/GameActionBar";
 import { usePuzzleTitle } from "@/lib/game-presentation";
 import { getPuzzleDate } from "@/lib/time";
 import { dayFromUrl } from "@/lib/shelves";
+import { AccessGate } from "@/components/billing/AccessGate";
 import { blocker, firstFree, generatePuscice, head, PC_N, type Arrow, type Cell } from "@/lib/puscice";
 import { GameWelcome } from "@/components/GameWelcome";
 import { GameRulesSheet } from "@/components/GameRulesSheet";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/igra/puscice")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: PuscicePage,
+  component: () => <AccessGate game="puscice" date={Route.useSearch().d ?? getPuzzleDate()}><PuscicePage /></AccessGate>,
 });
 
 const GAME = { key: "puscice" as const, name: "Puščice", shortHow: "Vsak dan ena nova plošča: 18 × 18 polj in več kot petdeset gosto prepletenih puščic. Vse imajo pot ven, a samo v pravem vrstnem redu.", tagline: "Vse imajo pot ven.", color: "puscice", emoji: "➜", route: "/igra/puscice" };

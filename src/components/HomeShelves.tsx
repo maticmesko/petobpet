@@ -5,10 +5,8 @@ import { getArchiveRange, type ArchiveDay } from "@/lib/archive.functions";
 import { archiveDoneFor, subscribeArchiveProgress } from "@/lib/archive-progress";
 import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
-import { SudokuIcon } from "@/components/icons/SudokuIcon";
-import { MozaikIcon } from "@/components/icons/MozaikIcon";
-import { PusciceIcon } from "@/components/icons/PusciceIcon";
-import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
+import { ExtraIcon } from "@/components/extra/ExtraIcon";
+import { EXTRA_GAMES, isExtraKey } from "@/lib/extra/games";
 import { getShelvesConfig } from "@/lib/shelves.functions";
 import { GENERATED_GAMES, SHELF_GAME_NAMES, solvedLocally, puzzleTitle, type ShelfItem } from "@/lib/shelves";
 import povezaveArt from "@/assets/icons/povezave-art.png";
@@ -157,10 +155,7 @@ function ShelfCard({ c }: { c: Card }) {
   const color = cw ? CROSSWORDS[cw].color : c.key;
   const complete = c.done >= c.total;
   const art = cw ? <CrosswordIcon variant={cw} size={56} className="text-foreground" />
-    : c.key === "sudoku" ? <SudokuIcon size={64} />
-    : c.key === "puscice" ? <PusciceIcon size={64} />
-    : c.key === "kraljice" ? <KraljiceIcon size={64} />
-    : c.key === "mozaik" ? <MozaikIcon size={64} />
+    : isExtraKey(c.key) ? <ExtraIcon game={c.key} size={64} />
     : <img src={ART[c.key]} alt="" width={64} height={64} className="t5-game-art size-16 object-contain" />;
   const body = (
     <>
@@ -185,9 +180,6 @@ function ShelfCard({ c }: { c: Card }) {
   const style = { background: `var(--${color}-soft)` };
   const g = c.nextGame ?? c.key;
   if (isCrosswordVariant(g)) return <Link to="/igra/krizanka/$variant" params={{ variant: g }} search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
-  if (g === "sudoku") return <Link to="/igra/sudoku" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
-  if (g === "puscice") return <Link to="/igra/puscice" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
-  if (g === "mozaik") return <Link to="/igra/mozaik" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
-  if (g === "kraljice") return <Link to="/igra/kraljice" search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
+  if (isExtraKey(g)) return <Link to={EXTRA_GAMES[g].route as "/igra/sudoku"} search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
   return <Link to="/igra/$game" params={{ game: g }} search={{ d: c.next }} className={cls} style={style}>{body}</Link>;
 }
