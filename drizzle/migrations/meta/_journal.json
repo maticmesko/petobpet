@@ -15,6 +15,13 @@
       "when": 1791984766006,
       "tag": "0001_create_site_config",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797537239545,
+      "tag": "0002_create_extra_puzzles_extra_results_subscriptions",
+      "breakpoints": true
     }
   ]
 }
