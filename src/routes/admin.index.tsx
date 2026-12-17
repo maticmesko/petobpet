@@ -27,6 +27,7 @@ import { AnalyticsTab } from "@/components/admin/AnalyticsTab";
 import { AvailabilityTab } from "@/components/admin/AvailabilityTab";
 import { PromoTab } from "@/components/admin/PromoTab";
 import { ShelvesTab } from "@/components/admin/ShelvesTab";
+import { EditorialQueueTab } from "@/components/admin/EditorialQueueTab";
 import EmailTab from "@/components/admin/EmailTab";
 import MessagesTab from "@/components/admin/MessagesTab";
 import SocialStudioTab from "@/components/admin/SocialStudioTab";
@@ -55,13 +56,14 @@ export const Route = createFileRoute("/admin/")({
   component: AdminIndexPage,
 });
 
-type Tab = "pregled" | "urnik" | "uganke" | "zbirke" | "vidnost" | "ponudbe" | "analitika" | "komunikacija" | "social";
+type Tab = "pregled" | "cakalnica" | "urnik" | "uganke" | "zbirke" | "vidnost" | "ponudbe" | "analitika" | "komunikacija" | "social";
 
 const NAV_GROUPS: AdminNavGroup<Tab>[] = [
   {
     label: "Uredništvo",
     items: [
       { id: "pregled", label: "Pregled", description: "Pokritost baze, dnevna statistika in opozorila.", icon: "dashboard" },
+      { id: "cakalnica", label: "Tedenski uvoz", description: "Uredniška čakalnica: predlogi iz uvoza, potrditve in odprta opravila po dnevih.", icon: "queue" },
       { id: "urnik", label: "Koledar", description: "Načrtovanje ugank po dnevih in urejanje dneva.", icon: "calendar" },
       { id: "uganke", label: "Uganke", description: "Uvoz vsebine, eventi in arhiv ugank.", icon: "puzzle" },
       { id: "zbirke", label: "Police & zbirke", description: "Zbirke ugank za police na naslovnici in imena ugank.", icon: "shelves" },
@@ -137,10 +139,17 @@ function TabKomunikacija() {
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>("pregled");
+  const [jumpDate, setJumpDate] = useState<string | null>(null);
   return (
     <AdminShell groups={NAV_GROUPS} active={tab} onSelect={setTab} onLogout={onLogout}>
       {tab === "pregled" && <TabPregled />}
-      {tab === "urnik" && <TabUrnik />}
+      {tab === "cakalnica" && (
+        <EditorialQueueTab
+          onOpenDay={(d) => { setJumpDate(d); setTab("urnik"); }}
+          onOpenPuzzles={() => setTab("uganke")}
+        />
+      )}
+      {tab === "urnik" && <TabUrnik {...(jumpDate ? { initialDate: jumpDate } : {})} />}
       {tab === "uganke" && <TabUganke />}
       {tab === "vidnost" && <AvailabilityTab />}
       {tab === "ponudbe" && <PromoTab />}
@@ -356,11 +365,11 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "ok
 }
 
 /* ============================ KOLEDAR ============================ */
-function TabUrnik() {
+function TabUrnik({ initialDate }: { initialDate?: string }) {
   const today = getPuzzleDate();
   const qc = useQueryClient();
-  const [cursor, setCursor] = useState(today); // any date in the shown month
-  const [date, setDate] = useState(today);
+  const [cursor, setCursor] = useState(initialDate ?? today); // any date in the shown month
+  const [date, setDate] = useState(initialDate ?? today);
 
   // Fetch a broad calendar range covering the visible month + neighbors.
   const calendar = useQuery({

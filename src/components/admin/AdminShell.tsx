@@ -10,6 +10,7 @@ import {
   Share2,
   BadgePercent,
   LibraryBig,
+  ListChecks,
 
   PanelLeftClose,
   PanelLeftOpen,
@@ -36,6 +37,7 @@ const ICONS = {
   social: Share2,
   promo: BadgePercent,
   shelves: LibraryBig,
+  queue: ListChecks,
 };
 
 
