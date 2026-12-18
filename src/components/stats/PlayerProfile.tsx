@@ -43,7 +43,7 @@ export function PlayerProfile({ plays, today, suggestions }: { plays: Play[]; to
           {p.previous && <polygon points={polygon(p.previous)} fill="none" stroke="var(--muted-foreground)" strokeWidth={1.5} strokeDasharray="4 4" />}
           <polygon points={polygon(p.values)} fill="color-mix(in oklch, var(--foreground) 12%, transparent)" stroke="var(--foreground)" strokeWidth={2} strokeLinejoin="round" />
         </svg>
-        {TRAITS.map((t, i) => { const [x, y] = point(i, R + 26); return <span key={t} className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-bold uppercase tracking-[.08em]" style={{ left: `${x / 3}%`, top: `${y / 3}%` }}>{TRAIT_META[t].name}</span>; })}
+        {TRAITS.map((t, i) => { const [x, y] = point(i, R + 26); return <span key={t} className="absolute whitespace-nowrap text-[10px] font-bold uppercase tracking-[.08em]" style={{ left: `${x / 3}%`, top: `${y / 3}%`, transform: `translate(${i % 3 === 0 ? -50 : i < 3 ? -25 : -75}%, -50%)` }}>{TRAIT_META[t].name}</span>; })}
       </div>
       {p.previous && <div className="mt-5 flex justify-center gap-4 text-[12px] text-muted-foreground"><span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-foreground" />Zdaj</span><span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dashed border-muted-foreground" />Prejšnjih 28 dni</span></div>}
       <table className="mt-5 w-full text-left">

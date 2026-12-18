@@ -31,7 +31,7 @@ export function ExtraPuzzlesTab() {
     onSuccess: (n) => setMsg(`Potrjenih ugank: ${n}.`), onError: fail, onSettled: () => void refresh(),
   });
   const status = useMutation({ mutationFn: (d: { id: string; status: "osnutek" | "zavrnjeno" }) => adminSetExtraStatus({ data: d }), onSuccess: () => { setMsg("Shranjeno."); void refresh(); }, onError: fail });
-  const list = rows.filter((r) => r.game === game && r.status === filter).sort((a, b) => (a.publication_date ?? "9") < (b.publication_date ?? "9") ? -1 : 1);
+  const list = rows.filter((r) => r.game === game && r.status === filter).sort((a, b) => (a.publication_date ?? "").localeCompare(b.publication_date ?? ""));
   const busy = approve.isPending || approveAll.isPending || status.isPending;
 
   return (
@@ -122,7 +122,7 @@ function Field({ label, value, onChange }: { label: string; value: Json; onChang
   if (Array.isArray(value)) {
     if (value.every((v) => typeof v === "string")) return <ListField label={label} value={value as string[]} onChange={onChange} />;
     return <fieldset className="rounded border p-2"><legend className="px-1 text-xs font-bold">{label}</legend><div className="space-y-2">{value.map((v, i) => (
-      <div key={i} className="flex items-start gap-2"><div className="grid flex-1 gap-1.5 sm:grid-cols-2">{Object.entries(v as Record<string, Json>).map(([k, x]) => <Field key={k} label={LABEL[k] ?? k} value={x} onChange={(n) => onChange(value.map((o, j) => (j === i ? { ...(o as object), [k]: n } as Json : o)))} />)}</div>
+      <div key={i} className="flex items-start gap-2"><div className="grid flex-1 gap-1.5 sm:grid-cols-2">{Object.entries(v as Record<string, Json>).map(([k, x]) => <Field key={k} label={k === "keys" ? "Koreni, ki sprožijo odziv" : (LABEL[k] ?? k)} value={x} onChange={(n) => onChange(value.map((o, j) => (j === i ? { ...(o as object), [k]: n } as Json : o)))} />)}</div>
         {(label === LABEL.decoys || label === LABEL.near) && <button type="button" aria-label={`Odstrani ${i + 1}. vnos`} className="mt-4 px-2" onClick={() => onChange(value.filter((_, j) => j !== i))}>×</button>}</div>))}</div></fieldset>;
   }
   return <fieldset className="rounded border p-2"><legend className="px-1 text-xs font-bold">{label}</legend><div className="grid gap-1.5">{Object.entries(value).map(([k, v]) => <Field key={k} label={LABEL[k] ?? k} value={v} onChange={(n) => onChange({ ...value, [k]: n })} />)}</div></fieldset>;

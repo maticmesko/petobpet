@@ -193,6 +193,12 @@ function Details({ plays, today, tab, setTab }: { plays: Play[]; today: string; 
       const name = gameName(g);
       const solved = plays.filter((p) => p.game === g && p.solved);
       if (!solved.length) continue;
+      if (g === "cvetober") {
+        // Pri Cvetoberu šteje izkupiček, ne čas.
+        const top = solved.reduce((a, b) => (b.score > a.score ? b : a));
+        out.push({ key: `f-${g}`, color: gameColor(g), title: `Največ točk: ${name}`, sub: shortDate(top.date), value: fmtInt(top.score) });
+        continue;
+      }
       const best = solved.reduce((a, b) => (b.totalMs < a.totalMs ? b : a));
       const extra = best.hintsUsed === 0 ? (best.mistakes === 0 ? "brez napak" : "brez namigov") : `${best.hintsUsed} namig${best.hintsUsed === 1 ? "" : best.hintsUsed === 2 ? "a" : "i"}`;
       out.push({ key: `f-${g}`, color: gameColor(g), title: `Najhitrejša: ${name}`, sub: `${shortDate(best.date)} · ${extra}`, value: formatDuration(best.totalMs) });

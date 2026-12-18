@@ -47,7 +47,6 @@ function JigsawBoard({ puzzle: p, st, done, set, finish, restart }: ExtraApi<Jig
   const top = useRef(new Map<number, number>());
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const later = useCallback((fn: () => void, ms: number) => { timers.current.push(setTimeout(fn, ms)); }, []);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -61,6 +60,7 @@ function JigsawBoard({ puzzle: p, st, done, set, finish, restart }: ExtraApi<Jig
   const [hintAt, setHintAt] = useState(0);
   const complete = isComplete(p, st);
   const ending = useRef(false);
+  useEffect(() => () => { timers.current.forEach(clearTimeout); timers.current = []; ending.current = false; }, []);
   const latest = useRef({ st, finish });
   latest.current = { st, finish };
   const end = useCallback((s: JigsawState) => {

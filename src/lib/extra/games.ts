@@ -27,7 +27,7 @@ const g = (key: ExtraKey, name: string, emoji: string, meta: string, shortHow: s
   ({ key, name, emoji, meta, shortHow, tagline, rules, color: key, route: `/igra/${key}` });
 
 export const EXTRA_GAMES: Record<ExtraKey, ExtraGame> = {
-  nit: g("nit", "Rdeča nit", "🧵", "5 besed · ena povezava · ~2 min", "Kaj imajo skupnega? Prva misel je skoraj vedno napačna.", "Poišči skupno nit.", [
+  nit: g("nit", "Rdeča nit", "🧵", "5 besed · ena nit · ~2 min", "Kaj imajo skupnega? Prva misel je skoraj vedno napačna.", "Poišči skupno nit.", [
     "Pet besed ima nekaj skupnega. Ugani, kaj jih povezuje.",
     "Začneš z eno besedo. Vsak zgrešen odgovor odkrije naslednjo. Namig jo odkrije takoj, a porabi poskus.",
     "Prve besede namerno peljejo na napačno sled. Pisati ni treba natančno, dovolj je bistvo.",
@@ -37,7 +37,7 @@ export const EXTRA_GAMES: Record<ExtraKey, ExtraGame> = {
     "Tapni stopnico, preberi namig in vpiši besedo. Namig odkrije črko, Razkrij celo besedo.",
     "Ko so rešene vse, jih s puščicami razvrsti, da se sosednji besedi razlikujeta v natanko eni črki.",
   ]),
-  sestavljanka: g("sestavljanka", "Sestavljanka", "🧩", "vsak dan drugače razrezana · ~4 min", "Sestavi današnjo sliko. Pravi sosedi se zaskočijo sami.", "Brez okvirja in brez predloge.", [
+  sestavljanka: g("sestavljanka", "Sestavljanka", "🧩", "nov rez vsak dan · ~4 min", "Sestavi današnjo sliko. Pravi sosedi se zaskočijo sami.", "Brez okvirja in brez predloge.", [
     "Slika je vsak dan drugače razrezana na nepravilne kose. Ne okvirja ne predloge ni.",
     "Povleci kos k sosedu. Ko sta blizu, ju magnet potegne skupaj. Novi kosi pridejo, ko so vsi na plošči povezani.",
     "Namig pokaže obris, kam spada izbrani kos. Še en Namig ga premakne tja.",
@@ -47,7 +47,7 @@ export const EXTRA_GAMES: Record<ExtraKey, ExtraGame> = {
     "Sklanjatve in spregatve veljajo, a vsaka beseda šteje enkrat. Točke določa osnovna oblika, ne tista, ki si jo vtipkal.",
     "Štiri črke so 1 točka, daljša beseda toliko točk, kolikor ima črk. Pangram uporabi vseh sedem črk in prinese 7 točk več.",
   ]),
-  lestvica: g("lestvica", "Lestvica", "🏆", "pet mest · ~3 min", "Ugani pet mest na dnevni lestvici.", "Kdo je med prvimi petimi?", [
+  lestvica: g("lestvica", "Lestvica", "🏆", "5 mest · ~3 min", "Ugani pet mest na dnevni lestvici.", "Kdo je med prvimi petimi?", [
     "Ena lestvica in pet mest. Ugibaš, dokler ne najdeš vseh petih ali ne porabiš petih zgrešenih poskusov.",
     "Pisati ni treba natančno: Bayern, bayern munchen in Bayern München so isti odgovor, tipkarske napake igra spregleda.",
     "Skoraj: odgovor tik za peterico ne vzame poskusa. Namig razkrije najprej dolžino, nato začetnice.",

@@ -101,7 +101,7 @@ function Loaded<P, S>({ date, ...props }: Props<P, S> & { date: string }) {
   return <Session {...props} date={date} puzzle={puzzle} />;
 }
 
-function Session<P, S>({ game: key, puzzle, date, initial, isValid, fact, heading, result, maxWidth = 520, children }: Props<P, S> & { date: string; puzzle: P }) {
+function Session<P, S>({ game: key, puzzle, date, initial, isValid, fact, heading, result, maxWidth = 560, children }: Props<P, S> & { date: string; puzzle: P }) {
   const game = EXTRA_GAMES[key];
   const storageKey = `t5:${key}:${date}`;
   const autoTitle = usePuzzleTitle(key, date);
@@ -192,7 +192,7 @@ function Session<P, S>({ game: key, puzzle, date, initial, isValid, fact, headin
   return (
     <GameFlowProvider value={{ date, plays: {}, viewSolution: () => setViewing(true) }}>
       <GameFrame header={<GameHeader name={game.name} icon={<ExtraIcon game={key} size={22} />} timer={fmt((saved.end ?? Date.now()) - saved.start)} onRules={() => setShowRules(true)} archiveDate={archiveDate} />}>
-        <div className="mx-auto flex w-full flex-1 flex-col gap-3 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4" style={{ maxWidth }}>
+        <div className="mx-auto flex min-h-full w-full flex-col gap-3 px-5 md:px-8 [&>.sticky]:mt-auto pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4" style={{ maxWidth }}>
           {title && <p className="game-puzzle-title">{title}</p>}
           {children(api)}
           {done && <div className="pt-1 text-center"><Button variant="outline" onClick={() => { setViewing(false); setSavedComplete(true); }}>Poglej rezultat</Button></div>}

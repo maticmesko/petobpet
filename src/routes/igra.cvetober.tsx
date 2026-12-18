@@ -112,7 +112,7 @@ function CvetoberBoard({ puzzle: p, st, done, set, finish }: ExtraApi<CvetoberPu
             <span aria-hidden className="ml-[3px] h-7 w-0.5 motion-safe:animate-pulse" style={{ background: "var(--cvetober)" }} />
           </div>
           <p role="status" className={`min-h-[18px] text-center text-[13px] ${msg ? "font-bold" : "text-muted-foreground"}`} style={{ color: msg && !msg.ok ? "var(--destructive)" : undefined }}>{msg?.text ?? ""}</p>
-          <div className="relative mx-auto mt-1.5 aspect-square w-full max-w-[290px]">
+          <div className="relative mx-auto mt-1.5 aspect-square w-full" style={{ maxWidth: "clamp(210px, calc(100dvh - 400px), 290px)" }}>
             {[...st.order.map((ch, i) => ({ ch, x: SPOTS[i][0], y: SPOTS[i][1], mid: false })), { ch: p.center, x: 50, y: 50, mid: true }].map((h) => (
               <button key={h.ch} type="button" aria-label={h.mid ? `${h.ch}, sredinska črka` : h.ch} onClick={() => { tone(h.mid ? 560 : 480, 0.05, 0.04); add(h.ch); }}
                 className="absolute grid h-[25.98%] w-[30%] -translate-x-1/2 -translate-y-1/2 place-items-center text-[26px] font-bold uppercase active:opacity-70"

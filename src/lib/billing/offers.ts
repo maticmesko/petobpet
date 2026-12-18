@@ -1,4 +1,5 @@
 import { isOfferLive, isPurchasable, type OfferConfig, type OfferKey, type PromoConfig } from "@/lib/promo-config";
+import { formatDayMonthGenitive } from "@/lib/time";
 // Katera ponudba velja za igralca in kaj piše v naročniškem oknu. Brez stranskih učinkov.
 
 export interface PlayerFacts {
@@ -49,6 +50,7 @@ export interface PlanView { key: "year" | "month"; title: string; price: string;
 export interface SheetView { eyebrow: string; title: string; body: string; stamp?: string; steps?: { when: string; what: string }[]; plans: PlanView[]; cta: (p: PlanView) => string; fine: (p: PlanView) => string }
 
 const RENEW = "Naročnina se samodejno podaljša. Prekličeš jo lahko kadarkoli v nastavitvah računa.";
+const genitiveDate = (ms: number) => formatDayMonthGenitive(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Ljubljana" }).format(ms));
 const longDate = (ms: number) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "long", timeZone: "Europe/Ljubljana" }).format(ms);
 export const euro = (s: string) => Number(s.replace(/[^\d,.-]/g, "").replace(",", "."));
 
@@ -69,7 +71,7 @@ export function sheetView(cfg: PromoConfig, active: ActiveOffer, context: OfferC
     ...view, eyebrow: o.label, title: ownTitle ?? "Preizkusi vse igre 7 dni brezplačno", body: "Prvih 7 dni ne plačaš ničesar. Do konca preizkusa prekličeš brez stroškov.",
     steps: [{ when: "Danes", what: "Odklenemo vse igre, arhiv in celotno statistiko." }, { when: longDate(now + 7 * DAY), what: "Zaračunamo izbrani paket. Do tedaj prekličeš brez stroškov." }],
     plans: [{ ...baseYear, note: `Po preizkusu · ${perMonth}` }, { ...baseMonth, note: "Po preizkusu · prekličeš kadarkoli" }],
-    cta: () => "Začni 7 dni brezplačno", fine: (p) => `Danes 0 €. Od ${longDate(now + 7 * DAY)} ${p.price} ${p.per}, dokler ne prekličeš.`,
+    cta: () => "Začni 7 dni brezplačno", fine: (p) => `Danes 0 €. Od ${genitiveDate(now + 7 * DAY)} ${p.price} ${p.per}, dokler ne prekličeš.`,
   };
   const deal = (p: PlanView, price: string, first: string, regular: string): PlanView =>
     price && price !== p.price ? { ...p, price, per: first, note: o.note || `Nato ${regular}`, badge: o.badge || undefined, strike: p.price } : { ...p, badge: undefined };

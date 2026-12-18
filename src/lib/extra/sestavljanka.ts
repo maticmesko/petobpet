@@ -153,7 +153,7 @@ export function drop(p: JigsawPuzzle, s: JigsawState, g: number, rnd: () => numb
   if (joins.length) out = moveGroup(p, out, cur, 0, 0);
   const single = groupsOf(out).length === 1, released = joins.length > 0 && single && out.next < p.pieces.length;
   if (released) out = release(p, out, rnd);
-  return { state: out, joins, released, complete: single && out.next >= p.pieces.length };
+  return { state: out, joins, released, complete: single && !released && out.next >= p.pieces.length };
 }
 export const isComplete = (p: JigsawPuzzle, s: JigsawState) => s.next >= p.pieces.length && groupsOf(s).length === 1;
 

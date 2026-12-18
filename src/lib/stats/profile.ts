@@ -51,6 +51,13 @@ export function playerType(plays: Play[], v: TraitValues): PlayerType {
   const t = [...TRAITS].sort((a, b) => (v[b] - TYPICAL[b]) / (100 - TYPICAL[b]) - (v[a] - TYPICAL[a]) / (100 - TYPICAL[a]))[0];
   return { name: TRAIT_META[t].type, lead: TRAIT_META[t].lead };
 }
+/** Kakovost igre 0–1 glede na običajen čas, da dolge igre niso v slabšem položaju. */
+function quality(p: Play): number {
+  if (p.game === "cvetober") return p.solved ? 0.7 + (0.3 * p.score) / 1000 : p.score / 1000;
+  if (!p.solved) return 0;
+  const par = (PAR[p.game] ?? 180) * 1000;
+  return 0.5 + 0.2 * Math.max(0, 1 - p.hintsUsed / 3) + (0.3 * par) / (par + Math.max(0, p.totalMs));
+}
 const between = (plays: Play[], from: string, to: string) => plays.filter((p) => p.date >= from && p.date <= to);
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
@@ -62,7 +69,7 @@ export const MIN_PLAYS = 10;
 const MONTH = ["Januar", "Februar", "Marec", "April", "Maj", "Junij", "Julij", "Avgust", "September", "Oktober", "November", "December"];
 const iger = (n: number) => plural(n, "igra", "igri", "igre", "iger");
 
-export interface GameLine { game: string; score: number; note: string }
+export interface GameLine { game: string; note: string }
 export interface Profile {
   type: PlayerType;
   values: TraitValues;
@@ -87,10 +94,10 @@ export function buildProfile(all: Play[], today: string, nameOf: (game: string) 
     return { label: `Teden ${isoWeek(from)}`, type: list.length >= 5 ? playerType(list, traits(list, 7)).name : null, current: k === 0 };
   });
   const quarter = between(all, addDays(today, -89), today), games = [...new Set(quarter.map((p) => p.game))];
-  const lines = games.map((g): GameLine & { n: number } => {
-    const list = quarter.filter((p) => p.game === g), score = Math.round(mean(list.map((p) => p.score)) ?? 0);
-    return { game: g, n: list.length, score, note: `povprečno ${score} točk · rešenih ${list.filter((p) => p.solved).length} od ${list.length}` };
-  }).filter((l) => l.n >= 3).sort((a, b) => b.score - a.score);
+  const lines = games.map((g): GameLine & { n: number; q: number } => {
+    const list = quarter.filter((p) => p.game === g), clean = list.filter((p) => p.solved && !p.hintsUsed).length;
+    return { game: g, n: list.length, q: mean(list.map(quality)) ?? 0, note: `rešenih ${list.filter((p) => p.solved).length} od ${list.length}, brez namiga ${clean}` };
+  }).filter((l) => l.n >= 3).sort((a, b) => b.q - a.q);
   const half = Math.min(2, Math.floor(lines.length / 2));
   const strong = lines.slice(0, half), weak = half ? lines.slice(-half).reverse() : [];
 

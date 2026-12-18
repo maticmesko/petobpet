@@ -62,7 +62,7 @@ export function OfferSheet({ access, context, onClose }: { access: Access; conte
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={view.title}>
       <button type="button" tabIndex={-1} aria-hidden className="absolute inset-0 h-full w-full cursor-default" style={{ background: "var(--dim)" }} onClick={close} />
-      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[94%] w-full max-w-[600px] flex-col gap-4 overflow-y-auto rounded-t-[20px] border-t border-border bg-background px-5 pb-7 pt-3 md:bottom-1/2 md:max-w-[520px] md:translate-y-1/2 md:rounded-[20px]">
+      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[94%] w-full max-w-[600px] flex-col gap-4 overflow-y-auto rounded-t-[20px] border-t border-border bg-background text-left px-5 pb-7 pt-3 md:bottom-1/2 md:max-w-[520px] md:translate-y-1/2 md:rounded-[20px]">
         <button ref={closeRef} type="button" onClick={close} aria-label="Zapri" className="-mb-2 grid size-11 place-items-center self-end text-[22px] leading-none">×</button>
         <div className="flex flex-col items-center gap-2 text-center">
           {context.ctx === "game" && isExtraKey(context.key) && <div className="grid size-16 place-items-center rounded-[14px]" style={{ background: `var(--${context.key}-soft)` }}><ExtraIcon game={context.key} size={46} /></div>}
