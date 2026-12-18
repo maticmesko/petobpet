@@ -29,8 +29,13 @@ export const Route = createFileRoute("/igra/kraljice")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: () => <AccessGate game="kraljice" date={Route.useSearch().d ?? getPuzzleDate()}><KraljicePage /></AccessGate>,
+  component: GatedPage,
 });
+
+function GatedPage() {
+  const { d } = Route.useSearch();
+  return <AccessGate game="kraljice" date={d ?? getPuzzleDate()}><KraljicePage /></AccessGate>;
+}
 
 const GAME = { key: "kraljice" as const, name: "Kraljice", shortHow: "Postavi šest kraljic: eno v vsako vrstico, stolpec in barvno polje.", tagline: "Kraljice se ne dotikajo.", color: "kraljice", emoji: "♛", route: "/igra/kraljice" };
 const RULES = [

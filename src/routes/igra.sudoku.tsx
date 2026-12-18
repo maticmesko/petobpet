@@ -27,8 +27,13 @@ export const Route = createFileRoute("/igra/sudoku")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: () => <AccessGate game="sudoku" date={Route.useSearch().d ?? getPuzzleDate()}><SudokuPage /></AccessGate>,
+  component: GatedPage,
 });
+
+function GatedPage() {
+  const { d } = Route.useSearch();
+  return <AccessGate game="sudoku" date={d ?? getPuzzleDate()}><SudokuPage /></AccessGate>;
+}
 
 const GAME = { key: "sudoku" as const, name: "Sudoku", shortHow: "Izpolni mrežo tako, da je vsaka številka natanko enkrat v vsaki vrstici, stolpcu in bloku.", tagline: "Ena rešitev, nič ugibanja.", color: "sudoku", emoji: "9", route: "/igra/sudoku" };
 const RULES = [

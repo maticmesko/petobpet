@@ -30,8 +30,13 @@ export const Route = createFileRoute("/igra/mozaik")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: () => <AccessGate game="mozaik" date={Route.useSearch().d ?? getPuzzleDate()}><MozaikPage /></AccessGate>,
+  component: GatedPage,
 });
+
+function GatedPage() {
+  const { d } = Route.useSearch();
+  return <AccessGate game="mozaik" date={d ?? getPuzzleDate()}><MozaikPage /></AccessGate>;
+}
 
 const GAME = { key: "mozaik" as const, name: "Mozaik", shortHow: "Odstranjuj enake plasti in gradi verigo.", tagline: "Enake plasti izginejo.", color: "mozaik", emoji: "◆", route: "/igra/mozaik" };
 const RULES = [

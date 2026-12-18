@@ -27,8 +27,13 @@ export const Route = createFileRoute("/igra/puscice")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: () => <AccessGate game="puscice" date={Route.useSearch().d ?? getPuzzleDate()}><PuscicePage /></AccessGate>,
+  component: GatedPage,
 });
+
+function GatedPage() {
+  const { d } = Route.useSearch();
+  return <AccessGate game="puscice" date={d ?? getPuzzleDate()}><PuscicePage /></AccessGate>;
+}
 
 const GAME = { key: "puscice" as const, name: "Puščice", shortHow: "Vsak dan ena nova plošča: 18 × 18 polj in več kot petdeset gosto prepletenih puščic. Vse imajo pot ven, a samo v pravem vrstnem redu.", tagline: "Vse imajo pot ven.", color: "puscice", emoji: "➜", route: "/igra/puscice" };
 const RULES = [
