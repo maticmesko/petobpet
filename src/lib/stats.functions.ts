@@ -18,6 +18,7 @@ export interface StatsPlay {
   mistakes: number;
   hintsUsed: number;
   score: number;
+  at: string | null;
 }
 
 export interface PlayerStats {
@@ -81,6 +82,7 @@ export const getPlayerStats = createServerFn({ method: "POST" })
           durationMs: r.duration_ms ?? 0,
           penaltyMs: r.penalty_ms ?? 0,
         }),
+        at: r.completed_at ?? null,
       }));
 
     const solved = plays.filter((p) => p.solved);

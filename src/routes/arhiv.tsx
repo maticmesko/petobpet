@@ -14,11 +14,11 @@ import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { EditorialFooter } from "@/components/EditorialFooter";
 import { HomeNavigation } from "@/components/HomeNavigation";
 import { Button } from "@/components/ui/button";
-import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
-import { MozaikIcon } from "@/components/icons/MozaikIcon";
-import { PusciceIcon } from "@/components/icons/PusciceIcon";
-import { SudokuIcon } from "@/components/icons/SudokuIcon";
-import { autoTitle, solvedLocally } from "@/lib/shelves";
+import { ExtraIcon } from "@/components/extra/ExtraIcon";
+import { EXTRA_GAMES, EXTRA_KEYS, isEditorial, isExtraKey } from "@/lib/extra/games";
+import { DEFAULT_PROMO } from "@/lib/promo-config";
+import { getPromoConfig } from "@/lib/promo.functions";
+import { autoTitle, GENERATED_GAMES, solvedLocally, type ShelfGame } from "@/lib/shelves";
 
 const WEEKDAYS = ["P", "T", "S", "Č", "P", "S", "N"];
 const MONTH_NAMES = [
@@ -26,15 +26,7 @@ const MONTH_NAMES = [
   "Julij", "Avgust", "September", "Oktober", "November", "December",
 ];
 const DAILY_KEYS = ["povezave", "casovnica", "vijuga", "odmev", "planinka"] as const;
-const GENERATED_KEYS = ["kraljice", "puscice", "sudoku", "mozaik"] as const;
-const GENERATED_META: Record<(typeof GENERATED_KEYS)[number], { name: string; color: string; Icon: typeof SudokuIcon }> = {
-  kraljice: { name: "Kraljice", color: "kraljice", Icon: KraljiceIcon },
-  puscice: { name: "Puščice", color: "puscice", Icon: PusciceIcon },
-  sudoku: { name: "Sudoku", color: "sudoku", Icon: SudokuIcon },
-  mozaik: { name: "Mozaik", color: "mozaik", Icon: MozaikIcon },
-};
-const isGenerated = (k: string): k is (typeof GENERATED_KEYS)[number] => (GENERATED_KEYS as readonly string[]).includes(k);
-const OTHER_KEYS = ["flux", ...GENERATED_KEYS, "mini", "midi", "skandi"] as const;
+const OTHER_KEYS = ["flux", ...EXTRA_KEYS, "mini", "midi", "skandi"] as const;
 const FILTERS = ["all", ...DAILY_KEYS, ...OTHER_KEYS] as const;
 type FilterKey = (typeof FILTERS)[number];
 
@@ -72,13 +64,13 @@ function monthGridStart(date: string): string {
 function gameLabel(key: FilterKey): string {
   if (key === "all") return "Vse";
   if (isCrosswordVariant(key)) return CROSSWORDS[key].name.replace(" križanka", "").replace("Vikend ", "");
-  if (isGenerated(key)) return GENERATED_META[key].name;
+  if (isExtraKey(key)) return EXTRA_GAMES[key].name;
   return getGame(key)?.name ?? key;
 }
 
 function gameColor(key: string): string {
   if (isCrosswordVariant(key)) return CROSSWORDS[key].color;
-  if (isGenerated(key)) return GENERATED_META[key].color;
+  if (isExtraKey(key)) return EXTRA_GAMES[key].color;
   return getGame(key)?.color ?? "foreground";
 }
 
@@ -132,7 +124,9 @@ function ArchivePage() {
   });
 
   const archiveClosed = archive.data?.disabled === true || (!settings.isLoading && settings.data?.archiveEnabled !== true);
-  // Samodejno generirane igre (Kraljice, Puščice, Sudoku, Mozaik) obstajajo za vsak objavljen dan.
+  const promo = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
+  const access = (promo.data ?? DEFAULT_PROMO).games;
+  // Samodejno generirane igre obstajajo za vsak objavljen dan, uredniške pridejo s strežnika.
   const days = useMemo(
     () =>
       (archive.data?.days ?? []).map((day) =>
@@ -141,13 +135,13 @@ function ArchivePage() {
           : {
               ...day,
               games: [
-                ...day.games,
-                ...GENERATED_KEYS.filter((k) => !day.games.some((g) => g.key === k)).map((k) => ({ key: k, kind: "bonus" as ArchiveDay["games"][number]["kind"], title: autoTitle(k, day.date) ?? undefined })),
+                ...day.games.filter((g) => access[g.key] !== "hidden"),
+                ...GENERATED_GAMES.filter((k) => access[k] !== "hidden" && !day.games.some((g) => g.key === k)).map((k) => ({ key: k as string, kind: "bonus" as ArchiveDay["games"][number]["kind"], title: autoTitle(k, day.date) ?? undefined })),
               ],
-              solved: [...day.solved, ...GENERATED_KEYS.filter((k) => typeof window !== "undefined" && solvedLocally({ game: k, date: day.date }))],
+              solved: [...day.solved, ...EXTRA_KEYS.filter((k) => typeof window !== "undefined" && solvedLocally({ game: k as ShelfGame, date: day.date }))],
             },
       ),
-    [archive.data],
+    [archive.data, access],
   );
   const dayByDate = useMemo(() => new Map(days.map((day) => [day.date, day])), [days]);
   const selectedDay = dayByDate.get(selected) ?? null;
@@ -197,7 +191,7 @@ function ArchivePage() {
 
         <div className="-mx-6 mt-7 overflow-x-auto px-6 pb-1 md:-mx-10 md:px-10" aria-label="Filter iger">
           <div className="flex w-max gap-1.5">
-            {FILTERS.map((key) => (
+            {FILTERS.filter((key) => key === filter || !isEditorial(key) || days.some((d) => d.games.some((g) => g.key === key))).map((key) => (
               <Button
                 key={key}
                 type="button"
@@ -297,14 +291,14 @@ function ArchiveGroup({ title, games, day, date }: { title: string; games: Archi
 }
 
 function ArchiveRow({ gameKey, date, done, revealed, title }: { gameKey: string; date: string; done: boolean; revealed: boolean; title?: string }) {
-  if (isGenerated(gameKey)) {
-    const g = GENERATED_META[gameKey];
+  if (isExtraKey(gameKey)) {
+    const g = EXTRA_GAMES[gameKey];
     return (
       <Link to={`/igra/${gameKey}` as "/igra/sudoku"} search={{ d: date } as never} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--r-card)] border border-border bg-card py-2 pl-2 pr-2.5 transition-colors hover:border-foreground">
-        <span className="grid size-11 place-items-center rounded-[var(--r-cell)]" style={{ backgroundColor: `var(--${g.color}-soft)` }}><g.Icon size={30} /></span>
+        <span className="grid size-11 place-items-center rounded-[var(--r-cell)]" style={{ backgroundColor: `var(--${g.color}-soft)` }}><ExtraIcon game={gameKey} size={30} /></span>
         <span className="min-w-0">
           <strong className="block truncate text-[15px] leading-tight">{g.name}</strong>
-          <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{title}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{title || g.meta}</span>
         </span>
         <span className={`rounded-[var(--r-btn)] border-[1.5px] border-foreground px-3 py-2 text-[13px] font-bold ${done ? "bg-background text-foreground" : "bg-foreground text-background"}`}>{done ? "✓ Rešeno" : "Igraj"}</span>
       </Link>

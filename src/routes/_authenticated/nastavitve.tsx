@@ -1,5 +1,6 @@
 /** Nastavitve e-pošte: privolitve za obvestila/opomnike in zamenjava e-naslova. */
 import { createFileRoute } from "@tanstack/react-router";
+import { SubscriptionSettings } from "@/components/billing/SubscriptionSettings";
 import { PageHeader, PageNav, PageShell } from "@/components/layout/PageShell";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -142,6 +143,8 @@ function NastavitvePage() {
             onChange={(v) => save.mutate({ marketing: v })}
           />
         </div>
+
+        <SubscriptionSettings />
 
         <section className="mt-8 rounded-[var(--r-card)] border border-border bg-card p-4">
           <h2 className="text-sm font-extrabold uppercase tracking-widest">Zamenjaj e-naslov</h2>

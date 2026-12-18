@@ -40,3 +40,9 @@
 - [x] Mozaik: dnevni generator, igra na /igra/mozaik, arhiv in zbirke
 
 - [x] Gumb Namig poenoten med spodnjimi gumbi vseh iger (zameglitev + 10 s polnjenje)
+- [x] Rdeča nit, Stopnice, Lestvica, Cvetober, Sestavljanka: igre na /igra/…, arhiv, zbirke, statistika
+- [x] Admin → Uganke → Dodatne uganke: pregled, urejanje, potrditev z datumom, uvoz JSON
+- [x] Statistika: tip igralca, vse igre, analitika dodatnih iger v adminu
+- [x] Naročnina za stikalom (privzeto izklopljena): dostop, ponudbe, okno, webhook Paddle
+- [ ] Vklop naročnine: povezava s Paddlom v Lovablu, uskladitev imen skrivnosti v src/lib/billing/paddle.server.ts, pogoji nakupa in vračila, popravek »brez naročnine« na /o-nas
+- [ ] Ponudba »24 h z oglasom«: potrebuje ponudnika nagradnih oglasov

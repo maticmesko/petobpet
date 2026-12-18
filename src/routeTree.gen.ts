@@ -30,9 +30,14 @@ import { Route as AuthenticatedNastavitveRouteImport } from './routes/_authentic
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
 import { Route as IgraGameRouteImport } from './routes/igra.$game'
+import { Route as IgraCvetoberRouteImport } from './routes/igra.cvetober'
 import { Route as IgraKraljiceRouteImport } from './routes/igra.kraljice'
+import { Route as IgraLestvicaRouteImport } from './routes/igra.lestvica'
 import { Route as IgraMozaikRouteImport } from './routes/igra.mozaik'
+import { Route as IgraNitRouteImport } from './routes/igra.nit'
 import { Route as IgraPusciceRouteImport } from './routes/igra.puscice'
+import { Route as IgraSestavljankaRouteImport } from './routes/igra.sestavljanka'
+import { Route as IgraStopniceRouteImport } from './routes/igra.stopnice'
 import { Route as IgraSudokuRouteImport } from './routes/igra.sudoku'
 import { Route as KrizankaVariantRouteImport } from './routes/krizanka.$variant'
 import { Route as AuthenticatedDruzbeIndexRouteImport } from './routes/_authenticated/druzbe.index'
@@ -46,6 +51,7 @@ import { Route as ApiPublicPripravljenostRouteImport } from './routes/api/public
 import { Route as ApiPublicSporociloRouteImport } from './routes/api/public/sporocilo'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
 import { Route as IgraKrizankaVariantRouteImport } from './routes/igra.krizanka.$variant'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -151,9 +157,19 @@ const IgraGameRoute = IgraGameRouteImport.update({
   path: '/igra/$game',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IgraCvetoberRoute = IgraCvetoberRouteImport.update({
+  id: '/igra/cvetober',
+  path: '/igra/cvetober',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IgraKraljiceRoute = IgraKraljiceRouteImport.update({
   id: '/igra/kraljice',
   path: '/igra/kraljice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IgraLestvicaRoute = IgraLestvicaRouteImport.update({
+  id: '/igra/lestvica',
+  path: '/igra/lestvica',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IgraMozaikRoute = IgraMozaikRouteImport.update({
@@ -161,9 +177,24 @@ const IgraMozaikRoute = IgraMozaikRouteImport.update({
   path: '/igra/mozaik',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IgraNitRoute = IgraNitRouteImport.update({
+  id: '/igra/nit',
+  path: '/igra/nit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IgraPusciceRoute = IgraPusciceRouteImport.update({
   id: '/igra/puscice',
   path: '/igra/puscice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IgraSestavljankaRoute = IgraSestavljankaRouteImport.update({
+  id: '/igra/sestavljanka',
+  path: '/igra/sestavljanka',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IgraStopniceRoute = IgraStopniceRouteImport.update({
+  id: '/igra/stopnice',
+  path: '/igra/stopnice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IgraSudokuRoute = IgraSudokuRouteImport.update({
@@ -232,6 +263,12 @@ const IgraKrizankaVariantRoute = IgraKrizankaVariantRouteImport.update({
   path: '/igra/krizanka/$variant',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -253,9 +290,14 @@ export interface FileRoutesByFullPath {
   '/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
+  '/igra/cvetober': typeof IgraCvetoberRoute
   '/igra/kraljice': typeof IgraKraljiceRoute
+  '/igra/lestvica': typeof IgraLestvicaRoute
   '/igra/mozaik': typeof IgraMozaikRoute
+  '/igra/nit': typeof IgraNitRoute
   '/igra/puscice': typeof IgraPusciceRoute
+  '/igra/sestavljanka': typeof IgraSestavljankaRoute
+  '/igra/stopnice': typeof IgraStopniceRoute
   '/igra/sudoku': typeof IgraSudokuRoute
   '/krizanka/$variant': typeof KrizankaVariantRoute
   '/admin/': typeof AdminIndexRoute
@@ -270,6 +312,7 @@ export interface FileRoutesByFullPath {
   '/api/public/track': typeof ApiPublicTrackRoute
   '/igra/krizanka/$variant': typeof IgraKrizankaVariantRoute
   '/druzbe/': typeof AuthenticatedDruzbeIndexRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -290,9 +333,14 @@ export interface FileRoutesByTo {
   '/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
+  '/igra/cvetober': typeof IgraCvetoberRoute
   '/igra/kraljice': typeof IgraKraljiceRoute
+  '/igra/lestvica': typeof IgraLestvicaRoute
   '/igra/mozaik': typeof IgraMozaikRoute
+  '/igra/nit': typeof IgraNitRoute
   '/igra/puscice': typeof IgraPusciceRoute
+  '/igra/sestavljanka': typeof IgraSestavljankaRoute
+  '/igra/stopnice': typeof IgraStopniceRoute
   '/igra/sudoku': typeof IgraSudokuRoute
   '/krizanka/$variant': typeof KrizankaVariantRoute
   '/admin': typeof AdminIndexRoute
@@ -307,6 +355,7 @@ export interface FileRoutesByTo {
   '/api/public/track': typeof ApiPublicTrackRoute
   '/igra/krizanka/$variant': typeof IgraKrizankaVariantRoute
   '/druzbe': typeof AuthenticatedDruzbeIndexRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -330,9 +379,14 @@ export interface FileRoutesById {
   '/_authenticated/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
+  '/igra/cvetober': typeof IgraCvetoberRoute
   '/igra/kraljice': typeof IgraKraljiceRoute
+  '/igra/lestvica': typeof IgraLestvicaRoute
   '/igra/mozaik': typeof IgraMozaikRoute
+  '/igra/nit': typeof IgraNitRoute
   '/igra/puscice': typeof IgraPusciceRoute
+  '/igra/sestavljanka': typeof IgraSestavljankaRoute
+  '/igra/stopnice': typeof IgraStopniceRoute
   '/igra/sudoku': typeof IgraSudokuRoute
   '/krizanka/$variant': typeof KrizankaVariantRoute
   '/admin/': typeof AdminIndexRoute
@@ -347,6 +401,7 @@ export interface FileRoutesById {
   '/api/public/track': typeof ApiPublicTrackRoute
   '/igra/krizanka/$variant': typeof IgraKrizankaVariantRoute
   '/_authenticated/druzbe/': typeof AuthenticatedDruzbeIndexRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -370,9 +425,14 @@ export interface FileRouteTypes {
     | '/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
+    | '/igra/cvetober'
     | '/igra/kraljice'
+    | '/igra/lestvica'
     | '/igra/mozaik'
+    | '/igra/nit'
     | '/igra/puscice'
+    | '/igra/sestavljanka'
+    | '/igra/stopnice'
     | '/igra/sudoku'
     | '/krizanka/$variant'
     | '/admin/'
@@ -387,6 +447,7 @@ export interface FileRouteTypes {
     | '/api/public/track'
     | '/igra/krizanka/$variant'
     | '/druzbe/'
+    | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -407,9 +468,14 @@ export interface FileRouteTypes {
     | '/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
+    | '/igra/cvetober'
     | '/igra/kraljice'
+    | '/igra/lestvica'
     | '/igra/mozaik'
+    | '/igra/nit'
     | '/igra/puscice'
+    | '/igra/sestavljanka'
+    | '/igra/stopnice'
     | '/igra/sudoku'
     | '/krizanka/$variant'
     | '/admin'
@@ -424,6 +490,7 @@ export interface FileRouteTypes {
     | '/api/public/track'
     | '/igra/krizanka/$variant'
     | '/druzbe'
+    | '/api/public/payments/webhook'
   id:
     | '__root__'
     | '/'
@@ -446,9 +513,14 @@ export interface FileRouteTypes {
     | '/_authenticated/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
+    | '/igra/cvetober'
     | '/igra/kraljice'
+    | '/igra/lestvica'
     | '/igra/mozaik'
+    | '/igra/nit'
     | '/igra/puscice'
+    | '/igra/sestavljanka'
+    | '/igra/stopnice'
     | '/igra/sudoku'
     | '/krizanka/$variant'
     | '/admin/'
@@ -463,6 +535,7 @@ export interface FileRouteTypes {
     | '/api/public/track'
     | '/igra/krizanka/$variant'
     | '/_authenticated/druzbe/'
+    | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -485,9 +558,14 @@ export interface RootRouteChildren {
   ZasebnostRoute: typeof ZasebnostRoute
   DruzbaCodeRoute: typeof DruzbaCodeRoute
   IgraGameRoute: typeof IgraGameRoute
+  IgraCvetoberRoute: typeof IgraCvetoberRoute
   IgraKraljiceRoute: typeof IgraKraljiceRoute
+  IgraLestvicaRoute: typeof IgraLestvicaRoute
   IgraMozaikRoute: typeof IgraMozaikRoute
+  IgraNitRoute: typeof IgraNitRoute
   IgraPusciceRoute: typeof IgraPusciceRoute
+  IgraSestavljankaRoute: typeof IgraSestavljankaRoute
+  IgraStopniceRoute: typeof IgraStopniceRoute
   IgraSudokuRoute: typeof IgraSudokuRoute
   KrizankaVariantRoute: typeof KrizankaVariantRoute
   ApiPublicAnketaRoute: typeof ApiPublicAnketaRoute
@@ -498,6 +576,7 @@ export interface RootRouteChildren {
   ApiPublicSporociloRoute: typeof ApiPublicSporociloRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
   IgraKrizankaVariantRoute: typeof IgraKrizankaVariantRoute
+  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -649,11 +728,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IgraGameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/igra/cvetober': {
+      id: '/igra/cvetober'
+      path: '/igra/cvetober'
+      fullPath: '/igra/cvetober'
+      preLoaderRoute: typeof IgraCvetoberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/igra/kraljice': {
       id: '/igra/kraljice'
       path: '/igra/kraljice'
       fullPath: '/igra/kraljice'
       preLoaderRoute: typeof IgraKraljiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/igra/lestvica': {
+      id: '/igra/lestvica'
+      path: '/igra/lestvica'
+      fullPath: '/igra/lestvica'
+      preLoaderRoute: typeof IgraLestvicaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/igra/mozaik': {
@@ -663,11 +756,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IgraMozaikRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/igra/nit': {
+      id: '/igra/nit'
+      path: '/igra/nit'
+      fullPath: '/igra/nit'
+      preLoaderRoute: typeof IgraNitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/igra/puscice': {
       id: '/igra/puscice'
       path: '/igra/puscice'
       fullPath: '/igra/puscice'
       preLoaderRoute: typeof IgraPusciceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/igra/sestavljanka': {
+      id: '/igra/sestavljanka'
+      path: '/igra/sestavljanka'
+      fullPath: '/igra/sestavljanka'
+      preLoaderRoute: typeof IgraSestavljankaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/igra/stopnice': {
+      id: '/igra/stopnice'
+      path: '/igra/stopnice'
+      fullPath: '/igra/stopnice'
+      preLoaderRoute: typeof IgraStopniceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/igra/sudoku': {
@@ -761,6 +875,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IgraKrizankaVariantRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -811,9 +932,14 @@ const rootRouteChildren: RootRouteChildren = {
   ZasebnostRoute: ZasebnostRoute,
   DruzbaCodeRoute: DruzbaCodeRoute,
   IgraGameRoute: IgraGameRoute,
+  IgraCvetoberRoute: IgraCvetoberRoute,
   IgraKraljiceRoute: IgraKraljiceRoute,
+  IgraLestvicaRoute: IgraLestvicaRoute,
   IgraMozaikRoute: IgraMozaikRoute,
+  IgraNitRoute: IgraNitRoute,
   IgraPusciceRoute: IgraPusciceRoute,
+  IgraSestavljankaRoute: IgraSestavljankaRoute,
+  IgraStopniceRoute: IgraStopniceRoute,
   IgraSudokuRoute: IgraSudokuRoute,
   KrizankaVariantRoute: KrizankaVariantRoute,
   ApiPublicAnketaRoute: ApiPublicAnketaRoute,
@@ -824,6 +950,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSporociloRoute: ApiPublicSporociloRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,
   IgraKrizankaVariantRoute: IgraKrizankaVariantRoute,
+  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

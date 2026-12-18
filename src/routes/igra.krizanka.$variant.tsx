@@ -21,6 +21,7 @@ import { loadResult } from "@/lib/crossword/engine";
 import { GameFlowProvider } from "@/lib/game-flow";
 
 import { useGameTracking } from "@/lib/analytics/hooks";
+import { AccessGate } from "@/components/billing/AccessGate";
 import { markArchiveDone, markArchiveStarted } from "@/lib/archive-progress";
 
 export const Route = createFileRoute("/igra/krizanka/$variant")({
@@ -48,9 +49,14 @@ export const Route = createFileRoute("/igra/krizanka/$variant")({
       links: [{ rel: "canonical", href: `https://5ob5.si/krizanka/${params.variant}` }],
     };
   },
-  component: CrosswordPage,
+  component: GatedCrosswordPage,
   notFoundComponent: () => <div className="p-8 text-center">Križanka ne obstaja.</div>,
 });
+
+function GatedCrosswordPage() {
+  const { variant } = Route.useParams();
+  return <AccessGate game={variant} date={Route.useSearch().d ?? getPuzzleDate()}><CrosswordPage /></AccessGate>;
+}
 
 function CrosswordPage() {
   const { variant } = Route.useParams();

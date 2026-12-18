@@ -33,6 +33,8 @@ export const getCrossword = createServerFn({ method: "POST" })
       const { isArchiveEnabled } = await import("./site-settings.server");
       if (!(await isArchiveEnabled())) return { hidden: true as const, puzzle: null };
     }
+    const { assertAccess } = await import("./billing/access.server");
+    await assertAccess({ kind: "game", key: data.variant, date: data.date });
     const disabled = await disabledKeysFor(data.date);
     if (disabled.includes(data.variant)) return { hidden: true as const, puzzle: null };
     const puzzle = await crosswordForDate(data.variant, data.date);

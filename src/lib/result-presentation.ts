@@ -22,6 +22,21 @@ export function adaptResult(game: GameKey | string, result: ResultInfo): ResultP
     title: "Počiščeno.", subtitle: result.metric?.body ?? "Vse plasti so odstranjene.",
     secondLabel: "Čas", thirdLabel: "Veriga", thirdValue: result.metric?.title ?? "—",
   };
+  if (game === "nit") return {
+    title, subtitle: result.metric?.body ?? "", secondLabel: "Čas", thirdLabel: "Odkrite besede", thirdValue: result.metric?.title ?? "—",
+  };
+  if (game === "lestvica") return {
+    title: result.solved ? "Vseh pet." : "Tokrat ne.", subtitle: result.metric?.body ?? "", secondLabel: "Čas", thirdLabel: "Najdenih", thirdValue: result.metric?.title ?? "—",
+  };
+  if (game === "stopnice") return {
+    title: result.solved ? "Lestev drži." : "Tokrat ne.", subtitle: result.metric?.body ?? "", secondLabel: "Čas", thirdLabel: "Namigi", thirdValue: String(result.hintsUsed),
+  };
+  if (game === "cvetober") return {
+    title: result.headline ?? title, subtitle: result.metric?.body ?? "", secondLabel: "Čas", thirdLabel: "V cvetu", thirdValue: result.metric?.title ?? "—",
+  };
+  if (game === "sestavljanka") return {
+    title: "Sestavljeno.", subtitle: result.metric?.body ?? "", secondLabel: "Čas", thirdLabel: "Kosi", thirdValue: result.metric?.title ?? "—",
+  };
   if (game === "kraljice") return {
     title, subtitle: "Vseh šest kraljic na svojem mestu.",
     secondLabel: "Čas", thirdLabel: "Kraljice", thirdValue: "6/6",

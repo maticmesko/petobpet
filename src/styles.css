@@ -51,6 +51,12 @@
   --color-planinka-foreground: var(--planinka-foreground);
   --color-sudoku: var(--sudoku);
   --color-sudoku-soft: var(--sudoku-soft);
+  --color-nit: var(--nit);
+  --color-nit-soft: var(--nit-soft);
+  --color-stopnice: var(--stopnice);
+  --color-stopnice-soft: var(--stopnice-soft);
+  --color-sestavljanka: var(--sestavljanka);
+  --color-sestavljanka-soft: var(--sestavljanka-soft);
   --color-lestvica: var(--lestvica);
   --color-lestvica-soft: var(--lestvica-soft);
   --color-mozaik: var(--mozaik);
@@ -137,6 +143,12 @@
   --skandi-soft: #ECE2FB;
   --sudoku: #6F7F2E;
   --sudoku-soft: #EBEFDA;
+  --sestavljanka: #A1288F;
+  --sestavljanka-soft: #F5E1F1;
+  --stopnice: #4A6274;
+  --stopnice-soft: #E2E8ED;
+  --nit: #C2372E;
+  --nit-soft: #F8E0DC;
   --cvetober: #E5B21F;
   --cvetober-soft: #FBF0CC;
   --lestvica: #B88A06;
@@ -219,6 +231,12 @@
   --skandi-soft: #2A1D48;
   --sudoku: #B3C46E;
   --sudoku-soft: #262C15;
+  --sestavljanka: #E07AD0;
+  --sestavljanka-soft: #3A1636;
+  --stopnice: #9DB4C6;
+  --stopnice-soft: #1C2833;
+  --nit: #F27A6E;
+  --nit-soft: #3D1815;
   --cvetober: #F2C94C;
   --cvetober-soft: #3A3010;
   --lestvica: #E0B53E;

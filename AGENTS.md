@@ -31,3 +31,8 @@
 - Mozaik boards are generated from the puzzle date (src/lib/mozaik.ts) with every layer in pairs, so any order of play can clear the board; keep the engine separate from the /igra/mozaik view.
 
 - The weekly editorial import stages suggestions in top5_editorial_queue (payload = import only, review_state = editor only) and writes to the schedule solely through the insert-if-empty SQL functions in src/lib/editorial-queue.server.ts; why: imports stay idempotent and can never replace, move or delete a scheduled puzzle (contract: docs/uredniska-cakalnica.md).
+
+- Extra games share src/components/extra/ExtraGamePage.tsx (welcome, timer, hints, saved state, result) and are registered once in src/lib/extra/games.ts; why: home, archive, shelves, stats and admin read the same list, so a new game is one entry plus a board.
+- Editorial extra puzzles (nit, stopnice, lestvica, cvetober) live only in the extra_puzzles table and show solely on days with an approved row; never commit their content, because this repository is public and would reveal future answers.
+- Subscription is off while promo.billing.enabled is false: isLocked() in src/lib/billing/access.ts is the single rule for browser and server, and nothing may mention a subscription to players in that state.
+- Extra-game results are recorded once, in ResultModal, to extra_results; a failed send is retried from localStorage when the statistics page opens.

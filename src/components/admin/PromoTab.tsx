@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminGetPromoConfig, adminSavePromoConfig } from "@/lib/promo.functions";
 import { OFFER_KEYS, OFFER_TRIGGER, isOfferLive, isXmasLive, isHalloweenLive, type GameAccess, type OfferKey, type OfferMode, type PromoConfig } from "@/lib/promo-config";
+import { BillingSection } from "@/components/admin/BillingSection";
 import { getPuzzleDate } from "@/lib/time";
 import { ALL_ADVENT_GAMES, ADVENT_GAMES, GENERATED_ADVENT, adventDate, type AdventGame } from "@/lib/advent";
 
 const MODE_LABEL: Record<OfferMode, string> = { off: "Izklopljeno", auto: "Samodejno (po datumih)", force: "Vklopljeno zdaj" };
 const GAMES: Array<[string, string]> = [
+  ["nit", "Rdeča nit"], ["stopnice", "Stopnice"], ["sestavljanka", "Sestavljanka"],
   ["kraljice", "Kraljice"], ["flux", "Preklop"], ["mini", "Mini križanka"], ["midi", "Midi križanka"], ["skandi", "Vikend skandinavka"],
   ["puscice", "Puščice"], ["cvetober", "Cvetober"], ["lestvica", "Lestvica"], ["mozaik", "Mozaik"], ["sudoku", "Sudoku"],
 ];
@@ -32,9 +34,10 @@ export function PromoTab() {
 
   return (
     <div className="space-y-8">
+      <BillingSection cfg={cfg} onChange={setCfg} />
       <section>
         <h2 className="font-bold">Ponudbe in akcije</h2>
-        <p className="mt-1 text-xs text-muted-foreground">Klikni akcijo za urejanje. »Samodejno« velja v izbranem obdobju, »Vklopljeno zdaj« takoj.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Klikni akcijo za urejanje. »Samodejno« velja v izbranem obdobju, »Vklopljeno zdaj« takoj. Igralci akcije vidijo šele, ko je naročnina vklopljena.</p>
         <table className="mt-3 w-full text-sm">
           <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1">Akcija</th><th>Kdaj</th><th>Cene</th><th>Stanje</th></tr></thead>
           <tbody>
@@ -111,7 +114,7 @@ export function PromoTab() {
 
       <section>
         <h2 className="font-bold">Dostop do dodatnih iger</h2>
-        <p className="mt-1 text-xs text-muted-foreground">Dnevne igre vklapljaš in izklapljaš v zavihku Vidnost.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Dnevne igre vklapljaš in izklapljaš v zavihku Vidnost. »Za naročnike« velja šele, ko je naročnina vklopljena.</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {GAMES.map(([k, name]) => (
             <label key={k} className="flex items-center justify-between gap-3 rounded border px-3 py-2 text-sm">{name}

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { mergePromo, type PromoConfig } from "./promo-config";
+import { billingProblems, mergePromo, type PromoConfig } from "./promo-config";
 
 const KEY = "promo";
 
@@ -25,10 +25,13 @@ export const adminSavePromoConfig = createServerFn({ method: "POST" })
     const { requireAdmin } = await import("./admin-auth.server");
     await requireAdmin();
     const value = mergePromo(data.config);
+    const missing = value.billing.enabled ? billingProblems(value) : [];
+    if (missing.length) throw new Error(`Naročnine še ni mogoče vklopiti. Manjka: ${missing.join(", ")}.`);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("site_config")
       .upsert({ key: KEY, value: value as never, updated_at: new Date().toISOString() }, { onConflict: "key" });
     if (error) throw new Error(error.message);
+    (await import("./billing/access.server")).forgetPromo();
     return value;
   });

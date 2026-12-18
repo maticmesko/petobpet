@@ -1,0 +1,69 @@
+import { useQuery } from "@tanstack/react-query";
+import { useCallback, useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+import { getOrCreatePlayer } from "@/lib/player";
+import { DEFAULT_PROMO, type PromoConfig } from "@/lib/promo-config";
+import { getPromoConfig } from "@/lib/promo.functions";
+import { getPuzzleDate } from "@/lib/time";
+import { isLocked, subscriptionActive, type Resource, type SubscriptionInfo } from "./access";
+import { getFirstPlayDate, getMySubscription } from "./billing.functions";
+import { NO_FACTS, shouldStartDontgo, type PlayerFacts } from "./offers";
+
+const KEY = "t5:offer";
+type LocalFacts = Pick<PlayerFacts, "firstSeen" | "closes" | "dontgoAt">;
+export function readOfferFacts(): LocalFacts {
+  try { return { firstSeen: null, closes: 0, dontgoAt: null, ...(JSON.parse(localStorage.getItem(KEY) || "{}") as Partial<LocalFacts>) }; } catch { return { firstSeen: null, closes: 0, dontgoAt: null }; }
+}
+export function writeOfferFacts(patch: Partial<LocalFacts>) {
+  try { localStorage.setItem(KEY, JSON.stringify({ ...readOfferFacts(), ...patch })); } catch { /* ni obvezno */ }
+}
+
+export interface Access {
+  cfg: PromoConfig;
+  /** Naročnina je vklopljena. Dokler ni, je vse odprto. */
+  enabled: boolean;
+  ready: boolean;
+  subscribed: boolean;
+  subscription: SubscriptionInfo | null;
+  session: Session | null;
+  locked: (r: Resource) => boolean;
+  refresh: () => Promise<boolean>;
+}
+export function useAccess(): Access {
+  const promo = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
+  const cfg = promo.data ?? DEFAULT_PROMO;
+  const enabled = cfg.billing.enabled;
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  useEffect(() => {
+    if (!enabled) return;
+    void supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_, s) => setSession(s));
+    if (!readOfferFacts().firstSeen) writeOfferFacts({ firstSeen: Date.now() });
+    return () => data.subscription.unsubscribe();
+  }, [enabled]);
+  const userId = session?.user.id;
+  const sub = useQuery({ queryKey: ["subscription", userId], queryFn: () => getMySubscription(), enabled: enabled && !!userId, staleTime: 5 * 60_000 });
+  const subscribed = subscriptionActive(sub.data);
+  const ready = promo.isSuccess && (!enabled || session === null || (!!userId && sub.isFetched && !sub.isError));
+  const { refetch } = sub;
+  return {
+    cfg, enabled, ready, subscribed, subscription: sub.data ?? null, session: session ?? null,
+    // Dokler stanje naročnine ni znano, ničesar ne zaklepamo.
+    locked: (r) => enabled && ready && isLocked(cfg, subscribed, getPuzzleDate(), r),
+    refresh: useCallback(async () => subscriptionActive((await refetch()).data), [refetch]),
+  };
+}
+/** Podatki za izbiro ponudbe; prebere jih šele odprto okno. */
+export function useOfferFacts(access: Access, open: boolean): { facts: PlayerFacts; ready: boolean } {
+  const first = useQuery({ queryKey: ["first-play"], queryFn: () => getFirstPlayDate({ data: { playerId: getOrCreatePlayer().id } }), enabled: open && access.enabled && access.cfg.offers.rojstni.mode !== "off", staleTime: Infinity, retry: false });
+  const [local, setLocal] = useState<LocalFacts>(NO_FACTS);
+  const hadSubscription = !!access.subscription;
+  useEffect(() => {
+    if (!open) return;
+    const f = { ...readOfferFacts(), firstPlay: null, hadSubscription }, now = Date.now();
+    if (access.ready && shouldStartDontgo(access.cfg, getPuzzleDate(), now, f)) { writeOfferFacts({ dontgoAt: now, closes: 0 }); f.dontgoAt = now; }
+    setLocal(f);
+  }, [open, access.ready, access.cfg, hadSubscription]);
+  return { facts: { ...local, firstPlay: first.data?.date ?? null, hadSubscription }, ready: !first.isLoading };
+}
