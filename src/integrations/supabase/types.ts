@@ -1999,6 +1999,31 @@ export type Database = {
         }
         Relationships: []
       }
+      top5_editorial_queue: {
+        Row: {
+          created_at: string
+          payload: NonNullable<Json>
+          puzzle_date: string
+          review_state: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          payload?: NonNullable<Json>
+          puzzle_date: string
+          review_state?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          payload?: NonNullable<Json>
+          puzzle_date?: string
+          review_state?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_messages: {
         Row: {
           admin_note: string | null
@@ -3005,6 +3030,24 @@ export type Database = {
           p_game: string
           p_player_id: string
           p_user_id?: string
+        }
+        Returns: Json
+      }
+      top5_editorial_approve_quote: {
+        Args: { p_date: string; p_text: string }
+        Returns: Json
+      }
+      top5_editorial_norm: { Args: { p: string }; Returns: string }
+      top5_editorial_schedule_song: {
+        Args: {
+          p_artist: string
+          p_artwork_url: string
+          p_category: string
+          p_clip_start_ms: number
+          p_date: string
+          p_itunes_id: number
+          p_preview_url: string
+          p_title: string
         }
         Returns: Json
       }

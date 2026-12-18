@@ -22,6 +22,20 @@
       "when": 1797537239545,
       "tag": "0002_create_extra_puzzles_extra_results_subscriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797537619010,
+      "tag": "0003_create_top5_editorial_queue",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797537917645,
+      "tag": "0004_editorial_norm_diacritics",
+      "breakpoints": true
     }
   ]
 }
