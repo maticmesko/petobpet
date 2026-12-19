@@ -28,7 +28,7 @@ function Page() {
         </p>
         <p>
           Vsak dan pripravi izdajo urednik, ki v uganke položi kanček dneva — datum, dogodek,
-          razpoloženje. Igraš sam ali v družbi, brez oglasov in brez naročnine.
+          razpoloženje. Igraš sam ali v družbi.
         </p>
       </Prose>
     </PageShell>
