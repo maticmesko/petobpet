@@ -59,7 +59,7 @@ const le: L.LestvicaPuzzle = { headline: "h", question: "q", source: "s", top: [
 test("Lestvica", () => { expect(L.isLestvicaPuzzle(le)).toBeNull(); let s = L.initialLestvica();
   for (const g of ["bayern munchen", "milan", "liverpol", "real", "barselona"]) { const r = L.guessLestvica(le, s, g)!; if (r.reply.kind !== "good" && g !== "real") throw new Error(g + " " + r.reply.text); s = r.state; }
   expect(L.guessLestvica(le, L.initialLestvica(), "inter")!.reply.kind).toBe("near"); let q = L.initialLestvica(), over = false; for (const g of ["qqqq", "wwww", "eeee", "rrrr", "tttt"]) { const r = L.guessLestvica(le, q, g)!; q = r.state; over = r.over; } expect(over).toBe(true); });
-test("Razpored: dnevi objave", () => { expect(G.isoWeekday("2026-12-18")).toBe(5); const t = new Set<string>(); const out: string[] = []; for (let i = 0; i < 4; i++) { const d = G.nextFreeDate("lestvica", t, "2026-12-18"); t.add(d); out.push(d); } expect(out).toEqual(["2026-12-18", "2026-12-21", "2026-12-23", "2026-12-25"]); });
+test("Razpored: dnevi objave", () => { expect(G.isoWeekday("2026-12-18")).toBe(5); const t = new Set<string>(); const out: string[] = []; for (let i = 0; i < 4; i++) { const d = G.nextFreeDate("lestvica", t, "2026-12-18"); t.add(d); out.push(d); } expect(out).toEqual(["2027-01-15", "2027-01-18", "2027-01-20", "2027-01-22"]); });
 const off = mergePromo({});
 const on = mergePromo({ billing: { enabled: true, clientToken: "test_x", environment: "sandbox", lockArchive: true, lockStats: true }, offers: { osnovno: { yearPriceId: "pri_y", monthPriceId: "pri_m" } } } as never);
 const g = (key: string, date = "2026-12-18") => ({ kind: "game" as const, key, date });

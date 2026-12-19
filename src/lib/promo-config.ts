@@ -1,4 +1,5 @@
 // Client-safe: promotions, seasonal mode and extra-game access, edited in admin.
+import { isReleased } from "@/lib/extra/games";
 
 export type OfferKey = "osnovno" | "trial" | "nedodi" | "freeweek" | "uvod" | "oglas" | "rojstni" | "sezona";
 export type OfferMode = "off" | "auto" | "force";
@@ -78,6 +79,12 @@ export function mergePromo(raw: unknown): PromoConfig {
   const offers = { ...DEFAULT_PROMO.offers };
   for (const k of OFFER_KEYS) offers[k] = { ...offers[k], ...(r.offers?.[k] ?? {}) };
   return { billing: { ...DEFAULT_PROMO.billing, ...(r.billing ?? {}) }, xmas: r.xmas ?? DEFAULT_PROMO.xmas, halloween: r.halloween ?? DEFAULT_PROMO.halloween, offers, games: { ...DEFAULT_PROMO.games, ...(r.games ?? {}) }, advent: { ...(r.advent ?? {}) } };
+}
+
+/** Igre, ki še niso izšle, so za igralce skrite ne glede na nastavitev v adminu. */
+export function withReleases(cfg: PromoConfig, today: string): PromoConfig {
+  const games = Object.fromEntries(Object.entries(cfg.games).map(([k, v]) => [k, isReleased(k, today) ? v : "hidden"])) as PromoConfig["games"];
+  return { ...cfg, games };
 }
 
 function inWindow(c: OfferConfig, today: string) {

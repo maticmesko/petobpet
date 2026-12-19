@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { getOrCreatePlayer } from "@/lib/player";
-import { DEFAULT_PROMO, type PromoConfig } from "@/lib/promo-config";
+import { DEFAULT_PROMO, withReleases, type PromoConfig } from "@/lib/promo-config";
 import { getPromoConfig } from "@/lib/promo.functions";
 import { getPuzzleDate } from "@/lib/time";
 import { isLocked, subscriptionActive, type Resource, type SubscriptionInfo } from "./access";
@@ -35,7 +35,8 @@ export function useAccess(): Access {
   // Prvi izris mora biti enak strežniškemu, tudi če so nastavitve medtem že prispele.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const cfg = (mounted && promo.data) || DEFAULT_PROMO;
+  const today = getPuzzleDate();
+  const cfg = useMemo(() => (mounted && promo.data) || withReleases(DEFAULT_PROMO, today), [mounted, promo.data, today]);
   const enabled = cfg.billing.enabled;
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
