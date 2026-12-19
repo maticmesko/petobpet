@@ -32,7 +32,10 @@ export interface Access {
 }
 export function useAccess(): Access {
   const promo = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
-  const cfg = promo.data ?? DEFAULT_PROMO;
+  // Prvi izris mora biti enak strežniškemu, tudi če so nastavitve medtem že prispele.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const cfg = (mounted && promo.data) || DEFAULT_PROMO;
   const enabled = cfg.billing.enabled;
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
@@ -45,7 +48,7 @@ export function useAccess(): Access {
   const userId = session?.user.id;
   const sub = useQuery({ queryKey: ["subscription", userId], queryFn: () => getMySubscription(), enabled: enabled && !!userId, staleTime: 5 * 60_000 });
   const subscribed = subscriptionActive(sub.data);
-  const ready = promo.isSuccess && (!enabled || session === null || (!!userId && sub.isFetched && !sub.isError));
+  const ready = mounted && promo.isSuccess && (!enabled || session === null || (!!userId && sub.isFetched && !sub.isError));
   const { refetch } = sub;
   return {
     cfg, enabled, ready, subscribed, subscription: sub.data ?? null, session: session ?? null,

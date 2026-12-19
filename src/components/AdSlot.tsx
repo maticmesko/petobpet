@@ -4,9 +4,11 @@
  * Velikosti: pasica 320×100 (telefon) / 728×90 (tablica+), pravokotnik 300×250.
  * Dokler Google oglasa ne napolni, je prikazan hišni Brainbolt; ko Google pošlje oglas, ga prekrije.
  * Googlov element leži nad hišnim oglasom v okvirju stalne velikosti, zato nikoli ne doda prazne višine.
+ * Naročnik oglasov ne vidi; Googlov oglas zahtevamo šele, ko je stanje naročnine znano.
  * Brez data-ad-format="auto": ta na telefonu rezervira visok prostor, še preden ima oglas.
  */
 import { useEffect, useRef, useState } from "react";
+import { useAccess } from "@/lib/billing/use-access";
 
 const AD_CLIENT = "ca-pub-3527477776054147";
 const AD_SLOTS = { banner: "1948167483", rectangle: "2507084036" } as const;
@@ -37,7 +39,9 @@ export function AdSlot({
   className?: string;
 }) {
   const [i, setI] = useState(0);
-  const [active, setActive] = useState(false);
+  const { ready, subscribed } = useAccess();
+  const [visible, setVisible] = useState(false);
+  const active = visible && ready && !subscribed;
   const [filled, setFilled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -51,7 +55,7 @@ export function AdSlot({
     const obs = new ResizeObserver(() => {
       if (el.offsetWidth === 0) return;
       obs.disconnect();
-      setActive(true);
+      setVisible(true);
     });
     obs.observe(el);
     return () => obs.disconnect();
@@ -73,7 +77,7 @@ export function AdSlot({
     }
     return () => obs.disconnect();
   }, [active]);
-  if (hidden && !filled) return null;
+  if (subscribed || (hidden && !filled)) return null;
   const hide = () => setHidden(true);
   const img = "mx-auto block h-auto max-h-full w-auto max-w-full rounded-[6px]";
   return (

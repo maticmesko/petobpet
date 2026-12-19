@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { BrandBars } from "@/components/BrandBars";
+import { useAccess } from "@/lib/billing/use-access";
 
 /** Diskreten uredniški footer prisoten na naslovnici in v igrah. */
 export function EditorialFooter() {
+  const { enabled } = useAccess();
   return (
     <footer className="mx-auto mt-12 max-w-[1180px] border-t border-foreground px-6 pb-10 pt-7 md:px-10 xl:mt-16 xl:px-0">
       <div className="mb-5 flex items-center justify-center gap-3">
@@ -20,6 +22,14 @@ export function EditorialFooter() {
         <Link to="/zasebnost" className="hover:text-foreground">Zasebnost</Link>
         <span aria-hidden className="text-border">·</span>
         <Link to="/pogoji" className="hover:text-foreground">Pogoji</Link>
+        {enabled && (
+          <>
+            <span aria-hidden className="text-border">·</span>
+            <Link to="/cenik" className="hover:text-foreground">Cenik</Link>
+            <span aria-hidden className="text-border">·</span>
+            <Link to="/vracila" className="hover:text-foreground">Vračila in odstop</Link>
+          </>
+        )}
       </nav>
 
     </footer>

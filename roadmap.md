@@ -44,5 +44,10 @@
 - [x] Admin → Uganke → Dodatne uganke: pregled, urejanje, potrditev z datumom, uvoz JSON
 - [x] Statistika: tip igralca, vse igre, analitika dodatnih iger v adminu
 - [x] Naročnina za stikalom (privzeto izklopljena): dostop, ponudbe, okno, webhook Paddle
-- [ ] Vklop naročnine: povezava s Paddlom v Lovablu, uskladitev imen skrivnosti v src/lib/billing/paddle.server.ts, pogoji nakupa in vračila, popravek »brez naročnine« na /o-nas
+- [x] Oglasi: stalna velikost okvirja brez praznega prostora; naročnik oglasov ne vidi
+- [x] Cvetober: redke besede iz slovarja (`b: true`) prinesejo točke, za konec in vrh niso potrebne
+- [x] Strani /cenik, /pogoji-nakupa in /vracila z obrazcem za odstop (do vklopa naročnine brez povezav in z noindex)
+- [ ] Vklop naročnine (cilj januar 2027): povezava s Paddlom v Lovablu, uskladitev imen skrivnosti v src/lib/billing/paddle.server.ts, cene z vključenim davkom, odobritev domene v Paddlu, pravni pregled pogojev, dopolnitev /zasebnost (ponudnik, Paddle, Google oglasi)
+- [ ] Oglasi: Googlovo potrjeno okno za soglasje (AdSense → Privacy & messaging)
+- [ ] Planinka: v bazi je samo 11 različnih ugank; uporabi generatePlaninka
 - [ ] Ponudba »24 h z oglasom«: potrebuje ponudnika nagradnih oglasov

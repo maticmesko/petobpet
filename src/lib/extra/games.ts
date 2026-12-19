@@ -45,7 +45,7 @@ export const EXTRA_GAMES: Record<ExtraKey, ExtraGame> = {
   cvetober: g("cvetober", "Cvetober", "🌼", "7 črk · satovje · ~10 min", "Koliko besed sestaviš iz sedmih črk?", "Od Semena do Matice.", [
     "Iz sedmih črk sestavljaj besede. Vsaka mora vsebovati sredinsko črko in imeti vsaj štiri črke. Črke lahko uporabiš večkrat.",
     "Sklanjatve in spregatve veljajo, a vsaka beseda šteje enkrat. Točke določa osnovna oblika, ne tista, ki si jo vtipkal.",
-    "Štiri črke so 1 točka, daljša beseda toliko točk, kolikor ima črk. Pangram uporabi vseh sedem črk in prinese 7 točk več.",
+    "Štiri črke so 1 točka, daljša beseda toliko točk, kolikor ima črk. Pangram uporabi vseh sedem črk in prinese 7 točk več. Redke besede so dodatek: prinesejo točke, za Matico pa niso potrebne.",
   ]),
   lestvica: g("lestvica", "Lestvica", "🏆", "5 mest · ~3 min", "Ugani pet mest na dnevni lestvici.", "Kdo je med prvimi petimi?", [
     "Ena lestvica in pet mest. Ugibaš, dokler ne najdeš vseh petih ali ne porabiš petih zgrešenih poskusov.",
