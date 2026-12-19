@@ -41,6 +41,7 @@
 
 - [x] Gumb Namig poenoten med spodnjimi gumbi vseh iger (zameglitev + 10 s polnjenje)
 - [x] Rdeča nit, Stopnice, Lestvica, Cvetober, Sestavljanka: igre na /igra/…, arhiv, zbirke, statistika
+- [x] Izid novih iger: vsak januarski petek 2027 ena (1., 8., 15., 22., 29. 1.), do takrat so skrite (RELEASE_DATES v src/lib/extra/games.ts)
 - [x] Admin → Uganke → Dodatne uganke: pregled, urejanje, potrditev z datumom, uvoz JSON
 - [x] Statistika: tip igralca, vse igre, analitika dodatnih iger v adminu
 - [x] Naročnina za stikalom (privzeto izklopljena): dostop, ponudbe, okno, webhook Paddle

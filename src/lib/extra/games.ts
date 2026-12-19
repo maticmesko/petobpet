@@ -10,6 +10,19 @@ export type EditorialKey = (typeof EDITORIAL_KEYS)[number];
 export const isEditorial = (k: string): k is EditorialKey => (EDITORIAL_KEYS as readonly string[]).includes(k);
 export const isExtraKey = (k: string): k is ExtraKey => (EXTRA_KEYS as readonly string[]).includes(k);
 
+/** Nove igre izidejo januarja 2027, vsak petek ena, z izdajo ob 5.00. Do takrat jih igralci ne vidijo. */
+export const RELEASE_DATES: Partial<Record<ExtraKey, string>> = {
+  nit: "2027-01-01",
+  stopnice: "2027-01-08",
+  lestvica: "2027-01-15",
+  cvetober: "2027-01-22",
+  sestavljanka: "2027-01-29",
+};
+export const isReleased = (k: string, today: string): boolean => {
+  const from = isExtraKey(k) ? RELEASE_DATES[k] : undefined;
+  return !from || today >= from;
+};
+
 export interface ExtraGame {
   key: ExtraKey;
   name: string;
@@ -74,10 +87,11 @@ export function isoWeekday(date: string): number {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay() || 7;
 }
-/** Prvi prosti dan objave od vključno `from`. */
+/** Prvi prosti dan objave od vključno `from`, vendar nikoli pred izidom igre. */
 export function nextFreeDate(game: EditorialKey, taken: ReadonlySet<string>, from: string): string {
   const days = EDITORIAL_WEEKDAYS[game];
-  let d = from;
+  const release = RELEASE_DATES[game];
+  let d = release && release > from ? release : from;
   for (let i = 0; i < 1500; i++, d = addDays(d, 1)) if (days.includes(isoWeekday(d)) && !taken.has(d)) return d;
   return d;
 }

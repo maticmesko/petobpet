@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { billingProblems, mergePromo, type PromoConfig } from "./promo-config";
+import { billingProblems, mergePromo, withReleases, type PromoConfig } from "./promo-config";
+import { getPuzzleDate } from "./time";
 
 const KEY = "promo";
 
@@ -11,7 +12,7 @@ async function load(): Promise<PromoConfig> {
 }
 
 /** Public: promotions, seasonal mode and extra-game access (no private data). */
-export const getPromoConfig = createServerFn({ method: "GET" }).handler(async () => load());
+export const getPromoConfig = createServerFn({ method: "GET" }).handler(async () => withReleases(await load(), getPuzzleDate()));
 
 export const adminGetPromoConfig = createServerFn({ method: "GET" }).handler(async () => {
   const { requireAdmin } = await import("./admin-auth.server");

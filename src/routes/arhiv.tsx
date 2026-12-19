@@ -15,8 +15,8 @@ import { EditorialFooter } from "@/components/EditorialFooter";
 import { HomeNavigation } from "@/components/HomeNavigation";
 import { Button } from "@/components/ui/button";
 import { ExtraIcon } from "@/components/extra/ExtraIcon";
-import { EXTRA_GAMES, EXTRA_KEYS, isEditorial, isExtraKey } from "@/lib/extra/games";
-import { DEFAULT_PROMO } from "@/lib/promo-config";
+import { EXTRA_GAMES, EXTRA_KEYS, isEditorial, isExtraKey, isReleased } from "@/lib/extra/games";
+import { DEFAULT_PROMO, withReleases } from "@/lib/promo-config";
 import { getPromoConfig } from "@/lib/promo.functions";
 import { autoTitle, GENERATED_GAMES, solvedLocally, type ShelfGame } from "@/lib/shelves";
 
@@ -125,7 +125,7 @@ function ArchivePage() {
 
   const archiveClosed = archive.data?.disabled === true || (!settings.isLoading && settings.data?.archiveEnabled !== true);
   const promo = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
-  const access = (promo.data ?? DEFAULT_PROMO).games;
+  const access = useMemo(() => (promo.data ?? withReleases(DEFAULT_PROMO, today)).games, [promo.data, today]);
   // Samodejno generirane igre obstajajo za vsak objavljen dan, uredniške pridejo s strežnika.
   const days = useMemo(
     () =>
@@ -136,7 +136,7 @@ function ArchivePage() {
               ...day,
               games: [
                 ...day.games.filter((g) => access[g.key] !== "hidden"),
-                ...GENERATED_GAMES.filter((k) => access[k] !== "hidden" && !day.games.some((g) => g.key === k)).map((k) => ({ key: k as string, kind: "bonus" as ArchiveDay["games"][number]["kind"], title: autoTitle(k, day.date) ?? undefined })),
+                ...GENERATED_GAMES.filter((k) => access[k] !== "hidden" && isReleased(k, day.date) && !day.games.some((g) => g.key === k)).map((k) => ({ key: k as string, kind: "bonus" as ArchiveDay["games"][number]["kind"], title: autoTitle(k, day.date) ?? undefined })),
               ],
               solved: [...day.solved, ...EXTRA_KEYS.filter((k) => typeof window !== "undefined" && solvedLocally({ game: k as ShelfGame, date: day.date }))],
             },
@@ -191,7 +191,7 @@ function ArchivePage() {
 
         <div className="-mx-6 mt-7 overflow-x-auto px-6 pb-1 md:-mx-10 md:px-10" aria-label="Filter iger">
           <div className="flex w-max gap-1.5">
-            {FILTERS.filter((key) => key === filter || !isEditorial(key) || days.some((d) => d.games.some((g) => g.key === key))).map((key) => (
+            {FILTERS.filter((key) => key === filter || (!isEditorial(key) && access[key] !== "hidden") || days.some((d) => d.games.some((g) => g.key === key))).map((key) => (
               <Button
                 key={key}
                 type="button"
