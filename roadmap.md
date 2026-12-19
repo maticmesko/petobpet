@@ -49,5 +49,5 @@
 - [x] Strani /cenik, /pogoji-nakupa in /vracila z obrazcem za odstop (do vklopa naročnine brez povezav in z noindex)
 - [ ] Vklop naročnine (cilj januar 2027): povezava s Paddlom v Lovablu, uskladitev imen skrivnosti v src/lib/billing/paddle.server.ts, cene z vključenim davkom, odobritev domene v Paddlu, pravni pregled pogojev, dopolnitev /zasebnost (ponudnik, Paddle, Google oglasi)
 - [ ] Oglasi: Googlovo potrjeno okno za soglasje (AdSense → Privacy & messaging)
-- [ ] Planinka: v bazi je samo 11 različnih ugank; uporabi generatePlaninka
+- [x] Planinka: ob prazni zalogi dobi dan novo mrežo iz datuma, shranjene mreže se ne ponavljajo več
 - [ ] Ponudba »24 h z oglasom«: potrebuje ponudnika nagradnih oglasov
