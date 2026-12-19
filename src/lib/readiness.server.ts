@@ -6,12 +6,13 @@
  * 2) `repairDay` (SOS) manjkajoče uganke samodejno nadomesti s še neuporabljenimi
  *    ali ponovljenimi ugankami iz baze — nikoli se ne sme zgoditi, da za dan ni
  *    uganke. Ponovitev je vedno KOPIJA: stari dan v arhivu svojo uganko obdrži.
+ *    Izjema je Planinka: ob prazni zalogi dobi dan novo mrežo, izračunano iz datuma.
  * 3) `runReadinessCheck` (cron ob 00:00) najprej popravi, kar se popraviti da,
  *    nato pošlje adminu poročilo, če kaj manjka ali če se uganke ponavljajo.
  */
 
 import { formatDateGenitive } from "./time";
-import { eventContentKey, pickLeastRecent, songKey } from "./readiness-pick";
+import { eventContentKey, pickLeastRecent, planinkaForNewDay, songKey } from "./readiness-pick";
 
 export type GameKey = "povezave" | "casovnica" | "vijuga" | "planinka" | "odmev";
 
@@ -128,8 +129,10 @@ async function pickReplacementEvent(
   if (pick.lastUsed === null) return { id: pick.row.id, reused: false };
   // Za pretekle datume ponovitev ne ustvarjamo.
   if (!allowReuse) return null;
-  if (pick.free) return { id: pick.free.id, reused: true };
-  const { id: _id, created_at: _created, updated_at: _updated, ...content } = pick.row;
+  const fresh = game === "planinka";
+  if (pick.free && !fresh) return { id: pick.free.id, reused: true };
+  const { id: _id, created_at: _created, updated_at: _updated, ...row } = pick.row;
+  const content = fresh ? planinkaForNewDay(row) : row;
   const { data: copy, error } = await sb
     .from(EVENT_TABLE[game])
     .insert(content)
@@ -139,7 +142,7 @@ async function pickReplacementEvent(
     console.error(`[SOS] ${game}:`, error?.message ?? "kopija ni uspela");
     return null;
   }
-  return { id: copy.id as string, reused: true };
+  return { id: copy.id as string, reused: !fresh };
 }
 
 /**

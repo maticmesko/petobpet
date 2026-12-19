@@ -13,6 +13,14 @@ export function eventContentKey(row: Record<string, unknown>): string {
 
 export const songKey = (row: Record<string, unknown>) => `${row.artist}|${row.title}`.toLowerCase();
 
+/**
+ * Planinka brez shranjene mreže: igra jo izračuna iz datuma, zato je vsak dan druga.
+ * Od prejšnje uganke ostaneta le vrh in težavnost.
+ */
+export function planinkaForNewDay(row: Record<string, unknown>): Record<string, unknown> {
+  return { ...row, checkpoints: [], solution: [], blocked: [], walls: [] };
+}
+
 export interface Pick<T> {
   row: T;
   /** Datum zadnje objave te vsebine ali null, če še ni bila na sporedu. */
