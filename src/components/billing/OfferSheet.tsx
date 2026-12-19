@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ExtraIcon } from "@/components/extra/ExtraIcon";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
@@ -8,7 +8,7 @@ import { readOfferFacts, useOfferFacts, writeOfferFacts, type Access } from "@/l
 import { EXTRA_GAMES, EXTRA_KEYS, isExtraKey } from "@/lib/extra/games";
 import { getPuzzleDate } from "@/lib/time";
 
-const PERKS = ["Vse dodatne igre in križanke", "Celoten arhiv: odigraj katerokoli uganko iz preteklih dni", "Podrobna statistika: porazdelitev, rekordi, koledar in vsaka igra posebej"];
+const PERKS = ["Vse dodatne igre in križanke", "Celoten arhiv: odigraj katerokoli uganko iz preteklih dni", "Podrobna statistika: porazdelitev, rekordi, koledar in vsaka igra posebej", "Brez oglasov"];
 const clock = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":"); };
 
 /** Naročniško okno. Prikaže se samo, ko je naročnina v adminu vklopljena. */
@@ -121,6 +121,7 @@ export function OfferSheet({ access, context, onClose }: { access: Access; conte
         <div className="flex flex-col items-center gap-2 text-center">
           <button type="button" onClick={() => void restore()} className="min-h-11 text-[14px] font-bold underline underline-offset-[3px]">Že imam naročnino</button>
           <p className="max-w-[320px] text-pretty text-[12px] leading-[1.45] text-muted-foreground">{view.fine(selected)}</p>
+          <p className="flex gap-4 text-[12px]"><Link to="/pogoji-nakupa" className="inline-flex min-h-11 items-center underline underline-offset-[3px]">Pogoji nakupa</Link><Link to="/vracila" className="inline-flex min-h-11 items-center underline underline-offset-[3px]">Vračila in odstop</Link></p>
         </div>
       </div>
     </div>

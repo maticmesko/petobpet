@@ -61,7 +61,7 @@ function StopniceBoard({ puzzle: p, st, done, set, finish, restart }: ExtraApi<S
   handlers.current = { type, erase };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[role="dialog"]')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[role="dialog"]:not([data-nonmodal])')) return;
       const k = e.key.toUpperCase();
       if (k === "BACKSPACE") { e.preventDefault(); handlers.current.erase(); } else if (ABC.has(k)) handlers.current.type(k);
     };

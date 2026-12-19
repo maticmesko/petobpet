@@ -16,6 +16,7 @@ export function CookieConsent() {
     <div
       className="fixed inset-x-0 bottom-0 z-[70] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       role="dialog"
+      data-nonmodal=""
       aria-label="Privolitev za piškotke"
     >
       <div

@@ -4,6 +4,7 @@ import * as S from "@/lib/extra/stopnice";
 import * as N from "@/lib/extra/nit";
 import * as L from "@/lib/extra/lestvica";
 import * as G from "@/lib/extra/games";
+import * as Cv from "@/lib/extra/cvetober";
 import * as A from "@/lib/billing/access";
 import * as O from "@/lib/billing/offers";
 import * as C from "@/lib/billing/checkout";
@@ -74,3 +75,15 @@ test("Ponudbe", () => { const T = "2026-12-18", now = Date.parse(T), f = O.NO_FA
   expect(O.isAnniversaryWeek("2025-12-15", T)).toBe(true); expect(O.isAnniversaryWeek("2025-12-01", T)).toBe(false); expect(O.isAnniversaryWeek("2026-12-15", T)).toBe(false); expect(O.isAnniversaryWeek("2025-12-30", "2027-01-02")).toBe(true); expect(O.isAnniversaryWeek("2026-12-30", "2027-01-02")).toBe(false);
   const v = O.sheetView(on, O.pickOffer(on, T, now, f), { ctx: "banner" }, now); expect(v.plans[0].note).toBe("2,50 € na mesec · prihraniš 16 %"); });
 test("Paddle podpis", () => { const raw = '{"a":1}', secret = "s3", ts = "1700000000", h = createHmac("sha256", secret).update(`${ts}:${raw}`).digest("hex"), now = 1700000010_000; expect(P.verifySignature(raw, `ts=${ts};h1=${h}`, secret, now)).toBe(true); expect(P.verifySignature(raw + " ", `ts=${ts};h1=${h}`, secret, now)).toBe(false); expect(P.verifySignature(raw, `ts=${ts};h1=${h}`, "", now)).toBe(false); expect(P.verifySignature(raw, `ts=${ts};h1=${h}`, secret, now + 400_000)).toBe(false); expect(P.verifySignature(raw, null, secret, now)).toBe(false); });
+
+test("Cvetober: redka beseda prinese točke, za konec, namig in vrh pa ni potrebna", () => {
+  const words = [["abcdefg", 7], ["bada", 1], ["beda", 1], ["cada", 1], ["dada", 1], ["fada", 1], ["gada", 1], ["adac", 1], ["adeb", 1], ["adeg", 1]].map(([k, p]) => ({ k: k as string, p: p as number, f: [k as string] }));
+  const p: Cv.CvetoberPuzzle = { center: "a", letters: ["b", "c", "d", "e", "f", "g"], words: [...words, { k: "agab", p: 1, f: ["agab", "agaba"], b: true }], rare: [], max: 0 };
+  p.max = Cv.maxPoints(p.words); expect(p.max).toBe(23); expect(Cv.isCvetoberPuzzle(p)).toBe(null); expect(Cv.mainCount(p)).toBe(10);
+  let s = Cv.initialCvetober(p); const r = Cv.enterWord(p, s, "agaba"); s = r.state;
+  expect(r.reply.text).toBe("Redka beseda! agaba · +1"); expect(Cv.enterWord(p, s, "agab").reply.text).toBe("To je druga oblika besede »agaba«. Šteje enkrat.");
+  expect(Cv.foundMain(p, s)).toBe(0); expect(Cv.hintCvetober(p, s)).toContain("Manjka beseda");
+  for (const w of words) s = Cv.enterWord(p, s, w.k).state;
+  expect(Cv.foundMain(p, s)).toBe(10); expect(Cv.hintCvetober(p, s)).toBe(null); expect(Cv.pointsOf(p, s)).toBe(24); expect(Cv.RANKS[Cv.rankOf(p, 24)][1]).toBe("Matica");
+  expect(Cv.isCvetoberPuzzle({ ...p, words: [...p.words, { k: "bada", p: 1, f: ["bada"], b: true }] })).toBe("Ista oblika je pri dveh besedah.");
+});

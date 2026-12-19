@@ -160,6 +160,24 @@ export function securityAlertEmail(opts: {
   };
 }
 
+/** Potrdilo o prejemu odstopa od pogodbe: vsebina izjave, datum in čas prejema. */
+export function withdrawalReceiptEmail(opts: { name: string; email: string; order: string | null; when: string }): Rendered {
+  const rows: [string, string][] = [["Ime", opts.name], ["E-naslov", opts.email], ["Naročilo", opts.order ?? "ni navedeno"], ["Prejeto", opts.when]];
+  return {
+    subject: "Potrdilo o odstopu od pogodbe",
+    html: layout({
+      eyebrow: "Naročnina",
+      title: "Odstop je prejet",
+      bodyHtml: `<p style="margin:0 0 12px;">Prejeli smo izjavo: »Odstopam od pogodbe o naročnini Top5ob5.«</p>
+        <table style="font-family:Helvetica,Arial,sans-serif;font-size:14px;color:#222;border-collapse:collapse;">
+          ${rows.map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:#6a6a6a;">${k}</td><td>${escapeHtml(v)}</td></tr>`).join("")}
+        </table>
+        <p style="margin:16px 0 0;">Če si odstop poslal v 14 dneh po nakupu, ti celoten znesek vrnemo na isto plačilno sredstvo najpozneje v 14 dneh od prejema. Sporočilo shrani kot potrdilo.</p>`,
+    }),
+    text: `Odstop je prejet.\nIzjava: Odstopam od pogodbe o naročnini Top5ob5.\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nČe si odstop poslal v 14 dneh po nakupu, ti celoten znesek vrnemo najpozneje v 14 dneh od prejema.`,
+  };
+}
+
 /** Marketinško obvestilo iz admina. Telo je navadno besedilo (odstavki). */
 export function marketingEmail(opts: {
   subject: string;

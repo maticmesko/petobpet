@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import type { CvetoberPuzzle } from "@/lib/extra/cvetober";
-import { isPangram } from "@/lib/extra/cvetober";
+import { isPangram, mainCount } from "@/lib/extra/cvetober";
 import { EDITORIAL_KEYS, EDITORIAL_WEEKDAYS, EXTRA_GAMES, type EditorialKey } from "@/lib/extra/games";
 import type { LestvicaPuzzle } from "@/lib/extra/lestvica";
 import type { NitPuzzle } from "@/lib/extra/nit";
@@ -109,7 +109,7 @@ function Preview({ game, content }: { game: EditorialKey; content: unknown }) {
     return <><p>{p.question}</p><ol className="mt-1 list-decimal pl-5">{p.top.map((t) => <li key={t.name}><b>{t.name}</b>{t.alias?.length ? <span className="text-xs text-muted-foreground"> ({t.alias.join(", ")})</span> : null}</li>)}</ol>{p.near.length > 0 && <p className="mt-1 text-xs text-muted-foreground">Skoraj: {p.near.map((n) => `${n.rank ? `${n.rank}. ` : ""}${n.name}`).join(", ")}</p>}<p className="mt-1 text-xs">{p.source}</p></>;
   }
   const p = content as CvetoberPuzzle;
-  return <><p className="text-base font-bold uppercase tracking-widest"><u>{p.center}</u> {p.letters.join(" ")}</p><p className="mt-1">{p.words.length} besed, {p.max} točk. Pangrami: {p.words.filter((w) => w.f.some(isPangram)).map((w) => w.k).join(", ")}</p><details className="mt-1 text-xs text-muted-foreground"><summary className="cursor-pointer">Vse besede</summary>{p.words.map((w) => w.k).join(", ")}</details></>;
+  return <><p className="text-base font-bold uppercase tracking-widest"><u>{p.center}</u> {p.letters.join(" ")}</p><p className="mt-1">{mainCount(p)} besed, {p.max} točk, {p.words.length - mainCount(p)} redkih. Pangrami: {p.words.filter((w) => !w.b && w.f.some(isPangram)).map((w) => w.k).join(", ")}</p><details className="mt-1 text-xs text-muted-foreground"><summary className="cursor-pointer">Vse besede</summary>{p.words.filter((w) => !w.b).map((w) => w.k).join(", ")}{mainCount(p) < p.words.length && <><br />Redke: {p.words.filter((w) => w.b).map((w) => w.k).join(", ")}</>}</details></>;
 }
 
 const LABEL: Record<string, string> = { words: "Besede", answer: "Odgovor", keys: "Koreni, ki štejejo za pravilno", decoys: "Vabe", reply: "Odziv", chain: "Veriga od vrha do dna", clues: "Namigi", combo: "Vrh + dno skupaj", headline: "Naslov", question: "Vprašanje", source: "Vir", top: "Pet mest", near: "Skoraj (ne vzame poskusa)", name: "Ime", alias: "Druga imena", rank: "Mesto" };

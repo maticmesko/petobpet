@@ -1,4 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { OfferSheet } from "@/components/billing/OfferSheet";
 import { createPortalLink } from "@/lib/billing/billing.functions";
@@ -27,6 +28,7 @@ export function SubscriptionSettings() {
           <p className="mt-2 text-sm"><b>{STATUS[s.status] ?? s.status}</b> · {s.plan === "year" ? "letna" : "mesečna"}</p>
           {active && until && <p className="mt-1 text-sm text-muted-foreground">{s.cancelAtPeriodEnd ? `Dostop imaš do ${until}, potem se naročnina ne podaljša.` : s.status === "trialing" ? `Preizkus traja do ${until}, nato zaračunamo izbrani paket.` : s.status === "past_due" ? "Posodobi plačilno sredstvo, da ohraniš dostop." : `Podaljša se ${until}.`}</p>}
           <button type="button" onClick={() => portal.mutate()} disabled={portal.isPending} className="mt-4 min-h-11 rounded-[10px] border-[1.5px] border-foreground px-4 text-sm font-bold">{portal.isPending ? "Odpiram …" : "Upravljaj ali prekliči"}</button>
+          <Link to="/vracila" hash="odstop" className="ml-4 inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-[3px]">Odstop od pogodbe</Link>
           {portal.isError && <p role="alert" className="mt-2 text-sm text-destructive">{portal.error.message}</p>}
         </>
       ) : <p className="mt-2 text-sm text-muted-foreground">Trenutno nimaš naročnine.</p>}
