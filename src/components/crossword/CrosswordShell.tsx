@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CrosswordKeyboard } from "./CrosswordKeyboard";
-import { QWERTZ_ROWS } from "@/lib/crossword/engine";
+import { KEY_ROWS, missingLetters } from "@/lib/crossword/engine";
 import type { CrosswordState } from "@/lib/crossword/use-crossword";
 import type { CrosswordMeta } from "@/lib/crossword/config";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
@@ -14,8 +14,6 @@ function fmt(ms: number) {
   const s = Math.floor(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
-
-const LETTERS = new Set(QWERTZ_ROWS.flat());
 
 /** Enak cooldown kot pri obveznih petih igrah. */
 import { HintButton, HINT_COOLDOWN_MS } from "@/components/HintButton";
@@ -57,6 +55,9 @@ export function CrosswordShell({
   const pct = Math.round((state.filledCount / state.totalCount) * 100);
   const clue = state.cur;
   const [hwKeyboard, toggleKeyboard] = useHardwareKeyboard();
+  // Črke, ki jih rešitev potrebuje, a jih na tipkovnici ni, se dodajo.
+  const extraLetters = useMemo(() => missingLetters(state.g), [state.g]);
+  const letters = useMemo(() => new Set([...KEY_ROWS.flat(), ...extraLetters]), [extraLetters]);
 
   // Glava/merilo se izbereta enkrat na velikost viewporta. Bannerji in posledična
   // sprememba višine igralnega dela ne smejo povzročiti preklapljanja med stanji.
@@ -157,6 +158,11 @@ export function CrosswordShell({
         state.backspace();
         return;
       }
+      if (e.key === " ") {
+        e.preventDefault();
+        state.toggleDir();
+        return;
+      }
       if (e.key === "Tab" || e.key === "Enter") {
         e.preventDefault();
         state.stepWord(e.shiftKey ? -1 : 1);
@@ -175,7 +181,7 @@ export function CrosswordShell({
       }
       if (e.key.length === 1) {
         const ch = e.key.toUpperCase();
-        if (LETTERS.has(ch)) {
+        if (letters.has(ch)) {
           e.preventDefault();
           state.typeLetter(ch);
         }
@@ -183,7 +189,7 @@ export function CrosswordShell({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [state]);
+  }, [state, letters]);
 
   return (
     <main className="game-presentation flex h-[100dvh] flex-col overflow-hidden bg-background">
@@ -201,6 +207,8 @@ export function CrosswordShell({
       <div
         ref={scrollRef}
         className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
+        // Mreža se meri po tem prostoru (cqw/cqh), da je vedno vidna cela.
+        style={{ containerType: "size" }}
       >
         <div
           ref={contentRef}
@@ -237,10 +245,7 @@ export function CrosswordShell({
 
 
       {/* ===== Fiksna noga: geslo + tipkovnica ===== */}
-      <div
-        className="shrink-0 bg-background"
-        style={{ paddingBottom: hwKeyboard ? undefined : "env(safe-area-inset-bottom)" }}
-      >
+      <div className="shrink-0 bg-background">
         <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
           <div className="flex items-center gap-2 rule-top py-2.5">
             <Button variant="ghost" size="icon"
@@ -256,7 +261,11 @@ export function CrosswordShell({
                   ? `${clue.num ? `${clue.num} · ` : ""}${clue.dir === "H" ? "Vodoravno" : "Navpično"} · ${clue.len} črk`
                   : "Geslo"}
               </div>
-              <div className="mt-1 font-sans text-[16px] font-medium leading-snug">
+              <div
+                className={`mt-1 font-sans font-medium leading-snug ${
+                  clue && clue.clue.length > 60 ? "text-[14px]" : "text-[16px]"
+                }`}
+              >
                 {clue ? clue.clue : hwKeyboard ? "Kliknite v mrežo in tipkajte" : "Dotaknite se mreže"}
               </div>
             </div>
@@ -279,26 +288,46 @@ export function CrosswordShell({
           </div>
         </div>
 
-        {!hwKeyboard && (
-          <CrosswordKeyboard
-            onLetter={state.typeLetter}
-            onDelete={state.backspace}
-            disabled={state.done}
-          />
-        )}
-
-        <div className="mx-auto flex w-full max-w-md items-center justify-between gap-3 px-5 pb-3 pt-1 sm:max-w-2xl md:max-w-3xl md:px-8 lg:max-w-3xl">
-          <span className="eyebrow normal-case tracking-normal text-muted-foreground">
-            {hwKeyboard ? "Tipkajte s tipkovnico · Tab za naslednje geslo · ⌫ za popravek" : ""}
-          </span>
-          <button
-            type="button"
-            onClick={toggleKeyboard}
-            className="shrink-0 font-sans text-[13px] font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+        {!hwKeyboard ? (
+          <>
+            {/* Na telefonu ni gumba za skrivanje (tam tipkovnica vedno ostane);
+                na tablici in računalniku je majhen, nad tipkovnico. */}
+            <div className="hidden justify-end border-t border-border px-5 py-1 sm:flex md:px-8">
+              <button
+                type="button"
+                onClick={toggleKeyboard}
+                className="font-sans text-[13px] font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              >
+                Skrij tipkovnico
+              </button>
+            </div>
+            <CrosswordKeyboard
+              onLetter={state.typeLetter}
+              onDelete={state.backspace}
+              onToggleDir={state.toggleDir}
+              dir={state.cur?.dir ?? null}
+              canToggleDir={state.canToggleDir}
+              disabled={state.done}
+              extraLetters={extraLetters}
+            />
+          </>
+        ) : (
+          <div
+            className="mx-auto flex w-full max-w-md items-center justify-between gap-3 px-5 pt-1 sm:max-w-2xl md:max-w-3xl md:px-8 lg:max-w-3xl"
+            style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}
           >
-            {hwKeyboard ? "Pokaži tipkovnico" : "Skrij tipkovnico"}
-          </button>
-        </div>
+            <span className="eyebrow normal-case tracking-normal text-muted-foreground">
+              Tipkajte s tipkovnico · Tab za naslednje geslo · preslednica za smer · ⌫ za popravek
+            </span>
+            <button
+              type="button"
+              onClick={toggleKeyboard}
+              className="shrink-0 font-sans text-[13px] font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              Pokaži tipkovnico
+            </button>
+          </div>
+        )}
       </div>
     </main>
   );

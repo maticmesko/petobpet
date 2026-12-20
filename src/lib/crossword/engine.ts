@@ -67,11 +67,35 @@ export function emptyGrid(rows: number, cols: number): string[][] {
 
 export const SLO_LETTERS = "ABCČDEFGHIJKLMNOPRSŠTUVZŽ";
 
-export const QWERTZ_ROWS: string[][] = [
-  ["Q", "W", "E", "R", "T", "Z", "U", "I", "O", "P", "Š"],
-  ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Č", "Ž"],
-  ["Y", "X", "C", "V", "B", "N", "M"],
+/**
+ * Zaslonska tipkovnica: slovenska abeceda (brez Q, W, X in Y), razporejena kot
+ * na telefonu. Č in Ž sta v spodnji vrsti, da so vse tipke enako široke.
+ */
+export const KEY_ROWS: string[][] = [
+  ["E","R","T","Z","U","I","O","P","Š"],
+  ["A","S","D","F","G","H","J","K","L"],
+  ["C","V","B","N","M","Č","Ž"],
 ];
+
+/** Črke v rešitvi, ki jih na tipkovnici ni (npr. W v tujem imenu) — dodamo jih. */
+export function missingLetters(g: PreparedCrossword): string[] {
+  const base = new Set(KEY_ROWS.flat());
+  const out = new Set<string>();
+  for (const row of g.sol) for (const ch of row) {
+    const up = ch.toUpperCase();
+    if (/\p{L}/u.test(up) && !base.has(up)) out.add(up);
+  }
+  return [...out].sort((a, b) => a.localeCompare(b, "sl"));
+}
+
+/** Geslo v drugi smeri, ki gre skozi dano polje gesla (za tipko »smer«). */
+export function crossingEntry(g: PreparedCrossword, entryIndex: number, pos: number): number | undefined {
+  const e = g.entries[entryIndex];
+  const cell = e?.cells[pos];
+  if (!cell) return undefined;
+  const a = g.at[cellKey(cell[0], cell[1])];
+  return e.dir === "H" ? a?.V : a?.H;
+}
 
 /** Shranjevanje napredka do naslednje objave (isti dan). */
 export function loadProgress(id: string, rows: number, cols: number): string[][] | null {
