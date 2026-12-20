@@ -6,22 +6,27 @@ import type { CrosswordState } from "@/lib/crossword/use-crossword";
 export function NumberedGrid({ state, color }: { state: CrosswordState; color: string }) {
   const { g } = state;
   const scale = useBoardScale();
-  // Na položnih zaslonih je višina ozko grlo, zato mreži dovolimo večji delež
-  // višine — sicer je uganka na tablici v landscape po nepotrebnem majhna.
+  // Na položnih zaslonih je višina ozko grlo, zato manj praznine okoli mreže.
   const { short } = useViewportShape();
-  const vhShare = short ? 78 : 58;
   const remCap = 4.5 * (scale > 1 ? scale * 1.2 : 1) * (short ? 1.35 : 1);
   // Pri gostejših mrežah (midi 7×7) so polja manjša, zato črko vežemo na
   // velikost polja (~55 % višine), da ni videti prevelika kot pri mini 5×5.
   const denseGrid = g.cols > 5;
-  const cellSize = `min(92vw / ${g.cols}, ${remCap}rem, ${vhShare / g.rows}dvh)`;
+  // Velikost polja se meri po prostoru med glavo in tipkovnico (cqw/cqh iz
+  // CrosswordShell), zato je mreža vedno vidna cela — tudi na nizkih telefonih.
+  const padX = 40;
+  const padY = short ? 16 : 32;
+  const lines = 3; // obroba 2 × 1,5 px
+  const cellSize =
+    `min(calc((100cqw - ${padX + lines + (g.cols - 1)}px) / ${g.cols}), ` +
+    `calc((100cqh - ${padY + lines + (g.rows - 1)}px) / ${g.rows}), ${remCap}rem)`;
   return (
-    <div className={`flex justify-center md:px-8 ${short ? "px-4 pt-2 pb-2" : "px-5 pt-6 pb-6"}`}>
+    <div className={`flex flex-1 items-center justify-center px-5 ${short ? "py-2" : "py-4"}`}>
       <div
-        className="grid w-full border-[1.5px] border-foreground bg-border gap-[1px]"
+        className="grid border-[1.5px] border-foreground bg-border gap-[1px]"
         style={{
           gridTemplateColumns: `repeat(${g.cols}, minmax(0, 1fr))`,
-          maxWidth: `min(100%, ${g.cols * remCap}rem, ${g.cols * (vhShare / g.rows)}dvh)`,
+          width: `calc(${g.cols} * ${cellSize} + ${lines + (g.cols - 1)}px)`,
         }}
       >
         {g.pat.map((row, r) =>

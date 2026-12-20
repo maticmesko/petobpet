@@ -92,7 +92,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
   return (
     <div
       ref={stageRef}
-      className="relative flex-1 min-h-[46vh] overflow-hidden touch-none"
+      className="relative flex-1 min-h-[160px] overflow-hidden touch-none"
       onPointerDown={(e) => {
         moved.current = false;
         drag.current = { x: e.clientX, y: e.clientY, tx: view.tx, ty: view.ty };

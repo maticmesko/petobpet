@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   cellKey,
+  crossingEntry,
   emptyGrid,
   loadProgress,
   loadResult,
@@ -36,6 +37,10 @@ export interface CrosswordState {
   backspace: () => void;
   useHint: () => void;
   stepWord: (dir: 1 | -1) => void;
+  /** Zamenjaj smer v trenutnem polju (vodoravno ↔ navpično). */
+  toggleDir: () => void;
+  /** V trenutnem polju se križata dve gesli. */
+  canToggleDir: boolean;
   dismissWrong: () => void;
 }
 
@@ -158,6 +163,14 @@ export function useCrossword(
     [cur, g, goto],
   );
 
+  const crossIdx = cur ? crossingEntry(g, cur.i, pos) : undefined;
+  const toggleDir = useCallback(() => {
+    if (!cur || crossIdx === undefined) return;
+    const [r, c] = cur.cells[pos];
+    const e = g.entries[crossIdx];
+    goto(crossIdx, e.cells.findIndex(([rr, cc]) => rr === r && cc === c));
+  }, [cur, crossIdx, pos, g, goto]);
+
   const typeLetter = useCallback(
     (ch: string) => {
       if (done) return;
@@ -246,6 +259,8 @@ export function useCrossword(
     backspace,
     useHint,
     stepWord,
+    toggleDir,
+    canToggleDir: crossIdx !== undefined && !done,
     dismissWrong: () => setShowWrong(false),
   };
 }
