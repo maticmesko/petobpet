@@ -3,30 +3,25 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { KEY_ROWS } from "@/lib/crossword/engine";
 
 /*
- * Zaslonska tipkovnica v slogu iPhona: bele tipke na sivi podlagi (v temnem
- * načinu sive na temni), vse črke enako široke, nad prstom se pokaže povečana
- * črka. Spodaj levo je tipka za menjavo smeri, spodaj desno brisanje.
- *
- * Širine kot na telefonu: vrstica ima prostor za 10 tipk; zgornji vrsti imata
- * po 9 črk (sredinsko), spodnja 7 črk + dve 1,5-krat širši posebni tipki.
+ * Zaslonska tipkovnica v slogu Top5ob5 (kremna podlaga, tipke z obrobo, krepke
+ * črke) z razporeditvijo kot na telefonu: vse črke enako široke, vse tri vrste
+ * enako dolge. Vrstica ima prostor za 11 tipk; spodnja ima 7 črk in dve dvojno
+ * široki tipki — levo menjava smeri, desno brisanje. Ob pritisku se nad prstom
+ * pokaže povečana črka.
  */
-const GAP = 6;
-const UNIT = `((100% - ${9 * GAP}px) / 10)`;
+const GAP = 4;
+const UNIT = `((100% - ${10 * GAP}px) / 11)`;
 const LETTER_W = `calc(${UNIT})`;
-const WIDE_W = `calc(${UNIT} * 1.5 + ${GAP / 2}px)`;
-
-const SYSTEM_FONT =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif';
+const WIDE_W = `calc(${UNIT} * 2 + ${GAP}px)`;
 
 const KEY_BASE =
-  "relative flex h-[44px] items-center justify-center rounded-[6px] leading-none select-none touch-manipulation " +
-  "[@media(max-height:640px)]:h-[38px] sm:h-[52px] " +
-  "shadow-[0_1px_0_rgba(0,0,0,0.3)] dark:shadow-[0_1px_0_rgba(0,0,0,0.7)] disabled:opacity-40 " +
+  "relative flex h-11 items-center justify-center border border-border bg-card font-sans leading-none " +
+  "select-none touch-manipulation transition-colors disabled:opacity-40 " +
+  "[@media(max-height:640px)]:h-10 sm:h-12 " +
   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground";
-const LETTER_KEY = `${KEY_BASE} bg-white text-black dark:bg-[#6B6B6B] dark:text-white text-[23px] sm:text-[26px]`;
-const SPECIAL_KEY =
-  `${KEY_BASE} bg-[#ABB0BA] text-black dark:bg-[#464646] dark:text-white ` +
-  "active:bg-white dark:active:bg-[#6B6B6B]";
+const LETTER_KEY = `${KEY_BASE} font-bold text-lg sm:text-xl`;
+const SPECIAL_KEY = `${KEY_BASE} text-muted-foreground active:bg-muted`;
+const RADIUS: CSSProperties = { borderRadius: "var(--r-sm)" };
 
 type Dir = "H" | "V";
 
@@ -75,16 +70,16 @@ export function CrosswordKeyboard({
 
   return (
     <div
-      className="select-none bg-[#D1D3D9] px-[3px] pt-2 dark:bg-[#2B2B2D]"
-      style={{ paddingBottom: "max(6px, env(safe-area-inset-bottom))", fontFamily: SYSTEM_FONT }}
+      className="select-none border-t border-border bg-background px-1.5 pt-2"
+      style={{ paddingBottom: "max(6px, env(safe-area-inset-bottom))" }}
       role="group"
       aria-label="Tipkovnica"
     >
-      <div className="mx-auto w-full max-w-[560px]">
+      <div className="mx-auto w-full max-w-md sm:max-w-lg">
         {rows.map((row, ri) => (
           <div
             key={ri}
-            className="flex justify-center [&:not(:last-child)]:mb-[11px] [@media(max-height:640px)]:[&:not(:last-child)]:mb-[8px]"
+            className="flex justify-center [&:not(:last-child)]:mb-1.5"
             style={{ gap: GAP }}
           >
             {ri === 2 && (
@@ -95,11 +90,14 @@ export function CrosswordKeyboard({
                 onMouseDown={(e) => e.preventDefault()}
                 aria-label={`Zamenjaj smer${dir ? ` — zdaj ${dir === "H" ? "vodoravno" : "navpično"}` : ""}`}
                 title="Zamenjaj smer"
-                className={`${SPECIAL_KEY} gap-1`}
-                style={{ flex: `0 0 ${WIDE_W}` }}
+                className={`${SPECIAL_KEY} flex-col gap-0.5`}
+                style={{ ...RADIUS, flex: `0 0 ${WIDE_W}` }}
               >
-                <DirArrow active={dir === "H"} />
-                <DirArrow active={dir === "V"} vertical />
+                <span className="flex items-center gap-1 text-foreground">
+                  <DirArrow active={dir === "H"} />
+                  <DirArrow active={dir === "V"} vertical />
+                </span>
+                <span className="text-[9px] font-bold uppercase leading-none tracking-wide">Smer</span>
               </button>
             )}
             {row.map((ch) => (
@@ -114,10 +112,11 @@ export function CrosswordKeyboard({
                 onPointerCancel={release}
                 onMouseDown={(e) => e.preventDefault()}
                 aria-label={ch}
-                className={LETTER_KEY}
-                style={{ flex: `0 1 ${LETTER_W}`, minWidth: 0 } as CSSProperties}
+                className={`${LETTER_KEY} ${pressed === ch ? "bg-muted" : ""}`}
+                style={{ ...RADIUS, flex: `0 1 ${LETTER_W}`, minWidth: 0 }}
               >
-                {pressed === ch ? <KeyPreview>{ch}</KeyPreview> : ch}
+                {ch}
+                {pressed === ch && <KeyPreview>{ch}</KeyPreview>}
               </button>
             ))}
             {ri === 2 && (
@@ -143,10 +142,11 @@ export function CrosswordKeyboard({
                 }}
                 aria-label="Zbriši"
                 title="Zbriši"
-                className={SPECIAL_KEY}
-                style={{ flex: `0 0 ${WIDE_W}` }}
+                className={`${SPECIAL_KEY} flex-col gap-0.5`}
+                style={{ ...RADIUS, flex: `0 0 ${WIDE_W}` }}
               >
-                <Delete className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden />
+                <Delete className="h-4 w-4" aria-hidden />
+                <span className="text-[9px] font-bold uppercase leading-none tracking-wide">Zbriši</span>
               </button>
             )}
           </div>
@@ -156,17 +156,15 @@ export function CrosswordKeyboard({
   );
 }
 
-/** Povečana črka nad prstom (kot na iPhonu): balon, ki se z vratom drži tipke. */
+/** Povečana črka nad prstom, v barvah tipk. */
 function KeyPreview({ children }: { children: ReactNode }) {
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute bottom-0 left-[-9px] right-[-9px] z-50 h-[calc(100%+54px)] [filter:drop-shadow(0_1px_3px_rgba(0,0,0,0.35))]"
+      className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-50 flex h-[52px] min-w-[46px] -translate-x-1/2 items-center justify-center border border-border bg-card px-2 font-sans text-[30px] font-bold text-foreground shadow-[0_4px_14px_rgba(0,0,0,0.18)]"
+      style={RADIUS}
     >
-      <span className="absolute inset-x-0 top-0 flex h-[58px] items-center justify-center rounded-[10px] bg-white text-[36px] font-normal text-black dark:bg-[#6B6B6B] dark:text-white">
-        {children}
-      </span>
-      <span className="absolute inset-x-[9px] bottom-0 top-[50px] rounded-b-[6px] bg-white dark:bg-[#6B6B6B]" />
+      {children}
     </span>
   );
 }
@@ -176,11 +174,11 @@ function DirArrow({ active, vertical }: { active: boolean; vertical?: boolean })
   return (
     <svg
       viewBox="0 0 24 24"
-      className={`h-[19px] w-[19px] ${active ? "opacity-100" : "opacity-35"}`}
+      className={`h-4 w-4 ${active ? "opacity-100" : "opacity-30"}`}
       style={vertical ? { transform: "rotate(90deg)" } : undefined}
       fill="none"
       stroke="currentColor"
-      strokeWidth={active ? 2.4 : 2}
+      strokeWidth={active ? 2.6 : 2}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden

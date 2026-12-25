@@ -292,7 +292,7 @@ export function CrosswordShell({
           <>
             {/* Na telefonu ni gumba za skrivanje (tam tipkovnica vedno ostane);
                 na tablici in računalniku je majhen, nad tipkovnico. */}
-            <div className="hidden justify-end border-t border-border px-5 py-1 sm:flex md:px-8">
+            <div className="hidden justify-end px-5 pb-1 sm:flex md:px-8">
               <button
                 type="button"
                 onClick={toggleKeyboard}

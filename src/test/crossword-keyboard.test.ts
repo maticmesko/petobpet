@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { KEY_ROWS, crossingEntry, missingLetters, prepare } from "@/lib/crossword/engine";
 import type { CrosswordPuzzle } from "@/lib/crossword/types";
 
-const ABECEDA = "ABCČDEFGHIJKLMNOPRSŠTUVZŽ".split("");
+const ABECEDA = "ABCČDEFGHIJKLMNOPQRSŠTUVWXYZŽ".split("");
 
 // Izmišljena mini mreža 3×3 za preizkus (ni prava uganka).
 const puzzle: CrosswordPuzzle = {
@@ -12,7 +12,7 @@ const puzzle: CrosswordPuzzle = {
   rows: 3,
   cols: 3,
   pattern: ["...", ".#.", "..."],
-  solution: ["MAJ", "A#E", "WAT"],
+  solution: ["MAJ", "A#E", "ĆAT"],
   entries: [
     { num: 1, dir: "H", r: 0, c: 0, len: 3, clue: "a" },
     { num: 1, dir: "V", r: 0, c: 0, len: 3, clue: "b" },
@@ -22,18 +22,20 @@ const puzzle: CrosswordPuzzle = {
 } as CrosswordPuzzle;
 
 describe("tipkovnica križank", () => {
-  it("ima točno slovensko abecedo, vsako črko enkrat", () => {
+  it("ima slovensko abecedo in Q, W, X, Y, vsako črko enkrat", () => {
     const keys = KEY_ROWS.flat();
     expect(new Set(keys).size).toBe(keys.length);
     expect([...keys].sort()).toEqual([...ABECEDA].sort());
   });
 
-  it("ima vrstice 9, 9 in 7 tipk, da so vse enako široke", () => {
-    expect(KEY_ROWS.map((r) => r.length)).toEqual([9, 9, 7]);
+  it("ima razporeditev kot na telefonu: 11, 11 in 7 črk", () => {
+    expect(KEY_ROWS.map((r) => r.length)).toEqual([11, 11, 7]);
+    expect(KEY_ROWS[0].at(-1)).toBe("Š");
+    expect(KEY_ROWS[1].slice(-2)).toEqual(["Č", "Ž"]);
   });
 
   it("doda črko, ki je rešitev potrebuje, a je na tipkovnici ni", () => {
-    expect(missingLetters(prepare(puzzle))).toEqual(["W"]);
+    expect(missingLetters(prepare(puzzle))).toEqual(["Ć"]);
   });
 
   it("tipka za smer preskoči na križajoče geslo, če obstaja", () => {
