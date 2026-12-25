@@ -20,3 +20,20 @@ describe("izid novih iger", () => {
     expect(withReleases(mergePromo({ games: { sudoku: "hidden" } } as never), "2027-02-01").games.sudoku).toBe("hidden");
   });
 });
+
+describe("skrivnostne kartice pred izidom", () => {
+  it("pokažejo vse januarske igre po vrsti, brez imen", async () => {
+    const { upcomingGames, EXTRA_GAMES } = await import("@/lib/extra/games");
+    const list = upcomingGames("2026-12-25");
+    expect(list.map((u) => u.date)).toEqual(["2027-01-01", "2027-01-08", "2027-01-15", "2027-01-22", "2027-01-29"]);
+    for (const u of list) {
+      expect(u.teaser.length).toBeGreaterThan(10);
+      expect(u.teaser.toLowerCase()).not.toContain(EXTRA_GAMES[u.key].name.toLowerCase());
+    }
+  });
+  it("kartica izgine na dan izida", async () => {
+    const { upcomingGames } = await import("@/lib/extra/games");
+    expect(upcomingGames("2027-01-08").map((u) => u.key)).toEqual(["lestvica", "cvetober", "sestavljanka"]);
+    expect(upcomingGames("2027-01-29")).toEqual([]);
+  });
+});

@@ -22,8 +22,9 @@ import { GameCard } from "@/components/GameCard";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { SubscriptionBanner } from "@/components/billing/SubscriptionBanner";
 import { ExtraGameCard } from "@/components/extra/ExtraGameCard";
+import { UpcomingGameCard } from "@/components/extra/UpcomingGameCard";
 import { useAccess } from "@/lib/billing/use-access";
-import { EXTRA_KEYS, isEditorial } from "@/lib/extra/games";
+import { EXTRA_KEYS, isEditorial, upcomingGames } from "@/lib/extra/games";
 import { getExtraDays } from "@/lib/extra/puzzles.functions";
 import { HomeShelves } from "@/components/HomeShelves";
 import { WhatsNew } from "@/components/WhatsNew";
@@ -189,6 +190,8 @@ function HomePage() {
   // Dodatne igre: uredniške se pokažejo samo ob dnevih s potrjeno uganko.
   const access = useAccess();
   const extraDays = useQuery({ queryKey: ["extra-days", date], queryFn: () => getExtraDays({ data: { from: date, to: date } }), staleTime: 5 * 60 * 1000 });
+  // Igre pred izidom: skrivnostne zaklenjene kartice (ime ostane skrito do petka).
+  const upcoming = upcomingGames(date);
   const visibleExtras = EXTRA_KEYS.filter((k) => access.cfg.games[k] !== "hidden" && (!isEditorial(k) || extraDays.data?.some((d) => d.game === k)));
   const visibleDaily = dailyGames().filter((g) => isVisible(g.key));
   const activeDailyKeys = DAILY_GAME_KEYS.filter((k) => isVisible(k));
@@ -473,6 +476,14 @@ function HomePage() {
           })}
           {visibleExtras.map((k) => <ExtraGameCard key={k} game={k} date={date} locked={access.locked({ kind: "game", key: k, date })} />)}
         </section>
+        {upcoming.length > 0 && (
+          <section className="mt-6" aria-labelledby="prihaja-kmalu">
+            <h2 id="prihaja-kmalu" className="eyebrow text-muted-foreground">Prihaja kmalu · vsak petek ob 5.00</h2>
+            <div className="mt-2.5 grid gap-2.5 xl:grid-cols-3">
+              {upcoming.map((u) => <UpcomingGameCard key={u.key} game={u.key} date={u.date} teaser={u.teaser} />)}
+            </div>
+          </section>
+        )}
         <SubscriptionBanner />
         <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
         <HomeShelves today={date} playerId={playerId} />
