@@ -18,6 +18,25 @@ export const RELEASE_DATES: Partial<Record<ExtraKey, string>> = {
   cvetober: "2027-01-22",
   sestavljanka: "2027-01-29",
 };
+/**
+ * Namigi za skrivnostne kartice »Nova igra« na naslovnici pred izidom. Ime igre
+ * do njenega petka ostane skrito; besedila sledijo objavam na Instagramu.
+ */
+export const RELEASE_TEASERS: Partial<Record<ExtraKey, string>> = {
+  nit: "Pet besed misli na isto, nobena ne pove na kaj.",
+  stopnice: "Ena črka naenkrat. Od vrha do dna.",
+  lestvica: "Mesto med prvimi petimi. Šesti, ne kličite.",
+  cvetober: "Sedem pridnih črk. Delo v satju.",
+  sestavljanka: "Lep razgled. V kosih. Brez škatle.",
+};
+/** Igre, ki še niso izšle, po datumu izida. */
+export function upcomingGames(today: string): { key: ExtraKey; date: string; teaser: string }[] {
+  return (Object.entries(RELEASE_DATES) as [ExtraKey, string][])
+    .filter(([, d]) => today < d)
+    .sort((a, b) => a[1].localeCompare(b[1]))
+    .map(([key, date]) => ({ key, date, teaser: RELEASE_TEASERS[key] ?? "" }));
+}
+
 export const isReleased = (k: string, today: string): boolean => {
   const from = isExtraKey(k) ? RELEASE_DATES[k] : undefined;
   return !from || today >= from;
