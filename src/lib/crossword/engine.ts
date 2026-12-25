@@ -68,16 +68,17 @@ export function emptyGrid(rows: number, cols: number): string[][] {
 export const SLO_LETTERS = "ABCČDEFGHIJKLMNOPRSŠTUVZŽ";
 
 /**
- * Zaslonska tipkovnica: slovenska abeceda (brez Q, W, X in Y), razporejena kot
- * na telefonu. Č in Ž sta v spodnji vrsti, da so vse tipke enako široke.
+ * Zaslonska tipkovnica: slovenska razporeditev QWERTZ, točno kot na telefonu
+ * (Š na koncu prve vrste, Č in Ž na koncu druge). Vse tri vrste so enako dolge:
+ * 11 črk, 11 črk ter 7 črk z dvema dvojno širokima tipkama (smer, brisanje).
  */
 export const KEY_ROWS: string[][] = [
-  ["E","R","T","Z","U","I","O","P","Š"],
-  ["A","S","D","F","G","H","J","K","L"],
-  ["C","V","B","N","M","Č","Ž"],
+  ["Q","W","E","R","T","Z","U","I","O","P","Š"],
+  ["A","S","D","F","G","H","J","K","L","Č","Ž"],
+  ["Y","X","C","V","B","N","M"],
 ];
 
-/** Črke v rešitvi, ki jih na tipkovnici ni (npr. W v tujem imenu) — dodamo jih. */
+/** Črke v rešitvi, ki jih na tipkovnici ni (npr. Ć v tujem imenu) — dodamo jih. */
 export function missingLetters(g: PreparedCrossword): string[] {
   const base = new Set(KEY_ROWS.flat());
   const out = new Set<string>();
