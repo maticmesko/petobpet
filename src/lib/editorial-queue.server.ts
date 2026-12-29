@@ -200,7 +200,7 @@ export async function importPayloads(
       : false;
     const action: ImportRow["action"] = !row ? "new" : same ? "unchanged" : "changed";
     if (!dryRun && action !== "unchanged") {
-      const payload = it.payload as unknown as Json;
+      const payload = it.payload as unknown as NonNullable<Json>;
       const res = row
         ? await sb.from("top5_editorial_queue").update({ payload }).eq("puzzle_date", it.date)
         : await sb.from("top5_editorial_queue").insert({ puzzle_date: it.date, payload });
@@ -224,7 +224,7 @@ async function writeReview(
     .eq("puzzle_date", date)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  const next = mergeReview(asReview(row?.review_state), scope, key, entry) as unknown as Json;
+  const next = mergeReview(asReview(row?.review_state), scope, key, entry) as unknown as NonNullable<Json>;
   const res = row
     ? await sb.from("top5_editorial_queue").update({ review_state: next }).eq("puzzle_date", date)
     : await sb.from("top5_editorial_queue").insert({ puzzle_date: date, review_state: next });
