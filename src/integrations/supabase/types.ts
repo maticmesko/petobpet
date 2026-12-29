@@ -1159,6 +1159,49 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_log: {
+        Row: {
+          channel: string
+          clicked_at: string | null
+          copy_key: string | null
+          created_at: string
+          error: string | null
+          game_day: string
+          id: string
+          kind: string
+          player_id: string | null
+          status: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          clicked_at?: string | null
+          copy_key?: string | null
+          created_at?: string
+          error?: string | null
+          game_day: string
+          id?: string
+          kind: string
+          player_id?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          channel?: string
+          clicked_at?: string | null
+          copy_key?: string | null
+          created_at?: string
+          error?: string | null
+          game_day?: string
+          id?: string
+          kind?: string
+          player_id?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       optional_game_settings: {
         Row: {
           created_at: string
@@ -1433,6 +1476,52 @@ export type Database = {
           display_name?: string | null
           id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          enabled: boolean
+          endpoint: string
+          failures: number
+          id: string
+          last_sent_at: string | null
+          p256dh: string
+          player_id: string
+          prefs: NonNullable<Json>
+          updated_at: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          enabled?: boolean
+          endpoint: string
+          failures?: number
+          id?: string
+          last_sent_at?: string | null
+          p256dh: string
+          player_id: string
+          prefs?: NonNullable<Json>
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          enabled?: boolean
+          endpoint?: string
+          failures?: number
+          id?: string
+          last_sent_at?: string | null
+          p256dh?: string
+          player_id?: string
+          prefs?: NonNullable<Json>
+          updated_at?: string
+          user_agent?: string | null
         }
         Relationships: []
       }
@@ -3023,6 +3112,11 @@ export type Database = {
       cron_token_valid: {
         Args: { p_key: string; p_token: string }
         Returns: boolean
+      }
+      get_app_secret: { Args: { p_key: string }; Returns: string }
+      set_app_secret_if_absent: {
+        Args: { p_key: string; p_value: string }
+        Returns: string
       }
       streak_qualify: {
         Args: {
