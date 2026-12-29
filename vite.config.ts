@@ -6,6 +6,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
+import { workflowsPlugin } from "@lovable.dev/workflows-sdk/vite";
 
 export default defineConfig({
   tanstackStart: {
@@ -14,6 +15,8 @@ export default defineConfig({
     server: { entry: "server" },
   },
   plugins: [
+    // App Workflows (src/lib/workflows): ustvari manifeste in pot, ki jo kliče Lovablov časovnik.
+    workflowsPlugin(),
     VitePWA({
       strategies: "generateSW",
       registerType: "autoUpdate",
