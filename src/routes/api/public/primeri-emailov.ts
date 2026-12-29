@@ -1,0 +1,41 @@
+/**
+ * Pošlje primere vseh e-mailov Top5ob5 na en naslov (za pregled videza).
+ * Isto kot gumb v adminu, a sproži se iz baze (pg_net) z žetonom časovnika,
+ * zato ga lahko uporabi samo, kdor ima dostop do baze.
+ */
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+
+export const Route = createFileRoute("/api/public/primeri-emailov")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const token = request.headers.get("x-cron-token") ?? "";
+        if (!token) return new Response("Unauthorized", { status: 401 });
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: ok } = await supabaseAdmin.rpc("cron_token_valid", { p_key: "notify_token", p_token: token });
+        if (ok !== true) return new Response("Unauthorized", { status: 401 });
+
+        let to = "";
+        try {
+          to = z.object({ to: z.string().email().max(200) }).parse(await request.json()).to;
+        } catch {
+          return new Response("Manjka veljaven naslov", { status: 400 });
+        }
+
+        const { sendEmail } = await import("@/lib/email.server");
+        const { emailSamples } = await import("@/lib/email/samples");
+        const { getPuzzleDate } = await import("@/lib/time");
+        let sent = 0;
+        const errors: string[] = [];
+        for (const s of emailSamples(getPuzzleDate())) {
+          const r = await sendEmail({ to, subject: `[Primer] ${s.subject}`, html: s.html, text: s.text, kind: "primer" });
+          if (r.ok) sent++;
+          else errors.push(`${s.key}: ${r.error ?? "napaka"}`);
+          await new Promise((res) => setTimeout(res, 600));
+        }
+        return new Response(JSON.stringify({ sent, errors }), { headers: { "content-type": "application/json" } });
+      },
+    },
+  },
+});

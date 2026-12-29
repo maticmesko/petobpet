@@ -363,8 +363,8 @@ describe("e-poštni opomniki", async () => {
     for (const s of samples) {
       const r = reminderEmail({ ...s, unsubscribeUrl: unsub });
       expect(r.subject.length).toBeGreaterThan(3);
-      expect(r.html).toContain("Top5<span");
-      expect(r.html).toContain("št. 172");
+      expect(r.html).toContain("/email/glava.png");
+      expect(r.html.replace(/&#8203;/g, "")).toContain("št. 172");
       expect(r.html).toContain(unsub.replace(/&/g, "&amp;"));
       expect(r.html).toContain("https://5ob5.si/opomniki");
       expect(r.html).toContain("utm_source=opomnik");
@@ -407,7 +407,7 @@ describe("vsi e-maili Top5ob5", async () => {
     expect(all.length).toBe(15);
     expect(new Set(all.map((s) => s.key)).size).toBe(all.length);
     for (const s of all) {
-      expect(s.html).toContain("Top5<span");
+      expect(s.html).toContain("/email/glava.png");
       expect(s.html).toContain("Top5ob5</b> · 5ob5.si");
       expect(s.html).toContain('content="light only"');
       expect(s.html).not.toMatch(/undefined|NaN|\$\{/);

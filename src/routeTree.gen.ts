@@ -54,6 +54,7 @@ import { Route as ApiPublicObvestilaKlikRouteImport } from './routes/api/public/
 import { Route as ApiPublicOdjavaRouteImport } from './routes/api/public/odjava'
 import { Route as ApiPublicOdstopRouteImport } from './routes/api/public/odstop'
 import { Route as ApiPublicOpomnikiRouteImport } from './routes/api/public/opomniki'
+import { Route as ApiPublicPrimeriEmailovRouteImport } from './routes/api/public/primeri-emailov'
 import { Route as ApiPublicPripravljenostRouteImport } from './routes/api/public/pripravljenost'
 import { Route as ApiPublicSporociloRouteImport } from './routes/api/public/sporocilo'
 import { Route as ApiPublicTrackRouteImport } from './routes/api/public/track'
@@ -286,6 +287,11 @@ const ApiPublicOpomnikiRoute = ApiPublicOpomnikiRouteImport.update({
   path: '/api/public/opomniki',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPrimeriEmailovRoute = ApiPublicPrimeriEmailovRouteImport.update({
+  id: '/api/public/primeri-emailov',
+  path: '/api/public/primeri-emailov',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPripravljenostRoute = ApiPublicPripravljenostRouteImport.update({
   id: '/api/public/pripravljenost',
   path: '/api/public/pripravljenost',
@@ -363,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/odstop': typeof ApiPublicOdstopRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
+  '/api/public/primeri-emailov': typeof ApiPublicPrimeriEmailovRoute
   '/api/public/pripravljenost': typeof ApiPublicPripravljenostRoute
   '/api/public/sporocilo': typeof ApiPublicSporociloRoute
   '/api/public/track': typeof ApiPublicTrackRoute
@@ -414,6 +421,7 @@ export interface FileRoutesByTo {
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/odstop': typeof ApiPublicOdstopRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
+  '/api/public/primeri-emailov': typeof ApiPublicPrimeriEmailovRoute
   '/api/public/pripravljenost': typeof ApiPublicPripravljenostRoute
   '/api/public/sporocilo': typeof ApiPublicSporociloRoute
   '/api/public/track': typeof ApiPublicTrackRoute
@@ -468,6 +476,7 @@ export interface FileRoutesById {
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/odstop': typeof ApiPublicOdstopRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
+  '/api/public/primeri-emailov': typeof ApiPublicPrimeriEmailovRoute
   '/api/public/pripravljenost': typeof ApiPublicPripravljenostRoute
   '/api/public/sporocilo': typeof ApiPublicSporociloRoute
   '/api/public/track': typeof ApiPublicTrackRoute
@@ -522,6 +531,7 @@ export interface FileRouteTypes {
     | '/api/public/odjava'
     | '/api/public/odstop'
     | '/api/public/opomniki'
+    | '/api/public/primeri-emailov'
     | '/api/public/pripravljenost'
     | '/api/public/sporocilo'
     | '/api/public/track'
@@ -573,6 +583,7 @@ export interface FileRouteTypes {
     | '/api/public/odjava'
     | '/api/public/odstop'
     | '/api/public/opomniki'
+    | '/api/public/primeri-emailov'
     | '/api/public/pripravljenost'
     | '/api/public/sporocilo'
     | '/api/public/track'
@@ -626,6 +637,7 @@ export interface FileRouteTypes {
     | '/api/public/odjava'
     | '/api/public/odstop'
     | '/api/public/opomniki'
+    | '/api/public/primeri-emailov'
     | '/api/public/pripravljenost'
     | '/api/public/sporocilo'
     | '/api/public/track'
@@ -676,6 +688,7 @@ export interface RootRouteChildren {
   ApiPublicOdjavaRoute: typeof ApiPublicOdjavaRoute
   ApiPublicOdstopRoute: typeof ApiPublicOdstopRoute
   ApiPublicOpomnikiRoute: typeof ApiPublicOpomnikiRoute
+  ApiPublicPrimeriEmailovRoute: typeof ApiPublicPrimeriEmailovRoute
   ApiPublicPripravljenostRoute: typeof ApiPublicPripravljenostRoute
   ApiPublicSporociloRoute: typeof ApiPublicSporociloRoute
   ApiPublicTrackRoute: typeof ApiPublicTrackRoute
@@ -1001,6 +1014,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicOpomnikiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/primeri-emailov': {
+      id: '/api/public/primeri-emailov'
+      path: '/api/public/primeri-emailov'
+      fullPath: '/api/public/primeri-emailov'
+      preLoaderRoute: typeof ApiPublicPrimeriEmailovRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/pripravljenost': {
       id: '/api/public/pripravljenost'
       path: '/api/public/pripravljenost'
@@ -1114,6 +1134,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicOdjavaRoute: ApiPublicOdjavaRoute,
   ApiPublicOdstopRoute: ApiPublicOdstopRoute,
   ApiPublicOpomnikiRoute: ApiPublicOpomnikiRoute,
+  ApiPublicPrimeriEmailovRoute: ApiPublicPrimeriEmailovRoute,
   ApiPublicPripravljenostRoute: ApiPublicPripravljenostRoute,
   ApiPublicSporociloRoute: ApiPublicSporociloRoute,
   ApiPublicTrackRoute: ApiPublicTrackRoute,

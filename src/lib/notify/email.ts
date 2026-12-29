@@ -1,23 +1,13 @@
 /**
  * E-poštni opomniki v skupni postavitvi Top5ob5 (src/lib/email/kit.ts):
- * velik logotip, naslov na sredini, kartica (igre, niz, nova igra, skandinavka),
- * velik gumb. Brez strežniških odvisnosti (za predogled in teste).
+ * glava z logotipom, naslov na sredini, kartica (igre, niz, nova igra, skandinavka),
+ * velik gumb. Vse barvne ploskve so celice tabel, da jih noben odjemalec ne izbriše.
+ * Brez strežniških odvisnosti (za predogled in teste).
  */
 import { DAILY_GAME_KEYS, GAMES, type GameKey } from "@/lib/game-config";
 import { EXTRA_GAMES, isExtraKey } from "@/lib/extra/games";
 import { formatDateSlovenian, puzzleNumber } from "@/lib/time";
-import {
-  C,
-  GAME_COLOR,
-  SANS,
-  SERIF,
-  SITE,
-  card,
-  esc,
-  eyebrow,
-  shell,
-  spacer,
-} from "@/lib/email/kit";
+import { C, GAME_COLOR, SANS, SERIF, SITE, bar, card, esc, eyebrow, pill, shell, spacer } from "@/lib/email/kit";
 import { dniWord, type NotifyCopy } from "./copy";
 import type { NewsInfo, NotifyKind } from "./schedule";
 
@@ -38,22 +28,16 @@ function gameRow(key: GameKey, assetBase: string, badge?: string): string {
   if (!g) return "";
   const [color, soft] = GAME_COLOR[key] ?? [C.ink, C.bg];
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;margin:0 0 10px;">
-  <tr><td bgcolor="${soft}" style="background:${soft};border-radius:14px;padding:0;">
+  <tr><td bgcolor="${soft}" style="background-color:${soft};border-radius:14px;padding:0;">
     <a href="${esc(withUtm(g.route))}" style="display:block;text-decoration:none;color:${C.ink};">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
       <tr>
-        <td width="3" style="width:3px;padding:16px 0 16px 14px;">
-          <div style="width:3px;height:52px;border-radius:2px;background:${color};font-size:0;line-height:52px;">&nbsp;</div>
-        </td>
+        <td width="3" style="width:3px;padding:16px 0 16px 14px;">${bar(color, 3, 52, 2)}</td>
         <td width="44" style="width:44px;padding:16px 0 16px 14px;">
           <img src="${assetBase}/email/igre/${key}.png" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0;">
         </td>
         <td style="padding:16px 8px 16px 14px;text-align:left;">
-          ${
-            badge
-              ? `<div style="padding-bottom:6px;"><span style="display:inline-block;padding:4px 7px;border-radius:6px;background:${C.ink};font-family:${SANS};font-size:9px;line-height:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#FFFFFF;">${esc(badge)}</span></div>`
-              : ""
-          }
+          ${badge ? `<div style="padding-bottom:6px;">${pill(badge, C.ink)}</div>` : ""}
           <div style="font-family:${SERIF};font-size:20px;line-height:22px;font-weight:900;color:${C.ink};">${esc(g.name)}</div>
           <div style="padding-top:4px;font-family:${SANS};font-size:13px;line-height:17px;color:${C.muted};">${esc(g.shortHow)}</div>
         </td>
@@ -66,22 +50,21 @@ function gameRow(key: GameKey, assetBase: string, badge?: string): string {
 
 const DOW = ["N", "P", "T", "S", "Č", "P", "S"];
 
+function dayCircle(n: number, kind: "played" | "today" | "empty"): string {
+  const bg = kind === "played" ? C.flame : kind === "today" ? C.card : C.bg;
+  const border = kind === "played" ? C.flame : kind === "today" ? C.ink : C.bg;
+  const color = kind === "played" ? "#FFFFFF" : kind === "today" ? C.ink : C.faint;
+  return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;margin:0 auto;"><tr><td width="32" height="32" align="center" bgcolor="${bg}" style="width:32px;height:32px;background-color:${bg};border:2px ${kind === "today" ? "dashed" : "solid"} ${border};border-radius:18px;font-family:${SANS};font-size:13px;line-height:32px;font-weight:700;color:${color};text-align:center;">${n}</td></tr></table>`;
+}
+
 function streakCard(day: string, streak: number): string {
   const cells: string[] = [];
   for (let i = 6; i >= 0; i--) {
-    const d = new Date(
-      Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) - i * 86400000,
-    );
-    const isToday = i === 0;
-    const played = !isToday && i <= streak;
-    const style = isToday
-      ? `border:2px dashed ${C.ink};color:${C.ink};background:${C.card};`
-      : played
-        ? `border:2px solid ${C.flame};background:${C.flame};color:#FFFFFF;`
-        : `border:2px solid ${C.bg};background:${C.bg};color:${C.faint};`;
+    const d = new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) - i * 86400000);
+    const kind = i === 0 ? "today" : i <= streak ? "played" : "empty";
     cells.push(`<td align="center" style="padding:0 3px;">
-      <div style="padding-bottom:6px;font-family:${SANS};font-size:10px;line-height:12px;font-weight:700;letter-spacing:.08em;color:${isToday ? C.ink : C.faint};">${DOW[d.getUTCDay()]}</div>
-      <div style="width:32px;height:32px;border-radius:18px;${style}font-family:${SANS};font-size:13px;line-height:32px;font-weight:700;text-align:center;">${d.getUTCDate()}</div>
+      <div style="padding-bottom:6px;font-family:${SANS};font-size:10px;line-height:12px;font-weight:700;letter-spacing:.08em;color:${i === 0 ? C.ink : C.faint};">${DOW[d.getUTCDay()]}</div>
+      ${dayCircle(d.getUTCDate(), kind)}
     </td>`);
   }
   return card(
@@ -98,8 +81,9 @@ function releaseCard(news: Extract<NewsInfo, { type: "release" }>): string {
   const [color, soft] = GAME_COLOR[news.gameKey] ?? [C.ink, C.bg];
   const meta = isExtraKey(news.gameKey) ? EXTRA_GAMES[news.gameKey].meta : "";
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
-  <tr><td bgcolor="${soft}" align="center" style="background:${soft};border-radius:16px;border-top:5px solid ${color};padding:26px 22px 24px;text-align:center;">
-    <span style="display:inline-block;padding:5px 9px;border-radius:6px;background:${color};font-family:${SANS};font-size:10px;line-height:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#FFFFFF;">Nova igra</span>
+  <tr><td bgcolor="${color}" height="5" style="height:5px;background-color:${color};border-radius:16px 16px 0 0;font-size:0;line-height:5px;">&nbsp;</td></tr>
+  <tr><td bgcolor="${soft}" align="center" style="background-color:${soft};border-radius:0 0 16px 16px;padding:24px 22px 24px;text-align:center;">
+    ${pill("Nova igra", color, { size: 10, center: true })}
     <div style="padding-top:14px;font-family:${SERIF};font-size:40px;line-height:42px;font-weight:900;letter-spacing:-.02em;color:${C.ink};">${esc(news.gameName)}</div>
     ${news.teaser ? `<div style="padding-top:10px;font-family:${SERIF};font-style:italic;font-size:18px;line-height:26px;color:${C.body};">${esc(news.teaser)}</div>` : ""}
     ${meta ? `<div style="padding-top:14px;font-family:${SANS};font-size:13px;line-height:17px;font-weight:600;color:${C.muted};">${esc(meta)}</div>` : ""}
@@ -110,18 +94,9 @@ function releaseCard(news: Extract<NewsInfo, { type: "release" }>): string {
 function skandiCard(): string {
   const [color, soft] = GAME_COLOR.skandi;
   const letters: Record<string, string> = {
-    "2,1": "V",
-    "2,2": "I",
-    "2,3": "K",
-    "2,4": "E",
-    "2,5": "N",
-    "2,6": "D",
-    "1,2": "Z",
-    "3,2": "M",
-    "4,2": "A",
-    "1,5": "S",
-    "3,5": "E",
-    "4,5": "G",
+    "2,1": "V", "2,2": "I", "2,3": "K", "2,4": "E", "2,5": "N", "2,6": "D",
+    "1,2": "Z", "3,2": "M", "4,2": "A",
+    "1,5": "S", "3,5": "E", "4,5": "G",
   };
   const arrows: Record<string, string> = { "2,0": "&#9656;", "0,2": "&#9662;", "0,5": "&#9662;" };
   const blanks = new Set(["0,0", "4,0", "0,6", "4,4"]);
@@ -136,7 +111,7 @@ function skandiCard(): string {
       const txt = isClue
         ? `<span style="font-family:${SANS};font-size:12px;color:${C.faint};">${arrows[k] ?? "&nbsp;"}</span>`
         : `<span style="font-family:${SERIF};font-size:18px;font-weight:900;color:${inWord ? color : C.ink};">${letters[k] ?? "&nbsp;"}</span>`;
-      html += `<td align="center" width="36" height="36" bgcolor="${bg}" style="width:36px;height:36px;background:${bg};border:1px solid ${C.ink};line-height:36px;">${txt}</td>`;
+      html += `<td align="center" width="36" height="36" bgcolor="${bg}" style="width:36px;height:36px;background-color:${bg};border:1px solid ${C.ink};line-height:36px;">${txt}</td>`;
     }
     html += "</tr>";
   }
@@ -150,7 +125,7 @@ function skandiCard(): string {
 function todayCard(): string {
   const items = DAILY_GAME_KEYS.map((k) => {
     const g = GAMES.find((x) => x.key === k);
-    return `<td style="padding:0 7px 8px;white-space:nowrap;font-family:${SANS};font-size:14px;line-height:18px;font-weight:600;color:${C.ink};"><span style="display:inline-block;width:9px;height:9px;border-radius:5px;background:${GAME_COLOR[k][0]};margin-right:6px;"></span>${esc(g?.name ?? k)}</td>`;
+    return `<td style="padding:0 7px 8px;white-space:nowrap;font-family:${SANS};font-size:14px;line-height:18px;font-weight:600;color:${C.ink};"><span style="color:${GAME_COLOR[k][0]};font-size:13px;">&#9679;</span>&nbsp;${esc(g?.name ?? k)}</td>`;
   });
   return card(
     `<div style="text-align:center;">${eyebrow("Danes v izdaji")}</div>
@@ -168,7 +143,7 @@ export interface ReminderEmailInput {
   daysAway: number;
   news: NewsInfo | null;
   unsubscribeUrl: string;
-  /** Kje so slike ikon (privzeto https://5ob5.si); za lokalni predogled. */
+  /** Kje so slike (privzeto https://5ob5.si); za lokalni predogled. */
   assetBase?: string;
 }
 
@@ -233,6 +208,7 @@ export function reminderEmail(o: ReminderEmailInput): RenderedEmail {
         { label: "Odjava od opomnikov", href: o.unsubscribeUrl },
       ],
     },
+    assetBase,
   });
   const text = `${title}\n\n${lead}\n\n${cta}: ${ctaHref}\n\n—\nTop5ob5 · 5ob5.si\nUredi opomnike: ${settings}\nOdjava: ${o.unsubscribeUrl}`;
   return { subject, preheader, html, text };

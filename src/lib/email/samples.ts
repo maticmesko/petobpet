@@ -123,5 +123,7 @@ export function emailSamples(day: string, assetBase: string = SITE): EmailSample
       }),
     },
   ];
-  return [...reminders, ...other];
+  // Predogled: slike z lokalnega strežnika.
+  const fixAssets = (html: string) => (assetBase === SITE ? html : html.replaceAll(`${SITE}/email/`, `${assetBase}/email/`));
+  return [...reminders, ...other].map((x) => ({ ...x, html: fixAssets(x.html) }));
 }
