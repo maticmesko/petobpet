@@ -1591,11 +1591,42 @@ export const adminSendCampaign = createServerFn({ method: "POST" })
     return sendMarketingCampaign({ subject: data.subject, body: data.body, testTo: data.testTo ?? null });
   });
 
-/** Admin: takoj pošlji dnevne opomnike. */
+/** Admin: takoj izvedi en prehod razporejevalnika (pošlje le, kar je ta hip na vrsti). */
 export const adminSendReminders = createServerFn({ method: "POST" }).handler(async () => {
   await requireAdmin();
-  const { sendDailyReminders } = await import("@/lib/account-email.server");
-  return sendDailyReminders();
+  const { runScheduledNotifications } = await import("@/lib/notify/run.server");
+  const r = await runScheduledNotifications();
+  return { sent: r.sent, skipped: Math.max(0, r.candidates - r.sent - r.failed), failed: r.failed };
+});
+
+/** Admin: opomniki — naročnine, poslano, kliki in predogled, komu bi poslali zdaj. */
+export const adminNotifyOverview = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { runScheduledNotifications } = await import("@/lib/notify/run.server");
+  const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  const [{ count: subs }, { data: log }, preview] = await Promise.all([
+    supabaseAdmin.from("push_subscriptions").select("id", { count: "exact", head: true }).eq("enabled", true),
+    supabaseAdmin
+      .from("notification_log")
+      .select("channel, kind, status, clicked_at")
+      .gte("created_at", since)
+      .neq("kind", "test")
+      .limit(5000),
+    runScheduledNotifications({ dryRun: true }),
+  ]);
+  const byKind: Record<string, { sent: number; clicked: number; failed: number }> = {};
+  for (const r of log ?? []) {
+    const k = (byKind[r.kind] ??= { sent: 0, clicked: 0, failed: 0 });
+    if (r.status === "sent") k.sent++;
+    else k.failed++;
+    if (r.clicked_at) k.clicked++;
+  }
+  return {
+    subscriptions: subs ?? 0,
+    byKind,
+    preview: { day: preview.day, minute: preview.minute, candidates: preview.candidates, decisions: preview.decisions.length },
+  };
 });
 
 /** Admin: statistika naročnikov + dnevnik poslanih sporočil. */

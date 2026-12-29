@@ -35,8 +35,10 @@ export interface RetentionContext {
   installed: boolean;
   /** Prijavljen uporabnik. */
   signedIn: boolean;
-  /** Dnevni e-opomniki vklopljeni. */
+  /** Opomniki vklopljeni (obvestila na tej napravi ali, kjer jih ni, e-pošta). */
   remindersEnabled: boolean;
+  /** Ta naprava lahko prejema potisna obvestila (brez prijave). */
+  pushAvailable: boolean;
   /** Število družb, v katerih je uporabnik. */
   groupsCount: number;
 }
@@ -70,7 +72,12 @@ export const RETENTION_RULES: RetentionRule[] = [
     priority: 3,
     dismissQuietDays: 14,
     maxShows: 3,
-    eligible: (c) => c.signedIn && !c.remindersEnabled && c.activeDays >= 3,
+    // Vprašamo šele po prvi rešeni uganki dneva, ko je jasno, zakaj bi opomnik sploh rabil.
+    eligible: (c) =>
+      (c.pushAvailable || c.signedIn) &&
+      !c.remindersEnabled &&
+      c.activeDays >= 2 &&
+      c.solvedDaily >= 1,
   },
   {
     action: "INVITE_GROUP",
@@ -80,6 +87,15 @@ export const RETENTION_RULES: RetentionRule[] = [
     eligible: (c) => c.solvedDaily >= 5 && c.groupsCount === 0,
   },
 ];
+
+/** Različica za napravo brez potisnih obvestil (prijavljen igralec, opomnik po e-pošti). */
+export const ENABLE_REMINDER_EMAIL_COPY: RetentionCopy = {
+  eyebrow: "Opomnik",
+  title: "Opomnik po e-pošti?",
+  body: "Ob uri, ko običajno igraš, največ enkrat na dan. Ko so uganke rešene, molčimo.",
+  primary: "Vklopi opomnik",
+  secondary: "Ne zdaj",
+};
 
 export function ruleFor(action: RetentionAction): RetentionRule {
   return RETENTION_RULES.find((r) => r.action === action)!;
@@ -110,9 +126,9 @@ export const RETENTION_COPY: Record<RetentionAction, RetentionCopy> = {
   },
   ENABLE_REMINDER: {
     eyebrow: "Opomnik",
-    title: "Naj te zjutraj počakamo v nabiralniku",
-    body: "Vsak dan ob 5.00 izide nova izdaja. Pošljemo ti kratek opomnik, da je ne zamudiš.",
-    primary: "Vklopi opomnik",
+    title: "Naj te spomnimo ob pravi uri?",
+    body: "Kratko obvestilo okoli ure, ko običajno igraš. Največ dvakrat na dan, po igri nikoli.",
+    primary: "Vklopi obvestila",
     secondary: "Ne zdaj",
   },
   INVITE_GROUP: {

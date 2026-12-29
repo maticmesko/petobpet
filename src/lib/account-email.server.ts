@@ -12,13 +12,10 @@ import {
   emailChangeCodeEmail,
   loginCodeEmail,
   marketingEmail,
-  reminderEmail,
   securityAlertEmail,
   signupConfirmEmail,
 } from "@/lib/email-templates.server";
-import { getPuzzleDate } from "@/lib/time";
 
-const GAMES = ["povezave", "casovnica", "vijuga", "flux", "planinka", "odmev"] as const;
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -338,79 +335,6 @@ export async function sendMarketingCampaign(opts: {
     failed_count: failed,
   });
   return { sent, failed, test: false };
-}
-
-/** Opomniki igralcem, ki danes še niso rešili vseh petih ugank. */
-export async function sendDailyReminders(): Promise<{ sent: number; skipped: number; failed: number }> {
-  const today = getPuzzleDate();
-  const { data: contacts } = await supabaseAdmin
-    .from("email_contacts")
-    .select("user_id, email, unsubscribe_token, last_reminder_sent_on")
-    .eq("reminders_opt_in", true);
-
-  let sent = 0;
-  let skipped = 0;
-  let failed = 0;
-
-  for (const c of contacts ?? []) {
-    if (c.last_reminder_sent_on === today) {
-      skipped++;
-      continue;
-    }
-    const { data: player } = await supabaseAdmin
-      .from("players")
-      .select("id, nickname")
-      .eq("id", c.user_id)
-      .maybeSingle();
-
-    const { data: plays } = await supabaseAdmin
-      .from("plays")
-      .select("game, solved")
-      .eq("player_id", c.user_id)
-      .eq("puzzle_date", today);
-
-    const solvedGames = new Set((plays ?? []).filter((p) => p.solved).map((p) => p.game as string));
-    const remaining = GAMES.filter((g) => !solvedGames.has(g)).length;
-    if (remaining === 0) {
-      skipped++;
-      continue;
-    }
-
-    const { data: streak } = await supabaseAdmin
-      .from("player_streaks")
-      .select("current_streak")
-      .eq("player_id", c.user_id)
-      .maybeSingle();
-
-    const tpl = reminderEmail({
-      nickname: player?.nickname ?? null,
-      remaining,
-      streak: streak?.current_streak ?? null,
-      unsubscribeUrl: unsubscribeUrl(c.unsubscribe_token, "opomniki"),
-    });
-    const r = await sendEmail({
-      to: c.email,
-      subject: tpl.subject,
-      html: tpl.html,
-      text: tpl.text,
-      kind: "opomnik",
-      userId: c.user_id,
-      headers: { "List-Unsubscribe": `<${unsubscribeUrl(c.unsubscribe_token, "opomniki")}>` },
-    });
-    if (r.ok) {
-      sent++;
-      await supabaseAdmin
-        .from("email_contacts")
-        .update({ last_reminder_sent_on: today })
-        .eq("user_id", c.user_id);
-    } else {
-      failed++;
-    }
-    await new Promise((res) => setTimeout(res, 120));
-  }
-
-  console.log(`[email] opomniki: poslano=${sent} preskočeno=${skipped} napake=${failed} datum=${today}`);
-  return { sent, skipped, failed };
 }
 
 export async function recentEmailLog(limit = 100) {

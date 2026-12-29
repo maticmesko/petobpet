@@ -120,7 +120,10 @@ function StreakPage() {
       <div className="mx-auto flex max-w-[420px] flex-col gap-[30px] px-[22px] pb-12 pt-[22px] md:max-w-[560px]">
         <div className="flex justify-between text-[11px] font-bold uppercase tracking-[0.12em]">
           <Link to="/">← Domov</Link>
-          <Link to="/statistika" className="text-muted-foreground">Statistika ›</Link>
+          <span className="flex gap-4">
+            <Link to="/opomniki" className="text-muted-foreground">Opomniki</Link>
+            <Link to="/statistika" className="text-muted-foreground">Statistika ›</Link>
+          </span>
         </div>
 
         <div className="flex flex-col items-center text-center">

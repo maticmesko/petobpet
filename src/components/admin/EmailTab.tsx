@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminEmailOverview,
   adminSendReminders,
+  adminNotifyOverview,
   adminSendTestEmail,
   adminReminderCronUrl,
   adminListContacts,
@@ -23,9 +24,68 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
+const KIND_LABEL: Record<string, string> = {
+  daily: "Dnevni",
+  streak: "Niz (20.00)",
+  news: "Novosti",
+  winback: "Po odsotnosti",
+};
+
+function NotifyStats({
+  data,
+  loading,
+}: {
+  data?: {
+    subscriptions: number;
+    byKind: Record<string, { sent: number; clicked: number; failed: number }>;
+    preview: { minute: number; candidates: number; decisions: number };
+  };
+  loading: boolean;
+}) {
+  if (loading || !data) return <div className="mt-3 h-16 animate-pulse rounded-xl bg-muted" />;
+  const kinds = Object.entries(data.byKind);
+  const hh = Math.floor(data.preview.minute / 60);
+  const mm = String(data.preview.minute % 60).padStart(2, "0");
+  return (
+    <div className="mt-3 space-y-3">
+      <div className="grid grid-cols-3 gap-2">
+        <Stat label="Naprave z obvestili" value={data.subscriptions} />
+        <Stat label="Kandidati" value={data.preview.candidates} />
+        <Stat label={`Na vrsti ob ${hh}.${mm}`} value={data.preview.decisions} />
+      </div>
+      <table className="w-full text-left text-xs">
+        <thead className="text-muted-foreground">
+          <tr>
+            <th className="py-1 font-semibold">Zadnjih 7 dni</th>
+            <th className="py-1 font-semibold">Poslano</th>
+            <th className="py-1 font-semibold">Odprto</th>
+            <th className="py-1 font-semibold">Napake</th>
+          </tr>
+        </thead>
+        <tbody>
+          {kinds.length === 0 && (
+            <tr>
+              <td colSpan={4} className="py-2 text-muted-foreground">Še nič poslanega.</td>
+            </tr>
+          )}
+          {kinds.map(([k, v]) => (
+            <tr key={k} className="border-t border-border">
+              <td className="py-1.5 font-semibold">{KIND_LABEL[k] ?? k}</td>
+              <td className="py-1.5 tabular-nums">{v.sent}</td>
+              <td className="py-1.5 tabular-nums">{v.sent ? `${Math.round((v.clicked / v.sent) * 100)} %` : "—"}</td>
+              <td className="py-1.5 tabular-nums">{v.failed}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function EmailTab() {
   const qc = useQueryClient();
   const overview = useQuery({ queryKey: ["admin-email-overview"], queryFn: () => adminEmailOverview() });
+  const notify = useQuery({ queryKey: ["admin-notify-overview"], queryFn: () => adminNotifyOverview() });
 
   const [testTo, setTestTo] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -37,6 +97,7 @@ export default function EmailTab() {
     onSuccess: (r) => {
       setMsg(`Opomniki: poslano ${r.sent}, preskočeno ${r.skipped}, napak ${r.failed}.`);
       qc.invalidateQueries({ queryKey: ["admin-email-overview"] });
+      qc.invalidateQueries({ queryKey: ["admin-notify-overview"] });
     },
     onError: (e: unknown) => setMsg(e instanceof Error ? e.message : "Napaka pri opomnikih."),
   });
@@ -85,10 +146,12 @@ export default function EmailTab() {
 
       {/* Opomniki */}
       <section className="rounded-2xl border border-border bg-card p-4">
-        <h3 className="text-sm font-extrabold uppercase tracking-widest">Dnevni opomniki</h3>
+        <h3 className="text-sm font-extrabold uppercase tracking-widest">Opomniki</h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Prejmejo jih igralci s privolitvijo, ki danes še niso rešili vseh petih ugank. Vsak igralec največ enkrat na dan.
+          Samodejno vsakih 15 minut: obvestila (brez računa) ali e-pošta (prijavljeni brez obvestil). Ob igralčevi običajni uri,
+          zvečer za niz 3+, ob novi igri in vikend skandinavki, po 3/7/21 dneh odsotnosti. Nikoli po igri, največ 2 na dan.
         </p>
+        <NotifyStats data={notify.data} loading={notify.isLoading} />
         <button
           onClick={async () => {
             try {
@@ -115,7 +178,7 @@ export default function EmailTab() {
           disabled={reminders.isPending}
           className="mt-3 rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background disabled:opacity-40"
         >
-          {reminders.isPending ? "Pošiljam…" : "Pošlji opomnike zdaj"}
+          {reminders.isPending ? "Pošiljam…" : "Zaženi prehod zdaj"}
         </button>
       </section>
 

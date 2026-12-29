@@ -44,6 +44,11 @@ async function unregisterAppServiceWorkers() {
   }
 }
 
+/** Ali je v tem okolju service worker dovoljen (potrebujejo ga potisna obvestila). */
+export function swAllowed(): boolean {
+  return !isBlockedContext();
+}
+
 export function registerServiceWorker() {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
   if (isBlockedContext()) {

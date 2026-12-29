@@ -29,6 +29,9 @@ export default defineConfig({
         // SSR app: there is no prerendered index.html to fall back to.
         navigateFallback: null,
         globPatterns: ["**/*.{js,css,woff,woff2,svg,png,ico,webmanifest}"],
+        globIgnores: ["**/sw-push.js"],
+        // Potisna obvestila (push, klik) — ročno napisan dodatek k generiranemu workerju.
+        importScripts: ["/sw-push.js"],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

@@ -20,6 +20,7 @@ import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as KraljiceRouteImport } from './routes/kraljice'
 import { Route as NizRouteImport } from './routes/niz'
 import { Route as ONasRouteImport } from './routes/o-nas'
+import { Route as OpomnikiRouteImport } from './routes/opomniki'
 import { Route as PogojiRouteImport } from './routes/pogoji'
 import { Route as PogojiNakupaRouteImport } from './routes/pogoji-nakupa'
 import { Route as PrijavaRouteImport } from './routes/prijava'
@@ -48,6 +49,8 @@ import { Route as AuthenticatedDruzbeIdRouteImport } from './routes/_authenticat
 import { Route as AdminPreviewGameRouteImport } from './routes/admin.preview.$game'
 import { Route as ApiPublicAnketaRouteImport } from './routes/api/public/anketa'
 import { Route as ApiPublicKampanjeRouteImport } from './routes/api/public/kampanje'
+import { Route as ApiPublicObvestilaRouteImport } from './routes/api/public/obvestila'
+import { Route as ApiPublicObvestilaKlikRouteImport } from './routes/api/public/obvestila-klik'
 import { Route as ApiPublicOdjavaRouteImport } from './routes/api/public/odjava'
 import { Route as ApiPublicOdstopRouteImport } from './routes/api/public/odstop'
 import { Route as ApiPublicOpomnikiRouteImport } from './routes/api/public/opomniki'
@@ -109,6 +112,11 @@ const NizRoute = NizRouteImport.update({
 const ONasRoute = ONasRouteImport.update({
   id: '/o-nas',
   path: '/o-nas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpomnikiRoute = OpomnikiRouteImport.update({
+  id: '/opomniki',
+  path: '/opomniki',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PogojiRoute = PogojiRouteImport.update({
@@ -252,6 +260,16 @@ const ApiPublicKampanjeRoute = ApiPublicKampanjeRouteImport.update({
   path: '/api/public/kampanje',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicObvestilaRoute = ApiPublicObvestilaRouteImport.update({
+  id: '/api/public/obvestila',
+  path: '/api/public/obvestila',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicObvestilaKlikRoute = ApiPublicObvestilaKlikRouteImport.update({
+  id: '/api/public/obvestila-klik',
+  path: '/api/public/obvestila-klik',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicOdjavaRoute = ApiPublicOdjavaRouteImport.update({
   id: '/api/public/odjava',
   path: '/api/public/odjava',
@@ -305,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/kraljice': typeof KraljiceRoute
   '/niz': typeof NizRoute
   '/o-nas': typeof ONasRoute
+  '/opomniki': typeof OpomnikiRoute
   '/pogoji': typeof PogojiRoute
   '/pogoji-nakupa': typeof PogojiNakupaRoute
   '/prijava': typeof PrijavaRoute
@@ -332,6 +351,8 @@ export interface FileRoutesByFullPath {
   '/admin/preview/$game': typeof AdminPreviewGameRoute
   '/api/public/anketa': typeof ApiPublicAnketaRoute
   '/api/public/kampanje': typeof ApiPublicKampanjeRoute
+  '/api/public/obvestila': typeof ApiPublicObvestilaRoute
+  '/api/public/obvestila-klik': typeof ApiPublicObvestilaKlikRoute
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/odstop': typeof ApiPublicOdstopRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
@@ -352,6 +373,7 @@ export interface FileRoutesByTo {
   '/kraljice': typeof KraljiceRoute
   '/niz': typeof NizRoute
   '/o-nas': typeof ONasRoute
+  '/opomniki': typeof OpomnikiRoute
   '/pogoji': typeof PogojiRoute
   '/pogoji-nakupa': typeof PogojiNakupaRoute
   '/prijava': typeof PrijavaRoute
@@ -379,6 +401,8 @@ export interface FileRoutesByTo {
   '/admin/preview/$game': typeof AdminPreviewGameRoute
   '/api/public/anketa': typeof ApiPublicAnketaRoute
   '/api/public/kampanje': typeof ApiPublicKampanjeRoute
+  '/api/public/obvestila': typeof ApiPublicObvestilaRoute
+  '/api/public/obvestila-klik': typeof ApiPublicObvestilaKlikRoute
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/odstop': typeof ApiPublicOdstopRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
@@ -402,6 +426,7 @@ export interface FileRoutesById {
   '/kraljice': typeof KraljiceRoute
   '/niz': typeof NizRoute
   '/o-nas': typeof ONasRoute
+  '/opomniki': typeof OpomnikiRoute
   '/pogoji': typeof PogojiRoute
   '/pogoji-nakupa': typeof PogojiNakupaRoute
   '/prijava': typeof PrijavaRoute
@@ -429,6 +454,8 @@ export interface FileRoutesById {
   '/admin/preview/$game': typeof AdminPreviewGameRoute
   '/api/public/anketa': typeof ApiPublicAnketaRoute
   '/api/public/kampanje': typeof ApiPublicKampanjeRoute
+  '/api/public/obvestila': typeof ApiPublicObvestilaRoute
+  '/api/public/obvestila-klik': typeof ApiPublicObvestilaKlikRoute
   '/api/public/odjava': typeof ApiPublicOdjavaRoute
   '/api/public/odstop': typeof ApiPublicOdstopRoute
   '/api/public/opomniki': typeof ApiPublicOpomnikiRoute
@@ -452,6 +479,7 @@ export interface FileRouteTypes {
     | '/kraljice'
     | '/niz'
     | '/o-nas'
+    | '/opomniki'
     | '/pogoji'
     | '/pogoji-nakupa'
     | '/prijava'
@@ -479,6 +507,8 @@ export interface FileRouteTypes {
     | '/admin/preview/$game'
     | '/api/public/anketa'
     | '/api/public/kampanje'
+    | '/api/public/obvestila'
+    | '/api/public/obvestila-klik'
     | '/api/public/odjava'
     | '/api/public/odstop'
     | '/api/public/opomniki'
@@ -499,6 +529,7 @@ export interface FileRouteTypes {
     | '/kraljice'
     | '/niz'
     | '/o-nas'
+    | '/opomniki'
     | '/pogoji'
     | '/pogoji-nakupa'
     | '/prijava'
@@ -526,6 +557,8 @@ export interface FileRouteTypes {
     | '/admin/preview/$game'
     | '/api/public/anketa'
     | '/api/public/kampanje'
+    | '/api/public/obvestila'
+    | '/api/public/obvestila-klik'
     | '/api/public/odjava'
     | '/api/public/odstop'
     | '/api/public/opomniki'
@@ -548,6 +581,7 @@ export interface FileRouteTypes {
     | '/kraljice'
     | '/niz'
     | '/o-nas'
+    | '/opomniki'
     | '/pogoji'
     | '/pogoji-nakupa'
     | '/prijava'
@@ -575,6 +609,8 @@ export interface FileRouteTypes {
     | '/admin/preview/$game'
     | '/api/public/anketa'
     | '/api/public/kampanje'
+    | '/api/public/obvestila'
+    | '/api/public/obvestila-klik'
     | '/api/public/odjava'
     | '/api/public/odstop'
     | '/api/public/opomniki'
@@ -598,6 +634,7 @@ export interface RootRouteChildren {
   KraljiceRoute: typeof KraljiceRoute
   NizRoute: typeof NizRoute
   ONasRoute: typeof ONasRoute
+  OpomnikiRoute: typeof OpomnikiRoute
   PogojiRoute: typeof PogojiRoute
   PogojiNakupaRoute: typeof PogojiNakupaRoute
   PrijavaRoute: typeof PrijavaRoute
@@ -621,6 +658,8 @@ export interface RootRouteChildren {
   KrizankaVariantRoute: typeof KrizankaVariantRoute
   ApiPublicAnketaRoute: typeof ApiPublicAnketaRoute
   ApiPublicKampanjeRoute: typeof ApiPublicKampanjeRoute
+  ApiPublicObvestilaRoute: typeof ApiPublicObvestilaRoute
+  ApiPublicObvestilaKlikRoute: typeof ApiPublicObvestilaKlikRoute
   ApiPublicOdjavaRoute: typeof ApiPublicOdjavaRoute
   ApiPublicOdstopRoute: typeof ApiPublicOdstopRoute
   ApiPublicOpomnikiRoute: typeof ApiPublicOpomnikiRoute
@@ -708,6 +747,13 @@ declare module '@tanstack/react-router' {
       path: '/o-nas'
       fullPath: '/o-nas'
       preLoaderRoute: typeof ONasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opomniki': {
+      id: '/opomniki'
+      path: '/opomniki'
+      fullPath: '/opomniki'
+      preLoaderRoute: typeof OpomnikiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pogoji': {
@@ -906,6 +952,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicKampanjeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/obvestila': {
+      id: '/api/public/obvestila'
+      path: '/api/public/obvestila'
+      fullPath: '/api/public/obvestila'
+      preLoaderRoute: typeof ApiPublicObvestilaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/obvestila-klik': {
+      id: '/api/public/obvestila-klik'
+      path: '/api/public/obvestila-klik'
+      fullPath: '/api/public/obvestila-klik'
+      preLoaderRoute: typeof ApiPublicObvestilaKlikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/odjava': {
       id: '/api/public/odjava'
       path: '/api/public/odjava'
@@ -1004,6 +1064,7 @@ const rootRouteChildren: RootRouteChildren = {
   KraljiceRoute: KraljiceRoute,
   NizRoute: NizRoute,
   ONasRoute: ONasRoute,
+  OpomnikiRoute: OpomnikiRoute,
   PogojiRoute: PogojiRoute,
   PogojiNakupaRoute: PogojiNakupaRoute,
   PrijavaRoute: PrijavaRoute,
@@ -1027,6 +1088,8 @@ const rootRouteChildren: RootRouteChildren = {
   KrizankaVariantRoute: KrizankaVariantRoute,
   ApiPublicAnketaRoute: ApiPublicAnketaRoute,
   ApiPublicKampanjeRoute: ApiPublicKampanjeRoute,
+  ApiPublicObvestilaRoute: ApiPublicObvestilaRoute,
+  ApiPublicObvestilaKlikRoute: ApiPublicObvestilaKlikRoute,
   ApiPublicOdjavaRoute: ApiPublicOdjavaRoute,
   ApiPublicOdstopRoute: ApiPublicOdstopRoute,
   ApiPublicOpomnikiRoute: ApiPublicOpomnikiRoute,

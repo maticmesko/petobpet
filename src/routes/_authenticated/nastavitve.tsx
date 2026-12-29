@@ -1,5 +1,5 @@
 /** Nastavitve e-pošte: privolitve za obvestila/opomnike in zamenjava e-naslova. */
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { SubscriptionSettings } from "@/components/billing/SubscriptionSettings";
 import { PageHeader, PageNav, PageShell } from "@/components/layout/PageShell";
 import { useEffect, useState } from "react";
@@ -129,8 +129,8 @@ function NastavitvePage() {
 
         <div className="mt-5 space-y-3">
           <Toggle
-            label="Dnevni opomnik"
-            hint="Opomnik, če danes še nisi rešil svojega Top5ob5."
+            label="Opomnik po e-pošti"
+            hint="Ob tvoji običajni uri, največ enkrat na dan, in samo če uganke še čakajo."
             checked={prefs.data?.reminders ?? true}
             disabled={prefs.isLoading || save.isPending}
             onChange={(v) => save.mutate({ reminders: v })}
@@ -143,6 +143,11 @@ function NastavitvePage() {
             onChange={(v) => save.mutate({ marketing: v })}
           />
         </div>
+
+        <p className="mt-3 text-xs text-muted-foreground">
+          Obvestila na telefonu ali računalniku (brez e-pošte) urediš na strani{" "}
+          <Link to="/opomniki" className="font-bold text-foreground underline underline-offset-2">Opomniki</Link>.
+        </p>
 
         <SubscriptionSettings />
 

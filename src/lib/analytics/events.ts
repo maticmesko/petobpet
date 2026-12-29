@@ -23,6 +23,9 @@ export const EVENT_ALLOWLIST = [
   "retention_prompt_shown",
   "retention_prompt_dismissed",
   "retention_prompt_completed",
+  "reminder_enabled",
+  "reminder_disabled",
+  "reminder_opened",
 
   // Življenjski cikel uganke
   "puzzle_viewed",
