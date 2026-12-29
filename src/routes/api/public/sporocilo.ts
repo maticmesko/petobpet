@@ -37,13 +37,6 @@ function rateLimited(key: string): boolean {
   return b.count > 10;
 }
 
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 export const Route = createFileRoute("/api/public/sporocilo")({
   server: {
@@ -104,10 +97,26 @@ export const Route = createFileRoute("/api/public/sporocilo")({
           ]
             .filter(Boolean)
             .join(" · ");
+          const { internalEmail } = await import("@/lib/email-templates.server");
+          const details: Array<[string, string]> = [];
+          if (input.gameKey) details.push(["Igra", input.gameKey]);
+          if (input.editionDate) details.push(["Izdaja", input.editionDate]);
+          if (input.puzzleNumber) details.push(["Uganka", `#${input.puzzleNumber}`]);
+          if (input.pagePath) details.push(["Stran", input.pagePath]);
+          details.push(["Odgovor na", input.replyEmail ?? "ni podan"]);
+          details.push(["ID", String((row as { id?: string } | null)?.id ?? "")]);
+          const tpl = internalEmail({
+            subject: `${label}${input.gameKey ? ` — ${input.gameKey}` : ""}`,
+            eyebrow: label,
+            title: input.kind === "puzzle_issue" ? "Igralec je prijavil napako" : "Novo sporočilo igralca",
+            rows: details,
+            body: input.message,
+            cta: { label: "Odgovori v adminu", href: "https://5ob5.si/admin" },
+          });
           await sendEmail({
             to: REPLY_TO,
-            subject: `${label}${input.gameKey ? ` — ${input.gameKey}` : ""}`,
-            html: `<p><b>${escapeHtml(label)}</b></p><p style="color:#666">${escapeHtml(context)}</p><pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(input.message)}</pre><p style="color:#666">ID: ${escapeHtml(String((row as { id?: string } | null)?.id ?? ""))}</p>`,
+            subject: tpl.subject,
+            html: tpl.html,
             text: `${label}\n${context}\n\n${input.message}`,
             replyTo: input.replyEmail ?? undefined,
             kind: "sporocilo",

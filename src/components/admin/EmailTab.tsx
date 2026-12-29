@@ -5,6 +5,7 @@ import {
   adminEmailOverview,
   adminSendReminders,
   adminNotifyOverview,
+  adminSendEmailSamples,
   adminSendTestEmail,
   adminReminderCronUrl,
   adminListContacts,
@@ -13,7 +14,6 @@ import {
   adminDeleteContact,
 } from "@/lib/admin.functions";
 import CampaignSection from "@/components/admin/CampaignSection";
-
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -65,14 +65,18 @@ function NotifyStats({
         <tbody>
           {kinds.length === 0 && (
             <tr>
-              <td colSpan={4} className="py-2 text-muted-foreground">Še nič poslanega.</td>
+              <td colSpan={4} className="py-2 text-muted-foreground">
+                Še nič poslanega.
+              </td>
             </tr>
           )}
           {kinds.map(([k, v]) => (
             <tr key={k} className="border-t border-border">
               <td className="py-1.5 font-semibold">{KIND_LABEL[k] ?? k}</td>
               <td className="py-1.5 tabular-nums">{v.sent}</td>
-              <td className="py-1.5 tabular-nums">{v.sent ? `${Math.round((v.clicked / v.sent) * 100)} %` : "—"}</td>
+              <td className="py-1.5 tabular-nums">
+                {v.sent ? `${Math.round((v.clicked / v.sent) * 100)} %` : "—"}
+              </td>
               <td className="py-1.5 tabular-nums">{v.failed}</td>
             </tr>
           ))}
@@ -84,8 +88,14 @@ function NotifyStats({
 
 export default function EmailTab() {
   const qc = useQueryClient();
-  const overview = useQuery({ queryKey: ["admin-email-overview"], queryFn: () => adminEmailOverview() });
-  const notify = useQuery({ queryKey: ["admin-notify-overview"], queryFn: () => adminNotifyOverview() });
+  const overview = useQuery({
+    queryKey: ["admin-email-overview"],
+    queryFn: () => adminEmailOverview(),
+  });
+  const notify = useQuery({
+    queryKey: ["admin-notify-overview"],
+    queryFn: () => adminNotifyOverview(),
+  });
 
   const [testTo, setTestTo] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -102,6 +112,16 @@ export default function EmailTab() {
     onError: (e: unknown) => setMsg(e instanceof Error ? e.message : "Napaka pri opomnikih."),
   });
 
+  const samples = useMutation({
+    mutationFn: (to: string) => adminSendEmailSamples({ data: { to } }),
+    onSuccess: (r) =>
+      setMsg(
+        `Primeri e-mailov: poslanih ${r.sent}${r.failed ? `, napak ${r.failed}` : ""}. Poglej v nabiralnik.`,
+      ),
+    onError: (e: unknown) =>
+      setMsg(e instanceof Error ? e.message : "Napaka pri pošiljanju primerov."),
+  });
+
   const test = useMutation({
     mutationFn: (to: string) => adminSendTestEmail({ data: { to } }),
     onSuccess: () => setMsg("Testno sporočilo »Resend deluje« poslano."),
@@ -115,9 +135,18 @@ export default function EmailTab() {
   function exportCsv() {
     const rows = [
       ["cas", "vrsta", "prejemnik", "zadeva", "status", "napaka"],
-      ...shown.map((l) => [l.created_at, l.kind, l.to_email, l.subject ?? "", l.status, l.error ?? ""]),
+      ...shown.map((l) => [
+        l.created_at,
+        l.kind,
+        l.to_email,
+        l.subject ?? "",
+        l.status,
+        l.error ?? "",
+      ]),
     ];
-    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = rows
+      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
@@ -135,11 +164,12 @@ export default function EmailTab() {
       </div>
 
       {msg && (
-        <div className="rounded-xl border border-foreground bg-muted px-4 py-3 text-sm font-semibold">{msg}</div>
+        <div className="rounded-xl border border-foreground bg-muted px-4 py-3 text-sm font-semibold">
+          {msg}
+        </div>
       )}
 
       <ContactsSection onMessage={setMsg} />
-
 
       {/* E-poštne kampanje */}
       <CampaignSection onMessage={setMsg} />
@@ -148,8 +178,9 @@ export default function EmailTab() {
       <section className="rounded-2xl border border-border bg-card p-4">
         <h3 className="text-sm font-extrabold uppercase tracking-widest">Opomniki</h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Samodejno vsakih 15 minut: obvestila (brez računa) ali e-pošta (prijavljeni brez obvestil). Ob igralčevi običajni uri,
-          zvečer za niz 3+, ob novi igri in vikend skandinavki, po 3/7/21 dneh odsotnosti. Nikoli po igri, največ 2 na dan.
+          Samodejno vsakih 15 minut: obvestila (brez računa) ali e-pošta (prijavljeni brez
+          obvestil). Ob igralčevi običajni uri, zvečer za niz 3+, ob novi igri in vikend
+          skandinavki, po 3/7/21 dneh odsotnosti. Nikoli po igri, največ 2 na dan.
         </p>
         <NotifyStats data={notify.data} loading={notify.isLoading} />
         <button
@@ -174,7 +205,10 @@ export default function EmailTab() {
           </div>
         )}
         <button
-          onClick={() => { setMsg(null); reminders.mutate(); }}
+          onClick={() => {
+            setMsg(null);
+            reminders.mutate();
+          }}
           disabled={reminders.isPending}
           className="mt-3 rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background disabled:opacity-40"
         >
@@ -184,7 +218,13 @@ export default function EmailTab() {
 
       {/* Test Resend */}
       <section className="rounded-2xl border border-border bg-card p-4">
-        <h3 className="text-sm font-extrabold uppercase tracking-widest">Test Resend</h3>
+        <h3 className="text-sm font-extrabold uppercase tracking-widest">
+          Test in primeri e-mailov
+        </h3>
+        <p className="mt-1 text-xs text-muted-foreground">
+          »Pošlji primere« pošlje vse vrste e-mailov (opomniki, prijava, potrditev, opozorila,
+          novice, odgovor) z oznako [Primer].
+        </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <input
             value={testTo}
@@ -193,11 +233,24 @@ export default function EmailTab() {
             className="min-w-[200px] flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm"
           />
           <button
-            onClick={() => { setMsg(null); test.mutate(testTo.trim()); }}
+            onClick={() => {
+              setMsg(null);
+              test.mutate(testTo.trim());
+            }}
             disabled={test.isPending || !testTo.trim()}
             className="rounded-full border border-foreground px-4 py-2 text-xs font-bold disabled:opacity-40"
           >
             Pošlji »Resend deluje«
+          </button>
+          <button
+            onClick={() => {
+              setMsg(null);
+              samples.mutate(testTo.trim());
+            }}
+            disabled={samples.isPending || !testTo.trim()}
+            className="rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background disabled:opacity-40"
+          >
+            {samples.isPending ? "Pošiljam…" : "Pošlji primere vseh e-mailov"}
           </button>
         </div>
       </section>
@@ -214,10 +267,15 @@ export default function EmailTab() {
             >
               <option value="vse">vse vrste</option>
               {kinds.map((k) => (
-                <option key={k} value={k}>{k}</option>
+                <option key={k} value={k}>
+                  {k}
+                </option>
               ))}
             </select>
-            <button onClick={exportCsv} className="rounded-full border border-foreground px-3 py-1.5 text-xs font-bold">
+            <button
+              onClick={exportCsv}
+              className="rounded-full border border-foreground px-3 py-1.5 text-xs font-bold"
+            >
               CSV
             </button>
           </div>
@@ -237,19 +295,27 @@ export default function EmailTab() {
               {shown.map((l) => (
                 <tr key={l.id} className="border-t border-border">
                   <td className="py-1.5 pr-3 whitespace-nowrap">
-                    {new Date(l.created_at).toLocaleString("sl-SI", { timeZone: "Europe/Ljubljana" })}
+                    {new Date(l.created_at).toLocaleString("sl-SI", {
+                      timeZone: "Europe/Ljubljana",
+                    })}
                   </td>
                   <td className="py-1.5 pr-3">{l.kind}</td>
                   <td className="py-1.5 pr-3">{l.to_email}</td>
-                  <td className={`py-1.5 pr-3 font-bold ${l.status === "poslano" ? "text-foreground" : "text-destructive"}`}>
+                  <td
+                    className={`py-1.5 pr-3 font-bold ${l.status === "poslano" ? "text-foreground" : "text-destructive"}`}
+                  >
                     {l.status}
                   </td>
-                  <td className="py-1.5 max-w-[280px] truncate text-muted-foreground">{l.error ?? ""}</td>
+                  <td className="py-1.5 max-w-[280px] truncate text-muted-foreground">
+                    {l.error ?? ""}
+                  </td>
                 </tr>
               ))}
               {shown.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-4 text-center text-muted-foreground">Ni zapisov.</td>
+                  <td colSpan={5} className="py-4 text-center text-muted-foreground">
+                    Ni zapisov.
+                  </td>
                 </tr>
               )}
             </tbody>
@@ -277,10 +343,14 @@ function ContactsSection({ onMessage }: { onMessage: (m: string) => void }) {
 
   const add = useMutation({
     mutationFn: () =>
-      adminAddContact({ data: { email: newEmail.trim(), marketing: newMarketing, reminders: newReminders } }),
+      adminAddContact({
+        data: { email: newEmail.trim(), marketing: newMarketing, reminders: newReminders },
+      }),
     onSuccess: (r) => {
       if (r.ok) {
-        onMessage(r.created ? "Kontakt dodan." : "Kontakt je že obstajal — privolitve posodobljene.");
+        onMessage(
+          r.created ? "Kontakt dodan." : "Kontakt je že obstajal — privolitve posodobljene.",
+        );
         setNewEmail("");
         refresh();
       } else {
@@ -291,7 +361,8 @@ function ContactsSection({ onMessage }: { onMessage: (m: string) => void }) {
   });
 
   const update = useMutation({
-    mutationFn: (v: { userId: string; marketing: boolean; reminders: boolean }) => adminUpdateContact({ data: v }),
+    mutationFn: (v: { userId: string; marketing: boolean; reminders: boolean }) =>
+      adminUpdateContact({ data: v }),
     onSuccess: refresh,
     onError: (e: unknown) => onMessage(e instanceof Error ? e.message : "Napaka pri posodobitvi."),
   });
@@ -306,7 +377,9 @@ function ContactsSection({ onMessage }: { onMessage: (m: string) => void }) {
   });
 
   const rows = contacts.data?.contacts ?? [];
-  const shown = q.trim() ? rows.filter((r) => r.email.toLowerCase().includes(q.trim().toLowerCase())) : rows;
+  const shown = q.trim()
+    ? rows.filter((r) => r.email.toLowerCase().includes(q.trim().toLowerCase()))
+    : rows;
 
   function exportContactsCsv() {
     const csvRows = [
@@ -319,7 +392,9 @@ function ContactsSection({ onMessage }: { onMessage: (m: string) => void }) {
         r.created_at,
       ]),
     ];
-    const csv = csvRows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = csvRows
+      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
@@ -359,11 +434,19 @@ function ContactsSection({ onMessage }: { onMessage: (m: string) => void }) {
           className="min-w-[200px] flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm"
         />
         <label className="flex items-center gap-1.5 text-xs font-semibold">
-          <input type="checkbox" checked={newMarketing} onChange={(e) => setNewMarketing(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={newMarketing}
+            onChange={(e) => setNewMarketing(e.target.checked)}
+          />
           obvestila
         </label>
         <label className="flex items-center gap-1.5 text-xs font-semibold">
-          <input type="checkbox" checked={newReminders} onChange={(e) => setNewReminders(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={newReminders}
+            onChange={(e) => setNewReminders(e.target.checked)}
+          />
           opomniki
         </label>
         <button
@@ -429,7 +512,9 @@ function ContactsSection({ onMessage }: { onMessage: (m: string) => void }) {
                       {r.last_reminder_sent_on ?? "—"}
                     </td>
                     <td className="py-1.5 pr-3 whitespace-nowrap text-muted-foreground">
-                      {new Date(r.created_at).toLocaleDateString("sl-SI", { timeZone: "Europe/Ljubljana" })}
+                      {new Date(r.created_at).toLocaleDateString("sl-SI", {
+                        timeZone: "Europe/Ljubljana",
+                      })}
                     </td>
                     <td className="py-1.5 text-right">
                       <button

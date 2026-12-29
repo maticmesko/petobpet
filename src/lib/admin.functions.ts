@@ -1558,15 +1558,22 @@ export const adminSendTestEmail = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const { sendEmail } = await import("@/lib/email.server");
+    const { internalEmail } = await import("@/lib/email-templates.server");
+    const tpl = internalEmail({
+      subject: "Top5ob5 – Resend deluje",
+      eyebrow: "Preizkus pošiljanja",
+      title: "Resend deluje",
+      lead: "Testno sporočilo je bilo uspešno poslano prek strežniške povezave Resend.",
+      rows: [
+        ["Pošiljatelj", "Top5ob5 <noreply@5ob5.si>"],
+        ["Odgovori", "info@5ob5.si"],
+      ],
+    });
     const result = await sendEmail({
       to: data.to,
-      subject: "Top5ob5 – Resend deluje",
-      text: "Top5ob5 – Resend deluje. Testno sporočilo je bilo uspešno poslano prek strežniške povezave Resend.",
-      html: `<div style="font-family:Georgia,serif;padding:24px;color:#111">
-        <h1 style="font-size:22px;margin:0 0 12px">Top5ob5 – Resend deluje</h1>
-        <p style="font-size:15px;line-height:1.5;margin:0">Testno sporočilo je bilo uspešno poslano prek strežniške povezave Resend.</p>
-        <p style="font-size:12px;color:#666;margin-top:20px">Pošiljatelj: Top5ob5 &lt;noreply@5ob5.si&gt; · Odgovori: info@5ob5.si</p>
-      </div>`,
+      subject: tpl.subject,
+      text: tpl.text,
+      html: tpl.html,
     });
     if (!result.ok) throw new Error(result.error);
     return { ok: true, id: result.id };
@@ -1598,6 +1605,32 @@ export const adminSendReminders = createServerFn({ method: "POST" }).handler(asy
   const r = await runScheduledNotifications();
   return { sent: r.sent, skipped: Math.max(0, r.candidates - r.sent - r.failed), failed: r.failed };
 });
+
+/** Admin: pošlji primere vseh e-mailov Top5ob5 na izbran naslov (za pregled videza). */
+export const adminSendEmailSamples = createServerFn({ method: "POST" })
+  .inputValidator((data: { to: string }) => z.object({ to: z.string().email().max(200) }).parse(data))
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { sendEmail } = await import("@/lib/email.server");
+    const { emailSamples } = await import("@/lib/email/samples");
+    const { getPuzzleDate } = await import("@/lib/time");
+    let sent = 0;
+    let failed = 0;
+    for (const s of emailSamples(getPuzzleDate())) {
+      const r = await sendEmail({
+        to: data.to,
+        subject: `[Primer] ${s.subject}`,
+        html: s.html,
+        text: s.text,
+        kind: "primer",
+      });
+      if (r.ok) sent++;
+      else failed++;
+      // Resend dovoli nekaj zahtev na sekundo.
+      await new Promise((res) => setTimeout(res, 600));
+    }
+    return { sent, failed };
+  });
 
 /** Admin: opomniki — naročnine, poslano, kliki in predogled, komu bi poslali zdaj. */
 export const adminNotifyOverview = createServerFn({ method: "POST" }).handler(async () => {
@@ -2114,12 +2147,13 @@ export const adminReplyMessage = createServerFn({ method: "POST" })
     if (!msg.reply_email) return { ok: false, error: "Igralec ni pustil e-naslova." };
 
     const { sendEmail } = await import("@/lib/email.server");
-    const html = `<p>${data.body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</p><hr/><p style="color:#888;font-size:12px">Tvoje sporočilo:<br/>${msg.message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</p>`;
+    const { editorReplyEmail } = await import("@/lib/email-templates.server");
+    const tpl = editorReplyEmail({ reply: data.body, original: msg.message });
     const res = await sendEmail({
       to: msg.reply_email,
-      subject: "Odgovor uredništva — Top5ob5",
-      html,
-      text: data.body,
+      subject: tpl.subject,
+      html: tpl.html,
+      text: tpl.text,
       kind: "odgovor",
     });
     if (!res.ok) return { ok: false, error: res.error };

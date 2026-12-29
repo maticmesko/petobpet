@@ -351,3 +351,68 @@ describe("besedila", () => {
     expect(c.body.toLowerCase()).toMatch(/zadnji|ne bomo več/);
   });
 });
+
+describe("e-poštni opomniki", async () => {
+  const { reminderEmail } = await import("@/lib/notify/email");
+  const { reminderSamples } = await import("@/lib/notify/samples");
+  const unsub = "https://5ob5.si/api/public/odjava?token=abc&vrsta=opomniki";
+
+  it("vseh šest vrst se izriše z glavo, gumbom in odjavo", () => {
+    const samples = reminderSamples("2027-01-09");
+    expect(samples).toHaveLength(6);
+    for (const s of samples) {
+      const r = reminderEmail({ ...s, unsubscribeUrl: unsub });
+      expect(r.subject.length).toBeGreaterThan(3);
+      expect(r.html).toContain("Top5<span");
+      expect(r.html).toContain("št. 172");
+      expect(r.html).toContain(unsub.replace(/&/g, "&amp;"));
+      expect(r.html).toContain("https://5ob5.si/opomniki");
+      expect(r.html).toContain("utm_source=opomnik");
+      expect(r.html).not.toMatch(/\{n\}|\{dni\}|undefined|NaN/);
+      expect(r.text).toContain(unsub);
+    }
+  });
+
+  it("dnevni opomnik pokaže vseh pet iger, niz pa pravi niz", () => {
+    const [daily, streak] = reminderSamples("2027-01-06");
+    const d = reminderEmail({ ...daily, unsubscribeUrl: unsub }).html;
+    for (const n of ["Povezave", "Časovnica", "Vijuga", "Odmev", "Planinka"])
+      expect(d).toContain(n);
+    expect(d).toContain("Za začetek");
+    const s = reminderEmail({ ...streak, unsubscribeUrl: unsub }).html;
+    expect(s).toContain("Trenutni niz");
+    expect(s).toMatch(/>14 <span[^>]*>dni<\/span>/);
+    expect(s).toContain("Danes je na vrsti 15. dan.");
+  });
+
+  it("besedilo je vedno varno vstavljeno", () => {
+    const r = reminderEmail({
+      kind: "daily",
+      copy: { key: "x", title: "<b>Hej</b>", body: "A & B", url: "/" },
+      day: "2027-01-06",
+      streak: 0,
+      daysAway: 1,
+      news: null,
+      unsubscribeUrl: unsub,
+    });
+    expect(r.html).toContain("&lt;b&gt;Hej&lt;/b&gt;");
+    expect(r.html).toContain("A &amp; B");
+  });
+});
+
+describe("vsi e-maili Top5ob5", async () => {
+  const { emailSamples } = await import("@/lib/email/samples");
+  it("imajo isto glavo, nogo in nič neizpolnjenega", () => {
+    const all = emailSamples("2027-01-08");
+    expect(all.length).toBe(15);
+    expect(new Set(all.map((s) => s.key)).size).toBe(all.length);
+    for (const s of all) {
+      expect(s.html).toContain("Top5<span");
+      expect(s.html).toContain("Top5ob5</b> · 5ob5.si");
+      expect(s.html).toContain('content="light only"');
+      expect(s.html).not.toMatch(/undefined|NaN|\$\{/);
+      expect(s.subject.trim().length).toBeGreaterThan(3);
+      expect(s.text.trim().length).toBeGreaterThan(10);
+    }
+  });
+});
