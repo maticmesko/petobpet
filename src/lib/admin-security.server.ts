@@ -247,15 +247,25 @@ export async function notifyNewDevice(label: string | null) {
   try {
     const { sendEmail, REPLY_TO } = await import("@/lib/email.server");
     const ua = getRequestHeader("user-agent") ?? "neznana naprava";
+    const { internalEmail } = await import("@/lib/email-templates.server");
+    const tpl = internalEmail({
+      subject: "Nova naprava v Top5ob5 adminu",
+      eyebrow: "Varnost · admin",
+      title: "Nova naprava v adminu",
+      lead: "Uspešna admin prijava z naprave, ki je še nismo videli.",
+      rows: [
+        ["Oznaka", label ?? "—"],
+        ["Brskalnik", ua.slice(0, 160)],
+        ["Čas", new Date().toLocaleString("sl-SI", { timeZone: "Europe/Ljubljana" })],
+      ],
+      note: "Če to nisi bil ti, takoj zamenjaj admin geslo in ponastavi dvofaktorsko avtentikacijo.",
+      cta: { label: "Odpri admin", href: "https://5ob5.si/admin" },
+    });
     await sendEmail({
       to: REPLY_TO,
-      subject: "Nova naprava v Top5ob5 adminu",
-      html: `<p>Uspešna admin prijava z nove naprave.</p>
-<p><strong>Oznaka:</strong> ${escapeHtml(label ?? "—")}<br/>
-<strong>Brskalnik:</strong> ${escapeHtml(ua)}<br/>
-<strong>Čas:</strong> ${new Date().toISOString()}</p>
-<p>Če to nisi bil ti, takoj zamenjaj admin geslo in ponastavi dvofaktorsko avtentikacijo.</p>`,
-      text: `Nova admin prijava. Oznaka: ${label ?? "-"}; Brskalnik: ${ua}; Čas: ${new Date().toISOString()}`,
+      subject: tpl.subject,
+      html: tpl.html,
+      text: tpl.text,
       kind: "admin_varnost",
     });
   } catch (e) {
@@ -263,9 +273,6 @@ export async function notifyNewDevice(label: string | null) {
   }
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
-}
 
 /* --------------------------- HMAC žeton (iframe) --------------------------- */
 

@@ -15,6 +15,7 @@ import {
   type SentToday,
 } from "./schedule";
 import { notifyCopy, type NotifyCopy } from "./copy";
+import { reminderEmail, type ReminderEmailInput } from "./email";
 import { sendWebPush, type PushResult } from "./webpush";
 import { getVapidKeys, VAPID_SUBJECT } from "./vapid.server";
 
@@ -362,7 +363,14 @@ export async function runScheduledNotifications(
       error = res.error;
       summary.disabled += res.disabled;
     } else if (r.email) {
-      const res = await sendReminderEmail(r.email, copy, d.kind);
+      const res = await sendReminderEmail(r.email, {
+        kind: d.kind,
+        copy,
+        day,
+        streak: snap.streak,
+        daysAway: d.daysAway,
+        news,
+      });
       ok = res.ok;
       error = res.error ?? "";
     }
@@ -385,24 +393,17 @@ export async function runScheduledNotifications(
   return summary;
 }
 
-async function sendReminderEmail(
-  to: { userId: string; address: string; token: string },
-  copy: NotifyCopy,
-  kind: string,
+export async function sendReminderEmail(
+  to: { userId: string | null; address: string; token: string },
+  input: Omit<ReminderEmailInput, "unsubscribeUrl" | "assetBase">,
+  opts: { subjectPrefix?: string } = {},
 ) {
-  const { sendEmail, unsubscribeUrl, SITE_URL } = await import("@/lib/email.server");
-  const { notifyEmail } = await import("@/lib/email-templates.server");
+  const { sendEmail, unsubscribeUrl } = await import("@/lib/email.server");
   const unsub = unsubscribeUrl(to.token, "opomniki");
-  const tpl = notifyEmail({
-    kind,
-    title: copy.title,
-    body: copy.body,
-    url: `${SITE_URL}${copy.url}`,
-    unsubscribeUrl: unsub,
-  });
+  const tpl = reminderEmail({ ...input, unsubscribeUrl: unsub });
   const r = await sendEmail({
     to: to.address,
-    subject: tpl.subject,
+    subject: `${opts.subjectPrefix ?? ""}${tpl.subject}`,
     html: tpl.html,
     text: tpl.text,
     kind: "opomnik",

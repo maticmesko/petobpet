@@ -1,107 +1,33 @@
 /**
  * Strežniške predloge za vsa e-sporočila Top5ob5 (poslana prek Resenda).
- * Enoten uredniški (NYT-like) videz: serifni naslovi, veliko belega prostora,
- * v glavi logotip s serifno peterico in petimi barvnimi črtami (Peterček).
+ * Vse uporabljajo skupno postavitev iz src/lib/email/kit.ts: velik logotip,
+ * naslov na sredini, kartica s podatki, velik gumb, kratka noga.
  */
-
-const SITE = "https://5ob5.si";
-
-/** Peterček — pet barv logotipa. */
-const BARS = ["#7C3AED", "#EA6B1F", "#EC4899", "#0EA5B7", "#15803D"];
-
-/** Logotip, sestavljen iz tabele — deluje v vseh odjemalcih (brez slik). */
-function logoHtml(): string {
-  const bars = BARS.map(
-    (c) =>
-      `<td style="padding:0 3px 0 0;"><div style="height:7px;border-radius:4px;background:${c};line-height:7px;font-size:0;">&nbsp;</div></td>`,
-  ).join("");
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-    <tr>
-      <td style="padding-right:12px;vertical-align:middle;">
-        <div style="width:46px;height:46px;border-radius:12px;background:#111111;color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:700;line-height:46px;text-align:center;">5</div>
-      </td>
-      <td style="vertical-align:middle;">
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:700;letter-spacing:-.01em;color:#111111;">Top5 <span style="color:#8a8a8a;">ob</span> 5</div>
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin-top:6px;width:128px;">
-          <tr>${bars}</tr>
-        </table>
-      </td>
-    </tr>
-  </table>`;
-}
-
-function layout(opts: {
-  eyebrow: string;
-  title: string;
-  bodyHtml: string;
-  cta?: { label: string; href: string };
-  footerHtml?: string;
-}): string {
-  return `<!doctype html>
-<html lang="sl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#F4F2EC;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F2EC;">
-    <tr><td align="center" style="padding:28px 14px 34px;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #E6E2D8;border-radius:18px;overflow:hidden;">
-        <tr><td style="height:5px;font-size:0;line-height:0;padding:0;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-            ${BARS.map((c) => `<td style="background:${c};height:5px;font-size:0;line-height:0;">&nbsp;</td>`).join("")}
-          </tr></table>
-        </td></tr>
-        <tr><td style="padding:26px 26px 32px;font-family:Georgia,'Times New Roman',serif;color:#111111;">
-          ${logoHtml()}
-          <div style="font-family:Helvetica,Arial,sans-serif;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a8a8a;margin:22px 0 0;">${escapeHtml(opts.eyebrow)}</div>
-          <h1 style="font-size:27px;line-height:1.15;margin:8px 0 14px;font-weight:700;letter-spacing:-.015em;">${escapeHtml(opts.title)}</h1>
-          <div style="font-size:16px;line-height:1.65;color:#222;">${opts.bodyHtml}</div>
-          ${
-            opts.cta
-              ? `<div style="margin:26px 0 6px;"><a href="${opts.cta.href}" style="display:inline-block;background:#111;color:#fff;text-decoration:none;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;padding:14px 26px;border-radius:9999px;">${escapeHtml(opts.cta.label)}</a></div>`
-              : ""
-          }
-          <div style="margin-top:30px;border-top:1px solid #E6E2D8;padding-top:14px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:#9a9a9a;">
-            <b style="color:#6b6b6b;">Top5ob5</b> · pet dnevnih miselnih iger, vsak dan ob 5.00<br>
-            <a href="${SITE}" style="color:#9a9a9a;">5ob5.si</a> · odgovori na info@5ob5.si
-            ${opts.footerHtml ? `<br>${opts.footerHtml}` : ""}
-          </div>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
-</body></html>`;
-}
-
-export function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function codeBlock(code: string): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;border-collapse:separate;">
-    <tr><td style="background:#FCFBF8;border:1.5px solid #111;border-radius:14px;padding:20px 10px;text-align:center;">
-      <div style="font-family:Helvetica,Arial,sans-serif;font-size:34px;font-weight:800;letter-spacing:.22em;color:#111;">${escapeHtml(code)}</div>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="border-collapse:collapse;margin:14px auto 0;width:110px;"><tr>
-        ${BARS.map((c) => `<td style="padding:0 3px 0 0;"><div style="height:5px;border-radius:3px;background:${c};font-size:0;line-height:5px;">&nbsp;</div></td>`).join("")}
-      </tr></table>
-    </td></tr>
-  </table>`;
-}
+import { C, SANS, SITE, card, codeCard, esc, paragraphs, rows, shell } from "@/lib/email/kit";
 
 export type Rendered = { subject: string; html: string; text: string };
 
+/** Ohranjeno zaradi obstoječih uvozov. */
+export function escapeHtml(s: string): string {
+  return esc(s);
+}
+
+const AUTO_FOOTER = { line: "Sporočilo je poslano samodejno. Vprašanja: info@5ob5.si" };
+
 /** Potrditev registracije — koda za nov račun. */
 export function signupConfirmEmail(code: string): Rendered {
+  const subject = "Potrdi svoj račun — Top5ob5";
   return {
-    subject: "Potrdi svoj račun — Top5ob5",
-    html: layout({
+    subject,
+    html: shell({
+      subject,
+      preheader: `Tvoja potrditvena koda: ${code}`,
       eyebrow: "Potrditev registracije",
       title: "Dobrodošel v Top5ob5",
-      bodyHtml: `<p style="margin:0 0 8px;">Vpiši to potrditveno kodo v aplikaciji in tvoj račun bo aktiven:</p>
-        ${codeBlock(code)}
-        <p style="margin:0;">Koda velja 60 minut. Če registracije nisi zahteval, to sporočilo preprosto izbriši.</p>`,
+      lead: "Vpiši potrditveno kodo v aplikaciji in tvoj račun bo aktiven.",
+      content: codeCard(code, "Koda velja 60 minut."),
+      note: esc("Če registracije nisi zahteval, sporočilo preprosto izbriši."),
+      footer: AUTO_FOOTER,
     }),
     text: `Dobrodošel v Top5ob5. Potrditvena koda: ${code} (velja 60 minut).`,
   };
@@ -109,14 +35,20 @@ export function signupConfirmEmail(code: string): Rendered {
 
 /** Prijavna koda za obstoječi račun. */
 export function loginCodeEmail(code: string): Rendered {
+  const subject = "Tvoja prijavna koda — Top5ob5";
   return {
-    subject: "Tvoja prijavna koda — Top5ob5",
-    html: layout({
+    subject,
+    html: shell({
+      subject,
+      preheader: `Prijavna koda: ${code}. Velja 60 minut.`,
       eyebrow: "Prijava",
-      title: "Prijavna koda",
-      bodyHtml: `<p style="margin:0 0 8px;">Vpiši kodo v aplikaciji za prijavo:</p>
-        ${codeBlock(code)}
-        <p style="margin:0;">Koda velja 60 minut. Če prijave nisi zahteval, nihče ni vstopil v tvoj račun — sporočilo lahko izbrišeš.</p>`,
+      title: "Tvoja prijavna koda",
+      lead: "Vpiši kodo v aplikaciji in nadaljuj, kjer si ostal.",
+      content: codeCard(code, "Koda velja 60 minut."),
+      note: esc(
+        "Če prijave nisi zahteval, nihče ni vstopil v tvoj račun. Sporočilo lahko izbrišeš.",
+      ),
+      footer: AUTO_FOOTER,
     }),
     text: `Prijavna koda za Top5ob5: ${code} (velja 60 minut).`,
   };
@@ -124,14 +56,17 @@ export function loginCodeEmail(code: string): Rendered {
 
 /** Sprememba e-maila — koda na NOV naslov. */
 export function emailChangeCodeEmail(code: string, newEmail: string): Rendered {
+  const subject = "Potrdi nov e-naslov — Top5ob5";
   return {
-    subject: "Potrdi nov e-naslov — Top5ob5",
-    html: layout({
+    subject,
+    html: shell({
+      subject,
+      preheader: `Koda za nov e-naslov: ${code}`,
       eyebrow: "Sprememba e-naslova",
       title: "Potrdi nov e-naslov",
-      bodyHtml: `<p style="margin:0 0 8px;">Za zamenjavo e-naslova na <b>${escapeHtml(newEmail)}</b> vpiši to kodo:</p>
-        ${codeBlock(code)}
-        <p style="margin:0;">Koda velja 60 minut.</p>`,
+      lead: `Za zamenjavo e-naslova na ${newEmail} vpiši to kodo v aplikaciji.`,
+      content: codeCard(code, "Koda velja 60 minut."),
+      footer: AUTO_FOOTER,
     }),
     text: `Potrditvena koda za nov e-naslov (${newEmail}): ${code}`,
   };
@@ -144,37 +79,54 @@ export function securityAlertEmail(opts: {
   when: string;
   device?: string | null;
 }): Rendered {
+  const subject = `Varnostno opozorilo — ${opts.headline}`;
+  const items: Array<[string, string]> = [["Čas", opts.when]];
+  if (opts.device) items.push(["Naprava", opts.device]);
   return {
-    subject: `Varnostno opozorilo — ${opts.headline}`,
-    html: layout({
+    subject,
+    html: shell({
+      subject,
+      preheader: opts.detail,
       eyebrow: "Varnostno opozorilo",
       title: opts.headline,
-      bodyHtml: `<p style="margin:0 0 12px;">${escapeHtml(opts.detail)}</p>
-        <table style="font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#444;border-collapse:collapse;">
-          <tr><td style="padding:2px 12px 2px 0;color:#8a8a8a;">Čas</td><td>${escapeHtml(opts.when)}</td></tr>
-          ${opts.device ? `<tr><td style="padding:2px 12px 2px 0;color:#8a8a8a;">Naprava</td><td>${escapeHtml(opts.device)}</td></tr>` : ""}
-        </table>
-        <p style="margin:16px 0 0;">Če si to bil ti, ni treba storiti ničesar. Če ne, nam takoj odgovori na info@5ob5.si.</p>`,
+      lead: opts.detail,
+      content: card(rows(items)),
+      note: `Če si bil to ti, ni treba storiti ničesar. Če ne, nam takoj piši na <a href="mailto:info@5ob5.si" style="color:${C.ink};font-weight:700;">info@5ob5.si</a>.`,
+      footer: AUTO_FOOTER,
     }),
     text: `${opts.headline}\n${opts.detail}\nČas: ${opts.when}${opts.device ? `\nNaprava: ${opts.device}` : ""}`,
   };
 }
 
 /** Potrdilo o prejemu odstopa od pogodbe: vsebina izjave, datum in čas prejema. */
-export function withdrawalReceiptEmail(opts: { name: string; email: string; order: string | null; when: string }): Rendered {
-  const rows: [string, string][] = [["Ime", opts.name], ["E-naslov", opts.email], ["Naročilo", opts.order ?? "ni navedeno"], ["Prejeto", opts.when]];
+export function withdrawalReceiptEmail(opts: {
+  name: string;
+  email: string;
+  order: string | null;
+  when: string;
+}): Rendered {
+  const items: Array<[string, string]> = [
+    ["Ime", opts.name],
+    ["E-naslov", opts.email],
+    ["Naročilo", opts.order ?? "ni navedeno"],
+    ["Prejeto", opts.when],
+  ];
+  const subject = "Potrdilo o odstopu od pogodbe";
   return {
-    subject: "Potrdilo o odstopu od pogodbe",
-    html: layout({
-      eyebrow: "Naročnina",
+    subject,
+    html: shell({
+      subject,
+      preheader: "Prejeli smo tvojo izjavo o odstopu.",
+      eyebrow: "Potrdilo",
       title: "Odstop je prejet",
-      bodyHtml: `<p style="margin:0 0 12px;">Prejeli smo izjavo: »Odstopam od pogodbe o naročnini Top5ob5.«</p>
-        <table style="font-family:Helvetica,Arial,sans-serif;font-size:14px;color:#222;border-collapse:collapse;">
-          ${rows.map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:#6a6a6a;">${k}</td><td>${escapeHtml(v)}</td></tr>`).join("")}
-        </table>
-        <p style="margin:16px 0 0;">Če si odstop poslal v 14 dneh po nakupu, ti celoten znesek vrnemo na isto plačilno sredstvo najpozneje v 14 dneh od prejema. Sporočilo shrani kot potrdilo.</p>`,
+      lead: "Prejeli smo izjavo: »Odstopam od pogodbe o naročnini Top5ob5.«",
+      content: card(rows(items)),
+      note: esc(
+        "Če si odstop poslal v 14 dneh po nakupu, ti celoten znesek vrnemo na isto plačilno sredstvo najpozneje v 14 dneh od prejema. Sporočilo shrani kot potrdilo.",
+      ),
+      footer: AUTO_FOOTER,
     }),
-    text: `Odstop je prejet.\nIzjava: Odstopam od pogodbe o naročnini Top5ob5.\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nČe si odstop poslal v 14 dneh po nakupu, ti celoten znesek vrnemo najpozneje v 14 dneh od prejema.`,
+    text: `Odstop je prejet.\nIzjava: Odstopam od pogodbe o naročnini Top5ob5.\n${items.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nČe si odstop poslal v 14 dneh po nakupu, ti celoten znesek vrnemo najpozneje v 14 dneh od prejema.`,
   };
 }
 
@@ -184,50 +136,26 @@ export function marketingEmail(opts: {
   body: string;
   unsubscribeUrl: string;
 }): Rendered {
-  const paragraphs = opts.body
-    .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 14px;">${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
-    .join("");
+  const first =
+    opts.body
+      .split(/\n{2,}/)[0]
+      ?.replace(/\s+/g, " ")
+      .trim() ?? "";
   return {
     subject: opts.subject,
-    html: layout({
-      eyebrow: "Obvestilo",
+    html: shell({
+      subject: opts.subject,
+      preheader: first.slice(0, 140),
+      eyebrow: "Novo v Top5ob5",
       title: opts.subject,
-      bodyHtml: paragraphs,
-      cta: { label: "Odpri Top5ob5", href: SITE },
-      footerHtml: `<a href="${opts.unsubscribeUrl}" style="color:#8a8a8a;">Odjava od obvestil</a>`,
+      content: card(paragraphs(opts.body), { pad: "22px 22px 8px" }),
+      cta: { label: "Odpri Top5ob5", href: `${SITE}/?utm_source=novice&utm_medium=email` },
+      footer: {
+        line: "Obvestila o novostih pošiljamo redko.",
+        links: [{ label: "Odjava od obvestil", href: opts.unsubscribeUrl }],
+      },
     }),
     text: `${opts.subject}\n\n${opts.body}\n\nOdjava: ${opts.unsubscribeUrl}`,
-  };
-}
-
-/** Opomnik iz razporejevalnika (isto besedilo kot potisno obvestilo). */
-export function notifyEmail(opts: {
-  kind: string;
-  title: string;
-  body: string;
-  url: string;
-  unsubscribeUrl: string;
-}): Rendered {
-  const eyebrow =
-    opts.kind === "streak"
-      ? "Tvoj niz"
-      : opts.kind === "news"
-        ? "Novo v Top5ob5"
-        : opts.kind === "winback"
-          ? "Top5ob5"
-          : "Današnja izdaja";
-  const settings = `${SITE}/opomniki`;
-  return {
-    subject: opts.title,
-    html: layout({
-      eyebrow,
-      title: opts.title,
-      bodyHtml: `<p style="margin:0;">${escapeHtml(opts.body)}</p>`,
-      cta: { label: "Odpri uganke", href: opts.url },
-      footerHtml: `Opomnike lahko kadar koli urediš ali izklopiš: <a href="${settings}" style="color:#8a8a8a;">Uredi opomnike</a> · <a href="${opts.unsubscribeUrl}" style="color:#8a8a8a;">Odjava od opomnikov</a>`,
-    }),
-    text: `${opts.title}\n\n${opts.body}\n\n${opts.url}\n\nUredi opomnike: ${settings}\nOdjava: ${opts.unsubscribeUrl}`,
   };
 }
 
@@ -239,49 +167,119 @@ export function readinessAlertEmail(opts: {
   repaired: boolean;
   rows: Array<{ label: string; source: "urejeno" | "sos" | "manjka"; ok: boolean; note?: string }>;
 }): Rendered {
-  const badge = (r: { source: string; ok: boolean }) =>
+  const badge = (r: { source: string }) =>
     r.source === "urejeno"
-      ? `<span style="color:#15803D;font-weight:700;">pripravljeno</span>`
+      ? `<span style="color:${C.green};font-weight:700;">pripravljeno</span>`
       : r.source === "sos"
-        ? `<span style="color:#EA6B1F;font-weight:700;">SOS nadomestilo</span>`
-        : `<span style="color:#B91C1C;font-weight:700;">MANJKA</span>`;
-
-  const rowsHtml = opts.rows
+        ? `<span style="color:${C.orange};font-weight:700;">SOS nadomestilo</span>`
+        : `<span style="color:${C.red};font-weight:700;">MANJKA</span>`;
+  const list = opts.rows
     .map(
-      (r) =>
-        `<tr>
-          <td style="padding:8px 10px;border-bottom:1px solid #E6E2D8;font-family:Georgia,serif;font-size:15px;">${escapeHtml(r.label)}</td>
-          <td style="padding:8px 10px;border-bottom:1px solid #E6E2D8;font-family:Helvetica,Arial,sans-serif;font-size:12.5px;">${badge(r)}${
-            r.note
-              ? `<div style="color:#8a8a8a;font-size:11.5px;margin-top:2px;">${escapeHtml(r.note)}</div>`
-              : ""
-          }</td>
-        </tr>`,
+      (r, i) => `<tr>
+        <td style="padding:${i ? 10 : 0}px 10px 0 0;font-family:${SANS};font-size:14px;line-height:18px;font-weight:600;color:${C.ink};vertical-align:top;">${esc(r.label)}</td>
+        <td align="right" style="padding:${i ? 10 : 0}px 0 0;font-family:${SANS};font-size:13px;line-height:18px;">${badge(r)}${
+          r.note
+            ? `<div style="color:${C.faint};font-size:12px;margin-top:2px;">${esc(r.note)}</div>`
+            : ""
+        }</td>
+      </tr>`,
     )
     .join("");
-
   const title = opts.ready
     ? opts.repaired
       ? "Uganke rešene z SOS nadomestili"
       : "Uganke so pripravljene"
     : "POZOR: uganke niso pripravljene";
-
+  const subject = opts.ready
+    ? `SOS: dan ${opts.date} rešen z nadomestili`
+    : `NUJNO: uganke za ${opts.date} niso pripravljene`;
   return {
-    subject: opts.ready
-      ? `SOS: dan ${opts.date} rešen z nadomestili`
-      : `NUJNO: uganke za ${opts.date} niso pripravljene`,
-    html: layout({
+    subject,
+    html: shell({
+      subject,
+      preheader: `Objava ${opts.dateLabel} ob 5.00`,
       eyebrow: "Interno · pripravljenost objave",
       title,
-      bodyHtml: `<p style="margin:0 0 14px;">Objava <b>${escapeHtml(opts.dateLabel)}</b> ob 5.00 (${escapeHtml(opts.date)}).</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border-top:1px solid #E6E2D8;margin:8px 0 16px;">${rowsHtml}</table>
-        <p style="margin:0;font-size:14px;color:#555;">${
-          opts.ready
-            ? "Igralci bodo videli poln komplet, a preveri nadomestila v adminu."
-            : "Vsaj ena uganka ni na voljo niti kot nadomestilo — takoj naloži vsebino v adminu."
-        }</p>`,
+      lead: `Izdaja: ${opts.dateLabel}, ob 5.00.`,
+      content: card(
+        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${list}</table>`,
+      ),
       cta: { label: "Odpri admin", href: `${SITE}/admin` },
+      note: esc(
+        opts.ready
+          ? "Igralci bodo videli poln komplet, a preveri nadomestila v adminu."
+          : "Vsaj ena uganka ni na voljo niti kot nadomestilo. Takoj naloži vsebino v adminu.",
+      ),
     }),
     text: `Objava ${opts.date}: ${opts.rows.map((r) => `${r.label}=${r.source}`).join(", ")}. ${SITE}/admin`,
+  };
+}
+
+/** Odgovor uredništva igralcu na sporočilo s strani »Pišite nam«. */
+export function editorReplyEmail(opts: { reply: string; original: string }): Rendered {
+  const subject = "Odgovor uredništva — Top5ob5";
+  const first =
+    opts.reply
+      .split(/\n{2,}/)[0]
+      ?.replace(/\s+/g, " ")
+      .trim() ?? "";
+  const quoted = `<div style="padding-top:12px;">${card(
+    `<div style="font-family:${SANS};font-size:11px;line-height:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.faint};padding-bottom:10px;">Tvoje sporočilo</div>${paragraphs(opts.original).replace(/color:#3A3A3A/g, `color:${C.muted}`)}`,
+    { bg: C.bg, border: C.bg, pad: "16px 18px 4px" },
+  )}</div>`;
+  return {
+    subject,
+    html: shell({
+      subject,
+      preheader: first.slice(0, 140),
+      eyebrow: "Odgovor uredništva",
+      title: "Odgovor na tvoje sporočilo",
+      content: card(paragraphs(opts.reply), { pad: "22px 22px 8px" }) + quoted,
+      cta: { label: "Odpri Top5ob5", href: SITE },
+      footer: { line: "Odgovoriš lahko kar na to sporočilo." },
+    }),
+    text: `${opts.reply}\n\n—\nTvoje sporočilo:\n${opts.original}`,
+  };
+}
+
+/** Notranja obvestila uredništvu (nova admin naprava, sporočilo igralca, preizkus pošiljanja). */
+export function internalEmail(opts: {
+  subject: string;
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  rows?: Array<[string, string]>;
+  body?: string;
+  note?: string;
+  cta?: { label: string; href: string };
+}): Rendered {
+  const parts: string[] = [];
+  if (opts.rows?.length) parts.push(card(rows(opts.rows)));
+  if (opts.body)
+    parts.push(
+      `<div style="padding-top:${parts.length ? 12 : 0}px;">${card(paragraphs(opts.body), { pad: "20px 20px 6px" })}</div>`,
+    );
+  return {
+    subject: opts.subject,
+    html: shell({
+      subject: opts.subject,
+      preheader: opts.lead ?? opts.title,
+      eyebrow: opts.eyebrow,
+      title: opts.title,
+      lead: opts.lead,
+      content: parts.join("") || undefined,
+      cta: opts.cta,
+      note: opts.note ? esc(opts.note) : undefined,
+      footer: { line: "Notranje obvestilo uredništvu." },
+    }),
+    text: [
+      opts.title,
+      opts.lead,
+      ...(opts.rows ?? []).map(([k, v]) => `${k}: ${v}`),
+      opts.body,
+      opts.note,
+    ]
+      .filter(Boolean)
+      .join("\n"),
   };
 }
