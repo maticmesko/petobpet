@@ -36,3 +36,4 @@
 - Editorial extra puzzles (nit, stopnice, lestvica, cvetober) live only in the extra_puzzles table and show solely on days with an approved row; never commit their content, because this repository is public and would reveal future answers.
 - Subscription is off while promo.billing.enabled is false: isLocked() in src/lib/billing/access.ts is the single rule for browser and server, and nothing may mention a subscription to players in that state.
 - Extra-game results are recorded once, in ResultModal, to extra_results; a failed send is retried from localStorage when the statistics page opens.
+- Recurring server work runs as App Workflows under src/lib/workflows (one folder per workflow, schedules in index.ts) that call existing *.server.ts functions directly; why: no database cron and no token-guarded HTTP hop.
