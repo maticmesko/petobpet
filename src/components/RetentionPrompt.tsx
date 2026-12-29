@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { X, Share, Plus } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import { RETENTION_COPY } from "@/lib/retention/actions";
+import { ENABLE_REMINDER_EMAIL_COPY, RETENTION_COPY } from "@/lib/retention/actions";
 import { useRetentionPrompt } from "@/lib/retention/useRetentionPrompt";
 import { getInstallPreview, isIos, markInstalled } from "@/lib/pwa/install-state";
 import { setEmailPreferences } from "@/lib/account-email.functions";
+import { enablePush, pushSupport } from "@/lib/notify/push-client";
+import { track } from "@/lib/analytics/client";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -41,7 +43,9 @@ export function RetentionPrompt() {
   }, []);
 
   if (!action) return null;
-  const copy = RETENTION_COPY[action];
+  const pushOk = pushSupport() === "ok";
+  const copy =
+    action === "ENABLE_REMINDER" && !pushOk ? ENABLE_REMINDER_EMAIL_COPY : RETENTION_COPY[action];
   const iosInstall = action === "INSTALL_PWA" && ios;
 
   async function primary() {
@@ -61,8 +65,17 @@ export function RetentionPrompt() {
         return;
       }
       case "ENABLE_REMINDER": {
+        if (pushOk) {
+          const res = await enablePush();
+          if (res.ok) {
+            track("reminder_enabled", { channel: "push", source: "prompt" });
+            complete();
+          } else dismiss();
+          return;
+        }
         try {
           await setEmailPreferences({ data: { reminders: true } });
+          track("reminder_enabled", { channel: "email", source: "prompt" });
         } catch {
           /* tiho — uporabnik lahko uredi v nastavitvah */
         }

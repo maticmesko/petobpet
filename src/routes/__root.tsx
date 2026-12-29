@@ -16,6 +16,7 @@ import { StreakToaster } from "@/components/StreakToaster";
 import { RetentionPrompt } from "@/components/RetentionPrompt";
 import { registerServiceWorker } from "@/lib/pwa/register-sw";
 import { usePageviewTracking } from "@/lib/analytics/hooks";
+import { track } from "@/lib/analytics/client";
 import { PIXEL_SNIPPET } from "@/lib/pixel";
 import { PixelRouteTracker } from "@/components/PixelRouteTracker";
 import { CookieConsent } from "@/components/CookieConsent";
@@ -152,6 +153,17 @@ function RootComponent() {
   usePageviewTracking();
   useEffect(() => {
     registerServiceWorker();
+    // Odprto iz opomnika: zabeleži in počisti oznako iz naslova.
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("utm_source") === "opomnik") {
+        track("reminder_opened", {});
+        url.searchParams.delete("utm_source");
+        window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      }
+    } catch {
+      /* ignore */
+    }
   }, []);
   useEffect(() => {
     let cancelled = false;

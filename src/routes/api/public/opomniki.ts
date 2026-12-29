@@ -1,5 +1,6 @@
 /**
- * Cron: dnevni opomniki igralcem, ki danes še niso odigrali Top5ob5.
+ * Stara pot za opomnike (ostaja zaradi združljivosti). Zdaj izvede en prehod
+ * novega razporejevalnika (src/lib/notify), ki sam ve, komu je ta hip na vrsti.
  * Zaščita: glava `x-cron-secret` mora ustrezati skrivnosti CRON_SECRET.
  */
 import { createFileRoute } from "@tanstack/react-router";
@@ -25,8 +26,8 @@ export const Route = createFileRoute("/api/public/opomniki")({
           console.warn("[opomniki] neveljaven cron secret");
           return new Response("Unauthorized", { status: 401 });
         }
-        const { sendDailyReminders } = await import("@/lib/account-email.server");
-        const result = await sendDailyReminders();
+        const { runScheduledNotifications } = await import("@/lib/notify/run.server");
+        const result = await runScheduledNotifications();
         return new Response(JSON.stringify(result), {
           headers: { "content-type": "application/json" },
         });

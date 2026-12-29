@@ -201,30 +201,33 @@ export function marketingEmail(opts: {
   };
 }
 
-/** Opomnik igralcu, da danes še ni odigral. */
-export function reminderEmail(opts: {
-  nickname?: string | null;
-  remaining: number;
-  streak?: number | null;
+/** Opomnik iz razporejevalnika (isto besedilo kot potisno obvestilo). */
+export function notifyEmail(opts: {
+  kind: string;
+  title: string;
+  body: string;
+  url: string;
   unsubscribeUrl: string;
 }): Rendered {
-  const hi = opts.nickname ? `Hej, ${opts.nickname}!` : "Hej!";
-  const streakLine =
-    opts.streak && opts.streak > 0
-      ? `<p style="margin:0 0 14px;">Tvoj niz je <b>${opts.streak}</b> ${opts.streak === 1 ? "dan" : "dni"} — danes ga lahko podaljšaš.</p>`
-      : "";
+  const eyebrow =
+    opts.kind === "streak"
+      ? "Tvoj niz"
+      : opts.kind === "news"
+        ? "Novo v Top5ob5"
+        : opts.kind === "winback"
+          ? "Top5ob5"
+          : "Današnja izdaja";
+  const settings = `${SITE}/opomniki`;
   return {
-    subject: "Danes še nisi odigral svojega Top5ob5",
+    subject: opts.title,
     html: layout({
-      eyebrow: "Dnevni opomnik",
-      title: "Danes te čaka pet ugank",
-      bodyHtml: `<p style="margin:0 0 14px;">${escapeHtml(hi)} Današnji komplet je objavljen — čaka te še <b>${opts.remaining}</b> ${opts.remaining === 1 ? "uganka" : "ugank"}.</p>
-        ${streakLine}
-        <p style="margin:0;">Pet minut, pet ugank. Gremo?</p>`,
-      cta: { label: "Odigraj zdaj", href: SITE },
-      footerHtml: `<a href="${opts.unsubscribeUrl}" style="color:#8a8a8a;">Odjava od opomnikov</a>`,
+      eyebrow,
+      title: opts.title,
+      bodyHtml: `<p style="margin:0;">${escapeHtml(opts.body)}</p>`,
+      cta: { label: "Odpri uganke", href: opts.url },
+      footerHtml: `Opomnike lahko kadar koli urediš ali izklopiš: <a href="${settings}" style="color:#8a8a8a;">Uredi opomnike</a> · <a href="${opts.unsubscribeUrl}" style="color:#8a8a8a;">Odjava od opomnikov</a>`,
     }),
-    text: `${hi} Današnji Top5ob5 te čaka (${opts.remaining} ugank). ${SITE}\n\nOdjava: ${opts.unsubscribeUrl}`,
+    text: `${opts.title}\n\n${opts.body}\n\n${opts.url}\n\nUredi opomnike: ${settings}\nOdjava: ${opts.unsubscribeUrl}`,
   };
 }
 

@@ -21,6 +21,7 @@ import {
   getInstallPreview,
 } from "@/lib/pwa/install-state";
 import { track } from "@/lib/analytics/client";
+import { pushEnabledLocally, pushSupport, syncSubscription } from "@/lib/notify/push-client";
 
 /** ?retention-preview=SAVE_STREAK|INSTALL_PWA|ENABLE_REMINDER|INVITE_GROUP */
 export function getRetentionPreview(): RetentionAction | null {
@@ -48,6 +49,7 @@ export function useRetentionPrompt(): RetentionPromptApi {
   useEffect(() => {
     setPlayerId(getOrCreatePlayer().id);
     setActiveDays(recordActiveDay());
+    void syncSubscription();
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
     const sub = supabase.auth.onAuthStateChange((_, s) => setSignedIn(!!s));
     return () => sub.data.subscription.unsubscribe();
@@ -74,6 +76,7 @@ export function useRetentionPrompt(): RetentionPromptApi {
 
   const ctx: RetentionContext = useMemo(() => {
     const mirror = readStreakMirror();
+    const pushAvailable = pushSupport() === "ok";
     const plays = bundle.data && bundle.data.ready ? bundle.data.plays : [];
     const solvedDaily = DAILY_GAME_ORDER.filter((k) =>
       plays.some((p) => p.game === k && p.solved),
@@ -98,7 +101,9 @@ export function useRetentionPrompt(): RetentionPromptApi {
         }
       })(),
       signedIn,
-      remindersEnabled: prefs.data?.reminders === true,
+      // Kjer naprava zmore obvestila, štejejo obvestila; drugje e-pošta.
+      pushAvailable,
+      remindersEnabled: pushAvailable ? pushEnabledLocally() : prefs.data?.reminders === true,
       groupsCount: groups.data?.length ?? 0,
     };
   }, [bundle.data, activeDays, signedIn, prefs.data, groups.data, date]);
