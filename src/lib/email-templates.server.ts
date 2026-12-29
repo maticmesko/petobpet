@@ -224,7 +224,7 @@ export function editorReplyEmail(opts: { reply: string; original: string }): Ren
       ?.replace(/\s+/g, " ")
       .trim() ?? "";
   const quoted = `<div style="padding-top:12px;">${card(
-    `<div style="font-family:${SANS};font-size:11px;line-height:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.faint};padding-bottom:10px;">Tvoje sporočilo</div>${paragraphs(opts.original).replace(/color:#3A3A3A/g, `color:${C.muted}`)}`,
+    `<div style="font-family:${SANS};font-size:11px;line-height:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.faint};padding-bottom:10px;">Tvoje sporočilo</div>${paragraphs(opts.original, { color: C.muted })}`,
     { bg: C.bg, border: C.bg, pad: "16px 18px 4px" },
   )}</div>`;
   return {
