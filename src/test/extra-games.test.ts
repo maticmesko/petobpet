@@ -9,7 +9,7 @@ import * as A from "@/lib/billing/access";
 import * as O from "@/lib/billing/offers";
 import * as C from "@/lib/billing/checkout";
 import * as P from "@/lib/billing/stripe.server";
-import { mergePromo, billingProblems } from "@/lib/promo-config";
+import { mergePromo, billingProblems, isPurchasable } from "@/lib/promo-config";
 import { seededRandom } from "@/lib/extra/random";
 import { createHmac } from "node:crypto";
 const day = (i: number) => new Date(Date.UTC(2026, 11, 18) + i * 864e5).toISOString().slice(0, 10);
@@ -61,7 +61,7 @@ test("Lestvica", () => { expect(L.isLestvicaPuzzle(le)).toBeNull(); let s = L.in
   expect(L.guessLestvica(le, L.initialLestvica(), "inter")!.reply.kind).toBe("near"); let q = L.initialLestvica(), over = false; for (const g of ["qqqq", "wwww", "eeee", "rrrr", "tttt"]) { const r = L.guessLestvica(le, q, g)!; q = r.state; over = r.over; } expect(over).toBe(true); });
 test("Razpored: dnevi objave", () => { expect(G.isoWeekday("2026-12-18")).toBe(5); const t = new Set<string>(); const out: string[] = []; for (let i = 0; i < 4; i++) { const d = G.nextFreeDate("lestvica", t, "2026-12-18"); t.add(d); out.push(d); } expect(out).toEqual(["2027-01-15", "2027-01-18", "2027-01-20", "2027-01-22"]); });
 const off = mergePromo({});
-const on = mergePromo({ billing: { enabled: true, environment: "sandbox", lockArchive: true, lockStats: true }, offers: { osnovno: { yearPriceId: "price_y", monthPriceId: "price_m" } } } as never);
+const on = mergePromo({ billing: { enabled: true, environment: "sandbox", lockArchive: true, lockStats: true }, offers: { osnovno: { yearPriceId: "price_y", monthPriceId: "price_m" }, trial: { mode: "off" } } } as never);
 const g = (key: string, date = "2026-12-18") => ({ kind: "game" as const, key, date });
 test("Dostop: izklopljeno je vse odprto", () => { for (const k of ["nit", "mozaik", "povezave", "mini"]) for (const d of ["2026-12-18", "2026-11-01"]) expect(A.isLocked(off, false, "2026-12-18", g(k, d))).toBe(false); expect(A.isLocked(off, false, "2026-12-18", { kind: "stats" })).toBe(false); expect(billingProblems(off).length).toBe(1); expect(billingProblems(on)).toEqual([]); });
 test("Dostop: vklopljeno", () => { const T = "2026-12-18"; expect(A.isLocked(on, false, T, g("mozaik"))).toBe(true); expect(A.isLocked(on, true, T, g("mozaik"))).toBe(false); expect(A.isLocked(on, false, T, g("povezave"))).toBe(false); expect(A.isLocked(on, false, T, g("povezave", "2026-12-17"))).toBe(true); expect(A.isLocked(on, false, T, g("kraljice"))).toBe(false); expect(A.isLocked(on, false, T, { kind: "stats" })).toBe(true);
@@ -69,7 +69,7 @@ test("Dostop: vklopljeno", () => { const T = "2026-12-18"; expect(A.isLocked(on,
   for (const [s, v] of [["active", true], ["trialing", true], ["past_due", true], ["canceled", false], ["paused", false]] as const) expect(A.subscriptionActive({ status: s })).toBe(v); });
 test("Ponudbe", () => { const T = "2026-12-18", now = Date.parse(T), f = O.NO_FACTS; expect(O.pickOffer(on, T, now, f).key).toBe("osnovno");
   const set = (k: string, o: object) => mergePromo({ ...on, offers: { ...on.offers, [k]: { ...(on.offers as never)[k] as object, ...o } } } as never);
-  expect(O.pickOffer(set("trial", { mode: "force" }), T, now, f).key).toBe("osnovno"); // brez cene v Paddlu je ne pokažemo
+  expect(O.pickOffer(set("trial", { mode: "force" }), T, now, f).key).toBe("trial"); // Stripe: preizkus uporabi osnovni ceni
   const tr = set("trial", { mode: "force", yearPriceId: "a", monthPriceId: "b" }); expect(O.pickOffer(tr, T, now, f).key).toBe("trial"); expect(O.pickOffer(tr, T, now, { ...f, hadSubscription: true }).key).toBe("osnovno"); expect(C.checkoutItem(tr, "trial", "year")).toEqual({ priceId: "a" });
   const nd = set("nedodi", { mode: "force", discountId: "dsc" }); expect(O.shouldStartDontgo(nd, T, now, { ...f, closes: 2 })).toBe(false); expect(O.shouldStartDontgo(nd, T, now, { ...f, closes: 3 })).toBe(true); expect(O.pickOffer(nd, T, now, { ...f, dontgoAt: now - 1000 }).key).toBe("nedodi"); expect(O.pickOffer(nd, T, now, { ...f, dontgoAt: now - 25 * 36e5 }).key).toBe("osnovno"); expect(C.checkoutItem(nd, "nedodi", "month")).toEqual({ priceId: "price_m", discountId: "dsc" });
   expect(O.isAnniversaryWeek("2025-12-15", T)).toBe(true); expect(O.isAnniversaryWeek("2025-12-01", T)).toBe(false); expect(O.isAnniversaryWeek("2026-12-15", T)).toBe(false); expect(O.isAnniversaryWeek("2025-12-30", "2027-01-02")).toBe(true); expect(O.isAnniversaryWeek("2026-12-30", "2027-01-02")).toBe(false);
@@ -87,3 +87,4 @@ test("Cvetober: redka beseda prinese točke, za konec, namig in vrh pa ni potreb
   expect(Cv.foundMain(p, s)).toBe(10); expect(Cv.hintCvetober(p, s)).toBe(null); expect(Cv.pointsOf(p, s)).toBe(24); expect(Cv.RANKS[Cv.rankOf(p, 24)][1]).toBe("Matica");
   expect(Cv.isCvetoberPuzzle({ ...p, words: [...p.words, { k: "bada", p: 1, f: ["bada"], b: true }] })).toBe("Ista oblika je pri dveh besedah.");
 });
+test("Stripe kuponi po paketih", () => { const c = mergePromo({ offers: { osnovno: { yearPriceId: "py", monthPriceId: "pm" }, uvod: { monthDiscountId: "T5-PRVI-MESEC" }, sezona: { yearDiscountId: "T5-POL-50" } } } as never); expect(C.checkoutItem(c, "uvod", "month")).toEqual({ priceId: "pm", discountId: "T5-PRVI-MESEC" }); expect(C.checkoutItem(c, "uvod", "year")).toEqual({ priceId: "py" }); expect(C.checkoutItem(c, "sezona", "year")).toEqual({ priceId: "py", discountId: "T5-POL-50" }); expect(C.checkoutItem(c, "trial", "month")).toEqual({ priceId: "pm" }); expect(isPurchasable(c, "trial")).toBe(true); });
