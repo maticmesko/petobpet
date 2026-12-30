@@ -2205,3 +2205,89 @@ export const adminSetArchiveTitle = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
+/** Admin: naprave z vklopljenimi obvestili (za poskusna obvestila). */
+export const adminListPushDevices = createServerFn({ method: "POST" }).handler(async () => {
+  await requireAdmin();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: subs } = await supabaseAdmin
+    .from("push_subscriptions")
+    .select("id, player_id, user_agent, created_at, last_sent_at, failures, endpoint")
+    .eq("enabled", true)
+    .order("created_at", { ascending: false })
+    .limit(500);
+  const ids = [...new Set((subs ?? []).map((s) => s.player_id))];
+  const { data: players } = ids.length
+    ? await supabaseAdmin.from("players").select("id, nickname").in("id", ids)
+    : { data: [] as Array<{ id: string; nickname: string | null }> };
+  const nick = new Map((players ?? []).map((p) => [p.id, p.nickname]));
+  const device = (ua: string | null, endpoint: string) => {
+    const u = ua ?? "";
+    const os = /iPhone|iPad/.test(u) ? "iPhone" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : "Naprava";
+    const br = /apple\.com/.test(endpoint) ? "Safari" : /mozilla/.test(endpoint) ? "Firefox" : /windows/.test(endpoint) ? "Edge" : "Chrome";
+    return `${os} · ${br}`;
+  };
+  return (subs ?? []).map((s) => ({
+    id: s.id,
+    nickname: nick.get(s.player_id) ?? null,
+    playerId: s.player_id,
+    device: device(s.user_agent, s.endpoint),
+    createdAt: s.created_at,
+    lastSentAt: s.last_sent_at,
+    failures: s.failures,
+  }));
+});
+
+/** Admin: pošlji poskusno obvestilo izbranim napravam ali vsem. Ne šteje v dnevno omejitev. */
+export const adminSendTestPush = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        ids: z.array(z.string().uuid()).max(500).optional(),
+        all: z.boolean().optional(),
+        title: z.string().trim().min(1).max(60).optional(),
+        body: z.string().trim().min(1).max(160).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    if (!data.all && !data.ids?.length) throw new Error("Izberi vsaj eno napravo.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { sendWebPush } = await import("@/lib/notify/webpush");
+    const { getVapidKeys, VAPID_SUBJECT } = await import("@/lib/notify/vapid.server");
+    const { TEST_COPY } = await import("@/lib/notify/copy");
+    const { getPuzzleDate } = await import("@/lib/time");
+    let q = supabaseAdmin.from("push_subscriptions").select("id, player_id, endpoint, p256dh, auth").eq("enabled", true);
+    if (!data.all) q = q.in("id", data.ids ?? []);
+    const { data: subs } = await q.limit(500);
+    const keys = await getVapidKeys();
+    const day = getPuzzleDate();
+    const title = data.title ?? TEST_COPY.title;
+    const body = data.body ?? TEST_COPY.body;
+    let sent = 0;
+    let failed = 0;
+    let gone = 0;
+    for (const s of subs ?? []) {
+      const { data: log } = await supabaseAdmin
+        .from("notification_log")
+        .insert({ player_id: s.player_id, channel: "push", kind: "test", copy_key: "admin", game_day: day })
+        .select("id")
+        .single();
+      const r = await sendWebPush(s, { title, body, url: "/", tag: "top5ob5-test", id: log?.id ?? null }, keys, {
+        subject: VAPID_SUBJECT,
+        ttl: 3600,
+        urgency: "high",
+      });
+      if (r.ok) sent++;
+      else {
+        failed++;
+        if (r.gone) {
+          gone++;
+          await supabaseAdmin.from("push_subscriptions").update({ enabled: false }).eq("id", s.id);
+        }
+        if (log?.id) await supabaseAdmin.from("notification_log").update({ status: r.gone ? "gone" : "failed", error: r.error ?? null }).eq("id", log.id);
+      }
+    }
+    return { sent, failed, gone };
+  });

@@ -1,4 +1,5 @@
 /** Admin zavihek: marketinška obvestila, dnevni opomniki in dnevnik e-pošte. */
+import { PushTestPanel } from "@/components/admin/PushTestPanel";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -183,6 +184,7 @@ export default function EmailTab() {
           skandinavki, po 3/7/21 dneh odsotnosti. Ne, če je igralec že igral; največ 2 na dan.
         </p>
         <NotifyStats data={notify.data} loading={notify.isLoading} />
+        <PushTestPanel />
         <button
           onClick={async () => {
             try {
