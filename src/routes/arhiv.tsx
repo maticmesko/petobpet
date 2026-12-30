@@ -18,6 +18,8 @@ import { ExtraIcon } from "@/components/extra/ExtraIcon";
 import { EXTRA_GAMES, EXTRA_KEYS, isEditorial, isExtraKey, isReleased } from "@/lib/extra/games";
 import { DEFAULT_PROMO, withReleases } from "@/lib/promo-config";
 import { getPromoConfig } from "@/lib/promo.functions";
+import { OfferSheet } from "@/components/billing/OfferSheet";
+import { useAccess } from "@/lib/billing/use-access";
 import { autoTitle, GENERATED_GAMES, solvedLocally, type ShelfGame } from "@/lib/shelves";
 
 const WEEKDAYS = ["P", "T", "S", "Č", "P", "S", "N"];
@@ -123,6 +125,8 @@ function ArchivePage() {
     staleTime: 5 * 60 * 1000,
   });
 
+  const billing = useAccess();
+  const [offerOpen, setOfferOpen] = useState(false);
   const archiveClosed = archive.data?.disabled === true || (!settings.isLoading && settings.data?.archiveEnabled !== true);
   const promo = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
   const access = useMemo(() => (promo.data ?? withReleases(DEFAULT_PROMO, today)).games, [promo.data, today]);
@@ -258,6 +262,14 @@ function ArchivePage() {
 
         <section className="mt-5 border-t border-border pt-5">
           <h2 className="font-serif text-xl font-bold capitalize">{formatDateGenitive(selected)}</h2>
+          {selected < today && billing.locked({ kind: "game", key: "povezave", date: selected }) && (
+            <div className="mt-4 rounded-[var(--r-card)] border-[1.5px] border-foreground bg-card p-4">
+              <strong className="block text-[15px]">🔒 Pretekle uganke so za naročnike</strong>
+              <span className="mt-1 block text-[13px] text-muted-foreground">Današnjih pet je vedno brezplačnih. Z naročnino odpreš celoten arhiv.</span>
+              <button type="button" onClick={() => setOfferOpen(true)} className="mt-3 min-h-11 rounded-[var(--r-btn)] bg-foreground px-4 text-sm font-bold text-background">Odkleni arhiv</button>
+            </div>
+          )}
+          {offerOpen && <OfferSheet access={billing} context={{ ctx: "archive" }} onClose={() => setOfferOpen(false)} />}
           {archive.isLoading ? (
             <p className="py-8 text-center text-sm text-muted-foreground">Nalagam izdajo…</p>
           ) : visibleGames.length === 0 ? (

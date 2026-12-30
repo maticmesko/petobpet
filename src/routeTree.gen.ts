@@ -30,6 +30,7 @@ import { Route as StatistikaRouteImport } from './routes/statistika'
 import { Route as SudokuRouteImport } from './routes/sudoku'
 import { Route as VracilaRouteImport } from './routes/vracila'
 import { Route as ZasebnostRouteImport } from './routes/zasebnost'
+import { Route as AuthenticatedNarocninaRouteImport } from './routes/_authenticated/narocnina'
 import { Route as AuthenticatedNastavitveRouteImport } from './routes/_authenticated/nastavitve'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as DruzbaCodeRouteImport } from './routes/druzba.$code'
@@ -165,6 +166,11 @@ const ZasebnostRoute = ZasebnostRouteImport.update({
   id: '/zasebnost',
   path: '/zasebnost',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedNarocninaRoute = AuthenticatedNarocninaRouteImport.update({
+  id: '/narocnina',
+  path: '/narocnina',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNastavitveRoute = AuthenticatedNastavitveRouteImport.update({
   id: '/nastavitve',
@@ -346,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/sudoku': typeof SudokuRoute
   '/vracila': typeof VracilaRoute
   '/zasebnost': typeof ZasebnostRoute
+  '/narocnina': typeof AuthenticatedNarocninaRoute
   '/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
@@ -398,6 +405,7 @@ export interface FileRoutesByTo {
   '/sudoku': typeof SudokuRoute
   '/vracila': typeof VracilaRoute
   '/zasebnost': typeof ZasebnostRoute
+  '/narocnina': typeof AuthenticatedNarocninaRoute
   '/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
@@ -453,6 +461,7 @@ export interface FileRoutesById {
   '/sudoku': typeof SudokuRoute
   '/vracila': typeof VracilaRoute
   '/zasebnost': typeof ZasebnostRoute
+  '/_authenticated/narocnina': typeof AuthenticatedNarocninaRoute
   '/_authenticated/nastavitve': typeof AuthenticatedNastavitveRoute
   '/druzba/$code': typeof DruzbaCodeRoute
   '/igra/$game': typeof IgraGameRoute
@@ -508,6 +517,7 @@ export interface FileRouteTypes {
     | '/sudoku'
     | '/vracila'
     | '/zasebnost'
+    | '/narocnina'
     | '/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
@@ -560,6 +570,7 @@ export interface FileRouteTypes {
     | '/sudoku'
     | '/vracila'
     | '/zasebnost'
+    | '/narocnina'
     | '/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
@@ -614,6 +625,7 @@ export interface FileRouteTypes {
     | '/sudoku'
     | '/vracila'
     | '/zasebnost'
+    | '/_authenticated/narocnina'
     | '/_authenticated/nastavitve'
     | '/druzba/$code'
     | '/igra/$game'
@@ -846,6 +858,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ZasebnostRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/narocnina': {
+      id: '/_authenticated/narocnina'
+      path: '/narocnina'
+      fullPath: '/narocnina'
+      preLoaderRoute: typeof AuthenticatedNarocninaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/nastavitve': {
       id: '/_authenticated/nastavitve'
       path: '/nastavitve'
@@ -1067,12 +1086,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedNarocninaRoute: typeof AuthenticatedNarocninaRoute
   AuthenticatedNastavitveRoute: typeof AuthenticatedNastavitveRoute
   AuthenticatedDruzbeIdRoute: typeof AuthenticatedDruzbeIdRoute
   AuthenticatedDruzbeIndexRoute: typeof AuthenticatedDruzbeIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedNarocninaRoute: AuthenticatedNarocninaRoute,
   AuthenticatedNastavitveRoute: AuthenticatedNastavitveRoute,
   AuthenticatedDruzbeIdRoute: AuthenticatedDruzbeIdRoute,
   AuthenticatedDruzbeIndexRoute: AuthenticatedDruzbeIndexRoute,

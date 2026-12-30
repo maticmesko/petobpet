@@ -27,6 +27,8 @@ export function EditorialFooter() {
             <span aria-hidden className="text-border">·</span>
             <Link to="/cenik" className="hover:text-foreground">Cenik</Link>
             <span aria-hidden className="text-border">·</span>
+            <Link to="/narocnina" className="hover:text-foreground">Moja naročnina</Link>
+            <span aria-hidden className="text-border">·</span>
             <Link to="/vracila" className="hover:text-foreground">Vračila in odstop</Link>
           </>
         )}
