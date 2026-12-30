@@ -357,9 +357,9 @@ describe("e-poštni opomniki", async () => {
   const { reminderSamples } = await import("@/lib/notify/samples");
   const unsub = "https://5ob5.si/api/public/odjava?token=abc&vrsta=opomniki";
 
-  it("vseh šest vrst se izriše z glavo, gumbom in odjavo", () => {
+  it("vse vrste in podobe se izrišejo z logotipom, gumbom in odjavo", () => {
     const samples = reminderSamples("2027-01-09");
-    expect(samples).toHaveLength(6);
+    expect(samples).toHaveLength(14);
     for (const s of samples) {
       const r = reminderEmail({ ...s, unsubscribeUrl: unsub });
       expect(r.subject.length).toBeGreaterThan(3);
@@ -373,7 +373,9 @@ describe("e-poštni opomniki", async () => {
   });
 
   it("dnevni opomnik pokaže vseh pet iger, niz pa pravi niz", () => {
-    const [daily, streak] = reminderSamples("2027-01-06");
+    const all = reminderSamples("2027-01-06");
+    const daily = all.find((x) => x.kind === "daily" && x.variant === 0)!;
+    const streak = all.find((x) => x.kind === "streak" && x.variant === 0)!;
     const d = reminderEmail({ ...daily, unsubscribeUrl: unsub }).html;
     for (const n of ["Povezave", "Časovnica", "Vijuga", "Odmev", "Planinka"])
       expect(d).toContain(n);
@@ -405,13 +407,13 @@ describe("vsi e-maili Top5ob5", async () => {
   const { emailSamples } = await import("@/lib/email/samples");
   it("imajo isto glavo, nogo in nič neizpolnjenega", () => {
     const all = emailSamples("2027-01-08");
-    expect(all.length).toBe(15);
+    expect(all.length).toBe(23);
     expect(new Set(all.map((s) => s.key)).size).toBe(all.length);
     for (const s of all) {
       expect(s.html).toMatch(/\/email\/(logo|napis)-(crn|bel)\.png/);
       expect(s.html).toContain("Top5ob5</b> · 5ob5.si");
       expect(s.html).toContain('content="light only"');
-      expect(s.html).not.toMatch(/undefined|NaN|\$\{/);
+      expect(s.html).not.toMatch(/undefined|NaN|\$\{|po igri/);
       expect(s.subject.trim().length).toBeGreaterThan(3);
       expect(s.text.trim().length).toBeGreaterThan(10);
     }
@@ -437,5 +439,33 @@ describe("vsak tip ima svoj dizajn", async () => {
     const card = (h: string) => /class="t5-card"[^>]*bgcolor="([^"]+)"/.exec(h)?.[1] ?? "";
     const backgrounds = new Set(all.map((s) => card(s.html)));
     expect(backgrounds.size).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("več podob za dnevni opomnik in niz", async () => {
+  const { reminderEmail, REMINDER_VARIANTS } = await import("@/lib/notify/email");
+  const { notifyCopy } = await import("@/lib/notify/copy");
+  const unsub = "https://5ob5.si/odjava";
+  it("pet podob za vsakega in vse so različne", () => {
+    expect(REMINDER_VARIANTS.daily).toBeGreaterThanOrEqual(5);
+    expect(REMINDER_VARIANTS.streak).toBeGreaterThanOrEqual(5);
+    for (const kind of ["daily", "streak"] as const) {
+      const copy = notifyCopy({ kind, playerId: "p", day: "2027-01-06", streak: 12, daysAway: 1, news: null });
+      const htmls = Array.from({ length: 5 }, (_, v) => reminderEmail({ kind, copy, day: "2027-01-06", streak: 12, daysAway: 1, news: null, unsubscribeUrl: unsub, variant: v }).html);
+      expect(new Set(htmls).size).toBe(5);
+      for (const h of htmls) expect(h).not.toMatch(/undefined|NaN|po igri/);
+    }
+  });
+  it("podoba se med dnevi vrti, za isti dan pa je vedno ista", () => {
+    const picks = new Set<string>();
+    for (let d = 1; d <= 20; d++) {
+      const day = `2027-02-${String(d).padStart(2, "0")}`;
+      const copy = notifyCopy({ kind: "streak", playerId: "p", day, streak: 12, daysAway: 1, news: null });
+      const a = reminderEmail({ kind: "streak", copy, day, streak: 12, daysAway: 1, news: null, unsubscribeUrl: unsub, playerId: "p" }).html;
+      const b = reminderEmail({ kind: "streak", copy, day, streak: 12, daysAway: 1, news: null, unsubscribeUrl: unsub, playerId: "p" }).html;
+      expect(a).toBe(b);
+      picks.add(/class="t5-card"[^>]*bgcolor="([^"]+)"/.exec(a)?.[1] + (a.includes("Kronika niza") ? "k" : "") + (a.includes("Naslednji mejnik") ? "m" : ""));
+    }
+    expect(picks.size).toBeGreaterThanOrEqual(3);
   });
 });

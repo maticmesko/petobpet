@@ -24,23 +24,9 @@ export interface EmailSample {
 
 export function emailSamples(day: string, assetBase: string = SITE): EmailSample[] {
   const unsub = `${SITE}/opomniki`;
-  const reminderLabels = [
-    "Opomnik: dnevni",
-    "Opomnik: niz",
-    "Opomnik: nova igra",
-    "Opomnik: skandinavka",
-    "Opomnik: po premoru",
-    "Opomnik: zadnji",
-  ];
   const reminders = reminderSamples(day).map((s, i) => {
     const r = reminderEmail({ ...s, unsubscribeUrl: unsub, assetBase });
-    return {
-      key: `opomnik-${i + 1}`,
-      label: reminderLabels[i] ?? "Opomnik",
-      subject: r.subject,
-      html: r.html,
-      text: r.text,
-    };
+    return { key: `opomnik-${String(i + 1).padStart(2, "0")}`, label: `Opomnik: ${s.label}`, subject: r.subject, html: r.html, text: r.text };
   });
   const when = "torek, 29. decembra 2026 ob 21.14";
   const other = [
