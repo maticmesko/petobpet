@@ -13,47 +13,64 @@ export const getMySubscription = createServerFn({ method: "GET" })
     return s && { status: s.status, plan: s.plan, currentPeriodEnd: s.currentPeriodEnd, cancelAtPeriodEnd: s.cancelAtPeriodEnd };
   });
 
-/** Odpre Stripe Checkout za izbrano ponudbo in paket. */
+/** Odpre Stripe Checkout. Prijava ni potrebna: gost vpiše e-pošto pri plačilu. */
 export const startCheckout = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ offer: z.string().max(24), plan: z.enum(["year", "month"]), back: z.string().max(300).regex(/^\/[^/]/).or(z.literal("/")) }).parse(d),
+    z.object({ offer: z.string().max(24), plan: z.enum(["year", "month"]), back: z.string().max(300).regex(/^\/[^/]/).or(z.literal("/")), embedded: z.boolean().default(false) }).parse(d),
   )
-  .handler(async ({ data, context }) => {
-    const { loadPromo } = await import("./access.server");
-    const { checkoutItem } = await import("./checkout");
+  .handler(async ({ data }) => {
+    const { loadPromo, optionalUserId } = await import("./access.server");
+    const { checkoutItem } = await import("./checkout-item");
     const cfg = await loadPromo(0);
     if (!cfg.billing.enabled) throw new Error("Naročnina trenutno ni v prodaji.");
     if (!(data.offer in cfg.offers)) throw new Error("Neznana ponudba.");
     const offer = data.offer as keyof typeof cfg.offers;
     const { isOfferLive } = await import("@/lib/promo-config");
     const { getPuzzleDate } = await import("@/lib/time");
-    // Akcijo strežnik dovoli le, ko je res aktivna; sicer velja osnovna ponudba.
+    // Akcijo strežnik dovoli le, ko je res aktivna.
     if (offer !== "osnovno" && !isOfferLive(cfg.offers[offer], getPuzzleDate())) throw new Error("Ta ponudba ni več na voljo.");
     const item = checkoutItem(cfg, offer, data.plan);
     if (!item) throw new Error("Nakup trenutno ni na voljo. Poskusi pozneje.");
+    const userId = await optionalUserId();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { subscriptionActive } = await import("./access");
-    const { data: subs, error: subErr } = await supabaseAdmin.from("subscriptions").select("status").eq("user_id", context.userId).eq("environment", cfg.billing.environment);
-    if (subErr) throw new Error(subErr.message);
-    if ((subs ?? []).some((s) => subscriptionActive(s))) throw new Error("Naročnino že imaš. Upravljaš jo v Moja naročnina.");
-    // Brezplačni preizkus in uvodna cena samo za tiste, ki naročnine še niso imeli.
-    if ((offer === "trial" || offer === "uvod") && (subs ?? []).length > 0) throw new Error("Ta ponudba je samo za nove naročnike.");
-    const { data: u } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    let email: string | undefined;
+    if (userId) {
+      const { subscriptionActive } = await import("./access");
+      const { data: subs, error: subErr } = await supabaseAdmin.from("subscriptions").select("status").eq("user_id", userId).eq("environment", cfg.billing.environment);
+      if (subErr) throw new Error(subErr.message);
+      if ((subs ?? []).some((s) => subscriptionActive(s))) throw new Error("Naročnino že imaš. Upravljaš jo v Moja naročnina.");
+      // Brezplačni preizkus in uvodna cena samo za tiste, ki naročnine še niso imeli.
+      if ((offer === "trial" || offer === "uvod") && (subs ?? []).length > 0) throw new Error("Ta ponudba je samo za nove naročnike.");
+      const { data: u } = await supabaseAdmin.auth.admin.getUserById(userId);
+      email = u?.user?.email ?? undefined;
+    }
     const { createCheckoutSession } = await import("./stripe.server");
     const sep = data.back.includes("?") ? "&" : "?";
-    const url = await createCheckoutSession({
+    const s = await createCheckoutSession({
       env: cfg.billing.environment,
       priceId: item.priceId,
       couponId: item.discountId,
-      userId: context.userId,
-      email: u?.user?.email ?? undefined,
+      userId,
+      email,
       offer,
       trial: offer === "trial",
-      successUrl: `${SITE}${data.back}${sep}narocnina=hvala`,
+      embedded: data.embedded,
+      successUrl: `${SITE}${data.back}${sep}narocnina=hvala&cs={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${SITE}${data.back}`,
     });
-    return { url };
+    return { sessionId: s.id, url: s.url ?? null, clientSecret: s.clientSecret ?? null };
+  });
+
+/** Po plačilu: poveže nakup z računom; novemu računu vrne enkratni žeton za prijavo. */
+export const finishCheckout = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ sessionId: z.string().regex(/^cs_(live|test)_[A-Za-z0-9]{10,200}$/) }).parse(d))
+  .handler(async ({ data }) => {
+    const { loadPromo, optionalUserId } = await import("./access.server");
+    const env = (await loadPromo()).billing.environment;
+    const { linkCheckoutSession } = await import("./guest.server");
+    const signedIn = !!(await optionalUserId());
+    const r = await linkCheckoutSession(data.sessionId, env, { login: !signedIn });
+    return { tokenHash: r.tokenHash, email: r.email, needsCode: !signedIn && !r.tokenHash };
   });
 
 /** Povezava do Stripovega portala, kjer naročnik zamenja kartico ali prekliče. */

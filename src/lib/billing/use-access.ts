@@ -7,7 +7,7 @@ import { DEFAULT_PROMO, withReleases, type PromoConfig } from "@/lib/promo-confi
 import { getPromoConfig } from "@/lib/promo.functions";
 import { getPuzzleDate } from "@/lib/time";
 import { isLocked, subscriptionActive, type Resource, type SubscriptionInfo } from "./access";
-import { getFirstPlayDate, getMySubscription } from "./billing.functions";
+import { finishCheckout, getFirstPlayDate, getMySubscription } from "./billing.functions";
 import { NO_FACTS, shouldStartDontgo, type PlayerFacts } from "./offers";
 
 const KEY = "t5:offer";
@@ -33,6 +33,7 @@ function takePendingBuy(): PendingBuy | null {
   } catch { return null; }
 }
 let resuming = false;
+let finishing = false;
 
 export interface Access {
   cfg: PromoConfig;
@@ -74,6 +75,20 @@ export function useAccess(): Access {
     resuming = true;
     void import("./checkout").then(({ openCheckout }) => openCheckout({ cfg, offer: p.offer as never, plan: p.plan })).catch(() => { resuming = false; });
   }, [enabled, userId, sub.isFetched, sub.data, cfg]);
+  // Vrnitev s Stripove strani (?narocnina=hvala&cs=…): gost se prijavi z enkratnim žetonom.
+  useEffect(() => {
+    if (!enabled || session === undefined || typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const cs = url.searchParams.get("cs");
+    if (!cs || finishing) return;
+    finishing = true;
+    url.searchParams.delete("cs");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    void finishCheckout({ data: { sessionId: cs } }).then(async (r) => {
+      if (r.tokenHash) await supabase.auth.verifyOtp({ token_hash: r.tokenHash, type: "email" });
+      else if (r.needsCode) window.location.assign(`/prijava?next=${encodeURIComponent(url.pathname)}`);
+    }).catch(() => {});
+  }, [enabled, session]);
   // Vrnitev s Stripove strani za plačilo (?narocnina=hvala): počakaj na potrditev in osveži dostop.
   useEffect(() => {
     if (!userId || typeof window === "undefined") return;
