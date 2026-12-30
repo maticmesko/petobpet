@@ -71,25 +71,25 @@ export function sheetView(cfg: PromoConfig, active: ActiveOffer, context: OfferC
   };
   if (active.key === "osnovno") return view;
   if (active.key === "trial") return {
-    ...view, eyebrow: o.label, title: ownTitle ?? "Preizkusi vse igre 7 dni brezplačno", body: "Prvih 7 dni ne plačaš ničesar. Do konca preizkusa prekličeš brez stroškov.",
+    ...view, eyebrow: ownTitle ?? o.label, title: "Preizkusi vse igre en teden brezplačno", body: "Prvih 7 dni ne plačaš ničesar. Odklenejo se vse uganke, tudi zaklenjene, in ni oglasov. Do konca preizkusa prekličeš brez stroškov.",
     steps: [{ when: "Danes", what: "Odklenemo vse igre, arhiv in celotno statistiko." }, { when: longDate(now + 7 * DAY), what: "Zaračunamo izbrani paket. Do tedaj prekličeš brez stroškov." }],
     plans: [{ ...baseYear, note: `Po preizkusu · ${perMonth}` }, { ...baseMonth, note: "Po preizkusu · prekličeš kadarkoli" }],
-    cta: () => "Začni 7 dni brezplačno", fine: (p) => `Danes 0 €. Od ${genitiveDate(now + 7 * DAY)} ${p.price} ${p.per}, dokler ne prekličeš.`,
+    cta: () => "Začni teden brezplačno", fine: (p) => `Danes 0 €. Od ${genitiveDate(now + 7 * DAY)} ${p.price} ${p.per}, dokler ne prekličeš.`,
   };
   const deal = (p: PlanView, price: string, first: string, regular: string): PlanView =>
     price && price !== p.price ? { ...p, price, per: first, note: o.note || `Nato ${regular}`, badge: o.badge || undefined, strike: p.price } : { ...p, badge: undefined };
   const plans = [deal(baseYear, o.yearPrice, "prvo leto", `${base.yearPrice} na leto`), deal(baseMonth, o.monthPrice, "prvi mesec", `${base.monthPrice} na mesec`)];
   const copy: Partial<Record<OfferKey, { eyebrow: string; title: string; body: string }>> = {
-    nedodi: { eyebrow: "Posebna ponudba", title: "Naročnina za manj", body: "Vse igre, arhiv in celotna statistika po nižji ceni. Ponudba velja 24 ur." },
-    uvod: { eyebrow: "Za nove igralce", title: "Začni z nižjo ceno", body: "Vse igre, arhiv in celotna statistika. Prekličeš kadarkoli." },
-    rojstni: { eyebrow: "Obletnica", title: "Hvala za leto skupnih ugank", body: "Ob obletnici tvoje prve uganke ti podarjamo popust." },
+    nedodi: { eyebrow: "Posebna ponudba · 24 ur", title: "Rešuj ceneje", body: "Vse uganke, tudi zaklenjene, celoten arhiv in brez oglasov. Ponudba velja samo 24 ur." },
+    uvod: { eyebrow: "Za nove igralce", title: "Začni po nižji ceni", body: "Vse uganke, tudi zaklenjene, celoten arhiv in brez oglasov. Prvi mesec za 0,99 €, prekličeš kadarkoli." },
+    rojstni: { eyebrow: "Obletnica tvoje prve uganke", title: "Vztrajnost se splača", body: "Leto dni rešuješ z nami. V zahvalo dobiš vse uganke, tudi zaklenjene, brez oglasov za pol cene." },
     sezona: isNewYear(o)
-      ? { eyebrow: "Novoletna zaobljuba 2027", title: "Letos treniraš možgane", body: "Vsak dan nove miselne uganke, križanke in celoten arhiv. Letna naročnina je prvo leto za pol cene." }
-      : { eyebrow: o.label, title: o.label, body: "Vse igre, arhiv in celotna statistika po nižji ceni." },
+      ? { eyebrow: "Novoletna zaobljuba 2027", title: "Letos treniraj tudi možgane", body: "Vse uganke, tudi zaklenjene, križanke, celoten arhiv in brez oglasov. Letna naročnina je prvo leto za pol cene." }
+      : { eyebrow: o.label, title: o.label, body: "Vse uganke, tudi zaklenjene, celoten arhiv in brez oglasov po nižji ceni." },
   };
   const c = copy[active.key] ?? { eyebrow: o.label, title: o.label, body: view.body };
   return {
-    ...view, festive: active.key === "sezona" && isNewYear(o), eyebrow: c.eyebrow, title: ownTitle ?? c.title, body: c.body, stamp: /^[−-]?\d+\s*%/.test(o.badge) ? o.badge.match(/^[−-]?\d+\s*%/)![0] : undefined,
+    ...view, festive: active.key === "sezona" && isNewYear(o), eyebrow: ownTitle ?? c.eyebrow, title: c.title, body: c.body, stamp: /^[−-]?\d+\s*%/.test(o.badge) ? o.badge.match(/^[−-]?\d+\s*%/)![0] : undefined,
     plans: active.key === "uvod" ? [...plans].reverse() : plans,
     fine: () => "Popust velja za prvo obdobje, nato se naročnina podaljša po redni ceni. Prekličeš jo lahko kadarkoli.",
   };

@@ -8,7 +8,7 @@ import { readOfferFacts, savePendingBuy, useOfferFacts, writeOfferFacts, type Ac
 import { EXTRA_GAMES, EXTRA_KEYS, isExtraKey } from "@/lib/extra/games";
 import { getPuzzleDate } from "@/lib/time";
 
-const PERKS = ["Vse dodatne igre in križanke", "Celoten arhiv: odigraj katerokoli uganko iz preteklih dni", "Podrobna statistika: porazdelitev, rekordi, koledar in vsaka igra posebej", "Brez oglasov"];
+const PERKS = ["Vse uganke, tudi zaklenjene: dodatne igre in križanke", "Celoten arhiv: katerakoli uganka iz preteklih dni", "Podrobna statistika: rekordi, koledar in vsaka igra posebej", "Brez oglasov"];
 const clock = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((n) => String(n).padStart(2, "0")).join(":"); };
 
 /** Naročniško okno. Prikaže se samo, ko je naročnina v adminu vklopljena. */
@@ -90,7 +90,8 @@ export function OfferSheet({ access, context, onClose }: { access: Access; conte
               </li>
             ))}
           </ol>
-        ) : active.key === "osnovno" && (
+        ) : null}
+        {(
           <ul className="flex flex-col gap-2.5 border-t border-border pt-3.5">
             {PERKS.map((t) => <li key={t} className="grid grid-cols-[18px_minmax(0,1fr)] items-start gap-2.5 text-[14px] leading-[1.4]"><span aria-hidden className="text-[15px] font-black leading-[1.3]">✓</span><span className="text-pretty">{t}</span></li>)}
           </ul>
