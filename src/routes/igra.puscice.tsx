@@ -206,7 +206,7 @@ function PuscicePage() {
 
   return (
     <GameFlowProvider value={{ date: date ?? "", plays: {}, viewSolution: () => setViewingSolution(true) }}>
-    <GameFrame header={<GameHeader name={GAME.name} icon={<PusciceIcon size={22} />} timer={fmt((end ?? now) - start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
+    <GameFrame accent="puscice" header={<GameHeader name={GAME.name} icon={<PusciceIcon size={22} />} timer={fmt((end ?? now) - start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
       <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col gap-3 px-4 pt-4 pb-[max(1.875rem,env(safe-area-inset-bottom))]">
         {title && <p className="game-puzzle-title">{title}</p>}
         <div className="flex flex-wrap gap-2 items-baseline justify-between text-[13px]">

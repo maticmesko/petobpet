@@ -181,7 +181,7 @@ function MozaikPage() {
 
   return (
     <GameFlowProvider value={{ date: date ?? "", plays: {}, viewSolution: () => setViewingBoard(true) }}>
-      <GameFrame header={<GameHeader name={GAME.name} icon={<MozaikIcon size={22} />} timer={fmt((saved.end ?? now) - saved.start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
+      <GameFrame accent="mozaik" header={<GameHeader name={GAME.name} icon={<MozaikIcon size={22} />} timer={fmt((saved.end ?? now) - saved.start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
         <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col gap-3 px-4 pt-4 pb-[max(1.875rem,env(safe-area-inset-bottom))]">
           {title && <p className="game-puzzle-title">{title}</p>}
           <div className="flex items-baseline justify-between gap-3 border-b border-foreground pb-2">

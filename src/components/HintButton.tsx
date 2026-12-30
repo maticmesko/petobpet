@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const HINT_COOLDOWN_MS = 10_000;
+export const HINT_COOLDOWN_MS = 5_000;
 
 /** Enoten videz vseh spodnjih gumbov v igrah. */
 export const ACTION_BTN =
@@ -13,8 +13,8 @@ export const ACTION_BTN_OUTLINE = `${ACTION_BTN} bg-background`;
 export const ShellHintContext = createContext<{ use: () => void; since: number } | null>(null);
 
 /**
- * Gumb Namig: po uporabi se zamegli, nato se 10 s vidno polni in ob koncu
- * nežno zasveti. Brez odštevanja s številkami.
+ * Gumb Namig: po uporabi se 5 s polni z barvo igre (val s svetlim robom),
+ * ob koncu rahlo poskoči in zasveti. Brez odštevanja s številkami.
  */
 export function HintButton({
   onUse,
@@ -73,14 +73,16 @@ export function HintButton({
         <span
           key={since}
           aria-hidden
-          className="t5-hint-fill pointer-events-none absolute inset-0 origin-left bg-foreground/15"
+          className="t5-hint-wave pointer-events-none absolute inset-0"
           style={{
             animationDuration: `${HINT_COOLDOWN_MS}ms`,
             animationDelay: `-${Math.min(HINT_COOLDOWN_MS, Date.now() - since)}ms`,
           }}
-        />
+        >
+          <span className="t5-hint-edge" style={{ animationDuration: "inherit", animationDelay: "inherit" }} />
+        </span>
       )}
-      <span className={cn("relative transition-[filter,opacity] duration-300", cooling && "opacity-45 blur-[1.5px]")}>
+      <span className={cn("relative transition-[filter,opacity] duration-300", cooling && "opacity-60")}>
         {label}
       </span>
     </Button>

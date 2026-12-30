@@ -196,7 +196,10 @@ export const getDailyBundle = createServerFn({ method: "POST" })
       walls?: Array<[number, number, number, number]>;
     } | null;
     // Ročno naložena (bulk uvožena) Planinka ima svojo mrežo — uporabi njo.
+    // Od 31. 12. 2026 so Planinke vedno generirane (težje); ročne mreže so bile prelahke.
+    const { PLANINKA_HARD_FROM } = await import("./generators");
     const hasManualBoard =
+      data.date < PLANINKA_HARD_FROM &&
       !!planData &&
       Array.isArray(planData.solution) &&
       planData.solution.length > 3 &&

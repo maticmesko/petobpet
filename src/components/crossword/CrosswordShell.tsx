@@ -192,7 +192,7 @@ export function CrosswordShell({
   }, [state, letters]);
 
   return (
-    <main className="game-presentation flex h-[100dvh] flex-col overflow-hidden bg-background">
+    <main className="game-presentation flex h-[100dvh] flex-col overflow-hidden bg-background" style={{ ["--game-accent" as string]: `var(--${meta.color})` }}>
       {/* ===== Fiksna glava (6.3, brez peterčka in navodila) ===== */}
       <div className="shrink-0 bg-background pt-[env(safe-area-inset-top)]" data-collapsed={collapsed || undefined}>
         <GameHeader name={meta.name} icon={<CrosswordIcon variant={meta.variant} size={22} />} timer={state.locked ? "Rešitev" : fmt(state.elapsedMs)} onRules={onHelp} archiveDate={archiveDate} />

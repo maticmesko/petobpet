@@ -324,23 +324,15 @@ export function PlaninkaGame({
             >
               {path.length > 1 && (
                 <>
-                  {/* Neutral halo keeps the route legible over both themes. */}
-                  <polyline
-                    points={polyPts}
-                    fill="none"
-                    stroke="var(--card)"
-                    strokeWidth={17}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.95"
-                  />
+                  {/* Debela poltransparentna črta, enako kot pri Vijugi. */}
                   <polyline
                     points={polyPts}
                     fill="none"
                     stroke={color}
-                    strokeWidth={9}
+                    strokeWidth={CELL * 0.62}
                     strokeLinecap="round"
                     strokeLinejoin="round"
+                    opacity="0.45"
                   />
                 </>
               )}
@@ -348,7 +340,7 @@ export function PlaninkaGame({
                 <circle
                   cx={center(path[path.length - 1])[0]}
                   cy={center(path[path.length - 1])[1]}
-                  r={7}
+                  r={CELL * 0.2}
                   fill={color}
                   stroke="var(--card)"
                   strokeWidth={3}
