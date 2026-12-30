@@ -82,6 +82,17 @@ const DIFFICULTY_RANGES: Record<
   5: { N: [7, 7], blocked: [4, 7], walls: [8, 13], checkpoints: [6, 8] },
 };
 
+/** Od 31. 12. 2026 težje Planinke: manj postojank (pot ni očitna), več skal in pregrad.
+ *  Starejši dnevi ostanejo enaki, da se arhiv in rezultati ne spremenijo. */
+export const PLANINKA_HARD_FROM = "2026-12-31";
+const HARD_RANGES: typeof DIFFICULTY_RANGES = {
+  1: { N: [6, 6], blocked: [2, 3], walls: [6, 9], checkpoints: [4, 5] },
+  2: { N: [7, 7], blocked: [3, 4], walls: [9, 12], checkpoints: [4, 5] },
+  3: { N: [7, 7], blocked: [3, 5], walls: [11, 15], checkpoints: [3, 4] },
+  4: { N: [7, 7], blocked: [4, 6], walls: [13, 17], checkpoints: [3, 4] },
+  5: { N: [7, 7], blocked: [5, 7], walls: [15, 20], checkpoints: [3, 3] },
+};
+
 export const PLANINKA_MAX_N = 7;
 
 const wallKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
@@ -154,7 +165,7 @@ export function generatePlaninka(
   opts?: { peak?: string; difficulty?: number; N?: number; checkpoints?: number },
 ): PlaninkaBoard {
   const difficulty = opts?.difficulty && DIFFICULTY_RANGES[opts.difficulty] ? opts.difficulty : 3;
-  const range = DIFFICULTY_RANGES[difficulty];
+  const range = (dateStr >= PLANINKA_HARD_FROM ? HARD_RANGES : DIFFICULTY_RANGES)[difficulty];
   const shapeRand = mulberry32(hashSeed("planinka-shape:" + dateStr + ":" + difficulty));
   const pickInRange = ([lo, hi]: [number, number]) => lo + Math.floor(shapeRand() * (hi - lo + 1));
   const N = Math.min(PLANINKA_MAX_N, Math.max(4, opts?.N ?? pickInRange(range.N)));

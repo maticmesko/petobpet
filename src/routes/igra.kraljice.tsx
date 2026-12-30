@@ -134,7 +134,7 @@ function KraljicePage() {
   if (!playing) return <><GameWelcome game={GAME} date={date ?? getPuzzleDate()} icon={<KraljiceIcon size={96} />} onPlay={play} onRules={() => setShowRules(true)} />{rules}</>;
   return (
     <GameFlowProvider value={{ date: date ?? "", plays: {}, viewSolution: () => setViewingSolution(true) }}>
-    <GameFrame header={<GameHeader name={GAME.name} icon={<KraljiceIcon size={22} />} timer={fmt((end ?? now) - start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
+    <GameFrame accent="kraljice" header={<GameHeader name={GAME.name} icon={<KraljiceIcon size={22} />} timer={fmt((end ?? now) - start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
       <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col px-4 pt-4 pb-[max(1.875rem,env(safe-area-inset-bottom))]">
         {title && <p className="game-puzzle-title">{title}</p>}
         <p className="mt-3.5 text-center text-[15px] leading-[21px]">Ena kraljica v vsaki vrstici, stolpcu in barvnem polju.<br />Kraljice se ne dotikajo.</p>

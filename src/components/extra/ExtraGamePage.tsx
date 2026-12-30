@@ -191,7 +191,7 @@ function Session<P, S>({ game: key, puzzle, date, initial, isValid, fact, headin
   };
   return (
     <GameFlowProvider value={{ date, plays: {}, viewSolution: () => setViewing(true) }}>
-      <GameFrame header={<GameHeader name={game.name} icon={<ExtraIcon game={key} size={22} />} timer={fmt((saved.end ?? Date.now()) - saved.start)} onRules={() => setShowRules(true)} archiveDate={archiveDate} />}>
+      <GameFrame accent={key} header={<GameHeader name={game.name} icon={<ExtraIcon game={key} size={22} />} timer={fmt((saved.end ?? Date.now()) - saved.start)} onRules={() => setShowRules(true)} archiveDate={archiveDate} />}>
         <div className="mx-auto flex min-h-full w-full flex-col gap-3 px-5 md:px-8 [&>.sticky]:mt-auto pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4" style={{ maxWidth }}>
           {title && <p className="game-puzzle-title">{title}</p>}
           {children(api)}

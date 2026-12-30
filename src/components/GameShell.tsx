@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { GameHeader } from "@/components/GameHeader";
 import { usePuzzleTitle } from "@/lib/game-presentation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { GameMeta } from "@/lib/game-config";
 import { DAILY_GAME_KEYS } from "@/lib/game-config";
 import { ElapsedTimer } from "@/components/ElapsedTimer";
@@ -228,7 +228,7 @@ export function GameShell({
 
 
   return (
-    <main className={`${unified ? "game-presentation" : ""} flex h-[100dvh] flex-col overflow-hidden bg-background`}>
+    <main className={`${unified ? "game-presentation" : ""} flex h-[100dvh] flex-col overflow-hidden bg-background`} style={{ "--game-accent": `var(--${game.key})` } as CSSProperties}>
       <div className="shrink-0 bg-background pt-[env(safe-area-inset-top)]">
         {unified ? <GameHeader name={game.name} icon={<GameIcon game={game.key} size={22} />} archiveDate={archiveDate} timer={solutionView ? "Rešitev" : !hideTimer ? <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} /> : undefined} onRules={() => { track("explainer_opened", { source: "game_shell" }, { gameKey: game.key }); setRulesOpen(true); }} /> : <header className="grid h-[52px] grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
           <Link to={archiveDate ? "/arhiv" : "/"} search={archiveDate ? { d: archiveDate } : {}} aria-label={archiveDate ? "Nazaj v arhiv" : "Nazaj domov"} className="justify-self-start text-[22px] leading-none">←</Link>

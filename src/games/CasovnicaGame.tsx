@@ -199,7 +199,7 @@ export function CasovnicaGame({
       setMistakes((m) => m + 1);
       setShake(true);
       setNow(Date.now());
-      setCooldownUntil(Date.now() + 10_000);
+      setCooldownUntil(Date.now() + 5_000);
       setTimeout(() => setShake(false), 500);
     }
   }

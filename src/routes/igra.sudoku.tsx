@@ -184,7 +184,7 @@ function SudokuPage() {
   const sr = sel != null ? Math.floor(sel / n) : -1, sc = sel != null ? sel % n : -1;
   return (
     <GameFlowProvider value={{ date: date ?? "", plays: {}, viewSolution: () => setViewingSolution(true) }}>
-    <GameFrame header={<GameHeader name={GAME.name} icon={<SudokuIcon size={22} />} timer={fmt((st.end ?? now) - st.start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
+    <GameFrame accent="sudoku" header={<GameHeader name={GAME.name} icon={<SudokuIcon size={22} />} timer={fmt((st.end ?? now) - st.start)} onRules={() => setShowRules(true)} archiveDate={date && date < getPuzzleDate() ? date : null} />}>
       <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col gap-3.5 px-3 pb-[max(1.625rem,env(safe-area-inset-bottom))] pt-4">
         {title && <p className="game-puzzle-title">{title}</p>}
         {!done && sizeToggle}

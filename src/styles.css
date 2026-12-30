@@ -566,10 +566,26 @@ body[data-fiveam-active] main > *:not([data-fiveam]) {
 .dark .t5-game-art { filter: invert(1) hue-rotate(180deg); }
 
 /* Gumb Namig: polnjenje po uporabi in nežen utrip, ko je spet na voljo. */
-@keyframes t5hintfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.t5-hint-fill { animation-name: t5hintfill; animation-timing-function: linear; animation-fill-mode: both; }
-@keyframes t5hintready { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--foreground) 35%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
-.t5-hint-ready { animation: t5hintready .7s ease-out; }
+/* Namig: barvni val z barvo igre (--game-accent), svetel rob, na koncu poskok in sij. */
+@keyframes t5hintwave { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes t5hintedge { 0% { left: 0%; opacity: 0; } 6% { opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.t5-hint-wave {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--game-accent, var(--foreground)) 18%, transparent), color-mix(in oklab, var(--game-accent, var(--foreground)) 40%, transparent));
+  animation-name: t5hintwave; animation-timing-function: cubic-bezier(.4,0,.6,1); animation-fill-mode: both;
+}
+.t5-hint-edge {
+  position: absolute; top: 0; bottom: 0; width: 18px; margin-left: -18px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--game-accent, var(--foreground)) 30%, white));
+  filter: blur(3px);
+  animation-name: t5hintedge; animation-timing-function: cubic-bezier(.4,0,.6,1); animation-fill-mode: both;
+}
+@keyframes t5hintready {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in oklab, var(--game-accent, var(--foreground)) 55%, transparent); background-color: color-mix(in oklab, var(--game-accent, var(--foreground)) 22%, var(--background)); }
+  35% { transform: scale(1.05); }
+  70% { transform: scale(.99); }
+  100% { transform: scale(1); box-shadow: 0 0 0 12px transparent; background-color: var(--background); }
+}
+.t5-hint-ready { animation: t5hintready .75s cubic-bezier(.3,1.4,.5,1); }
 
 /* Shared game presentation; Odmev deliberately keeps its own presentation. */
 .game-presentation { font-family: var(--font-sans); letter-spacing: 0; }

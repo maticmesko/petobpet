@@ -18,9 +18,17 @@ import { useBoardCell } from "@/lib/use-board-scale";
 type PairCell = [number, number];
 interface WordDef { word: string; path: PairCell[] }
 
+/** Nežni pasteli za najdene besede (ozadje polj) in malo močnejši ton za črto pod njimi. */
 const WORD_COLORS = [
-  "#2F6E4E", "#B5651D", "#3A6EA5", "#8A3F8F",
-  "#B03A48", "#4B7A3E", "#1F6E75", "#8A6B1F", "#5A5A9E",
+  { bg: "#cfe8d8", line: "#7fbf98" }, // meta
+  { bg: "#f6d9c4", line: "#e3a47a" }, // marelica
+  { bg: "#d4e2f4", line: "#8fb0dc" }, // nebo
+  { bg: "#e7d6ef", line: "#bb94cf" }, // sivka
+  { bg: "#f5d3d9", line: "#e0939f" }, // roža
+  { bg: "#f3e8b8", line: "#d6c06a" }, // limona
+  { bg: "#cdeae8", line: "#7cc3bd" }, // morje
+  { bg: "#e9dcc8", line: "#c4a47c" }, // pesek
+  { bg: "#dcdcf3", line: "#a0a0d8" }, // perivinkel
 ];
 
 /** Vijuga — drag through adjacent (incl. diagonal) letters to spell words. */
@@ -429,11 +437,11 @@ export function VijugaGame({
                     key={wi}
                     points={pts}
                     fill="none"
-                    stroke={col}
+                    stroke={col.line}
                     strokeWidth={CELL * 0.62}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    opacity="0.35"
+                    opacity="0.8"
                   />
                 );
               })}
@@ -442,10 +450,10 @@ export function VijugaGame({
                   points={dragPoints}
                   fill="none"
                   stroke={flash === "bad" ? "var(--danger)" : "var(--vijuga)"}
-                  strokeWidth={26}
+                  strokeWidth={CELL * 0.62}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  opacity="0.35"
+                  opacity="0.5"
                 />
               )}
             </svg>
@@ -472,9 +480,9 @@ export function VijugaGame({
                     width: CELL,
                     height: CELL,
                     fontSize: Math.min(30, CELL * 0.55),
-                    background: isLocked ? "var(--vijuga)" : inDrag ? "var(--foreground)" : "var(--card)",
-                    borderColor: isLocked ? "var(--vijuga)" : inDrag ? "var(--foreground)" : isRev ? "var(--vijuga)" : "var(--border)",
-                    color: isLocked ? "var(--vijuga-foreground)" : inDrag ? "var(--primary-foreground)" : "var(--foreground)",
+                    background: col ? col.bg : inDrag ? "var(--foreground)" : "var(--card)",
+                    borderColor: col ? col.line : inDrag ? "var(--foreground)" : isRev ? "var(--vijuga)" : "var(--border)",
+                    color: col ? "#1a1a1a" : inDrag ? "var(--primary-foreground)" : "var(--foreground)",
                     zIndex: 2,
                   }}
                 >
