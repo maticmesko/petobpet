@@ -19,6 +19,21 @@ export function writeOfferFacts(patch: Partial<LocalFacts>) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...readOfferFacts(), ...patch })); } catch { /* ni obvezno */ }
 }
 
+const PENDING = "t5:kupi";
+type PendingBuy = { offer: string; plan: "year" | "month"; at: number };
+/** Zapomni si izbrani paket, ko mora igralec pred plačilom še na prijavo. */
+export function savePendingBuy(p: Omit<PendingBuy, "at">) {
+  try { localStorage.setItem(PENDING, JSON.stringify({ ...p, at: Date.now() })); } catch { /* ni obvezno */ }
+}
+function takePendingBuy(): PendingBuy | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING) || "null") as PendingBuy | null;
+    localStorage.removeItem(PENDING);
+    return p && Date.now() - p.at < 30 * 60_000 ? p : null;
+  } catch { return null; }
+}
+let resuming = false;
+
 export interface Access {
   cfg: PromoConfig;
   /** Naročnina je vklopljena. Dokler ni, je vse odprto. */
@@ -51,6 +66,14 @@ export function useAccess(): Access {
   const subscribed = subscriptionActive(sub.data);
   const ready = mounted && promo.isSuccess && (!enabled || session === null || (!!userId && sub.isFetched && !sub.isError));
   const { refetch } = sub;
+  // Po prijavi (korak 1 od 2) nadaljuj naravnost na plačilo.
+  useEffect(() => {
+    if (!enabled || !userId || resuming || !sub.isFetched || subscriptionActive(sub.data)) return;
+    const p = takePendingBuy();
+    if (!p) return;
+    resuming = true;
+    void import("./checkout").then(({ openCheckout }) => openCheckout({ cfg, offer: p.offer as never, plan: p.plan })).catch(() => { resuming = false; });
+  }, [enabled, userId, sub.isFetched, sub.data, cfg]);
   // Vrnitev s Stripove strani za plačilo (?narocnina=hvala): počakaj na potrditev in osveži dostop.
   useEffect(() => {
     if (!userId || typeof window === "undefined") return;

@@ -33,7 +33,7 @@ export function HomeNavigation({
         </div>
       </nav>
 
-       <nav className="fixed inset-x-0 bottom-0 z-40 grid h-[64px] grid-cols-3 border-t border-border bg-background pb-[max(9px,env(safe-area-inset-bottom))] xl:hidden">
+       <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-border bg-background px-6 pt-2.5 pb-[calc(max(12px,env(safe-area-inset-bottom))+6px)] xl:hidden">
         <MobileItem to="/" label="Danes" active={active === "today"} icon={<Grid2X2 />} />
         <MobileItem to="/arhiv" label="Arhiv" active={active === "archive"} icon={<Archive />} />
         <MobileItem to="/statistika" label="Statistika" active={active === "stats"} icon={<BarChart3 />} />
@@ -44,8 +44,8 @@ export function HomeNavigation({
 
 function MobileItem({ to, label, icon, active = false }: { to: "/" | "/arhiv" | "/statistika"; label: string; icon: React.ReactNode; active?: boolean }) {
   return (
-    <Link to={to} className={`relative flex flex-col items-center justify-center gap-1.5 ${active ? "font-bold text-foreground" : "text-muted-foreground"}`}>
-      {active && <span className="absolute top-0 h-0.5 w-7 bg-foreground" />}
+    <Link to={to} className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 ${active ? "font-bold text-foreground" : "text-muted-foreground"}`}>
+      {active && <span className="absolute -top-2.5 h-0.5 w-7 bg-foreground" />}
       <span className="[&_svg]:size-5" aria-hidden>{icon}</span>
       <span className="text-[11px]">{label}</span>
     </Link>

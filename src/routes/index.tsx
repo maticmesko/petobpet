@@ -484,7 +484,7 @@ function HomePage() {
             </div>
           </section>
         )}
-        <SubscriptionBanner />
+        <SubscriptionBanner solvedToday={solvedDaily} />
         <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
         <HomeShelves today={date} playerId={playerId} />
         {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}

@@ -149,7 +149,7 @@ function NastavitvePage() {
           <Link to="/opomniki" className="font-bold text-foreground underline underline-offset-2">Opomniki</Link>.
         </p>
 
-        <SubscriptionSettings />
+        <SubscriptionSettings heading />
 
         <section className="mt-8 rounded-[var(--r-card)] border border-border bg-card p-4">
           <h2 className="text-sm font-extrabold uppercase tracking-widest">Zamenjaj e-naslov</h2>

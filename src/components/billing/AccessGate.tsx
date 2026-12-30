@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { OfferSheet } from "@/components/billing/OfferSheet";
@@ -17,6 +17,7 @@ export function AccessGate({ game, date, children }: { game: string; date: strin
   const access = useAccess();
   const [advent] = useState(() => !!readAdventPlay(game));
   const [open, setOpen] = useState(true);
+  const navigate = useNavigate();
   if (advent || !access.locked({ kind: "game", key: game, date })) return <>{children}</>;
   const past = date < getPuzzleDate();
   const context: OfferContext = past && (isDailyGame(game) || access.cfg.games[game] !== "sub") ? { ctx: "archive" } : { ctx: "game", key: game, name: nameOf(game) };
@@ -29,7 +30,7 @@ export function AccessGate({ game, date, children }: { game: string; date: strin
         <Button size="xl" onClick={() => setOpen(true)}>Poglej ponudbo</Button>
         <Button asChild size="xl" variant="outline"><Link to="/">Na današnje uganke</Link></Button>
       </div>
-      {open && <OfferSheet access={access} context={context} onClose={() => setOpen(false)} />}
+      {open && <OfferSheet access={access} context={context} onClose={() => navigate({ to: "/" })} />}
     </main>
   );
 }

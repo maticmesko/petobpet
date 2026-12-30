@@ -4,7 +4,7 @@ import { ExtraIcon } from "@/components/extra/ExtraIcon";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { openCheckout } from "@/lib/billing/checkout";
 import { pickOffer, sheetView, type OfferContext } from "@/lib/billing/offers";
-import { readOfferFacts, useOfferFacts, writeOfferFacts, type Access } from "@/lib/billing/use-access";
+import { readOfferFacts, savePendingBuy, useOfferFacts, writeOfferFacts, type Access } from "@/lib/billing/use-access";
 import { EXTRA_GAMES, EXTRA_KEYS, isExtraKey } from "@/lib/extra/games";
 import { getPuzzleDate } from "@/lib/time";
 
@@ -39,7 +39,11 @@ export function OfferSheet({ access, context, onClose }: { access: Access; conte
   const here = () => window.location.pathname + window.location.search;
 
   async function buy() {
-    if (!access.session) { navigate({ to: "/prijava", search: { next: here() } }); return; }
+    if (!access.session) {
+      savePendingBuy({ offer: active.key, plan: selected.key });
+      navigate({ to: "/prijava", search: { next: here(), nakup: "1" } });
+      return;
+    }
     setBusy(true); setNotice(null);
     try {
       await openCheckout({ cfg: access.cfg, offer: active.key, plan: selected.key });
@@ -55,11 +59,12 @@ export function OfferSheet({ access, context, onClose }: { access: Access; conte
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={view.title}>
       <button type="button" tabIndex={-1} aria-hidden className="absolute inset-0 h-full w-full cursor-default" style={{ background: "var(--dim)" }} onClick={close} />
-      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[94%] w-full max-w-[600px] flex-col gap-4 overflow-y-auto rounded-t-[20px] border-t border-border bg-background text-left px-5 pb-7 pt-3 md:bottom-1/2 md:max-w-[520px] md:translate-y-1/2 md:rounded-[20px]">
-        <button ref={closeRef} type="button" onClick={close} aria-label="Zapri" className="-mb-2 grid size-11 place-items-center self-end text-[22px] leading-none">×</button>
+      <div className={`absolute inset-x-0 bottom-0 mx-auto flex max-h-[94%] w-full max-w-[600px] flex-col gap-4 overflow-y-auto rounded-t-[20px] border-t border-border bg-background text-left px-5 pb-7 pt-3 md:bottom-1/2 md:max-w-[520px] md:translate-y-1/2 md:rounded-[20px] ${view.festive ? "t5-newyear" : ""}`}>
+        {view.festive && <NewYearHeader />}
+        <button ref={closeRef} type="button" onClick={close} aria-label="Zapri" className={view.festive ? "absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-white/15 text-[22px] leading-none text-white" : "-mb-2 grid size-11 place-items-center self-end text-[22px] leading-none"}>×</button>
         <div className="flex flex-col items-center gap-2 text-center">
           {context.ctx === "game" && isExtraKey(context.key) && <div className="grid size-16 place-items-center rounded-[14px]" style={{ background: `var(--${context.key}-soft)` }}><ExtraIcon game={context.key} size={46} /></div>}
-          {view.stamp && <div className="rounded-full border-2 border-foreground px-3.5 py-1.5 font-serif text-[26px] font-black leading-none">{view.stamp}</div>}
+          {view.stamp && !view.festive && <div className="rounded-full border-2 border-foreground px-3.5 py-1.5 font-serif text-[26px] font-black leading-none">{view.stamp}</div>}
           <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{view.eyebrow}</p>
           <h2 className="text-balance font-serif text-[28px] font-black leading-[1.1] tracking-[-0.02em]">{view.title}</h2>
           <p className="max-w-[320px] text-pretty text-[15px] leading-[1.45]">{view.body}</p>
@@ -117,6 +122,18 @@ export function OfferSheet({ access, context, onClose }: { access: Access; conte
           <p className="flex gap-4 text-[12px]"><Link to="/pogoji-nakupa" className="inline-flex min-h-11 items-center underline underline-offset-[3px]">Pogoji nakupa</Link><Link to="/vracila" className="inline-flex min-h-11 items-center underline underline-offset-[3px]">Vračila in odstop</Link></p>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Novoletna glava: temno nebo, zlati konfeti in velika letnica. */
+function NewYearHeader() {
+  const dots = Array.from({ length: 22 }, (_, i) => ({ x: (i * 37) % 100, y: (i * 53) % 100, s: 3 + ((i * 7) % 5), c: ["#f5c542", "#ffffff", "#f08a5d", "#7fd1b9"][i % 4], r: (i * 29) % 90 }));
+  return (
+    <div aria-hidden className="relative -mx-5 -mt-3 mb-1 overflow-hidden px-5 pb-6 pt-10 text-center" style={{ background: "linear-gradient(160deg,#0f1b3d 0%,#1b2a5c 60%,#2a1d4f 100%)", color: "#fff" }}>
+      {dots.map((d, i) => <span key={i} className="absolute rounded-[1px]" style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.s, height: d.s * 2, background: d.c, transform: `rotate(${d.r}deg)`, opacity: 0.85 }} />)}
+      <div className="relative font-serif text-[64px] font-black leading-none tracking-[-0.04em]" style={{ color: "#f5c542" }}>2027</div>
+      <div className="relative mt-2 inline-block rounded-full border-2 px-3 py-1 text-[13px] font-bold uppercase tracking-[0.14em]" style={{ borderColor: "#f5c542", color: "#f5c542" }}>Letna −50 %</div>
     </div>
   );
 }
