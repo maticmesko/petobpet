@@ -14,6 +14,7 @@ export function BillingSection({ cfg, onChange }: { cfg: PromoConfig; onChange: 
       {missing.length > 0 && <p className="mt-1 text-xs text-destructive">Pred vklopom manjka: {missing.join(", ")}.</p>}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-xs">Okolje<select className={inp} value={b.environment} onChange={(e) => set({ environment: e.target.value as BillingConfig["environment"] })}><option value="sandbox">Preizkusno (sandbox)</option><option value="live">Pravo (live)</option></select></label>
+        <label className="grid gap-1 text-xs">Javni ključ Stripa (pk_…)<input className={inp} value={b.publishableKey ?? ""} onChange={(e) => set({ publishableKey: e.target.value.trim() })} placeholder="pk_live_…" /></label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4" checked={b.lockArchive} onChange={(e) => set({ lockArchive: e.target.checked })} />Arhiv je za naročnike</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4" checked={b.lockStats} onChange={(e) => set({ lockStats: e.target.checked })} />Podrobna statistika je za naročnike</label>
       </div>

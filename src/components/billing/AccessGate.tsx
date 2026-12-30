@@ -30,7 +30,7 @@ export function AccessGate({ game, date, children }: { game: string; date: strin
         <Button size="xl" onClick={() => setOpen(true)}>Poglej ponudbo</Button>
         <Button asChild size="xl" variant="outline"><Link to="/">Na današnje uganke</Link></Button>
       </div>
-      {open && <OfferSheet access={access} context={context} onClose={() => navigate({ to: "/" })} />}
+      {open && <OfferSheet access={access} context={context} onClose={() => navigate({ to: "/" })} onSuccess={() => setOpen(false)} />}
     </main>
   );
 }

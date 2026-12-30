@@ -27,8 +27,10 @@ export interface OfferConfig {
 export interface BillingConfig {
   enabled: boolean;
   environment: "sandbox" | "live";
-  /** Ni več v uporabi (ostanek Paddla); Stripe Checkout teče prek strežnika. */
+  /** Ni več v uporabi (ostanek Paddla). */
   clientToken: string;
+  /** Javni ključ Stripa (pk_live_… / pk_test_…), ni skrivnost. Z njim plačilo teče v oknu na 5ob5.si. */
+  publishableKey: string;
   lockArchive: boolean;
   lockStats: boolean;
 }
@@ -60,7 +62,7 @@ const o = (label: string, badge: string, yearPrice: string, monthPrice: string, 
   ({ mode, label, badge, yearPrice, monthPrice, from: null, to: null, note, yearPriceId: "", monthPriceId: "", discountId: "" });
 
 export const DEFAULT_PROMO: PromoConfig = {
-  billing: { enabled: false, environment: "sandbox", clientToken: "", lockArchive: true, lockStats: true },
+  billing: { enabled: false, environment: "sandbox", clientToken: "", publishableKey: "", lockArchive: true, lockStats: true },
   xmas: "auto",
   halloween: "auto",
   offers: {

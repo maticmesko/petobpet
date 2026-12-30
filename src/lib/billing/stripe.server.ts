@@ -18,7 +18,7 @@ function form(params: Record<string, string | number | boolean | undefined | nul
   return u.toString();
 }
 
-async function stripe<T>(env: BillingEnv, method: "GET" | "POST", path: string, params: Record<string, string | number | boolean | undefined | null> = {}): Promise<T> {
+export async function stripe<T>(env: BillingEnv, method: "GET" | "POST", path: string, params: Record<string, string | number | boolean | undefined | null> = {}): Promise<T> {
   // Lovablova povezava s Stripom ključ shrani kot STRIPE_SECRET_KEY; velja za pravo okolje.
   const key = process.env[SECRET_KEY[env]] || (env === "live" ? process.env.STRIPE_SECRET_KEY : undefined);
   if (!key) throw new Error("Plačila še niso nastavljena.");
@@ -33,38 +33,44 @@ async function stripe<T>(env: BillingEnv, method: "GET" | "POST", path: string, 
   return json;
 }
 
-/** Odpre Stripe Checkout za naročnino in vrne naslov strani za plačilo. */
+/**
+ * Odpre Stripe Checkout za naročnino. Vgrajen (v oknu na 5ob5.si) vrne clientSecret,
+ * sicer naslov Stripove strani. Gost (brez računa) vpiše e-pošto pri plačilu; račun
+ * naredimo sami po plačilu (guest.server.ts).
+ */
 export async function createCheckoutSession(a: {
   env: BillingEnv;
   priceId: string;
   couponId?: string;
-  userId: string;
+  userId: string | null;
   email?: string;
   offer: string;
   trial: boolean;
+  embedded: boolean;
   successUrl: string;
   cancelUrl: string;
-}): Promise<string> {
-  const s = await stripe<{ url?: string }>(a.env, "POST", "/checkout/sessions", {
+}): Promise<{ id: string; url?: string; clientSecret?: string }> {
+  const s = await stripe<{ id: string; url?: string; client_secret?: string }>(a.env, "POST", "/checkout/sessions", {
     mode: "subscription",
     "line_items[0][price]": a.priceId,
     "line_items[0][quantity]": 1,
     ...(a.couponId ? { "discounts[0][coupon]": a.couponId } : {}),
-    client_reference_id: a.userId,
+    client_reference_id: a.userId ?? undefined,
     customer_email: a.email,
     locale: "sl",
-    "metadata[user_id]": a.userId,
+    "metadata[user_id]": a.userId ?? undefined,
     "metadata[offer]": a.offer,
-    "subscription_data[metadata][user_id]": a.userId,
+    "subscription_data[metadata][user_id]": a.userId ?? undefined,
     "subscription_data[metadata][offer]": a.offer,
     "subscription_data[metadata][app]": "top5ob5",
     "metadata[app]": "top5ob5",
     ...(a.trial ? { "subscription_data[trial_period_days]": TRIAL_DAYS, "payment_method_collection": "always" } : {}),
-    success_url: a.successUrl,
-    cancel_url: a.cancelUrl,
+    ...(a.embedded
+      ? { ui_mode: "embedded", redirect_on_completion: "never" }
+      : { success_url: a.successUrl, cancel_url: a.cancelUrl }),
   });
-  if (!s.url) throw new Error("Strani za plačilo ni bilo mogoče odpreti.");
-  return s.url;
+  if (a.embedded ? !s.client_secret : !s.url) throw new Error("Plačila ni bilo mogoče odpreti.");
+  return { id: s.id, url: s.url, clientSecret: s.client_secret };
 }
 
 const enc = new TextEncoder();

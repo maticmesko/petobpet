@@ -29,7 +29,7 @@ function PrijavaPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [method, setMethod] = useState<"google" | "email">("google");
+  const [method, setMethod] = useState<"google" | "email">("email");
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -141,13 +141,13 @@ function PrijavaPage() {
 
         {/* Method switch */}
         <div className="mt-6 flex gap-1 rounded-full bg-muted p-1 text-xs md:text-sm font-bold">
-          <button onClick={() => { setMethod("google"); setErr(null); }}
-            className={`flex-1 rounded-full px-3 py-2 md:py-2.5 ${method === "google" ? "bg-card shadow" : "text-muted-foreground"}`}>
-            Google
-          </button>
           <button onClick={() => { setMethod("email"); setErr(null); }}
             className={`flex-1 rounded-full px-3 py-2 md:py-2.5 ${method === "email" ? "bg-card shadow" : "text-muted-foreground"}`}>
             E-pošta
+          </button>
+          <button onClick={() => { setMethod("google"); setErr(null); }}
+            className={`flex-1 rounded-full px-3 py-2 md:py-2.5 ${method === "google" ? "bg-card shadow" : "text-muted-foreground"}`}>
+            Google
           </button>
         </div>
 
