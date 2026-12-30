@@ -78,7 +78,7 @@ function dailyEmail(o: ReminderEmailInput, assetBase: string): Built {
   const fg = game(featured)!;
   const [fColor, fSoft] = GAME_COLOR[featured];
   const isGameCopy = o.copy.url === `/igra/${featured}`;
-  const subject = isGameCopy ? o.copy.body : o.copy.title;
+  const subject = isGameCopy || o.copy.title === "Top5ob5" ? o.copy.body : o.copy.title;
   const title = isGameCopy || o.copy.title === "Top5ob5" ? "Današnja izdaja je zunaj" : o.copy.title;
   const story = isGameCopy ? o.copy.body : `${o.copy.body} ${fg.shortHow}`;
   const dateline = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
@@ -289,7 +289,8 @@ function featuredOf(o: ReminderEmailInput): { key: GameKey; isGameCopy: boolean 
 
 function dailyTexts(o: ReminderEmailInput) {
   const { key, isGameCopy } = featuredOf(o);
-  const subject = isGameCopy ? o.copy.body : o.copy.title;
+  // Zadeva »Top5ob5« od pošiljatelja Top5ob5 ne pove ničesar — vzemi stavek.
+  const subject = isGameCopy || o.copy.title === "Top5ob5" ? o.copy.body : o.copy.title;
   // Pod velikim logotipom naslov »Top5ob5« ne pove ničesar.
   const title = isGameCopy || o.copy.title === "Top5ob5" ? "Današnja izdaja je zunaj" : o.copy.title;
   /** Uvod pod naslovom: vedno besedilo opomnika. */
