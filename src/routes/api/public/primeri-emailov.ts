@@ -1,5 +1,5 @@
 /**
- * Pošlje primere vseh e-mailov Top5ob5 na en naslov (za pregled videza).
+ * Pošlje primere e-mailov Top5ob5 na en naslov (za pregled videza): vse ali izbrane (keys).
  * Isto kot gumb v adminu, a sproži se iz baze (pg_net) z žetonom časovnika,
  * zato ga lahko uporabi samo, kdor ima dostop do baze.
  */
@@ -17,8 +17,13 @@ export const Route = createFileRoute("/api/public/primeri-emailov")({
         if (ok !== true) return new Response("Unauthorized", { status: 401 });
 
         let to = "";
+        let keys: string[] | undefined;
         try {
-          to = z.object({ to: z.string().email().max(200) }).parse(await request.json()).to;
+          const body = z
+            .object({ to: z.string().email().max(200), keys: z.array(z.string().max(40)).max(30).optional() })
+            .parse(await request.json());
+          to = body.to;
+          keys = body.keys;
         } catch {
           return new Response("Manjka veljaven naslov", { status: 400 });
         }
@@ -28,7 +33,9 @@ export const Route = createFileRoute("/api/public/primeri-emailov")({
         const { getPuzzleDate } = await import("@/lib/time");
         let sent = 0;
         const errors: string[] = [];
-        for (const s of emailSamples(getPuzzleDate())) {
+        const all = emailSamples(getPuzzleDate());
+        // Neobvezno: samo izbrani primeri (npr. ["opomnik-01"]), sicer vsi.
+        for (const s of keys?.length ? all.filter((x) => keys.includes(x.key)) : all) {
           const r = await sendEmail({ to, subject: `[Primer] ${s.subject}`, html: s.html, text: s.text, kind: "primer" });
           if (r.ok) sent++;
           else errors.push(`${s.key}: ${r.error ?? "napaka"}`);
