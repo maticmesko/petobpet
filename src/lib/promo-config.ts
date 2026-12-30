@@ -14,7 +14,7 @@ export interface OfferConfig {
   from: string | null;
   to: string | null;
   note: string;
-  /** Cene v Paddlu (pri_…). Brez njih velja cena osnovne ponudbe s popustom `discountId`. */
+  /** Cene v Stripu (price_…). Brez njih velja cena osnovne ponudbe s kuponom `discountId` (Stripe coupon). */
   yearPriceId: string;
   monthPriceId: string;
   discountId: string;
@@ -24,7 +24,7 @@ export interface OfferConfig {
 export interface BillingConfig {
   enabled: boolean;
   environment: "sandbox" | "live";
-  /** Javni ključ za okno plačila Paddle (ni skrivnost). */
+  /** Ni več v uporabi (ostanek Paddla); Stripe Checkout teče prek strežnika. */
   clientToken: string;
   lockArchive: boolean;
   lockStats: boolean;
@@ -128,7 +128,6 @@ export function isPurchasable(cfg: PromoConfig, k: OfferKey): boolean {
 /** Kaj manjka, preden je naročnino mogoče vklopiti; prazen seznam = pripravljeno. */
 export function billingProblems(cfg: PromoConfig): string[] {
   const out: string[] = [];
-  if (!cfg.billing.clientToken.trim()) out.push("javni ključ Paddle");
-  if (!isPurchasable(cfg, "osnovno")) out.push("letna in mesečna cena osnovne ponudbe (pri_…)");
+  if (!isPurchasable(cfg, "osnovno")) out.push("letna in mesečna cena osnovne ponudbe (price_…)");
   return out;
 }

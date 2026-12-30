@@ -13,7 +13,7 @@ export const Route = createFileRoute("/pogoji-nakupa")({
       path: "/pogoji-nakupa",
       title: "Pogoji nakupa naročnine — Top5ob5",
       description:
-        "Pogoji za naročnino Top5ob5: cena, podaljšanje, preklic, odstop od pogodbe in vloga prodajalca Paddle.",
+        "Pogoji za naročnino Top5ob5: cena, podaljšanje, preklic, odstop od pogodbe in plačilo prek Stripa.",
       noindex: !loaderData?.billing.enabled,
     }),
   component: Page,
@@ -50,9 +50,9 @@ function Page() {
           .
         </p>
         <p>
-          Nakup izvede naš spletni prodajalec Paddle.com. Paddle je pri vseh naročilih uradni
-          prodajalec (Merchant of Record): sprejme plačilo, obračuna davek, izda račun in pomaga pri
-          vprašanjih o plačilu. Ob nakupu sprejmeš tudi Paddlove pogoje za kupce.
+          Prodajalec je {OPERATOR.name}. Plačilo s kartico varno obdela ponudnik plačil Stripe;
+          podatkov o kartici ne vidimo in ne hranimo. Račun dobiš po e-pošti. Ponudnik ni zavezanec
+          za DDV, zato DDV ni obračunan.
         </p>
         <p>Z nakupom in uporabo naročnine sprejemaš te pogoje.</p>
       </LegalSection>
@@ -81,7 +81,7 @@ function Page() {
           velja od naslednjega podaljšanja.
         </p>
         <p>
-          Če podaljšanje ni plačano, Paddle plačilo poskusi ponoviti. Če ne uspe, se dostop konča.
+          Če podaljšanje ni plačano, Stripe plačilo poskusi ponoviti. Če ne uspe, se dostop konča.
         </p>
       </LegalSection>
       <LegalSection title="Preklic">
