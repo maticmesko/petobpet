@@ -18,6 +18,9 @@ export interface OfferConfig {
   yearPriceId: string;
   monthPriceId: string;
   discountId: string;
+  /** Kupon samo za letni oz. mesečni paket; ima prednost pred `discountId`. */
+  yearDiscountId?: string;
+  monthDiscountId?: string;
 }
 
 /** Naročnina. Dokler je `enabled` false, je vse odprto in igralcem ni nikjer omenjena. */
@@ -119,11 +122,12 @@ export function isHalloweenLive(cfg: PromoConfig, today: string) {
   return (m === 10 && d >= 28) || (m === 11 && d <= 2);
 }
 
-/** Ponudbo je mogoče kupiti, ko ima svoji ceni v Paddlu ali popust na osnovno ceno. */
+/** Ponudbo je mogoče kupiti, ko ima svoji ceni v Stripu, kupon na osnovno ceno ali je preizkus. */
 export function isPurchasable(cfg: PromoConfig, k: OfferKey): boolean {
   const c = cfg.offers[k], base = cfg.offers.osnovno;
   if (c.yearPriceId && c.monthPriceId) return true;
-  return k !== "osnovno" && !!c.discountId && !!base.yearPriceId && !!base.monthPriceId;
+  const coupon = !!(c.discountId || c.yearDiscountId || c.monthDiscountId);
+  return k !== "osnovno" && (coupon || k === "trial") && !!base.yearPriceId && !!base.monthPriceId;
 }
 /** Kaj manjka, preden je naročnino mogoče vklopiti; prazen seznam = pripravljeno. */
 export function billingProblems(cfg: PromoConfig): string[] {
