@@ -57,6 +57,8 @@ export async function createCheckoutSession(a: {
     "metadata[offer]": a.offer,
     "subscription_data[metadata][user_id]": a.userId,
     "subscription_data[metadata][offer]": a.offer,
+    "subscription_data[metadata][app]": "top5ob5",
+    "metadata[app]": "top5ob5",
     ...(a.trial ? { "subscription_data[trial_period_days]": TRIAL_DAYS, "payment_method_collection": "always" } : {}),
     success_url: a.successUrl,
     cancel_url: a.cancelUrl,
@@ -90,7 +92,7 @@ interface StripeSubscription {
   object: "subscription";
   status: string;
   customer?: string | null;
-  metadata?: { user_id?: unknown; offer?: unknown } | null;
+  metadata?: { user_id?: unknown; offer?: unknown; app?: unknown } | null;
   cancel_at_period_end?: boolean;
   current_period_start?: number;
   current_period_end?: number;
@@ -111,6 +113,8 @@ export async function applySubscriptionEvent(e: StripeEvent, env: BillingEnv): P
   if (!e?.type?.startsWith("customer.subscription.") || e.data?.object?.object !== "subscription" || !e.data.object.id) return "ignored";
   const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
   const s = e.data.object;
+  // Na istem Stripe računu so tudi naročnine drugih aplikacij (npr. Arkana): te preskočimo.
+  if (s.metadata?.app !== "top5ob5") return "ignored";
   const occurred = iso(e.created) ?? new Date().toISOString();
   const { data: old, error } = await sb.from("subscriptions").select("user_id, last_event_at, offer").eq("paddle_subscription_id", s.id).maybeSingle();
   if (error) throw new Error(error.message);

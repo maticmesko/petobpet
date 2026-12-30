@@ -26,9 +26,19 @@ export const startCheckout = createServerFn({ method: "POST" })
     if (!cfg.billing.enabled) throw new Error("Naročnina trenutno ni v prodaji.");
     if (!(data.offer in cfg.offers)) throw new Error("Neznana ponudba.");
     const offer = data.offer as keyof typeof cfg.offers;
+    const { isOfferLive } = await import("@/lib/promo-config");
+    const { getPuzzleDate } = await import("@/lib/time");
+    // Akcijo strežnik dovoli le, ko je res aktivna; sicer velja osnovna ponudba.
+    if (offer !== "osnovno" && !isOfferLive(cfg.offers[offer], getPuzzleDate())) throw new Error("Ta ponudba ni več na voljo.");
     const item = checkoutItem(cfg, offer, data.plan);
     if (!item) throw new Error("Nakup trenutno ni na voljo. Poskusi pozneje.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { subscriptionActive } = await import("./access");
+    const { data: subs, error: subErr } = await supabaseAdmin.from("subscriptions").select("status").eq("user_id", context.userId).eq("environment", cfg.billing.environment);
+    if (subErr) throw new Error(subErr.message);
+    if ((subs ?? []).some((s) => subscriptionActive(s))) throw new Error("Naročnino že imaš. Upravljaš jo v Moja naročnina.");
+    // Brezplačni preizkus in uvodna cena samo za tiste, ki naročnine še niso imeli.
+    if ((offer === "trial" || offer === "uvod") && (subs ?? []).length > 0) throw new Error("Ta ponudba je samo za nove naročnike.");
     const { data: u } = await supabaseAdmin.auth.admin.getUserById(context.userId);
     const { createCheckoutSession } = await import("./stripe.server");
     const sep = data.back.includes("?") ? "&" : "?";
