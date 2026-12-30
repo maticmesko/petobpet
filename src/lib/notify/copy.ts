@@ -17,14 +17,14 @@ export interface NotifyCopy {
 type Line = readonly [title: string, body: string];
 
 const DAILY: readonly Line[] = [
-  ["Današnja izdaja je zunaj", "Pet ugank, ena kava. Vrstni red izbereš sam."],
+  ["Današnja izdaja je izšla", "Pet ugank, ena kava. Vrstni red izbereš sam."],
   ["Pet minut zase", "Uganke so pripravljene in čakajo. Brez naglice."],
-  ["Sveže od 5.00", "Današnjih pet je čisto novih. Včerajšnje so že zgodovina."],
+  ["Sveže od 5.00", "Današnje uganke so čisto nove. Včerajšnje so že zgodovina."],
   ["Top5ob5", "Danes je spet pet ugank. Presenečenje, vemo."],
-  ["Čas za pet", "Ne rabiš svinčnika. Samo pet minut in malo trme."],
-  ["Možgani, ogrevanje", "Pet kratkih ugank za lepši preostanek dneva."],
-  ["Nova izdaja", "Pet ugank, nič domače naloge. Obljubimo."],
-  ["Kratek odmor?", "Uganke so tu, ko si ti. Ura je tvoja."],
+  ["Čas za pet", "Svinčnika ne potrebuješ. Le pet minut in malo trme."],
+  ["Ogrevanje za možgane", "Pet kratkih ugank za lepši preostanek dneva."],
+  ["Nova izdaja", "Pet ugank, nič domače naloge. Obljubljamo."],
+  ["Kratek odmor?", "Uganke te počakajo. Uro izbereš sam."],
 ];
 
 /** Dnevni opomnik z mislijo na eno od petih iger. */
@@ -34,20 +34,20 @@ const DAILY_GAME: Record<string, readonly Line[]> = {
     ["Časovnica", "Pet dogodkov, en pravi vrstni red. Zgodovina čaka."],
   ],
   povezave: [
-    ["Povezave", "Šestnajst besed, štiri skupine in vsaj ena past. Kdo jo opazi prvi?"],
-    ["Povezave", "Danes so štiri skupine. Ena se dela, da je peta."],
+    ["Povezave", "Šestnajst besed, štiri skupine in vsaj ena past. Jo boš opazil?"],
+    ["Povezave", "Štiri skupine. Ena se danes posebej dobro skriva."],
   ],
   vijuga: [
     ["Vijuga", "Mreža je polna besed. Nekatere so celo kratke."],
-    ["Vijuga", "Ena pot, veliko besed. Prst pripravljen?"],
+    ["Vijuga", "Ena pot, veliko besed. Je prst že pripravljen?"],
   ],
   odmev: [
     ["Odmev", "Nekaj sekund glasbe in tisti občutek, da jo poznaš."],
-    ["Odmev", "Današnja pesem je že na sporedu. Prepoznaš jo v prvem poskusu?"],
+    ["Odmev", "Današnja pesem je že na sporedu. Jo prepoznaš v prvem poskusu?"],
   ],
   planinka: [
     ["Planinka", "Ena pot do vrha, brez žuljev in brez dežja."],
-    ["Planinka", "Markacije so pobarvane. Vrh je tvoj, ko ga najdeš."],
+    ["Planinka", "Markacije so sveže pobarvane. Vrh je tvoj, ko najdeš pot."],
   ],
 };
 const GAME_ORDER = ["casovnica", "povezave", "vijuga", "odmev", "planinka"] as const;
@@ -55,14 +55,14 @@ const GAME_ORDER = ["casovnica", "povezave", "vijuga", "odmev", "planinka"] as c
 /** {n} = trenutni niz, {n1} = jutrišnji, {dni} = pravilna oblika besede »dan«. */
 const STREAK: readonly Line[] = [
   ["{n} {dni} zapored", "Lepše je nadaljevati kot začeti znova."],
-  ["Niz: {n}", "Ena uganka do 5.00 in jutri piše {n1}."],
+  ["Niz: {n}", "Ena uganka do 5.00 in jutri boš pri {n1}."],
   ["{n} in štejemo", "Za niz zadostuje ena igra. Pet minut, lahko tudi manj."],
   ["Večerna izdaja", "Uganke so še tu, niz {n} tudi. Do 5.00 je dovolj časa."],
-  ["Še vedno {n}", "Niz počaka do 5.00 zjutraj. Ena igra in gre naprej."],
+  ["Še vedno {n}", "Niz počaka do 5.00 zjutraj. Ena igra in teče dalje."],
 ];
 
 const SKANDI: readonly Line[] = [
-  ["Vikend skandinavka je tu", "Velika, zahtevna in cel vikend tvoja. Rešuješ lahko po kosih."],
+  ["Vikend skandinavka je tu", "Velika, zahtevna in ves vikend tvoja. Rešuješ jo lahko po delih."],
   ["Sobota je za skandinavko", "Nova vikend skandinavka. Brez kioska, brez drobiža."],
   ["Za dolg zajtrk", "Vikend skandinavka je izšla. Počaka te do nedelje."],
 ];
@@ -70,20 +70,20 @@ const SKANDI: readonly Line[] = [
 const WINBACK: Record<number, readonly Line[]> = {
   3: [
     ["Nova izdaja, kot vsak dan", "Pet svežih ugank. Začneš lahko kar pri današnjih."],
-    ["Spet pet novih", "Brez pritiska: današnje uganke so tu, ko bo čas."],
+    ["Spet pet novih", "Brez pritiska: današnje uganke počakajo, da najdeš čas."],
   ],
   7: [
     ["Teden dni ugank", "V tem času je izšlo 35 ugank. Izpita ni, današnjih pet je dovolj."],
-    ["Kava, uganka, kava", "Novih pet je pripravljenih. Arhiv počaka, če te zamika."],
+    ["Kava, uganka, kava", "Pet novih ugank je pripravljenih. Arhiv počaka, če te mika."],
   ],
   21: [
     [
       "Pustimo te pri miru",
-      "To je zadnji opomnik. Uganke so vsako jutro ob 5.00, če te kdaj zamika.",
+      "To je zadnji opomnik. Uganke izidejo vsako jutro ob 5.00, če te kdaj zamika.",
     ],
     [
-      "Zadnje sporočilo od nas",
-      "Ne bomo več pisali. Pet novih ugank pa bo vsak dan ob 5.00, kot vedno.",
+      "Naše zadnje sporočilo",
+      "Ne bomo več pisali. Pet novih ugank pa bo še naprej izšlo vsak dan ob 5.00.",
     ],
   ],
 };

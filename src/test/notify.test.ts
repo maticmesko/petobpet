@@ -379,7 +379,7 @@ describe("e-poštni opomniki", async () => {
     const d = reminderEmail({ ...daily, unsubscribeUrl: unsub }).html;
     for (const n of ["Povezave", "Časovnica", "Vijuga", "Odmev", "Planinka"])
       expect(d).toContain(n);
-    expect(d).toContain("Glavna zgodba");
+    expect(d).toContain("Izpostavljeno");
     expect(d.replace(/&zwnj;/g, "")).toContain("Št. 169");
     expect(d).toContain("Tudi v tej izdaji");
     const s = reminderEmail({ ...streak, unsubscribeUrl: unsub }).html;

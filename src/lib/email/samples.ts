@@ -102,7 +102,7 @@ export function emailSamples(day: string, assetBase: string = SITE): EmailSample
         rows: [
           ["Igra", "casovnica"],
           ["Izdaja", "2026-12-29"],
-          ["Odgovor na", "igralec@primer.si"],
+          ["E-naslov za odgovor", "igralec@primer.si"],
         ],
         body: "Mislim, da je pri današnji Časovnici napačna letnica pri prvem dogodku.",
         cta: { label: "Odgovori v adminu", href: `${SITE}/admin` },
