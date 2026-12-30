@@ -14,7 +14,12 @@ import { OdmevGame } from "@/games/OdmevGame";
 import type { ResultInfo } from "@/components/ResultModal";
 
 export const Route = createFileRoute("/admin/preview/$game")({
-  validateSearch: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }),
+  validateSearch: z.object({
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+  }),
   head: ({ params }) => {
     const game = getGame(params.game);
     const title = game ? `Predogled: ${game.name} — Top5ob5` : "Predogled uganke — Top5ob5";
@@ -52,16 +57,42 @@ function PreviewPage() {
   });
 
   if (status.isLoading) return <Wrap>Preverjam admin dostop…</Wrap>;
-  if (!status.data?.authed) return <Wrap>Prijavi se v <Link to="/admin" className="underline font-bold">/admin</Link>.</Wrap>;
+  if (!status.data?.authed)
+    return (
+      <Wrap>
+        Prijavi se v{" "}
+        <Link to="/admin" className="underline font-bold">
+          /admin
+        </Link>
+        .
+      </Wrap>
+    );
   if (bundle.isLoading) return <Wrap>Nalagam…</Wrap>;
   const b = bundle.data;
-  if (!b || !b.exists) return <Wrap>Za {date} še ni nastavljenih ugank. Uredi v <Link to="/admin" className="underline">Urniku</Link>.</Wrap>;
+  if (!b || !b.exists)
+    return (
+      <Wrap>
+        Za {date} še ni nastavljenih ugank. Uredi v{" "}
+        <Link to="/admin" className="underline">
+          Urniku
+        </Link>
+        .
+      </Wrap>
+    );
 
-  const handleSubmit = async (input: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean }): Promise<ResultInfo> => {
+  const handleSubmit = async (input: {
+    solved: boolean;
+    mistakes: number;
+    hintsUsed: number;
+    gaveUp: boolean;
+  }): Promise<ResultInfo> => {
     const totalMs = Date.now() - startedAt + input.hintsUsed * 30_000;
     return {
-      solved: input.solved, gaveUp: input.gaveUp, totalMs,
-      hintsUsed: input.hintsUsed, mistakes: input.mistakes,
+      solved: input.solved,
+      gaveUp: input.gaveUp,
+      totalMs,
+      hintsUsed: input.hintsUsed,
+      mistakes: input.mistakes,
       praise: "PREVIEW — rezultat ni shranjen.",
     };
   };
@@ -69,7 +100,10 @@ function PreviewPage() {
   return (
     <>
       <div className="fixed top-0 inset-x-0 z-40 bg-amber-500 text-black text-xs font-bold py-1 text-center">
-        PREVIEW · {date} · <Link to="/admin" className="underline">nazaj v admin</Link>
+        PREVIEW · {date} ·{" "}
+        <Link to="/admin" className="underline">
+          nazaj v admin
+        </Link>
       </div>
       <div className="pt-6">
         {(() => {
@@ -80,17 +114,64 @@ function PreviewPage() {
               return <CasovnicaGame game={game} items={b.casovnica} onSubmit={handleSubmit} />;
             case "vijuga":
               if (!b.wend) return <Wrap>Ni vijuge.</Wrap>;
-              return <VijugaGame game={game} grid={b.wend.grid} words={b.wend.words as Array<{ word: string; path: [number, number][] }>} theme={b.wend.theme} onSubmit={handleSubmit} />;
+              return (
+                <VijugaGame
+                  game={game}
+                  grid={b.wend.grid}
+                  words={b.wend.words as Array<{ word: string; path: [number, number][] }>}
+                  theme={b.wend.theme}
+                  onSubmit={handleSubmit}
+                />
+              );
             case "flux":
               if (!b.flux) return <Wrap>Ni FLUX plošče.</Wrap>;
-              return <FluxGame game={game} size={b.flux.size} initial={b.flux.initial} onSubmit={handleSubmit} />;
+              return (
+                <FluxGame
+                  game={game}
+                  size={b.flux.size}
+                  initial={b.flux.initial}
+                  onSubmit={handleSubmit}
+                />
+              );
             case "planinka":
               if (!b.zip) return <Wrap>Ni planinke.</Wrap>;
-              return <PlaninkaGame game={game} size={b.zip.size} points={b.zip.points as { r: number; c: number; n: number }[]} solution={b.zip.solution as [number, number][]} peakName={b.zip.peak_name} onSubmit={handleSubmit} />;
+              return (
+                <PlaninkaGame
+                  game={game}
+                  size={b.zip.size}
+                  points={b.zip.points as { r: number; c: number; n: number }[]}
+                  solution={b.zip.solution as [number, number][]}
+                  peakName={b.zip.peak_name}
+                  onSubmit={handleSubmit}
+                />
+              );
             case "odmev": {
               const s = b.odmev;
-              if (!s) return <Wrap>Za ta datum ni nastavljene pesmi. Uredi v <Link to="/admin" className="underline">Urniku</Link>.</Wrap>;
-              return <OdmevGame game={game} song={{ title: s.title, artist: s.artist, previewUrl: s.preview_url, artworkUrl: null, itunesId: s.itunes_track_id, category: s.category, clipStartMs: s.clip_start_ms ?? 0 }} onSubmit={handleSubmit} />;
+              if (!s)
+                return (
+                  <Wrap>
+                    Za ta datum ni nastavljene pesmi. Uredi v{" "}
+                    <Link to="/admin" className="underline">
+                      Urniku
+                    </Link>
+                    .
+                  </Wrap>
+                );
+              return (
+                <OdmevGame
+                  game={game}
+                  song={{
+                    title: s.title,
+                    artist: s.artist,
+                    previewUrl: s.preview_url,
+                    artworkUrl: null,
+                    itunesId: s.itunes_track_id,
+                    category: s.category,
+                    clipStartMs: s.clip_start_ms ?? 0,
+                  }}
+                  onSubmit={handleSubmit}
+                />
+              );
             }
           }
           return null;
@@ -101,5 +182,9 @@ function PreviewPage() {
 }
 
 function Wrap({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground p-8">{children}</div>;
+  return (
+    <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground p-8">
+      {children}
+    </div>
+  );
 }

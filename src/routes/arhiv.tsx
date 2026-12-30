@@ -24,8 +24,18 @@ import { autoTitle, GENERATED_GAMES, solvedLocally, type ShelfGame } from "@/lib
 
 const WEEKDAYS = ["P", "T", "S", "Č", "P", "S", "N"];
 const MONTH_NAMES = [
-  "Januar", "Februar", "Marec", "April", "Maj", "Junij",
-  "Julij", "Avgust", "September", "Oktober", "November", "December",
+  "Januar",
+  "Februar",
+  "Marec",
+  "April",
+  "Maj",
+  "Junij",
+  "Julij",
+  "Avgust",
+  "September",
+  "Oktober",
+  "November",
+  "December",
 ];
 const DAILY_KEYS = ["povezave", "casovnica", "vijuga", "odmev", "planinka"] as const;
 const OTHER_KEYS = ["flux", ...EXTRA_KEYS, "mini", "midi", "skandi"] as const;
@@ -65,7 +75,8 @@ function monthGridStart(date: string): string {
 
 function gameLabel(key: FilterKey): string {
   if (key === "all") return "Vse";
-  if (isCrosswordVariant(key)) return CROSSWORDS[key].name.replace(" križanka", "").replace("Vikend ", "");
+  if (isCrosswordVariant(key))
+    return CROSSWORDS[key].name.replace(" križanka", "").replace("Vikend ", "");
   if (isExtraKey(key)) return EXTRA_GAMES[key].name;
   return getGame(key)?.name ?? key;
 }
@@ -83,9 +94,15 @@ export const Route = createFileRoute("/arhiv")({
   head: () => ({
     meta: [
       { title: "Arhiv izdaj · Top5ob5" },
-      { name: "description", content: "V arhivu Top5ob5 izberi datum in reši objavljene uganke preteklih dni." },
+      {
+        name: "description",
+        content: "V arhivu Top5ob5 izberi datum in reši objavljene uganke preteklih dni.",
+      },
       { property: "og:title", content: "Arhiv izdaj · Top5ob5" },
-      { property: "og:description", content: "Prejšnje izdaje Top5ob5 — izberi dan in reši uganke, ki si jih zamudil." },
+      {
+        property: "og:description",
+        content: "Prejšnje izdaje Top5ob5 — izberi dan in reši uganke, ki si jih zamudil.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -127,9 +144,18 @@ function ArchivePage() {
 
   const billing = useAccess();
   const [offerOpen, setOfferOpen] = useState(false);
-  const archiveClosed = archive.data?.disabled === true || (!settings.isLoading && settings.data?.archiveEnabled !== true);
-  const promo = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
-  const access = useMemo(() => (promo.data ?? withReleases(DEFAULT_PROMO, today)).games, [promo.data, today]);
+  const archiveClosed =
+    archive.data?.disabled === true ||
+    (!settings.isLoading && settings.data?.archiveEnabled !== true);
+  const promo = useQuery({
+    queryKey: ["promo"],
+    queryFn: () => getPromoConfig(),
+    staleTime: 60_000,
+  });
+  const access = useMemo(
+    () => (promo.data ?? withReleases(DEFAULT_PROMO, today)).games,
+    [promo.data, today],
+  );
   // Samodejno generirane igre obstajajo za vsak objavljen dan, uredniške pridejo s strežnika.
   const days = useMemo(
     () =>
@@ -140,9 +166,25 @@ function ArchivePage() {
               ...day,
               games: [
                 ...day.games.filter((g) => access[g.key] !== "hidden"),
-                ...GENERATED_GAMES.filter((k) => access[k] !== "hidden" && isReleased(k, day.date) && !day.games.some((g) => g.key === k)).map((k) => ({ key: k as string, kind: "bonus" as ArchiveDay["games"][number]["kind"], title: autoTitle(k, day.date) ?? undefined })),
+                ...GENERATED_GAMES.filter(
+                  (k) =>
+                    access[k] !== "hidden" &&
+                    isReleased(k, day.date) &&
+                    !day.games.some((g) => g.key === k),
+                ).map((k) => ({
+                  key: k as string,
+                  kind: "bonus" as ArchiveDay["games"][number]["kind"],
+                  title: autoTitle(k, day.date) ?? undefined,
+                })),
               ],
-              solved: [...day.solved, ...EXTRA_KEYS.filter((k) => typeof window !== "undefined" && solvedLocally({ game: k as ShelfGame, date: day.date }))],
+              solved: [
+                ...day.solved,
+                ...EXTRA_KEYS.filter(
+                  (k) =>
+                    typeof window !== "undefined" &&
+                    solvedLocally({ game: k as ShelfGame, date: day.date }),
+                ),
+              ],
             },
       ),
     [archive.data, access],
@@ -156,7 +198,8 @@ function ArchivePage() {
   const canGoNext = changeMonth(cursor, 1) <= monthStart(today);
 
   const solvedFor = (day: ArchiveDay) => new Set([...day.solved, ...archiveDoneFor(day.date)]);
-  const visibleGames = selectedDay?.games.filter((game) => filter === "all" || game.key === filter) ?? [];
+  const visibleGames =
+    selectedDay?.games.filter((game) => filter === "all" || game.key === filter) ?? [];
   const dailyGames = visibleGames.filter((game) => game.kind === "daily");
   const otherGames = visibleGames.filter((game) => game.kind !== "daily");
 
@@ -180,8 +223,12 @@ function ArchivePage() {
         <HomeNavigation active="archive" />
         <div className="mx-auto max-w-[760px] px-6 pt-10 text-center md:px-10 xl:pt-16">
           <h1 className="font-serif text-[32px] font-black">Arhiv je zaprt</h1>
-          <p className="mt-3 text-sm text-muted-foreground">Pretekle izdaje trenutno niso na voljo.</p>
-          <Link to="/" className="mt-8 inline-block border-b border-foreground text-sm font-bold">Na današnje uganke</Link>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Pretekle izdaje trenutno niso na voljo.
+          </p>
+          <Link to="/" className="mt-8 inline-block border-b border-foreground text-sm font-bold">
+            Na današnje uganke
+          </Link>
         </div>
       </main>
     );
@@ -193,9 +240,17 @@ function ArchivePage() {
       <div className="mx-auto w-full max-w-[720px] px-6 pt-8 md:px-10 md:pt-10 xl:pt-14">
         <h1 className="text-center font-serif text-[32px] font-black leading-none">Arhiv</h1>
 
-        <div className="-mx-6 mt-7 overflow-x-auto px-6 pb-1 md:-mx-10 md:px-10" aria-label="Filter iger">
+        <div
+          className="-mx-6 mt-7 overflow-x-auto px-6 pb-1 md:-mx-10 md:px-10"
+          aria-label="Filter iger"
+        >
           <div className="flex w-max gap-1.5">
-            {FILTERS.filter((key) => key === filter || (!isEditorial(key) && access[key] !== "hidden") || days.some((d) => d.games.some((g) => g.key === key))).map((key) => (
+            {FILTERS.filter(
+              (key) =>
+                key === filter ||
+                (!isEditorial(key) && access[key] !== "hidden") ||
+                days.some((d) => d.games.some((g) => g.key === key)),
+            ).map((key) => (
               <Button
                 key={key}
                 type="button"
@@ -213,17 +268,36 @@ function ArchivePage() {
 
         <section className="mt-5" aria-label={`${MONTH_NAMES[monthNumber - 1]} ${monthYear}`}>
           <div className="grid grid-cols-[32px_1fr_32px] items-center">
-            <Button type="button" variant="outline" size="icon" onClick={() => moveMonth(-1)} aria-label="Prejšnji mesec" className="size-8 rounded-full border-border bg-background p-0 shadow-none">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => moveMonth(-1)}
+              aria-label="Prejšnji mesec"
+              className="size-8 rounded-full border-border bg-background p-0 shadow-none"
+            >
               <ChevronLeft className="size-4" />
             </Button>
-            <h2 className="text-center font-serif text-xl font-bold">{MONTH_NAMES[monthNumber - 1]} {monthYear}</h2>
-            <Button type="button" variant="outline" size="icon" onClick={() => moveMonth(1)} disabled={!canGoNext} aria-label="Naslednji mesec" className="size-8 rounded-full border-border bg-background p-0 shadow-none">
+            <h2 className="text-center font-serif text-xl font-bold">
+              {MONTH_NAMES[monthNumber - 1]} {monthYear}
+            </h2>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => moveMonth(1)}
+              disabled={!canGoNext}
+              aria-label="Naslednji mesec"
+              className="size-8 rounded-full border-border bg-background p-0 shadow-none"
+            >
               <ChevronRight className="size-4" />
             </Button>
           </div>
 
           <div className="mt-5 grid grid-cols-7 text-center eyebrow text-muted-foreground">
-            {WEEKDAYS.map((weekday, index) => <span key={`${weekday}-${index}`}>{weekday}</span>)}
+            {WEEKDAYS.map((weekday, index) => (
+              <span key={`${weekday}-${index}`}>{weekday}</span>
+            ))}
           </div>
           <div className="mt-3 grid grid-cols-7 gap-y-2 md:gap-y-3">
             {calendarDates.map((date) => {
@@ -244,14 +318,28 @@ function ArchivePage() {
                   aria-current={isSelected ? "date" : undefined}
                   className={`flex min-h-[65px] flex-col items-center gap-2 rounded-[var(--r-sm)] py-0.5 ${!inMonth ? "invisible" : ""} ${future ? "opacity-30" : ""}`}
                 >
-                  <span className={`grid size-[34px] place-items-center rounded-full text-[15px] font-bold tabular ${isSelected ? "bg-foreground text-background" : allSolved ? "bg-muted" : ""}`}>
+                  <span
+                    className={`grid size-[34px] place-items-center rounded-full text-[15px] font-bold tabular ${isSelected ? "bg-foreground text-background" : allSolved ? "bg-muted" : ""}`}
+                  >
                     {Number(date.slice(8))}
                   </span>
                   <span className="flex max-w-[33px] flex-wrap justify-center gap-0.5" aria-hidden>
                     {games.map((game) => {
                       const matches = filter === "all" || game.key === filter;
                       const complete = solved.has(game.key);
-                      return <span key={game.key} className="size-[5px] rounded-full border" style={{ borderColor: `var(--${gameColor(game.key)})`, backgroundColor: complete ? `var(--${gameColor(game.key)})` : "transparent", opacity: matches ? 1 : 0.15 }} />;
+                      return (
+                        <span
+                          key={game.key}
+                          className="size-[5px] rounded-full border"
+                          style={{
+                            borderColor: `var(--${gameColor(game.key)})`,
+                            backgroundColor: complete
+                              ? `var(--${gameColor(game.key)})`
+                              : "transparent",
+                            opacity: matches ? 1 : 0.15,
+                          }}
+                        />
+                      );
                     })}
                   </span>
                 </button>
@@ -261,23 +349,52 @@ function ArchivePage() {
         </section>
 
         <section className="mt-5 border-t border-border pt-5">
-          <h2 className="font-serif text-xl font-bold capitalize">{formatDateGenitive(selected)}</h2>
-          {selected < today && billing.locked({ kind: "game", key: "povezave", date: selected }) && (
-            <div className="mt-4 rounded-[var(--r-card)] border-[1.5px] border-foreground bg-card p-4">
-              <strong className="block text-[15px]">🔒 Pretekle uganke so za naročnike.</strong>
-              <span className="mt-1 block text-[13px] text-muted-foreground">Današnjih pet je vedno brezplačnih. Z naročnino odpreš celoten arhiv.</span>
-              <button type="button" onClick={() => setOfferOpen(true)} className="mt-3 min-h-11 rounded-[var(--r-btn)] bg-foreground px-4 text-sm font-bold text-background">Odkleni arhiv</button>
-            </div>
+          <h2 className="font-serif text-xl font-bold capitalize">
+            {formatDateGenitive(selected)}
+          </h2>
+          {selected < today &&
+            billing.locked({ kind: "game", key: "povezave", date: selected }) && (
+              <div className="mt-4 rounded-[var(--r-card)] border-[1.5px] border-foreground bg-card p-4">
+                <strong className="block text-[15px]">🔒 Pretekle uganke so za naročnike.</strong>
+                <span className="mt-1 block text-[13px] text-muted-foreground">
+                  Današnjih pet je vedno brezplačnih. Z naročnino odpreš celoten arhiv.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setOfferOpen(true)}
+                  className="mt-3 min-h-11 rounded-[var(--r-btn)] bg-foreground px-4 text-sm font-bold text-background"
+                >
+                  Odkleni arhiv
+                </button>
+              </div>
+            )}
+          {offerOpen && (
+            <OfferSheet
+              access={billing}
+              context={{ ctx: "archive" }}
+              onClose={() => setOfferOpen(false)}
+            />
           )}
-          {offerOpen && <OfferSheet access={billing} context={{ ctx: "archive" }} onClose={() => setOfferOpen(false)} />}
           {archive.isLoading ? (
             <p className="py-8 text-center text-sm text-muted-foreground">Nalagam izdajo…</p>
           ) : visibleGames.length === 0 ? (
-            <p className="py-8 text-[15px] text-muted-foreground">{filter === "all" ? "Ta dan ni izšla nobena uganka." : "Ta dan ta igra ni izšla."}</p>
+            <p className="py-8 text-[15px] text-muted-foreground">
+              {filter === "all" ? "Ta dan ni izšla nobena uganka." : "Ta dan ta igra ni izšla."}
+            </p>
           ) : (
             <div className="mt-5 space-y-6">
-              <ArchiveGroup title="Dnevnih pet" games={dailyGames} day={selectedDay} date={selected} />
-              <ArchiveGroup title="Druge igre" games={otherGames} day={selectedDay} date={selected} />
+              <ArchiveGroup
+                title="Dnevnih pet"
+                games={dailyGames}
+                day={selectedDay}
+                date={selected}
+              />
+              <ArchiveGroup
+                title="Druge igre"
+                games={otherGames}
+                day={selectedDay}
+                date={selected}
+              />
             </div>
           )}
         </section>
@@ -287,32 +404,79 @@ function ArchivePage() {
   );
 }
 
-function ArchiveGroup({ title, games, day, date }: { title: string; games: ArchiveDay["games"]; day: ArchiveDay | null; date: string }) {
+function ArchiveGroup({
+  title,
+  games,
+  day,
+  date,
+}: {
+  title: string;
+  games: ArchiveDay["games"];
+  day: ArchiveDay | null;
+  date: string;
+}) {
   if (games.length === 0 || !day) return null;
   const solved = new Set([...day.solved, ...archiveDoneFor(date)]);
   return (
     <div>
       <div className="mb-2 flex items-center justify-between eyebrow text-muted-foreground">
-        <h3>{title}</h3><span>{games.length}</span>
+        <h3>{title}</h3>
+        <span>{games.length}</span>
       </div>
       <div className="space-y-2">
-        {games.map((game) => <ArchiveRow key={game.key} gameKey={game.key} date={date} done={solved.has(game.key)} revealed={day.revealed.includes(game.key)} title={game.title} />)}
+        {games.map((game) => (
+          <ArchiveRow
+            key={game.key}
+            gameKey={game.key}
+            date={date}
+            done={solved.has(game.key)}
+            revealed={day.revealed.includes(game.key)}
+            title={game.title}
+          />
+        ))}
       </div>
     </div>
   );
 }
 
-function ArchiveRow({ gameKey, date, done, revealed, title }: { gameKey: string; date: string; done: boolean; revealed: boolean; title?: string }) {
+function ArchiveRow({
+  gameKey,
+  date,
+  done,
+  revealed,
+  title,
+}: {
+  gameKey: string;
+  date: string;
+  done: boolean;
+  revealed: boolean;
+  title?: string;
+}) {
   if (isExtraKey(gameKey)) {
     const g = EXTRA_GAMES[gameKey];
     return (
-      <Link to={`/igra/${gameKey}` as "/igra/sudoku"} search={{ d: date } as never} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--r-card)] border border-border bg-card py-2 pl-2 pr-2.5 transition-colors hover:border-foreground">
-        <span className="grid size-11 place-items-center rounded-[var(--r-cell)]" style={{ backgroundColor: `var(--${g.color}-soft)` }}><ExtraIcon game={gameKey} size={30} /></span>
+      <Link
+        to={`/igra/${gameKey}` as "/igra/sudoku"}
+        search={{ d: date } as never}
+        className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--r-card)] border border-border bg-card py-2 pl-2 pr-2.5 transition-colors hover:border-foreground"
+      >
+        <span
+          className="grid size-11 place-items-center rounded-[var(--r-cell)]"
+          style={{ backgroundColor: `var(--${g.color}-soft)` }}
+        >
+          <ExtraIcon game={gameKey} size={30} />
+        </span>
         <span className="min-w-0">
           <strong className="block truncate text-[15px] leading-tight">{g.name}</strong>
-          <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{title || g.meta}</span>
+          <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+            {title || g.meta}
+          </span>
         </span>
-        <span className={`rounded-[var(--r-btn)] border-[1.5px] border-foreground px-3 py-2 text-[13px] font-bold ${done ? "bg-background text-foreground" : "bg-foreground text-background"}`}>{done ? "✓ Rešeno" : "Igraj"}</span>
+        <span
+          className={`rounded-[var(--r-btn)] border-[1.5px] border-foreground px-3 py-2 text-[13px] font-bold ${done ? "bg-background text-foreground" : "bg-foreground text-background"}`}
+        >
+          {done ? "✓ Rešeno" : "Igraj"}
+        </span>
       </Link>
     );
   }
@@ -325,22 +489,46 @@ function ArchiveRow({ gameKey, date, done, revealed, title }: { gameKey: string;
   const heading = title?.trim() || (crossword ? meta?.shortHow : game?.shortHow) || "";
   const content = (
     <>
-      <span className="grid size-11 place-items-center rounded-[var(--r-cell)]" style={{ backgroundColor: `var(--${color}-soft)` }}>
-        {crossword ? <CrosswordIcon variant={gameKey} size={30} className="text-foreground" /> : <GameIcon game={gameKey as GameKey} size={30} framed={false} className="text-foreground" />}
+      <span
+        className="grid size-11 place-items-center rounded-[var(--r-cell)]"
+        style={{ backgroundColor: `var(--${color}-soft)` }}
+      >
+        {crossword ? (
+          <CrosswordIcon variant={gameKey} size={30} className="text-foreground" />
+        ) : (
+          <GameIcon
+            game={gameKey as GameKey}
+            size={30}
+            framed={false}
+            className="text-foreground"
+          />
+        )}
       </span>
       <span className="min-w-0">
         <strong className="block truncate text-[15px] leading-tight">{name}</strong>
         <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{heading}</span>
       </span>
-      <span className={`rounded-[var(--r-btn)] border-[1.5px] border-foreground px-3 py-2 text-[13px] font-bold ${done || revealed ? "bg-background text-foreground" : "bg-foreground text-background"}`}>
+      <span
+        className={`rounded-[var(--r-btn)] border-[1.5px] border-foreground px-3 py-2 text-[13px] font-bold ${done || revealed ? "bg-background text-foreground" : "bg-foreground text-background"}`}
+      >
         {done ? "✓ Rešeno" : revealed ? "Razkrito" : "Igraj"}
       </span>
     </>
   );
-  const className = "grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--r-card)] border border-border bg-card py-2 pl-2 pr-2.5 transition-colors hover:border-foreground";
+  const className =
+    "grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--r-card)] border border-border bg-card py-2 pl-2 pr-2.5 transition-colors hover:border-foreground";
   return crossword ? (
-    <Link to="/igra/krizanka/$variant" params={{ variant: gameKey }} search={{ d: date }} className={className}>{content}</Link>
+    <Link
+      to="/igra/krizanka/$variant"
+      params={{ variant: gameKey }}
+      search={{ d: date }}
+      className={className}
+    >
+      {content}
+    </Link>
   ) : (
-    <Link to="/igra/$game" params={{ game: gameKey }} search={{ d: date }} className={className}>{content}</Link>
+    <Link to="/igra/$game" params={{ game: gameKey }} search={{ d: date }} className={className}>
+      {content}
+    </Link>
   );
 }

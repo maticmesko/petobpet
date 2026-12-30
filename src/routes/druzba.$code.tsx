@@ -25,8 +25,12 @@ function InvitePage() {
   const [session, setSession] = useState<{ user: { id: string } } | null | undefined>(undefined);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session ? { user: { id: data.session.user.id } } : null));
-    const sub = supabase.auth.onAuthStateChange((_, s) => setSession(s ? { user: { id: s.user.id } } : null));
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session ? { user: { id: data.session.user.id } } : null));
+    const sub = supabase.auth.onAuthStateChange((_, s) =>
+      setSession(s ? { user: { id: s.user.id } } : null),
+    );
     return () => sub.data.subscription.unsubscribe();
   }, []);
 
@@ -46,47 +50,58 @@ function InvitePage() {
     <PageShell width="narrow">
       <PageNav />
       <header className="mt-6 border-t border-b border-foreground py-6 text-center">
-          <div className="eyebrow text-muted-foreground">Povabilo v družbo</div>
-          {preview.isLoading ? (
-            <div className="mt-3 text-sm text-muted-foreground">Nalagam…</div>
-          ) : preview.data ? (
-            <>
-              <div className="mt-3 text-5xl">{preview.data.emoji ?? "👥"}</div>
-              <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight">{preview.data.name}</h1>
-              <div className="mt-2 eyebrow text-muted-foreground">
-                {preview.data.memberCount} {preview.data.memberCount === 1 ? "član" : preview.data.memberCount === 2 ? "člana" : "članov"}
-              </div>
-            </>
-          ) : (
-            <h1 className="mt-3 font-serif text-2xl font-bold">Povabilo ne obstaja</h1>
-          )}
-        </header>
+        <div className="eyebrow text-muted-foreground">Povabilo v družbo</div>
+        {preview.isLoading ? (
+          <div className="mt-3 text-sm text-muted-foreground">Nalagam…</div>
+        ) : preview.data ? (
+          <>
+            <div className="mt-3 text-5xl">{preview.data.emoji ?? "👥"}</div>
+            <h1 className="mt-2 font-serif text-3xl font-bold tracking-tight">
+              {preview.data.name}
+            </h1>
+            <div className="mt-2 eyebrow text-muted-foreground">
+              {preview.data.memberCount}{" "}
+              {preview.data.memberCount === 1
+                ? "član"
+                : preview.data.memberCount === 2
+                  ? "člana"
+                  : "članov"}
+            </div>
+          </>
+        ) : (
+          <h1 className="mt-3 font-serif text-2xl font-bold">Povabilo ne obstaja</h1>
+        )}
+      </header>
 
-        <div className="mt-8">
-          {preview.data && session === null && (
-            <Link
-              to="/prijava"
-              search={{ next: returnPath }}
-              className="block w-full rounded-full bg-primary px-5 py-3.5 text-center text-sm font-bold text-primary-foreground"
-            >
-              Pridruži se z Googlom
-            </Link>
-          )}
-          {preview.data && session && (
-            <button
-              onClick={() => join.mutate()}
-              disabled={join.isPending}
-              className="w-full rounded-full bg-primary px-5 py-3.5 text-center text-sm font-bold text-primary-foreground disabled:opacity-50"
-            >
-              {join.isPending ? "Pridružujem…" : "Pridruži se"}
-            </button>
-          )}
-          {join.error && <div className="mt-3 text-center text-xs text-red-600">{(join.error as Error).message}</div>}
-        </div>
+      <div className="mt-8">
+        {preview.data && session === null && (
+          <Link
+            to="/prijava"
+            search={{ next: returnPath }}
+            className="block w-full rounded-full bg-primary px-5 py-3.5 text-center text-sm font-bold text-primary-foreground"
+          >
+            Pridruži se z Googlom
+          </Link>
+        )}
+        {preview.data && session && (
+          <button
+            onClick={() => join.mutate()}
+            disabled={join.isPending}
+            className="w-full rounded-full bg-primary px-5 py-3.5 text-center text-sm font-bold text-primary-foreground disabled:opacity-50"
+          >
+            {join.isPending ? "Pridružujem…" : "Pridruži se"}
+          </button>
+        )}
+        {join.error && (
+          <div className="mt-3 text-center text-xs text-red-600">
+            {(join.error as Error).message}
+          </div>
+        )}
+      </div>
 
-        <p className="mt-10 text-center eyebrow text-muted-foreground">
-          Rezultatov drugih ne vidiš, dokler danes ne odigraš svojih ugank.
-        </p>
+      <p className="mt-10 text-center eyebrow text-muted-foreground">
+        Rezultatov drugih ne vidiš, dokler danes ne odigraš svojih ugank.
+      </p>
     </PageShell>
   );
 }

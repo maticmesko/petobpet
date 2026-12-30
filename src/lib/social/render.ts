@@ -7,8 +7,15 @@ type Ctx = CanvasRenderingContext2D;
 
 /** Barve besed v Vijugi — enake kot v igri. */
 const WORD_COLORS = [
-  "#2F6E4E", "#B5651D", "#3A6EA5", "#8A3F8F",
-  "#B03A48", "#4B7A3E", "#1F6E75", "#8A6B1F", "#5A5A9E",
+  "#2F6E4E",
+  "#B5651D",
+  "#3A6EA5",
+  "#8A3F8F",
+  "#B03A48",
+  "#4B7A3E",
+  "#1F6E75",
+  "#8A6B1F",
+  "#5A5A9E",
 ];
 
 function rr(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
@@ -41,7 +48,14 @@ function wrap(ctx: Ctx, text: string, maxWidth: number): string[] {
 function fitLines(
   ctx: Ctx,
   text: string,
-  opts: { maxWidth: number; maxLines: number; max: number; min: number; family: string; weight?: string },
+  opts: {
+    maxWidth: number;
+    maxLines: number;
+    max: number;
+    min: number;
+    family: string;
+    weight?: string;
+  },
 ): { size: number; lines: string[] } {
   for (let size = opts.max; size >= opts.min; size -= 2) {
     ctx.font = `${opts.weight ?? "600"} ${size}px ${opts.family}`;
@@ -52,7 +66,15 @@ function fitLines(
   return { size: opts.min, lines: wrap(ctx, text, opts.maxWidth).slice(0, opts.maxLines) };
 }
 
-function fitOneLine(ctx: Ctx, text: string, maxWidth: number, max: number, min: number, family: string, weight = "600") {
+function fitOneLine(
+  ctx: Ctx,
+  text: string,
+  maxWidth: number,
+  max: number,
+  min: number,
+  family: string,
+  weight = "600",
+) {
   let size = max;
   while (size > min) {
     ctx.font = `${weight} ${size}px ${family}`;
@@ -114,7 +136,10 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
     }
     case "poll": {
       const gap = 18 * scale;
-      const rowH = Math.min((b.h - gap * (art.options.length - 1)) / art.options.length, 130 * scale);
+      const rowH = Math.min(
+        (b.h - gap * (art.options.length - 1)) / art.options.length,
+        130 * scale,
+      );
       const total = rowH * art.options.length + gap * (art.options.length - 1);
       let y = b.y + (b.h - total) / 2;
       for (const o of art.options) {
@@ -149,7 +174,15 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
         ctx.fillStyle = BRAND.ink;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        fitOneLine(ctx, w.toUpperCase(), cw - 12 * scale, 30 * scale, 11 * scale, BRAND.sans, "700");
+        fitOneLine(
+          ctx,
+          w.toUpperCase(),
+          cw - 12 * scale,
+          30 * scale,
+          11 * scale,
+          BRAND.sans,
+          "700",
+        );
         ctx.fillText(w.toUpperCase(), x + cw / 2, y + ch / 2);
         ctx.textAlign = "left";
         ctx.textBaseline = "alphabetic";
@@ -174,7 +207,7 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
         ctx.textAlign = "center";
         const name = g.name.toUpperCase();
         fitOneLine(ctx, name, b.w - 40 * scale, rowH * 0.26, 12 * scale, BRAND.sans, "800");
-        ctx.fillText(name, b.x + b.w / 2, gy + rowH * 0.40);
+        ctx.fillText(name, b.x + b.w / 2, gy + rowH * 0.4);
         const words = g.words.join(" · ").toUpperCase();
         fitOneLine(ctx, words, b.w - 36 * scale, rowH * 0.23, 10 * scale, BRAND.sans, "600");
         ctx.fillText(words, b.x + b.w / 2, gy + rowH * 0.74);
@@ -218,7 +251,11 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
         });
         const lh = f.size * 1.24;
         f.lines.forEach((l, li) =>
-          ctx.fillText(l, b.x + badgeW + 22 * scale, y + rowH / 2 - ((f.lines.length - 1) * lh) / 2 + li * lh),
+          ctx.fillText(
+            l,
+            b.x + badgeW + 22 * scale,
+            y + rowH / 2 - ((f.lines.length - 1) * lh) / 2 + li * lh,
+          ),
         );
         ctx.textBaseline = "alphabetic";
         y += rowH + gap;
@@ -230,7 +267,9 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
       const cols = Math.max(...art.grid.map((r) => r.length));
       const names = art.words ?? [];
       // rezerviran prostor za seznam besed (kot v igri, pod mrežo)
-      const listH = names.length ? Math.min(b.h * 0.24, (28 * scale) * Math.ceil(names.length / 3) + 24 * scale) : 0;
+      const listH = names.length
+        ? Math.min(b.h * 0.24, 28 * scale * Math.ceil(names.length / 3) + 24 * scale)
+        : 0;
       const gridH = b.h - listH;
       const cell = Math.min(b.w / cols, gridH / rows);
       const gx = b.x + (b.w - cell * cols) / 2;
@@ -288,7 +327,15 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
           const cx = b.x + colIdx * colW + colW / 2;
           ctx.fillStyle = colorOf(i);
           ctx.textAlign = "center";
-          fitOneLine(ctx, w.toUpperCase(), colW - 16 * scale, lineH * 0.62, 10 * scale, BRAND.sans, "800");
+          fitOneLine(
+            ctx,
+            w.toUpperCase(),
+            colW - 16 * scale,
+            lineH * 0.62,
+            10 * scale,
+            BRAND.sans,
+            "800",
+          );
           ctx.fillText(w.toUpperCase(), cx, top + rowIdx * lineH + lineH / 2);
         });
         ctx.textAlign = "left";
@@ -358,13 +405,13 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
         for (const [r1, c1, r2, c2] of art.walls) {
           ctx.beginPath();
           if (r1 === r2) {
-            const x = gx + (Math.max(c1, c2)) * cell;
+            const x = gx + Math.max(c1, c2) * cell;
             const y = gy + r1 * cell;
             ctx.moveTo(x, y);
             ctx.lineTo(x, y + cell);
           } else {
             const x = gx + c1 * cell;
-            const y = gy + (Math.max(r1, r2)) * cell;
+            const y = gy + Math.max(r1, r2) * cell;
             ctx.moveTo(x, y);
             ctx.lineTo(x + cell, y);
           }
@@ -436,7 +483,11 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
       drawText(ctx, t.lines, cx, cy + r + 90 * scale, t.size * 1.2);
       ctx.fillStyle = BRAND.inkSoft;
       fitOneLine(ctx, art.artist, b.w, 38 * scale, 16 * scale, BRAND.sans, "500");
-      ctx.fillText(art.artist, cx, cy + r + 90 * scale + t.size * 1.2 * t.lines.length + 22 * scale);
+      ctx.fillText(
+        art.artist,
+        cx,
+        cy + r + 90 * scale + t.size * 1.2 * t.lines.length + 22 * scale,
+      );
       ctx.textAlign = "left";
       break;
     }
@@ -493,7 +544,14 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
         ctx.fill();
         if (row.pct !== null) {
           ctx.fillStyle = accent;
-          rr(ctx, b.x, barY, Math.max(barH, (b.w * Math.min(100, Math.max(0, row.pct))) / 100), barH, barH / 2);
+          rr(
+            ctx,
+            b.x,
+            barY,
+            Math.max(barH, (b.w * Math.min(100, Math.max(0, row.pct))) / 100),
+            barH,
+            barH / 2,
+          );
           ctx.fill();
         }
         y += rowH + gap;
@@ -503,7 +561,15 @@ function drawArt(ctx: Ctx, art: Art, b: Box, accent: string, scale: number) {
     case "bigNumber": {
       ctx.textAlign = "center";
       ctx.fillStyle = accent;
-      const size = fitOneLine(ctx, art.value, b.w, Math.min(b.h * 0.55, 360 * scale), 60 * scale, BRAND.serif, "800");
+      const size = fitOneLine(
+        ctx,
+        art.value,
+        b.w,
+        Math.min(b.h * 0.55, 360 * scale),
+        60 * scale,
+        BRAND.serif,
+        "800",
+      );
       ctx.fillText(art.value, b.x + b.w / 2, b.y + b.h / 2 + size * 0.2);
       ctx.fillStyle = BRAND.inkSoft;
       const f = fitLines(ctx, art.caption, {
@@ -587,7 +653,11 @@ function drawCover(ctx: Ctx, img: HTMLImageElement, x: number, y: number, w: num
 
 /** Nariše cel asset v dani format. Kliči po document.fonts.ready. */
 
-export async function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, format: FormatKey): Promise<void> {
+export async function renderAsset(
+  canvas: HTMLCanvasElement,
+  spec: AssetSpec,
+  format: FormatKey,
+): Promise<void> {
   const F = FORMATS[format];
   canvas.width = F.w;
   canvas.height = F.h;
@@ -645,7 +715,6 @@ export async function renderAsset(canvas: HTMLCanvasElement, spec: AssetSpec, fo
     }
     return;
   }
-
 
   const pad = wide ? 56 : 84 * scale;
   const barH = wide ? 8 : 12 * scale;
@@ -780,4 +849,3 @@ export async function downloadCanvas(canvas: HTMLCanvasElement, filename: string
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
-

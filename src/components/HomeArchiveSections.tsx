@@ -55,7 +55,8 @@ function buildSuggestions(
   for (const day of days) {
     if (day.date >= today) continue;
     for (const g of day.games) {
-      if (!isDone(day.date, g.key)) candidates.push({ date: day.date, gameKey: g.key, openedAt: 0 });
+      if (!isDone(day.date, g.key))
+        candidates.push({ date: day.date, gameKey: g.key, openedAt: 0 });
     }
   }
   if (candidates.length === 0) return [];
@@ -149,19 +150,32 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
 
   return (
     <section className="mt-[52px]" aria-label="Pretekle uganke">
-      <SectionHeader title={items.some((item) => item.started) ? "Dokončaj, kar si začel" : "Pretekle uganke"} aside={
-        <Link to="/arhiv" search={{ d: latestPast }} className="eyebrow whitespace-nowrap text-foreground">Vse ›</Link>
-      } />
+      <SectionHeader
+        title={items.some((item) => item.started) ? "Dokončaj, kar si začel" : "Pretekle uganke"}
+        aside={
+          <Link
+            to="/arhiv"
+            search={{ d: latestPast }}
+            className="eyebrow whitespace-nowrap text-foreground"
+          >
+            Vse ›
+          </Link>
+        }
+      />
 
       <div className="-mx-6 flex snap-x gap-3 overflow-x-auto px-6 pt-4 pb-1 md:-mx-10 md:px-10 xl:mx-0 xl:px-0">
         {items.map((item, i) => (
-          <ContinueCard key={`${item.date}:${item.gameKey}`} item={item} index={i} locked={access.locked({ kind: "game", key: item.gameKey, date: item.date })} />
+          <ContinueCard
+            key={`${item.date}:${item.gameKey}`}
+            item={item}
+            index={i}
+            locked={access.locked({ kind: "game", key: item.gameKey, date: item.date })}
+          />
         ))}
       </div>
     </section>
   );
 }
-
 
 function ContinueCard({ item, index, locked }: { item: CardItem; index: number; locked: boolean }) {
   const crosswordVariant = isCrosswordVariant(item.gameKey) ? item.gameKey : null;
@@ -177,17 +191,21 @@ function ContinueCard({ item, index, locked }: { item: CardItem; index: number; 
         className="grid h-16 shrink-0 place-items-center"
         style={{ background: `var(--${color}-soft)` }}
       >
-          {crosswordVariant ? (
-            <CrosswordIcon variant={crosswordVariant} size={36} className="text-foreground" />
-          ) : (
-            <GameIcon game={item.gameKey as GameKey} size={36} className="text-foreground" />
-          )}
+        {crosswordVariant ? (
+          <CrosswordIcon variant={crosswordVariant} size={36} className="text-foreground" />
+        ) : (
+          <GameIcon game={item.gameKey as GameKey} size={36} className="text-foreground" />
+        )}
       </div>
 
       <div className="flex flex-1 flex-col px-3 py-2.5">
         <p className="text-[10px] text-muted-foreground">{shortDate(item.date)}</p>
-        <h3 className="mt-1 line-clamp-2 font-serif text-[14px] font-black leading-tight">{heading}</h3>
-        <p className="mt-auto pt-2 text-[10px] text-muted-foreground">{locked ? "🔒 Za naročnike ›" : item.started ? "Nadaljuj ›" : "Igraj ›"}</p>
+        <h3 className="mt-1 line-clamp-2 font-serif text-[14px] font-black leading-tight">
+          {heading}
+        </h3>
+        <p className="mt-auto pt-2 text-[10px] text-muted-foreground">
+          {locked ? "🔒 Za naročnike ›" : item.started ? "Nadaljuj ›" : "Igraj ›"}
+        </p>
       </div>
     </>
   );
@@ -207,9 +225,14 @@ function ContinueCard({ item, index, locked }: { item: CardItem; index: number; 
       {content}
     </Link>
   ) : (
-    <Link to="/igra/$game" params={{ game: item.gameKey }} search={{ d: item.date }} className={className} style={style}>
+    <Link
+      to="/igra/$game"
+      params={{ game: item.gameKey }}
+      search={{ d: item.date }}
+      className={className}
+      style={style}
+    >
       {content}
     </Link>
   );
 }
-

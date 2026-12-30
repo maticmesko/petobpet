@@ -123,7 +123,10 @@ export async function deleteDailyVisual(date: string) {
   if (path && !path.startsWith("http")) {
     await sb.storage.from(BUCKET).remove([path]);
   }
-  const { error } = await sb.from("daily_visuals" as never).delete().eq("puzzle_date" as never, date);
+  const { error } = await sb
+    .from("daily_visuals" as never)
+    .delete()
+    .eq("puzzle_date" as never, date);
   if (error) throw error;
   return { ok: true as const };
 }

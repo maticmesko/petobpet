@@ -106,7 +106,9 @@ export function useCrossword(
     (next: string[][]) => {
       const allFilled = g.entries.every((e) => e.cells.every(([r, c]) => next[r][c]));
       if (!allFilled) return false;
-      const allRight = g.entries.every((e) => e.cells.every(([r, c]) => next[r][c] === g.sol[r][c]));
+      const allRight = g.entries.every((e) =>
+        e.cells.every(([r, c]) => next[r][c] === g.sol[r][c]),
+      );
       if (allRight) {
         setDone(true);
         setShowWrong(false);
@@ -158,7 +160,10 @@ export function useCrossword(
               : "V";
       const idx = a[dir]!;
       const e = g.entries[idx];
-      goto(idx, e.cells.findIndex(([rr, cc]) => rr === r && cc === c));
+      goto(
+        idx,
+        e.cells.findIndex(([rr, cc]) => rr === r && cc === c),
+      );
     },
     [cur, g, goto],
   );
@@ -168,7 +173,10 @@ export function useCrossword(
     if (!cur || crossIdx === undefined) return;
     const [r, c] = cur.cells[pos];
     const e = g.entries[crossIdx];
-    goto(crossIdx, e.cells.findIndex(([rr, cc]) => rr === r && cc === c));
+    goto(
+      crossIdx,
+      e.cells.findIndex(([rr, cc]) => rr === r && cc === c),
+    );
   }, [cur, crossIdx, pos, g, goto]);
 
   const typeLetter = useCallback(

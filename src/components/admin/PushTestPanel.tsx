@@ -5,12 +5,21 @@ import { adminListPushDevices, adminSendTestPush } from "@/lib/admin.functions";
 
 function when(iso: string | null) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleString("sl-SI", { timeZone: "Europe/Ljubljana", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleString("sl-SI", {
+    timeZone: "Europe/Ljubljana",
+    day: "numeric",
+    month: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export function PushTestPanel() {
   const qc = useQueryClient();
-  const devices = useQuery({ queryKey: ["admin-push-devices"], queryFn: () => adminListPushDevices() });
+  const devices = useQuery({
+    queryKey: ["admin-push-devices"],
+    queryFn: () => adminListPushDevices(),
+  });
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -18,9 +27,13 @@ export function PushTestPanel() {
 
   const send = useMutation({
     mutationFn: (v: { ids?: string[]; all?: boolean }) =>
-      adminSendTestPush({ data: { ...v, title: title.trim() || undefined, body: body.trim() || undefined } }),
+      adminSendTestPush({
+        data: { ...v, title: title.trim() || undefined, body: body.trim() || undefined },
+      }),
     onSuccess: (r) => {
-      setMsg(`Poslano: ${r.sent}${r.failed ? ` · napak: ${r.failed}` : ""}${r.gone ? ` · izklopljenih naprav: ${r.gone}` : ""}`);
+      setMsg(
+        `Poslano: ${r.sent}${r.failed ? ` · napak: ${r.failed}` : ""}${r.gone ? ` · izklopljenih naprav: ${r.gone}` : ""}`,
+      );
       qc.invalidateQueries({ queryKey: ["admin-push-devices"] });
       qc.invalidateQueries({ queryKey: ["admin-notify-overview"] });
     },
@@ -33,17 +46,31 @@ export function PushTestPanel() {
     <div className="mt-4 rounded-xl border border-border p-3">
       <div className="text-xs font-extrabold uppercase tracking-widest">Poskusna obvestila</div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Pošlje obvestilo napravam z vklopljenimi opomniki. Ne šteje v dnevno omejitev. Prazno polje = privzeto besedilo »Tako bo videti«.
+        Pošlje obvestilo napravam z vklopljenimi opomniki. Ne šteje v dnevno omejitev. Prazno polje
+        = privzeto besedilo »Tako bo videti«.
       </p>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} placeholder="Naslov (neobvezno)" className="rounded-xl border border-border bg-background px-3 py-2 text-sm" />
-        <input value={body} onChange={(e) => setBody(e.target.value)} maxLength={160} placeholder="Besedilo (neobvezno)" className="rounded-xl border border-border bg-background px-3 py-2 text-sm" />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={60}
+          placeholder="Naslov (neobvezno)"
+          className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+        />
+        <input
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          maxLength={160}
+          placeholder="Besedilo (neobvezno)"
+          className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+        />
       </div>
       <div className="mt-2 flex items-center gap-2">
         <button
           onClick={() => {
             if (!list.length) return;
-            if (!window.confirm(`Pošljem poskusno obvestilo vsem napravam (${list.length})?`)) return;
+            if (!window.confirm(`Pošljem poskusno obvestilo vsem napravam (${list.length})?`))
+              return;
             setMsg(null);
             setBusyId("all");
             send.mutate({ all: true });

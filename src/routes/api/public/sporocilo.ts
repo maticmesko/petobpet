@@ -37,7 +37,6 @@ function rateLimited(key: string): boolean {
   return b.count > 10;
 }
 
-
 export const Route = createFileRoute("/api/public/sporocilo")({
   server: {
     handlers: {
@@ -108,7 +107,10 @@ export const Route = createFileRoute("/api/public/sporocilo")({
           const tpl = internalEmail({
             subject: `${label}${input.gameKey ? ` — ${input.gameKey}` : ""}`,
             eyebrow: label,
-            title: input.kind === "puzzle_issue" ? "Igralec je prijavil napako" : "Novo sporočilo igralca",
+            title:
+              input.kind === "puzzle_issue"
+                ? "Igralec je prijavil napako"
+                : "Novo sporočilo igralca",
             rows: details,
             body: input.message,
             cta: { label: "Odgovori v adminu", href: "https://5ob5.si/admin" },

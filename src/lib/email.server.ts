@@ -51,7 +51,10 @@ async function logEmail(entry: {
       error: entry.error ?? null,
     });
   } catch (e) {
-    console.error("[email] dnevnika ni bilo mogoče zapisati:", e instanceof Error ? e.message : String(e));
+    console.error(
+      "[email] dnevnika ni bilo mogoče zapisati:",
+      e instanceof Error ? e.message : String(e),
+    );
   }
 }
 
@@ -127,7 +130,9 @@ export async function sendEmail(args: SendEmailArgs): Promise<SendEmailResult> {
     return { ok: true, id };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    console.error(`[email] izjema pri pošiljanju to=${recipients.join(",")} subject="${args.subject}" err=${msg}`);
+    console.error(
+      `[email] izjema pri pošiljanju to=${recipients.join(",")} subject="${args.subject}" err=${msg}`,
+    );
     await logEmail({
       kind: args.kind ?? "splosno",
       to: recipients.join(","),

@@ -16,7 +16,6 @@ function ljubljanaClock(): { hour: number; minute: number } {
   return { hour: (h || 0) % 24, minute: m || 0 };
 }
 
-
 /** Beleži dneve, ko je igralec kaj rešil (samo lokalno, za osebne fanfakte). */
 function trackActiveDay(date: string, solved: number): number {
   try {
@@ -155,7 +154,10 @@ function ClockFact({ fact }: { fact: Extract<PulseFact, { kind: "clock" }> }) {
         {fact.to}
         <span className="text-2xl md:text-3xl font-normal italic"> h</span>
       </div>
-      <div className="mt-4 flex h-12 w-full max-w-[260px] items-end justify-center gap-[3px]" aria-hidden>
+      <div
+        className="mt-4 flex h-12 w-full max-w-[260px] items-end justify-center gap-[3px]"
+        aria-hidden
+      >
         {heights.map((h, i) => (
           <span
             key={i}
@@ -253,7 +255,11 @@ export function CommunityPulse({
   const fact = facts[i];
 
   return (
-    <section className="border-b border-border py-5" aria-label="Utrip skupnosti" aria-live="polite">
+    <section
+      className="border-b border-border py-5"
+      aria-label="Utrip skupnosti"
+      aria-live="polite"
+    >
       <div className="grid h-[210px] place-items-center overflow-hidden px-2">
         <div key={i} className="t5-pulse-in flex w-full flex-col items-center text-center">
           <div className="eyebrow text-[10px] text-muted-foreground">{fact.label}</div>

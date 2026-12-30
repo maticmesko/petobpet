@@ -33,7 +33,10 @@ export function PlaninkaMonthPlanner() {
   const gen = useMutation({
     mutationFn: (overwrite: boolean) =>
       adminGeneratePlaninkaMonth({ data: { month, difficulty, overwrite } }),
-    onSuccess: (r) => { refresh(); alert(`Ustvarjenih: ${r.created} · preskočenih: ${r.skipped}`); },
+    onSuccess: (r) => {
+      refresh();
+      alert(`Ustvarjenih: ${r.created} · preskočenih: ${r.skipped}`);
+    },
     onError: (e: Error) => alert(e.message),
   });
 
@@ -52,8 +55,8 @@ export function PlaninkaMonthPlanner() {
       <div>
         <div className="text-sm font-bold">⛰️ Planinka — mesečni planer</div>
         <p className="text-xs text-muted-foreground">
-          Ustvari uganko za vsak dan meseca, nato pri posameznem dnevu spremeniš ime vrha in težavnost.
-          Mreža in markacije se generirajo iz datuma in težavnosti.
+          Ustvari uganko za vsak dan meseca, nato pri posameznem dnevu spremeniš ime vrha in
+          težavnost. Mreža in markacije se generirajo iz datuma in težavnosti.
         </p>
       </div>
 
@@ -68,14 +71,20 @@ export function PlaninkaMonthPlanner() {
           />
         </label>
         <label className="text-xs">
-          <div className="mb-1 font-bold uppercase tracking-wide text-muted-foreground">Težavnost</div>
+          <div className="mb-1 font-bold uppercase tracking-wide text-muted-foreground">
+            Težavnost
+          </div>
           <select
             value={difficulty ?? ""}
             onChange={(e) => setDifficulty(e.target.value ? Number(e.target.value) : null)}
             className="rounded border border-border bg-background px-2 py-1.5 text-sm"
           >
             <option value="">Mešano (po dnevu tedna)</option>
-            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+            {[1, 2, 3, 4, 5].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
           </select>
         </label>
         <button
@@ -86,7 +95,9 @@ export function PlaninkaMonthPlanner() {
           {gen.isPending ? "Generiram…" : `Generiraj manjkajoče (${missing})`}
         </button>
         <button
-          onClick={() => { if (confirm("Prepišem VSE dneve tega meseca z novimi ugankami?")) gen.mutate(true); }}
+          onClick={() => {
+            if (confirm("Prepišem VSE dneve tega meseca z novimi ugankami?")) gen.mutate(true);
+          }}
           disabled={gen.isPending}
           className="rounded-full border border-border px-4 py-2 text-xs font-bold disabled:opacity-40"
         >
@@ -107,16 +118,23 @@ export function PlaninkaMonthPlanner() {
                     key={`${r.eventId}-${r.peak ?? ""}`}
                     onBlur={(e) => {
                       const v = e.target.value.trim();
-                      if (v && v !== (r.peak ?? "")) update.mutate({ eventId: r.eventId!, peak: v });
+                      if (v && v !== (r.peak ?? ""))
+                        update.mutate({ eventId: r.eventId!, peak: v });
                     }}
                     className="min-w-32 flex-1 rounded border border-border bg-background px-2 py-1 text-sm"
                   />
                   <select
                     value={r.difficulty ?? 3}
-                    onChange={(e) => update.mutate({ eventId: r.eventId!, difficulty: Number(e.target.value) })}
+                    onChange={(e) =>
+                      update.mutate({ eventId: r.eventId!, difficulty: Number(e.target.value) })
+                    }
                     className="rounded border border-border bg-background px-2 py-1 text-sm"
                   >
-                    {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Težavnost {n}</option>)}
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>
+                        Težavnost {n}
+                      </option>
+                    ))}
                   </select>
                 </>
               ) : (
@@ -126,7 +144,9 @@ export function PlaninkaMonthPlanner() {
           ))}
         </ul>
         <datalist id="planinka-planner-peaks">
-          {peaks.map((p) => <option key={p} value={p} />)}
+          {peaks.map((p) => (
+            <option key={p} value={p} />
+          ))}
         </datalist>
         {days.isLoading && <div className="p-2 text-xs text-muted-foreground">Nalagam…</div>}
       </div>

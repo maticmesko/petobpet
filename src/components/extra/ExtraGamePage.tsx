@@ -19,7 +19,15 @@ import { dayFromUrl } from "@/lib/shelves";
 import { getPuzzleDate } from "@/lib/time";
 
 /** Shranjena igra. `start` se ob vrnitvi zamakne, da čas teče samo med igranjem. */
-export interface ExtraSaved<S> { st: S; hints: number; start: number; ms: number; end?: number; solved?: boolean; progress?: number }
+export interface ExtraSaved<S> {
+  st: S;
+  hints: number;
+  start: number;
+  ms: number;
+  end?: number;
+  solved?: boolean;
+  progress?: number;
+}
 
 export interface ExtraApi<P, S> {
   puzzle: P;
@@ -35,8 +43,13 @@ export interface ExtraApi<P, S> {
   restart: () => void;
 }
 
-const fmt = (ms: number) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-const searchDate = (s: Record<string, unknown>): { d?: string } => ({ d: typeof s.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.d) ? s.d : undefined });
+const fmt = (ms: number) => {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+const searchDate = (s: Record<string, unknown>): { d?: string } => ({
+  d: typeof s.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.d) ? s.d : undefined,
+});
 
 /** Skupni del nastavitev poti: datum iz naslova in meta podatki. */
 export function extraRouteOptions(key: ExtraKey, description: string) {
@@ -73,8 +86,15 @@ interface Props<P, S> {
 export function ExtraGamePage<P, S>(props: Props<P, S>) {
   const [date, setDate] = useState<string | null>(null);
   useEffect(() => setDate(dayFromUrl()), []);
-  if (!date) return <main className="min-h-[100dvh]" style={{ backgroundColor: `var(--${props.game}-soft)` }} />;
-  return <AccessGate game={props.game} date={date}><Loaded key={date} {...props} date={date} /></AccessGate>;
+  if (!date)
+    return (
+      <main className="min-h-[100dvh]" style={{ backgroundColor: `var(--${props.game}-soft)` }} />
+    );
+  return (
+    <AccessGate game={props.game} date={date}>
+      <Loaded key={date} {...props} date={date} />
+    </AccessGate>
+  );
 }
 
 function Loaded<P, S>({ date, ...props }: Props<P, S> & { date: string }) {
@@ -86,22 +106,60 @@ function Loaded<P, S>({ date, ...props }: Props<P, S> & { date: string }) {
     enabled: isEditorial(key),
     staleTime: Infinity,
   });
-  const puzzle = useMemo<P | null>(() => (generate ? generate(date) : ((remote.data?.content as P | undefined) ?? null)), [generate, date, remote.data]);
-  if (!generate && remote.isLoading) return <main className="grid min-h-[100dvh] place-items-center text-sm" style={{ backgroundColor: `var(--${key}-soft)` }} role="status">Nalagam …</main>;
+  const puzzle = useMemo<P | null>(
+    () => (generate ? generate(date) : ((remote.data?.content as P | undefined) ?? null)),
+    [generate, date, remote.data],
+  );
+  if (!generate && remote.isLoading)
+    return (
+      <main
+        className="grid min-h-[100dvh] place-items-center text-sm"
+        style={{ backgroundColor: `var(--${key}-soft)` }}
+        role="status"
+      >
+        Nalagam …
+      </main>
+    );
   if (!puzzle) {
     return (
-      <main className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center" style={{ backgroundColor: `var(--${key}-soft)` }}>
+      <main
+        className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center"
+        style={{ backgroundColor: `var(--${key}-soft)` }}
+      >
         <ExtraIcon game={key} size={96} />
         <h1 className="font-serif text-[36px] font-black leading-none">{game.name}</h1>
-        <p className="max-w-[300px] font-serif text-lg leading-snug">{remote.isError ? "Uganke ni bilo mogoče naložiti. Poskusi znova." : "Za ta dan uganka ni izšla."}</p>
-        {remote.isError ? <Button size="xl" onClick={() => remote.refetch()}>Poskusi znova</Button> : <Button asChild size="xl"><Link to="/">Na današnje uganke</Link></Button>}
+        <p className="max-w-[300px] font-serif text-lg leading-snug">
+          {remote.isError
+            ? "Uganke ni bilo mogoče naložiti. Poskusi znova."
+            : "Za ta dan uganka ni izšla."}
+        </p>
+        {remote.isError ? (
+          <Button size="xl" onClick={() => remote.refetch()}>
+            Poskusi znova
+          </Button>
+        ) : (
+          <Button asChild size="xl">
+            <Link to="/">Na današnje uganke</Link>
+          </Button>
+        )}
       </main>
     );
   }
   return <Session {...props} date={date} puzzle={puzzle} />;
 }
 
-function Session<P, S>({ game: key, puzzle, date, initial, isValid, fact, heading, result, maxWidth = 560, children }: Props<P, S> & { date: string; puzzle: P }) {
+function Session<P, S>({
+  game: key,
+  puzzle,
+  date,
+  initial,
+  isValid,
+  fact,
+  heading,
+  result,
+  maxWidth = 560,
+  children,
+}: Props<P, S> & { date: string; puzzle: P }) {
   const game = EXTRA_GAMES[key];
   const storageKey = `t5:${key}:${date}`;
   const autoTitle = usePuzzleTitle(key, date);
@@ -112,25 +170,45 @@ function Session<P, S>({ game: key, puzzle, date, initial, isValid, fact, headin
   const [viewing, setViewing] = useState(false);
   const [savedComplete, setSavedComplete] = useState(false);
   const [, tick] = useState(0);
-  const meta = { key, name: game.name, color: game.color, daily: false, hideStreak: true, canViewSolution: true, icon: <ExtraIcon game={key} size={64} /> };
+  const meta = {
+    key,
+    name: game.name,
+    color: game.color,
+    daily: false,
+    hideStreak: true,
+    canViewSolution: true,
+    icon: <ExtraIcon game={key} size={64} />,
+  };
   const completion = useCompletion(meta);
   const latest = useRef<ExtraSaved<S> | null>(null);
   latest.current = saved;
   const done = saved?.end !== undefined;
 
-  const write = useCallback((s: ExtraSaved<S>) => {
-    latest.current = s;
-    setSaved(s);
-    try { localStorage.setItem(storageKey, JSON.stringify(s)); } catch { /* shranjevanje ni obvezno */ }
-  }, [storageKey]);
+  const write = useCallback(
+    (s: ExtraSaved<S>) => {
+      latest.current = s;
+      setSaved(s);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(s));
+      } catch {
+        /* shranjevanje ni obvezno */
+      }
+    },
+    [storageKey],
+  );
 
   useEffect(() => {
     try {
       const s = JSON.parse(localStorage.getItem(storageKey) ?? "null") as ExtraSaved<S> | null;
       if (!s || !Number.isFinite(s.start) || !s.st || !isValid(s.st, puzzle)) return;
-      if (s.end !== undefined) { setSaved(s); setPlaying(true); setSavedComplete(true); }
-      else setSaved({ ...s, start: Date.now() - (s.ms || 0) });
-    } catch { /* pokvarjen zapis: začni znova */ }
+      if (s.end !== undefined) {
+        setSaved(s);
+        setPlaying(true);
+        setSavedComplete(true);
+      } else setSaved({ ...s, start: Date.now() - (s.ms || 0) });
+    } catch {
+      /* pokvarjen zapis: začni znova */
+    }
     // Samo ob prvem prikazu te uganke.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey]);
@@ -144,15 +222,31 @@ function Session<P, S>({ game: key, puzzle, date, initial, isValid, fact, headin
       if (!s || s.end !== undefined) return;
       const next = { ...s, ms: Date.now() - s.start };
       latest.current = next;
-      try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* ni obvezno */ }
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        /* ni obvezno */
+      }
     };
     const onVisibility = () => {
-      if (document.hidden) { hiddenAt = Date.now(); store(); }
-      else if (hiddenAt && latest.current) { const s = latest.current; setSaved({ ...s, start: s.start + Date.now() - hiddenAt }); hiddenAt = 0; }
+      if (document.hidden) {
+        hiddenAt = Date.now();
+        store();
+      } else if (hiddenAt && latest.current) {
+        const s = latest.current;
+        setSaved({ ...s, start: s.start + Date.now() - hiddenAt });
+        hiddenAt = 0;
+      }
     };
-    const t = setInterval(() => { if (!document.hidden) tick((n) => n + 1); }, 1000);
+    const t = setInterval(() => {
+      if (!document.hidden) tick((n) => n + 1);
+    }, 1000);
     document.addEventListener("visibilitychange", onVisibility);
-    return () => { clearInterval(t); document.removeEventListener("visibilitychange", onVisibility); if (!document.hidden) store(); };
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (!document.hidden) store();
+    };
   }, [playing, done, storageKey]);
 
   const fresh = (): ExtraSaved<S> => ({ st: initial(puzzle), hints: 0, start: Date.now(), ms: 0 });
@@ -163,9 +257,25 @@ function Session<P, S>({ game: key, puzzle, date, initial, isValid, fact, headin
   }
   const toResult = (s: ExtraSaved<S>): ResultInfo => {
     const solved = s.solved !== false;
-    const totalMs = (s.end ?? s.start) - s.start, own = result(s, puzzle);
-    const score = extraScore({ game: key, solved, durationMs: totalMs, hintsUsed: s.hints, progress: s.progress });
-    return { solved, gaveUp: !solved, totalMs, hintsUsed: s.hints, mistakes: 0, progress: s.progress, score, ...own };
+    const totalMs = (s.end ?? s.start) - s.start,
+      own = result(s, puzzle);
+    const score = extraScore({
+      game: key,
+      solved,
+      durationMs: totalMs,
+      hintsUsed: s.hints,
+      progress: s.progress,
+    });
+    return {
+      solved,
+      gaveUp: !solved,
+      totalMs,
+      hintsUsed: s.hints,
+      mistakes: 0,
+      progress: s.progress,
+      score,
+      ...own,
+    };
   };
   const step = (st: S, opts?: { hint?: boolean }): ExtraSaved<S> | null => {
     const s = latest.current;
@@ -173,34 +283,103 @@ function Session<P, S>({ game: key, puzzle, date, initial, isValid, fact, headin
     return { ...s, st, hints: s.hints + (opts?.hint ? 1 : 0), ms: Date.now() - s.start };
   };
 
-  const rules = showRules && <GameRulesSheet game={game} icon={<ExtraIcon game={key} size={40} />} rules={game.rules} startLabel={playing ? "Razumem" : "Igraj"} onClose={() => setShowRules(false)} onConfirm={() => { setShowRules(false); if (!playing) play(); }} />;
+  const rules = showRules && (
+    <GameRulesSheet
+      game={game}
+      icon={<ExtraIcon game={key} size={40} />}
+      rules={game.rules}
+      startLabel={playing ? "Razumem" : "Igraj"}
+      onClose={() => setShowRules(false)}
+      onConfirm={() => {
+        setShowRules(false);
+        if (!playing) play();
+      }}
+    />
+  );
   const archiveDate = date < getPuzzleDate() ? date : null;
-  if (!playing || !saved) return <><GameWelcome game={game} date={date} archiveDate={archiveDate} fact={fact(puzzle)} icon={<ExtraIcon game={key} size={96} />} onPlay={play} onRules={() => setShowRules(true)} />{rules}</>;
+  if (!playing || !saved)
+    return (
+      <>
+        <GameWelcome
+          game={game}
+          date={date}
+          archiveDate={archiveDate}
+          fact={fact(puzzle)}
+          icon={<ExtraIcon game={key} size={96} />}
+          onPlay={play}
+          onRules={() => setShowRules(true)}
+        />
+        {rules}
+      </>
+    );
 
   const api: ExtraApi<P, S> = {
-    puzzle, st: saved.st, date, hints: saved.hints, done, solved: done && saved.solved !== false,
-    set: (st, opts) => { const s = step(st, opts); if (s) write(s); },
+    puzzle,
+    st: saved.st,
+    date,
+    hints: saved.hints,
+    done,
+    solved: done && saved.solved !== false,
+    set: (st, opts) => {
+      const s = step(st, opts);
+      if (s) write(s);
+    },
     finish: (st, opts) => {
       const s = step(st, opts);
       if (!s) return;
-      const end: ExtraSaved<S> = { ...s, end: Date.now(), solved: opts?.solved !== false, ...(opts?.progress !== undefined ? { progress: opts.progress } : {}) };
+      const end: ExtraSaved<S> = {
+        ...s,
+        end: Date.now(),
+        solved: opts?.solved !== false,
+        ...(opts?.progress !== undefined ? { progress: opts.progress } : {}),
+      };
       write(end);
       completion.finish(toResult(end));
     },
-    restart: () => { if (!done) write(fresh()); },
+    restart: () => {
+      if (!done) write(fresh());
+    },
   };
   return (
     <GameFlowProvider value={{ date, plays: {}, viewSolution: () => setViewing(true) }}>
-      <GameFrame accent={key} header={<GameHeader name={game.name} icon={<ExtraIcon game={key} size={22} />} timer={fmt((saved.end ?? Date.now()) - saved.start)} onRules={() => setShowRules(true)} archiveDate={archiveDate} />}>
-        <div className="mx-auto flex min-h-full w-full flex-col gap-3 px-5 md:px-8 [&>.sticky]:mt-auto pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4" style={{ maxWidth }}>
+      <GameFrame
+        accent={key}
+        header={
+          <GameHeader
+            name={game.name}
+            icon={<ExtraIcon game={key} size={22} />}
+            timer={fmt((saved.end ?? Date.now()) - saved.start)}
+            onRules={() => setShowRules(true)}
+            archiveDate={archiveDate}
+          />
+        }
+      >
+        <div
+          className="mx-auto flex min-h-full w-full flex-col gap-3 px-5 md:px-8 [&>.sticky]:mt-auto pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4"
+          style={{ maxWidth }}
+        >
           {title && <p className="game-puzzle-title">{title}</p>}
           {children(api)}
-          {done && <div className="pt-1 text-center"><Button variant="outline" onClick={() => { setViewing(false); setSavedComplete(true); }}>Poglej rezultat</Button></div>}
+          {done && (
+            <div className="pt-1 text-center">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setViewing(false);
+                  setSavedComplete(true);
+                }}
+              >
+                Poglej rezultat
+              </Button>
+            </div>
+          )}
         </div>
         {rules}
       </GameFrame>
       {completion.node}
-      {savedComplete && !viewing && <ResultModal meta={meta} quiet result={toResult(saved)} onClose={() => setViewing(true)} />}
+      {savedComplete && !viewing && (
+        <ResultModal meta={meta} quiet result={toResult(saved)} onClose={() => setViewing(true)} />
+      )}
     </GameFlowProvider>
   );
 }

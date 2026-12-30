@@ -19,13 +19,18 @@ export function useXmasLive() {
       else if (allowed && p.get("debug") === "1" && !readDebugDay()) setDebugDay(1);
       setDbg(allowed ? readDebugDay() : null);
     };
-    sync(); setToday(getPuzzleDate());
+    sync();
+    setToday(getPuzzleDate());
     window.addEventListener("t5:xday", sync);
     return () => window.removeEventListener("t5:xday", sync);
   }, []);
   setAdventSlots(q.data?.advent);
   if (dbg) return { live: true, today: `2026-12-${String(dbg).padStart(2, "0")}`, debugDay: dbg };
-  return { live: !!today && isXmasLive(q.data ?? DEFAULT_PROMO, today), today, debugDay: null as number | null };
+  return {
+    live: !!today && isXmasLive(q.data ?? DEFAULT_PROMO, today),
+    today,
+    debugDay: null as number | null,
+  };
 }
 
 export function Snow({ n = 36, className = "" }: { n?: number; className?: string }) {
@@ -34,13 +39,18 @@ export function Snow({ n = 36, className = "" }: { n?: number; className?: strin
       {Array.from({ length: n }, (_, i) => {
         const sz = 2 + ((i * 37) % 4);
         return (
-          <span key={i} style={{
-            left: `${(i * 7919) % 100}%`, width: sz, height: sz,
-            opacity: 0.45 + ((i * 17) % 5) / 10,
-            ["--sx" as string]: `${((i * 29) % 60) - 30}px`,
-            animationDuration: `${7 + ((i * 13) % 9)}s`,
-            animationDelay: `${-((i * 31) % 100) / 10}s`,
-          }} />
+          <span
+            key={i}
+            style={{
+              left: `${(i * 7919) % 100}%`,
+              width: sz,
+              height: sz,
+              opacity: 0.45 + ((i * 17) % 5) / 10,
+              ["--sx" as string]: `${((i * 29) % 60) - 30}px`,
+              animationDuration: `${7 + ((i * 13) % 9)}s`,
+              animationDelay: `${-((i * 31) % 100) / 10}s`,
+            }}
+          />
         );
       })}
     </div>
@@ -55,7 +65,8 @@ export function ChristmasLayer() {
   const showSnow = !path.startsWith("/igra/") && !path.startsWith("/advent");
   useEffect(() => {
     const root = document.documentElement;
-    if (live && !inAdmin) root.classList.add("xmas"); else root.classList.remove("xmas");
+    if (live && !inAdmin) root.classList.add("xmas");
+    else root.classList.remove("xmas");
     return () => root.classList.remove("xmas");
   }, [live, inAdmin]);
   if (!live || inAdmin || !showSnow) return null;

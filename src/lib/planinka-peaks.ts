@@ -7,79 +7,89 @@ export interface PeakInfo {
 }
 
 export const PEAK_CATALOG: Record<string, PeakInfo> = {
-  "Triglav": {
+  Triglav: {
     elevation_m: 2864,
-    funfact: "Najvišji vrh Slovenije in nacionalni simbol — po ljudskem izročilu ga mora vsak Slovenec vsaj enkrat splezati.",
+    funfact:
+      "Najvišji vrh Slovenije in nacionalni simbol — po ljudskem izročilu ga mora vsak Slovenec vsaj enkrat splezati.",
   },
-  "Škrlatica": {
+  Škrlatica: {
     elevation_m: 2740,
-    funfact: "Drugi najvišji vrh Julijskih Alp; ime nosi po škrlatnem odsevu apnenca ob sončnem zahodu.",
+    funfact:
+      "Drugi najvišji vrh Julijskih Alp; ime nosi po škrlatnem odsevu apnenca ob sončnem zahodu.",
   },
-  "Mangart": {
+  Mangart: {
     elevation_m: 2679,
     funfact: "Preko njega poteka najvišja slovenska cesta — Mangartska cesta se povzpne do 2072 m.",
   },
-  "Jalovec": {
+  Jalovec: {
     elevation_m: 2645,
     funfact: "Zaradi ostre piramidalne oblike velja za enega najlepših vrhov Julijskih Alp.",
   },
-  "Kanjavec": {
+  Kanjavec: {
     elevation_m: 2568,
     funfact: "Stoji sredi Triglavskih jezer — z vrha se odpirajo pogledi na sedem jezer hkrati.",
   },
-  "Grintovec": {
+  Grintovec: {
     elevation_m: 2558,
-    funfact: "Najvišji vrh Kamniško-Savinjskih Alp; njegova apnenčasta silueta kraljuje nad Kamniško Bistrico.",
+    funfact:
+      "Najvišji vrh Kamniško-Savinjskih Alp; njegova apnenčasta silueta kraljuje nad Kamniško Bistrico.",
   },
-  "Prisojnik": {
+  Prisojnik: {
     elevation_m: 2547,
     funfact: "V njegovi severni steni je naravno okno — Prisojniško okno, veliko okoli 80 metrov.",
   },
-  "Kanin": {
+  Kanin: {
     elevation_m: 2587,
     funfact: "Edino visokogorsko smučišče v Sloveniji; na južni strani se strmo spušča v Rezijo.",
   },
-  "Krn": {
+  Krn: {
     elevation_m: 2244,
     funfact: "Med prvo svetovno vojno je bil eno najbolj krvavih bojišč soške fronte.",
   },
-  "Stol": {
+  Stol: {
     elevation_m: 2236,
     funfact: "Najvišji vrh Karavank — z njega se ob jasnem vremenu vidi vse do Blatnega jezera.",
   },
-  "Rombon": {
+  Rombon: {
     elevation_m: 2208,
-    funfact: "Utrdbe iz prve svetovne vojne so še danes vklesane v njegove skalne stene nad Bovcem.",
+    funfact:
+      "Utrdbe iz prve svetovne vojne so še danes vklesane v njegove skalne stene nad Bovcem.",
   },
-  "Ojstrica": {
+  Ojstrica: {
     elevation_m: 2350,
-    funfact: "Njena ostra piramida daje ime celotni gori — vzpon nanjo zahteva zavarovano plezalno pot.",
+    funfact:
+      "Njena ostra piramida daje ime celotni gori — vzpon nanjo zahteva zavarovano plezalno pot.",
   },
-  "Storžič": {
+  Storžič: {
     elevation_m: 2132,
-    funfact: "Prepoznavni stožčasti vrh nad Kranjem, s katerega se odpirajo pogledi na Ljubljansko kotlino.",
+    funfact:
+      "Prepoznavni stožčasti vrh nad Kranjem, s katerega se odpirajo pogledi na Ljubljansko kotlino.",
   },
-  "Peca": {
+  Peca: {
     elevation_m: 2126,
-    funfact: "V njej po legendi spi kralj Matjaž — čaka, da se mu brada devetkrat ovije okoli mize.",
+    funfact:
+      "V njej po legendi spi kralj Matjaž — čaka, da se mu brada devetkrat ovije okoli mize.",
   },
-  "Raduha": {
+  Raduha: {
     elevation_m: 2062,
     funfact: "V njenem osrčju leži Snežna jama — ledeniška jama, odprta obiskovalcem tudi poleti.",
   },
-  "Snežnik": {
+  Snežnik: {
     elevation_m: 1796,
-    funfact: "Najvišji dinarski vrh v Sloveniji; zaradi izoliranosti se z njega vidita Alpe in Jadran hkrati.",
+    funfact:
+      "Najvišji dinarski vrh v Sloveniji; zaradi izoliranosti se z njega vidita Alpe in Jadran hkrati.",
   },
   "Kamniško sedlo": {
     elevation_m: 1876,
-    funfact: "Klasična prehodna točka med Logarsko in Kamniško dolino — ob koči stoji največja mravlja postojanka Kamniških Alp.",
+    funfact:
+      "Klasična prehodna točka med Logarsko in Kamniško dolino — ob koči stoji največja mravlja postojanka Kamniških Alp.",
   },
-  "Porezen": {
+  Porezen: {
     elevation_m: 1630,
-    funfact: "Na vrhu stoji spomenik padlim borcem Cankarjevega bataljona — eden najprepoznavnejših vojnih spomenikov v Sloveniji.",
+    funfact:
+      "Na vrhu stoji spomenik padlim borcem Cankarjevega bataljona — eden najprepoznavnejših vojnih spomenikov v Sloveniji.",
   },
-  "Blegoš": {
+  Blegoš: {
     elevation_m: 1562,
     funfact: "Najvišji vrh Škofjeloškega hribovja; z njega je razgled od Julijcev do Karavank.",
   },

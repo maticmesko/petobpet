@@ -61,7 +61,6 @@ export const getCrosswordAvailability = createServerFn({ method: "POST" })
     return { puzzleIds: out };
   });
 
-
 /* ============================ ADMIN ============================ */
 
 export const adminOptionalSettings = createServerFn({ method: "GET" }).handler(async () => {
@@ -134,7 +133,9 @@ export const adminImportCrosswords = createServerFn({ method: "POST" })
   });
 
 export const adminDeleteCrossword = createServerFn({ method: "POST" })
-  .inputValidator((data: { id: string }) => z.object({ id: z.string().trim().min(1).max(128) }).parse(data))
+  .inputValidator((data: { id: string }) =>
+    z.object({ id: z.string().trim().min(1).max(128) }).parse(data),
+  )
   .handler(async ({ data }) => {
     const { requireAdmin } = await import("./admin-auth.server");
     await requireAdmin();
@@ -165,7 +166,6 @@ export const adminClearCrosswordDate = createServerFn({ method: "POST" })
     return clearCrosswordDate(data.variant, data.date);
   });
 
-
 /* ============================ KRIŽANKE — PLANER & UREJANJE ============================ */
 
 /** Admin: mesečni pregled dodeljenih križank za eno vrsto. */
@@ -182,7 +182,9 @@ export const adminCrosswordMonth = createServerFn({ method: "POST" })
 
 /** Admin: cela križanka za urejanje. */
 export const adminGetCrossword = createServerFn({ method: "POST" })
-  .inputValidator((data: { id: string }) => z.object({ id: z.string().trim().min(1).max(128) }).parse(data))
+  .inputValidator((data: { id: string }) =>
+    z.object({ id: z.string().trim().min(1).max(128) }).parse(data),
+  )
   .handler(async ({ data }) => {
     const { requireAdmin } = await import("./admin-auth.server");
     await requireAdmin();
@@ -192,30 +194,46 @@ export const adminGetCrossword = createServerFn({ method: "POST" })
 
 /** Admin: shrani urejeno križanko. */
 export const adminSaveCrossword = createServerFn({ method: "POST" })
-  .inputValidator((data: {
-    id: string;
-    title?: string;
-    pattern?: string[];
-    solution?: string[];
-    entries?: Array<{ dir: string; r: number; c: number; len: number; w: string; clue: string; num?: number }>;
-    publicationDate?: string | null;
-  }) =>
-    z.object({
-      id: z.string().trim().min(1).max(128),
-      title: z.string().trim().min(1).max(120).optional(),
-      pattern: z.array(z.string()).min(1).max(30).optional(),
-      solution: z.array(z.string()).min(1).max(30).optional(),
-      entries: z.array(z.object({
-        dir: z.enum(["H", "V"]),
-        r: z.number().int().min(0).max(40),
-        c: z.number().int().min(0).max(40),
-        len: z.number().int().min(2).max(40),
-        w: z.string().trim().min(2).max(40),
-        clue: z.string().trim().min(1).max(300),
-        num: z.number().int().min(1).max(200).optional(),
-      })).max(200).optional(),
-      publicationDate: dateSchema.nullable().optional(),
-    }).parse(data),
+  .inputValidator(
+    (data: {
+      id: string;
+      title?: string;
+      pattern?: string[];
+      solution?: string[];
+      entries?: Array<{
+        dir: string;
+        r: number;
+        c: number;
+        len: number;
+        w: string;
+        clue: string;
+        num?: number;
+      }>;
+      publicationDate?: string | null;
+    }) =>
+      z
+        .object({
+          id: z.string().trim().min(1).max(128),
+          title: z.string().trim().min(1).max(120).optional(),
+          pattern: z.array(z.string()).min(1).max(30).optional(),
+          solution: z.array(z.string()).min(1).max(30).optional(),
+          entries: z
+            .array(
+              z.object({
+                dir: z.enum(["H", "V"]),
+                r: z.number().int().min(0).max(40),
+                c: z.number().int().min(0).max(40),
+                len: z.number().int().min(2).max(40),
+                w: z.string().trim().min(2).max(40),
+                clue: z.string().trim().min(1).max(300),
+                num: z.number().int().min(1).max(200).optional(),
+              }),
+            )
+            .max(200)
+            .optional(),
+          publicationDate: dateSchema.nullable().optional(),
+        })
+        .parse(data),
   )
   .handler(async ({ data }) => {
     const { requireAdmin } = await import("./admin-auth.server");

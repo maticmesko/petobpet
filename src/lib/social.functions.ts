@@ -60,7 +60,9 @@ export const socialSaveAsset = createServerFn({ method: "POST" })
 
 export const socialSetAssetStatus = createServerFn({ method: "POST" })
   .inputValidator((data: { id: string; status: string }) =>
-    z.object({ id: z.string().uuid(), status: z.enum(["pripravljeno", "objavljeno", "arhiv"]) }).parse(data),
+    z
+      .object({ id: z.string().uuid(), status: z.enum(["pripravljeno", "objavljeno", "arhiv"]) })
+      .parse(data),
   )
   .handler(async ({ data }) => {
     await guard();

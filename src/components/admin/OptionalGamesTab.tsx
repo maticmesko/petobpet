@@ -35,13 +35,22 @@ export function OptionalVisibilityCard({ gameKey }: { gameKey: OptionalKey }) {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["optional-settings"], queryFn: () => adminOptionalSettings() });
   const save = useMutation({
-    mutationFn: (v: { gameKey: OptionalKey; isVisible: boolean; weekdays: number[]; dates: string[] }) =>
-      adminSaveOptionalSetting({ data: v }),
+    mutationFn: (v: {
+      gameKey: OptionalKey;
+      isVisible: boolean;
+      weekdays: number[];
+      dates: string[];
+    }) => adminSaveOptionalSetting({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["optional-settings"] }),
     onError: (e: Error) => alert(e.message),
   });
   const s = (q.data?.settings ?? []).find((x) => x.game_key === gameKey);
-  if (!s) return <div className="text-xs text-muted-foreground">{q.isLoading ? "Nalagam nastavitve…" : "Ni nastavitev."}</div>;
+  if (!s)
+    return (
+      <div className="text-xs text-muted-foreground">
+        {q.isLoading ? "Nalagam nastavitve…" : "Ni nastavitev."}
+      </div>
+    );
   return (
     <Row
       key={s.game_key}
@@ -89,7 +98,11 @@ export function ArchiveSection() {
         <div>
           <div className="text-sm font-semibold">{enabled ? "Odprt" : "Zaprt"}</div>
           <div className="text-xs text-muted-foreground">
-            {q.isLoading ? "Nalagam…" : enabled ? "Igralci lahko igrajo pretekle izdaje." : "Na voljo so samo današnje uganke."}
+            {q.isLoading
+              ? "Nalagam…"
+              : enabled
+                ? "Igralci lahko igrajo pretekle izdaje."
+                : "Na voljo so samo današnje uganke."}
           </div>
         </div>
         <button
@@ -108,8 +121,12 @@ function VisibilitySection() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["optional-settings"], queryFn: () => adminOptionalSettings() });
   const save = useMutation({
-    mutationFn: (v: { gameKey: OptionalKey; isVisible: boolean; weekdays: number[]; dates: string[] }) =>
-      adminSaveOptionalSetting({ data: v }),
+    mutationFn: (v: {
+      gameKey: OptionalKey;
+      isVisible: boolean;
+      weekdays: number[];
+      dates: string[];
+    }) => adminSaveOptionalSetting({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["optional-settings"] }),
   });
 
@@ -119,8 +136,8 @@ function VisibilitySection() {
     <section>
       <h2 className="font-bold">Neobvezne igre — vidnost</h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        Izklopi igro, da je uporabniki ne vidijo. Če izbereš dneve v tednu, je igra vidna samo takrat.
-        Če dodaš točne datume, ti povozijo dneve v tednu.
+        Izklopi igro, da je uporabniki ne vidijo. Če izbereš dneve v tednu, je igra vidna samo
+        takrat. Če dodaš točne datume, ti povozijo dneve v tednu.
       </p>
       <div className="mt-4 space-y-3">
         {settings.map((s) => (
@@ -187,7 +204,10 @@ function Row({
           );
         })}
         {wd.length > 0 && (
-          <button onClick={() => setWd([])} className="px-2 text-xs text-muted-foreground underline">
+          <button
+            onClick={() => setWd([])}
+            className="px-2 text-xs text-muted-foreground underline"
+          >
             počisti
           </button>
         )}
@@ -268,15 +288,26 @@ function CrosswordSection({ lockVariant }: { lockVariant?: Variant } = {}) {
   const all = list.data?.items ?? [];
   const [view, setView] = useState<"zaloga" | "prihodnje" | "pretekle">("zaloga");
   const isFuture = (d: string[] | undefined) => (d ?? []).some((x) => x >= today);
-  const items = all.filter((it) =>
-    view === "zaloga" ? !it.scheduledDates?.length
-      : view === "prihodnje" ? isFuture(it.scheduledDates)
-      : (it.scheduledDates?.length ?? 0) > 0 && !isFuture(it.scheduledDates),
-  ).sort((a, b) => view === "zaloga" ? 0 : (a.scheduledDates?.[0] ?? "").localeCompare(b.scheduledDates?.[0] ?? "") * (view === "pretekle" ? -1 : 1));
+  const items = all
+    .filter((it) =>
+      view === "zaloga"
+        ? !it.scheduledDates?.length
+        : view === "prihodnje"
+          ? isFuture(it.scheduledDates)
+          : (it.scheduledDates?.length ?? 0) > 0 && !isFuture(it.scheduledDates),
+    )
+    .sort((a, b) =>
+      view === "zaloga"
+        ? 0
+        : (a.scheduledDates?.[0] ?? "").localeCompare(b.scheduledDates?.[0] ?? "") *
+          (view === "pretekle" ? -1 : 1),
+    );
   const counts = {
     zaloga: all.filter((it) => !it.scheduledDates?.length).length,
     prihodnje: all.filter((it) => isFuture(it.scheduledDates)).length,
-    pretekle: all.filter((it) => (it.scheduledDates?.length ?? 0) > 0 && !isFuture(it.scheduledDates)).length,
+    pretekle: all.filter(
+      (it) => (it.scheduledDates?.length ?? 0) > 0 && !isFuture(it.scheduledDates),
+    ).length,
   };
 
   return (
@@ -321,9 +352,18 @@ function CrosswordSection({ lockVariant }: { lockVariant?: Variant } = {}) {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-1 text-xs font-bold">
-        {([["zaloga", "Zaloga (neuporabljene)"], ["prihodnje", "Načrtovane"], ["pretekle", "Že objavljene"]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setView(k)}
-            className={`rounded-full border px-3 py-1.5 ${view === k ? "bg-foreground text-background" : "text-muted-foreground"}`}>
+        {(
+          [
+            ["zaloga", "Zaloga (neuporabljene)"],
+            ["prihodnje", "Načrtovane"],
+            ["pretekle", "Že objavljene"],
+          ] as const
+        ).map(([k, l]) => (
+          <button
+            key={k}
+            onClick={() => setView(k)}
+            className={`rounded-full border px-3 py-1.5 ${view === k ? "bg-foreground text-background" : "text-muted-foreground"}`}
+          >
             {l} ({counts[k]})
           </button>
         ))}
@@ -331,21 +371,30 @@ function CrosswordSection({ lockVariant }: { lockVariant?: Variant } = {}) {
       <div className="mt-3 max-h-[60vh] overflow-y-auto divide-y rounded-lg border bg-card">
         {items.map((it) => (
           <div key={it.id} className="flex flex-wrap items-center gap-3 p-3 text-sm">
-            <span className="rounded-full border px-2 py-0.5 text-[11px] uppercase">{it.variant}</span>
+            <span className="rounded-full border px-2 py-0.5 text-[11px] uppercase">
+              {it.variant}
+            </span>
             <span className="font-medium">{it.title}</span>
             <span className="text-xs text-muted-foreground">
               {it.cols}×{it.rows} · {it.entryCount} vnosov {it.slug ? `· ${it.slug}` : ""}
             </span>
             {it.scheduledDates?.length ? (
-              <span className="ml-auto text-xs font-bold tabular-nums">{it.scheduledDates.join(", ")}</span>
+              <span className="ml-auto text-xs font-bold tabular-nums">
+                {it.scheduledDates.join(", ")}
+              </span>
             ) : (
               <input
                 type="date"
                 min="2026-01-01"
                 max="2099-12-31"
                 defaultValue=""
-                onBlur={(e) => { const v = e.target.value; if (/^20\d{2}-\d{2}-\d{2}$/.test(v)) setDate.mutate({ id: it.id, date: v }); }}
-                onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+                onBlur={(e) => {
+                  const v = e.target.value;
+                  if (/^20\d{2}-\d{2}-\d{2}$/.test(v)) setDate.mutate({ id: it.id, date: v });
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                }}
                 className="ml-auto rounded border px-2 py-1 text-xs"
                 title="Vpiši datum in pritisni Enter"
               />

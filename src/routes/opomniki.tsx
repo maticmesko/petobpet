@@ -9,8 +9,7 @@ export const Route = createFileRoute("/opomniki")({
       { title: "Opomniki — Top5ob5" },
       {
         name: "description",
-        content:
-          "Kratek opomnik okoli ure, ko običajno igraš. Največ dvakrat na dan.",
+        content: "Kratek opomnik okoli ure, ko običajno igraš. Največ dvakrat na dan.",
       },
       { property: "og:title", content: "Opomniki — Top5ob5" },
       { property: "og:description", content: "Kratek opomnik okoli ure, ko običajno igraš." },

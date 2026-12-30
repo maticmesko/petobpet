@@ -16,7 +16,6 @@ import {
   signupConfirmEmail,
 } from "@/lib/email-templates.server";
 
-
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
@@ -30,7 +29,12 @@ export function ljubljanaTime(d = new Date()): string {
 }
 
 /** Preprosta omejitev: največ `max` sporočil iste vrste na naslov v `minutes`. */
-async function rateLimited(kind: string, email: string, max: number, minutes: number): Promise<boolean> {
+async function rateLimited(
+  kind: string,
+  email: string,
+  max: number,
+  minutes: number,
+): Promise<boolean> {
   const since = new Date(Date.now() - minutes * 60_000).toISOString();
   const { count } = await supabaseAdmin
     .from("email_log")
@@ -88,7 +92,9 @@ async function contactFor(userId: string, fallbackEmail?: string | null) {
  * Vrne `{ ok: true, isNew }` — sporočilo je vedno enako nevtralno, da ne razkriva
  * obstoja računa v UI (isNew uporabimo le za izbiro predloge).
  */
-export async function sendAuthCode(rawEmail: string): Promise<{ ok: true; isNew: boolean } | { ok: false; error: string }> {
+export async function sendAuthCode(
+  rawEmail: string,
+): Promise<{ ok: true; isNew: boolean } | { ok: false; error: string }> {
   const email = normalizeEmail(rawEmail);
   if (await rateLimited("prijavna-koda", email, 5, 10)) {
     return { ok: false, error: "Preveč poskusov. Poskusi znova v nekaj minutah." };
@@ -140,7 +146,8 @@ export async function requestEmailChangeFor(
   rawNew: string,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const newEmail = normalizeEmail(rawNew);
-  if (newEmail === normalizeEmail(currentEmail)) return { ok: false, error: "To je tvoj obstoječi e-naslov." };
+  if (newEmail === normalizeEmail(currentEmail))
+    return { ok: false, error: "To je tvoj obstoječi e-naslov." };
   if (await rateLimited("sprememba-emaila", newEmail, 3, 15)) {
     return { ok: false, error: "Preveč poskusov. Poskusi znova pozneje." };
   }
@@ -349,8 +356,14 @@ export async function recentEmailLog(limit = 100) {
 export async function emailAudienceStats() {
   const [{ count: total }, { count: marketing }, { count: reminders }] = await Promise.all([
     supabaseAdmin.from("email_contacts").select("*", { count: "exact", head: true }),
-    supabaseAdmin.from("email_contacts").select("*", { count: "exact", head: true }).eq("marketing_opt_in", true),
-    supabaseAdmin.from("email_contacts").select("*", { count: "exact", head: true }).eq("reminders_opt_in", true),
+    supabaseAdmin
+      .from("email_contacts")
+      .select("*", { count: "exact", head: true })
+      .eq("marketing_opt_in", true),
+    supabaseAdmin
+      .from("email_contacts")
+      .select("*", { count: "exact", head: true })
+      .eq("reminders_opt_in", true),
   ]);
   return { total: total ?? 0, marketing: marketing ?? 0, reminders: reminders ?? 0 };
 }
@@ -371,7 +384,9 @@ export type AdminContactRow = {
 export async function listEmailContacts(): Promise<AdminContactRow[]> {
   const { data, error } = await supabaseAdmin
     .from("email_contacts")
-    .select("user_id, email, marketing_opt_in, reminders_opt_in, last_reminder_sent_on, created_at, updated_at")
+    .select(
+      "user_id, email, marketing_opt_in, reminders_opt_in, last_reminder_sent_on, created_at, updated_at",
+    )
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as AdminContactRow[];
@@ -411,7 +426,8 @@ export async function addEmailContact(args: {
     // Račun morda že obstaja — poišči ga.
     const list = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
     userId = list.data?.users.find((u) => (u.email ?? "").toLowerCase() === email)?.id ?? null;
-    if (!userId) return { ok: false, error: created.error?.message ?? "Računa ni bilo mogoče ustvariti." };
+    if (!userId)
+      return { ok: false, error: created.error?.message ?? "Računa ni bilo mogoče ustvariti." };
   }
 
   const { error } = await supabaseAdmin.from("email_contacts").upsert(

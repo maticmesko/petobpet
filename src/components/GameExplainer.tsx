@@ -26,7 +26,6 @@ export function GameExplainer({ game, onStart }: { game: GameMeta; onStart: () =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.key]);
 
-
   useEffect(() => {
     function reopen(e: Event) {
       const detail = (e as CustomEvent).detail as { game?: string } | undefined;
@@ -49,4 +48,3 @@ export function GameExplainer({ game, onStart }: { game: GameMeta; onStart: () =
     />
   );
 }
-

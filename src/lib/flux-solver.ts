@@ -52,9 +52,20 @@ export function solveLightsOut(board: FluxBoard): Uint8Array | null {
   let col = 0;
   for (let r = 0; r < N && col < N; r++, col++) {
     let pivot = -1;
-    for (let rr = r; rr < N; rr++) if (A[rr][col] === 1) { pivot = rr; break; }
-    if (pivot === -1) { r--; continue; }
-    if (pivot !== r) { const t = A[r]; A[r] = A[pivot]; A[pivot] = t; }
+    for (let rr = r; rr < N; rr++)
+      if (A[rr][col] === 1) {
+        pivot = rr;
+        break;
+      }
+    if (pivot === -1) {
+      r--;
+      continue;
+    }
+    if (pivot !== r) {
+      const t = A[r];
+      A[r] = A[pivot];
+      A[pivot] = t;
+    }
     for (let rr = 0; rr < N; rr++) {
       if (rr !== r && A[rr][col] === 1) {
         for (let cc = col; cc <= N; cc++) A[rr][cc] ^= A[r][cc];
@@ -65,7 +76,11 @@ export function solveLightsOut(board: FluxBoard): Uint8Array | null {
   const x = new Uint8Array(N);
   for (let r = 0; r < N; r++) {
     let pivotCol = -1;
-    for (let cc = 0; cc < N; cc++) if (A[r][cc] === 1) { pivotCol = cc; break; }
+    for (let cc = 0; cc < N; cc++)
+      if (A[r][cc] === 1) {
+        pivotCol = cc;
+        break;
+      }
     if (pivotCol === -1) {
       if (A[r][N] === 1) return null; // inconsistent
       continue;

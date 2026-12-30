@@ -15,12 +15,21 @@ import { getPuzzleDate } from "@/lib/time";
 type Row = Record<string, unknown>;
 
 const num = (v: unknown): number | null =>
-  typeof v === "number" && Number.isFinite(v) ? v : v == null || v === "" ? null : Number.isFinite(Number(v)) ? Number(v) : null;
+  typeof v === "number" && Number.isFinite(v)
+    ? v
+    : v == null || v === ""
+      ? null
+      : Number.isFinite(Number(v))
+        ? Number(v)
+        : null;
 
 function fmt(v: unknown, digits = 0): string {
   const n = num(v);
   if (n === null) return "—";
-  return n.toLocaleString("sl-SI", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return n.toLocaleString("sl-SI", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
 }
 function pct(v: unknown): string {
   const n = num(v);
@@ -126,7 +135,8 @@ export function AnalyticsTab() {
         baseline_completion_rate: b["completion_rate"],
         median_active_ms: t["median_active_ms"],
         // Namigi, tri berljive številke
-        hint_share_of_completions: noHintShare === null ? null : Math.round((100 - noHintShare) * 10) / 10,
+        hint_share_of_completions:
+          noHintShare === null ? null : Math.round((100 - noHintShare) * 10) / 10,
         hint_usage_rate: t["hint_usage_rate"],
         avg_hints_per_starter: t["avg_hints_per_starter"],
         total_hints: t["total_hints"],
@@ -179,8 +189,8 @@ export function AnalyticsTab() {
 
       {diag && num(diag["events_total"]) !== 0 && (
         <div className="rounded-2xl border border-border bg-muted/50 p-4 text-xs leading-relaxed">
-          <b>Zajem dogodkov deluje.</b> Ta dan: {fmt(diag["events_total"])} dogodkov,
-          od tega internih (admin/test) {fmt(diag["events_internal"])}.
+          <b>Zajem dogodkov deluje.</b> Ta dan: {fmt(diag["events_total"])} dogodkov, od tega
+          internih (admin/test) {fmt(diag["events_internal"])}.
           {includeInternal
             ? " Metrike spodaj štejejo tudi interni (admin/test) promet."
             : " Metrike spodaj štejejo samo produkcijski, ne-interni promet — obiski iz admin brskalnika in iz predogleda (staging) so izključeni. Če je uganko danes reševal admin, vklopi kljukico zgoraj."}
@@ -197,7 +207,9 @@ export function AnalyticsTab() {
         </div>
       )}
       {q.isLoading && <div className="text-sm text-muted-foreground">Nalagam analitiko…</div>}
-      {q.error && <div className="text-sm text-destructive">Napaka: {(q.error as Error).message}</div>}
+      {q.error && (
+        <div className="text-sm text-destructive">Napaka: {(q.error as Error).message}</div>
+      )}
 
       {/* Obiskanost */}
       <Section title="Obiskanost">
@@ -307,8 +319,8 @@ export function AnalyticsTab() {
 
       <Section title="Spletne strani (od kod pride promet)">
         <p className="mb-1 text-xs text-muted-foreground">
-          Domena, na kateri je igralec dejansko igral. Za starejše meritve brez zapisane domene sklepamo iz okolja
-          (produkcija = 5ob5.si, predogled = Lovable).
+          Domena, na kateri je igralec dejansko igral. Za starejše meritve brez zapisane domene
+          sklepamo iz okolja (produkcija = 5ob5.si, predogled = Lovable).
         </p>
         <Table
           rows={siteHosts.map((r) => ({ ...r, site_label: siteLabel(r) }))}
@@ -342,8 +354,8 @@ export function AnalyticsTab() {
 
       <Section title={`Dnevnik napak in težav (${errorLog.length})`}>
         <p className="mb-2 text-xs text-muted-foreground">
-          Vse tehnične napake uporabnikov, zastali in opuščeni poskusi, nemogoči časi in zaključki brez
-          izmerjenega časa v izbranem oknu. Prikazan je tudi interni promet, da nič ne uide.
+          Vse tehnične napake uporabnikov, zastali in opuščeni poskusi, nemogoči časi in zaključki
+          brez izmerjenega časa v izbranem oknu. Prikazan je tudi interni promet, da nič ne uide.
         </p>
         {errorLog.length === 0 ? (
           <Empty />
@@ -352,8 +364,19 @@ export function AnalyticsTab() {
             <table className="w-full text-[11px]">
               <thead className="sticky top-0 bg-muted">
                 <tr className="text-left text-muted-foreground">
-                  {["Čas", "Vrsta", "Opis", "Igra", "Stran", "Igralec", "Naprava", "Podrobnosti"].map((h) => (
-                    <th key={h} className="whitespace-nowrap px-2 py-1 font-bold">{h}</th>
+                  {[
+                    "Čas",
+                    "Vrsta",
+                    "Opis",
+                    "Igra",
+                    "Stran",
+                    "Igralec",
+                    "Naprava",
+                    "Podrobnosti",
+                  ].map((h) => (
+                    <th key={h} className="whitespace-nowrap px-2 py-1 font-bold">
+                      {h}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -362,7 +385,9 @@ export function AnalyticsTab() {
                   <tr key={i} className="border-t border-border align-top">
                     <td className="whitespace-nowrap px-2 py-1 tabular-nums">
                       {r["occurred_at"]
-                        ? new Date(String(r["occurred_at"])).toLocaleString("sl-SI", { timeZone: "Europe/Ljubljana" })
+                        ? new Date(String(r["occurred_at"])).toLocaleString("sl-SI", {
+                            timeZone: "Europe/Ljubljana",
+                          })
                         : "—"}
                     </td>
                     <td className="whitespace-nowrap px-2 py-1 font-bold">
@@ -372,9 +397,12 @@ export function AnalyticsTab() {
                     <td className="px-2 py-1">{String(r["label"] ?? "—")}</td>
                     <td className="whitespace-nowrap px-2 py-1">{String(r["game_key"] ?? "—")}</td>
                     <td className="whitespace-nowrap px-2 py-1">{String(r["page_path"] ?? "—")}</td>
-                    <td className="whitespace-nowrap px-2 py-1">{String(r["identity_key"] ?? "—").slice(0, 18)}</td>
                     <td className="whitespace-nowrap px-2 py-1">
-                      {[r["device_category"], r["browser_family"]].filter(Boolean).join(" / ") || "—"}
+                      {String(r["identity_key"] ?? "—").slice(0, 18)}
+                    </td>
+                    <td className="whitespace-nowrap px-2 py-1">
+                      {[r["device_category"], r["browser_family"]].filter(Boolean).join(" / ") ||
+                        "—"}
                     </td>
                     <td className="max-w-[22rem] px-2 py-1 font-mono text-[10px] text-muted-foreground">
                       {r["detail"] ? JSON.stringify(r["detail"]).slice(0, 260) : "—"}
@@ -407,22 +435,32 @@ export function AnalyticsTab() {
           Izvoz zajema izbrano okno ({shift(day, -(windowDays - 1))} → {day}).
         </p>
       </Section>
-
     </div>
   );
 }
 
 /** Kdaj igrajo: časovna okna dneva in dnevi v tednu (Europe/Ljubljana). */
-function PlayTimes({ from, to, includeInternal }: { from: string; to: string; includeInternal: boolean }) {
+function PlayTimes({
+  from,
+  to,
+  includeInternal,
+}: {
+  from: string;
+  to: string;
+  includeInternal: boolean;
+}) {
   const [slot, setSlot] = useState<15 | 30 | 60>(60);
   const q = useQuery({
     queryKey: ["analytics-playtimes", from, to, slot, includeInternal],
-    queryFn: () => adminAnalyticsPlayTimes({ data: { from, to, slotMinutes: slot, includeInternal } }),
+    queryFn: () =>
+      adminAnalyticsPlayTimes({ data: { from, to, slotMinutes: slot, includeInternal } }),
   });
   const pt = (q.data?.playTimes ?? null) as Row | null;
   const slots = (pt?.["slots"] ?? []) as Row[];
   const weekdays = (pt?.["weekdays"] ?? []) as Row[];
-  const [metric, setMetric] = useState<"game_starts" | "sessions" | "pageviews" | "completions">("game_starts");
+  const [metric, setMetric] = useState<"game_starts" | "sessions" | "pageviews" | "completions">(
+    "game_starts",
+  );
 
   const maxSlot = Math.max(1, ...slots.map((r) => num(r[metric]) ?? 0));
   const maxDay = Math.max(1, ...weekdays.map((r) => num(r[metric]) ?? 0));
@@ -476,19 +514,29 @@ function PlayTimes({ from, to, includeInternal }: { from: string; to: string; in
         </div>
       ) : (
         <>
-          <div className="mt-4 flex items-end gap-[2px] overflow-x-auto pb-1" style={{ height: 180 }}>
+          <div
+            className="mt-4 flex items-end gap-[2px] overflow-x-auto pb-1"
+            style={{ height: 180 }}
+          >
             {slots.map((r, i) => {
               const v = num(r[metric]) ?? 0;
               return (
-                <div key={i} className="flex min-w-[10px] flex-1 flex-col items-center justify-end gap-1">
-                  <span className="text-[9px] tabular-nums text-muted-foreground">{v > 0 ? v : ""}</span>
+                <div
+                  key={i}
+                  className="flex min-w-[10px] flex-1 flex-col items-center justify-end gap-1"
+                >
+                  <span className="text-[9px] tabular-nums text-muted-foreground">
+                    {v > 0 ? v : ""}
+                  </span>
                   <div
                     title={`${String(r["slot_label"])} · ${v}`}
                     className="w-full rounded-t bg-foreground/80"
                     style={{ height: `${Math.max(v > 0 ? 3 : 0, (v / maxSlot) * 130)}px` }}
                   />
                   <span className="whitespace-nowrap text-[8px] tabular-nums text-muted-foreground">
-                    {slot === 60 || (num(r["slot_min"]) ?? 0) % 60 === 0 ? String(r["slot_label"]) : ""}
+                    {slot === 60 || (num(r["slot_min"]) ?? 0) % 60 === 0
+                      ? String(r["slot_label"])
+                      : ""}
                   </span>
                 </div>
               );
@@ -496,14 +544,21 @@ function PlayTimes({ from, to, includeInternal }: { from: string; to: string; in
           </div>
 
           <div className="mt-4 space-y-1">
-            <div className="text-[10px] font-bold uppercase text-muted-foreground">Dnevi v tednu</div>
+            <div className="text-[10px] font-bold uppercase text-muted-foreground">
+              Dnevi v tednu
+            </div>
             {weekdays.map((r, i) => {
               const v = num(r[metric]) ?? 0;
               return (
                 <div key={i} className="flex items-center gap-2 text-xs">
-                  <span className="w-20 shrink-0 text-muted-foreground">{String(r["day_label"])}</span>
+                  <span className="w-20 shrink-0 text-muted-foreground">
+                    {String(r["day_label"])}
+                  </span>
                   <div className="h-3 flex-1 rounded bg-muted">
-                    <div className="h-3 rounded bg-foreground/80" style={{ width: `${(v / maxDay) * 100}%` }} />
+                    <div
+                      className="h-3 rounded bg-foreground/80"
+                      style={{ width: `${(v / maxDay) * 100}%` }}
+                    />
                   </div>
                   <span className="w-12 text-right font-bold tabular-nums">{fmt(v)}</span>
                 </div>
@@ -613,10 +668,22 @@ function GameCardStats({ g, day, windowDays }: { g: Row; day: string; windowDays
           <p className="mt-1 text-xs text-muted-foreground">Za to igro še ni odgovorov.</p>
         ) : (
           <dl className="mt-1 grid gap-y-1 text-xs">
-            <Line label={`Težavnost (${day})`} value={tally(fb.today, "difficulty_rating", DIFF_LABEL)} />
-            <Line label="Težavnost (okno)" value={tally(fb.window, "difficulty_rating", DIFF_LABEL)} />
-            <Line label="Všečnost (okno)" value={tally(fb.window, "enjoyment_rating", ENJOY_LABEL)} />
-            <Line label="Prijavljene težave" value={tally(fb.window, "issue_report_type", REASON_LABEL)} />
+            <Line
+              label={`Težavnost (${day})`}
+              value={tally(fb.today, "difficulty_rating", DIFF_LABEL)}
+            />
+            <Line
+              label="Težavnost (okno)"
+              value={tally(fb.window, "difficulty_rating", DIFF_LABEL)}
+            />
+            <Line
+              label="Všečnost (okno)"
+              value={tally(fb.window, "enjoyment_rating", ENJOY_LABEL)}
+            />
+            <Line
+              label="Prijavljene težave"
+              value={tally(fb.window, "issue_report_type", REASON_LABEL)}
+            />
           </dl>
         )}
       </div>
@@ -645,7 +712,13 @@ function Kpi({ label, value }: { label: string; value: string }) {
 /** Berljiva oznaka domene; za starejše meritve brez site_host sklepamo iz okolja. */
 function siteLabel(row: Row): string {
   const raw = row["site_host"];
-  const host = typeof raw === "string" ? raw.trim().toLowerCase().replace(/^www\./, "") : "";
+  const host =
+    typeof raw === "string"
+      ? raw
+          .trim()
+          .toLowerCase()
+          .replace(/^www\./, "")
+      : "";
   const env = String(row["environment"] ?? "").toLowerCase();
   if (host && host !== "neznano" && host !== "(neznano)" && host !== "-") {
     if (host === "5ob5.si") return "5ob5.si";
@@ -665,7 +738,6 @@ function siteLabel(row: Row): string {
 function Empty() {
   return <div className="text-xs text-muted-foreground">Ni izmerjenih podatkov za to obdobje.</div>;
 }
-
 
 function Table({
   rows,

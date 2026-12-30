@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  adminFluxMonth,
-  adminGenerateFluxMonth,
-  adminUpdateFluxDay,
-} from "@/lib/admin.functions";
+import { adminFluxMonth, adminGenerateFluxMonth, adminUpdateFluxDay } from "@/lib/admin.functions";
 
 function monthKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -33,7 +29,10 @@ export function FluxMonthPlanner() {
   const gen = useMutation({
     mutationFn: (overwrite: boolean) =>
       adminGenerateFluxMonth({ data: { month, difficulty, overwrite } }),
-    onSuccess: (r) => { refresh(); alert(`Ustvarjenih: ${r.created} · preskočenih: ${r.skipped}`); },
+    onSuccess: (r) => {
+      refresh();
+      alert(`Ustvarjenih: ${r.created} · preskočenih: ${r.skipped}`);
+    },
     onError: (e: Error) => alert(e.message),
   });
 
@@ -51,9 +50,9 @@ export function FluxMonthPlanner() {
       <div>
         <div className="text-sm font-bold">🔲 Preklop — mesečni planer</div>
         <p className="text-xs text-muted-foreground">
-          Ustvari ploščo za vsak dan meseca. Težavnost 1–5 določa velikost mreže
-          (1 = 4×4, 2 = 5×5, 3 = 6×6, 4 = 8×8, 5 = 10×10) in število potrebnih potez.
-          Sprememba težavnosti ploščo takoj ponovno zgenerira.
+          Ustvari ploščo za vsak dan meseca. Težavnost 1–5 določa velikost mreže (1 = 4×4, 2 = 5×5,
+          3 = 6×6, 4 = 8×8, 5 = 10×10) in število potrebnih potez. Sprememba težavnosti ploščo takoj
+          ponovno zgenerira.
         </p>
       </div>
 
@@ -68,7 +67,9 @@ export function FluxMonthPlanner() {
           />
         </label>
         <label className="text-xs">
-          <div className="mb-1 font-bold uppercase tracking-wide text-muted-foreground">Težavnost</div>
+          <div className="mb-1 font-bold uppercase tracking-wide text-muted-foreground">
+            Težavnost
+          </div>
           <select
             value={difficulty ?? ""}
             onChange={(e) => setDifficulty(e.target.value ? Number(e.target.value) : null)}
@@ -76,7 +77,9 @@ export function FluxMonthPlanner() {
           >
             <option value="">Mešano (po dnevu tedna)</option>
             {[1, 2, 3, 4, 5].map((n) => (
-              <option key={n} value={n}>{n} · {SIZE_BY_DIFF[n]}×{SIZE_BY_DIFF[n]}</option>
+              <option key={n} value={n}>
+                {n} · {SIZE_BY_DIFF[n]}×{SIZE_BY_DIFF[n]}
+              </option>
             ))}
           </select>
         </label>
@@ -88,7 +91,9 @@ export function FluxMonthPlanner() {
           {gen.isPending ? "Generiram…" : `Generiraj manjkajoče (${missing})`}
         </button>
         <button
-          onClick={() => { if (confirm("Prepišem VSE dneve tega meseca z novimi ploščami?")) gen.mutate(true); }}
+          onClick={() => {
+            if (confirm("Prepišem VSE dneve tega meseca z novimi ploščami?")) gen.mutate(true);
+          }}
           disabled={gen.isPending}
           className="rounded-full border border-border px-4 py-2 text-xs font-bold disabled:opacity-40"
         >
@@ -106,12 +111,16 @@ export function FluxMonthPlanner() {
               </span>
               <select
                 value={r.difficulty ?? ""}
-                onChange={(e) => update.mutate({ date: r.date, difficulty: Number(e.target.value) })}
+                onChange={(e) =>
+                  update.mutate({ date: r.date, difficulty: Number(e.target.value) })
+                }
                 className="rounded border border-border bg-background px-2 py-1 text-sm"
               >
                 {!r.boardId && <option value="">— ni plošče —</option>}
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <option key={n} value={n}>Težavnost {n}</option>
+                  <option key={n} value={n}>
+                    Težavnost {n}
+                  </option>
                 ))}
               </select>
             </li>

@@ -25,7 +25,6 @@ const Ctx = createContext<GameFlow>({
   archiveDate: null,
 });
 
-
 export function GameFlowProvider({ value, children }: { value: GameFlow; children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

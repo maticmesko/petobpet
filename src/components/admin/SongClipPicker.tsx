@@ -43,22 +43,29 @@ export function SongClipPicker({
     setPlaying(null);
   }, []);
 
-  const playClip = useCallback((seconds: number) => {
-    stop();
-    const a = audioRef.current;
-    if (!a) return;
-    const start = Math.min(valueMs / 1000, Math.max(0, duration - 0.3));
-    try { a.currentTime = start; } catch { /* ignore */ }
-    setPlaying(seconds);
-    a.play()
-      .then(() => {
-        timerRef.current = window.setTimeout(() => {
-          a.pause();
-          setPlaying(null);
-        }, seconds * 1000);
-      })
-      .catch(() => setPlaying(null));
-  }, [stop, valueMs, duration]);
+  const playClip = useCallback(
+    (seconds: number) => {
+      stop();
+      const a = audioRef.current;
+      if (!a) return;
+      const start = Math.min(valueMs / 1000, Math.max(0, duration - 0.3));
+      try {
+        a.currentTime = start;
+      } catch {
+        /* ignore */
+      }
+      setPlaying(seconds);
+      a.play()
+        .then(() => {
+          timerRef.current = window.setTimeout(() => {
+            a.pause();
+            setPlaying(null);
+          }, seconds * 1000);
+        })
+        .catch(() => setPlaying(null));
+    },
+    [stop, valueMs, duration],
+  );
 
   const maxMs = Math.max(0, Math.round((duration - 0.5) * 1000));
   const sec = (valueMs / 1000).toFixed(1).replace(".", ",");
@@ -87,7 +94,9 @@ export function SongClipPicker({
             type="button"
             onClick={() => (playing === s ? stop() : playClip(s))}
             className={`rounded border px-2 py-1 text-[11px] font-bold ${
-              playing === s ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted"
+              playing === s
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border hover:bg-muted"
             }`}
           >
             {playing === s ? "■" : "▶"} {s.toString().replace(".", ",")} s
@@ -98,16 +107,21 @@ export function SongClipPicker({
             type="button"
             onClick={() => onChange(Math.max(0, valueMs - 500))}
             className="rounded border border-border px-2 py-1 text-[11px] hover:bg-muted"
-          >−0,5 s</button>
+          >
+            −0,5 s
+          </button>
           <button
             type="button"
             onClick={() => onChange(Math.min(maxMs, valueMs + 500))}
             className="rounded border border-border px-2 py-1 text-[11px] hover:bg-muted"
-          >+0,5 s</button>
+          >
+            +0,5 s
+          </button>
         </div>
       </div>
       <p className="text-[10px] leading-snug text-muted-foreground">
-        Igralec sliši odlomek od te točke naprej (0,1 s → 10 s). Posnetek je dolg {duration.toFixed(0)} s.
+        Igralec sliši odlomek od te točke naprej (0,1 s → 10 s). Posnetek je dolg{" "}
+        {duration.toFixed(0)} s.
       </p>
     </div>
   );

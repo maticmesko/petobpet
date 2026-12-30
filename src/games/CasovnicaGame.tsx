@@ -16,7 +16,6 @@ import {
 import { markStreakAction } from "@/lib/streak-client";
 import { Button } from "@/components/ui/button";
 
-
 interface Item {
   id: string;
   label: string;
@@ -33,7 +32,13 @@ export function CasovnicaGame({
 }: {
   game: GameMeta;
   items: Item[];
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
+  onSubmit: (r: {
+    solved: boolean;
+    mistakes: number;
+    hintsUsed: number;
+    gaveUp: boolean;
+    durationMs: number;
+  }) => Promise<ResultInfo>;
 }) {
   interface Saved {
     order: number[];
@@ -100,13 +105,16 @@ export function CasovnicaGame({
   }, [cooldownUntil]);
   const cooldownLeft = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
 
-
   const orderRef = useRef(order);
   const lockedRef = useRef(locked);
   const draggingRef = useRef(false);
   const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
-  useEffect(() => { orderRef.current = order; }, [order]);
-  useEffect(() => { lockedRef.current = locked; }, [locked]);
+  useEffect(() => {
+    orderRef.current = order;
+  }, [order]);
+  useEffect(() => {
+    lockedRef.current = locked;
+  }, [locked]);
 
   // Reorder respecting locked slots
   const moveTo = useCallback((fromPos: number, toPos: number) => {
@@ -121,7 +129,9 @@ export function CasovnicaGame({
     const moved = freeItems.splice(a, 1)[0];
     freeItems.splice(b, 0, moved);
     const next = [...ord];
-    freePos.forEach((p, k) => { next[p] = freeItems[k]; });
+    freePos.forEach((p, k) => {
+      next[p] = freeItems[k];
+    });
     setOrder(next);
     setDirty(true);
   }, []);
@@ -247,7 +257,7 @@ export function CasovnicaGame({
   async function reveal() {
     if (solved) return;
     applySolution();
-      progress.clear();
+    progress.clear();
     const durationMs = clock.freeze();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs });
@@ -270,9 +280,10 @@ export function CasovnicaGame({
         puzzleTitle={puzzleTitle ?? undefined}
         freeScroll={solved || solutionView}
       >
-        <div className="text-[13px] font-extrabold uppercase tracking-normal text-muted-foreground">▲ Najstarejše</div>
+        <div className="text-[13px] font-extrabold uppercase tracking-normal text-muted-foreground">
+          ▲ Najstarejše
+        </div>
         <div className={`mt-1.5 space-y-1 select-none ${solved ? "" : "touch-none"}`}>
-
           {order.map((itemIdx, pos) => {
             const item = items[itemIdx];
             const isLocked = locked[pos];
@@ -281,21 +292,33 @@ export function CasovnicaGame({
             return (
               <div
                 key={itemIdx}
-                ref={(el) => { rowRefs.current[pos] = el; }}
+                ref={(el) => {
+                  rowRefs.current[pos] = el;
+                }}
                 onPointerDown={(e) => onPointerDown(e, pos)}
                 className={`grid ${items.length >= 6 ? "min-h-[52px] py-1.5" : "min-h-16 py-2.5"} grid-cols-[30px_minmax(0,1fr)_40px] items-center gap-3 rounded-[var(--r-cell)] border bg-card pl-3 pr-2 transition-colors duration-200 ${
-                  isLocked ? "border-casovnica bg-casovnica-soft" : isWrong ? "border-destructive" : "border-border"
+                  isLocked
+                    ? "border-casovnica bg-casovnica-soft"
+                    : isWrong
+                      ? "border-destructive"
+                      : "border-border"
                 } ${isDragging ? "opacity-50" : ""} ${isWrong && shake ? "motion-safe:animate-[shk_0.5s_ease]" : ""} ${isLocked || solved ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}
               >
                 <div
                   className={`grid size-[30px] shrink-0 place-items-center rounded-[10px] text-[13px] font-extrabold tabular-nums ${
-                    isLocked ? "bg-casovnica text-primary-foreground" : "bg-muted text-muted-foreground"
+                    isLocked
+                      ? "bg-casovnica text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {isLocked ? "✓" : pos + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className={`font-sans font-bold leading-snug ${items.length >= 6 ? "text-[16px]" : "text-[17px]"}`}>{item.label}</div>
+                  <div
+                    className={`font-sans font-bold leading-snug ${items.length >= 6 ? "text-[16px]" : "text-[17px]"}`}
+                  >
+                    {item.label}
+                  </div>
 
                   {(showYears || revealedYears.includes(itemIdx)) && (
                     <div className="mt-0.5 flex flex-wrap items-baseline gap-1.5">
@@ -305,11 +328,15 @@ export function CasovnicaGame({
                     </div>
                   )}
                   {showYears && item.fact && (
-                    <div className="mt-1 text-[13px] leading-snug text-muted-foreground">{item.fact}</div>
+                    <div className="mt-1 text-[13px] leading-snug text-muted-foreground">
+                      {item.fact}
+                    </div>
                   )}
                 </div>
 
-                <div className={`grid h-11 w-10 shrink-0 grid-rows-2 text-muted-foreground ${solved || isLocked ? "opacity-0" : ""}`}>
+                <div
+                  className={`grid h-11 w-10 shrink-0 grid-rows-2 text-muted-foreground ${solved || isLocked ? "opacity-0" : ""}`}
+                >
                   <Button
                     variant="ghost"
                     size="icon"
@@ -334,24 +361,26 @@ export function CasovnicaGame({
                   >
                     ▼
                   </Button>
-                  </div>
+                </div>
               </div>
             );
           })}
         </div>
-        <div className="mt-1.5 text-[13px] font-extrabold uppercase tracking-normal text-muted-foreground">▼ Najnovejše</div>
+        <div className="mt-1.5 text-[13px] font-extrabold uppercase tracking-normal text-muted-foreground">
+          ▼ Najnovejše
+        </div>
 
         <GameActionBar
           hint={
             solved
               ? "Časovnica sestavljena."
               : hintNote
-              ? hintNote
-              : justChecked
-              ? `Pravilno: ${lockedCount} od ${items.length}. Pravilne kartice so zaklenjene.`
-              : cooldownLeft > 0
-              ? `Premisli — znova lahko preveriš čez ${cooldownLeft} s.`
-              : "Ko si zadovoljen z vrstnim redom, preveri."
+                ? hintNote
+                : justChecked
+                  ? `Pravilno: ${lockedCount} od ${items.length}. Pravilne kartice so zaklenjene.`
+                  : cooldownLeft > 0
+                    ? `Premisli — znova lahko preveriš čez ${cooldownLeft} s.`
+                    : "Ko si zadovoljen z vrstnim redom, preveri."
           }
         >
           <div className="grid grid-cols-[1fr_1.6fr] gap-2">
@@ -366,8 +395,6 @@ export function CasovnicaGame({
             </Button>
           </div>
         </GameActionBar>
-
-
       </GameShell>
       {completion.node}
     </>

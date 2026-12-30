@@ -70,7 +70,6 @@ export const GAMES: GameMeta[] = [
     color: "flux",
     route: "/igra/flux",
   },
-
 ];
 
 /** Igre, ki so vsak dan del "Top5" seznama. */

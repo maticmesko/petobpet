@@ -18,14 +18,18 @@ export const Route = createFileRoute("/api/public/kampanje")({
         const secret = process.env["CRON_SECRET"];
         if (!secret) return new Response("CRON_SECRET ni nastavljen", { status: 500 });
         const provided =
-          request.headers.get("x-cron-secret") ?? new URL(request.url).searchParams.get("secret") ?? "";
+          request.headers.get("x-cron-secret") ??
+          new URL(request.url).searchParams.get("secret") ??
+          "";
         if (!safeEqual(provided, secret)) {
           console.warn("[kampanje] neveljaven cron secret");
           return new Response("Unauthorized", { status: 401 });
         }
         const { dispatchDueCampaigns } = await import("@/lib/campaigns.server");
         const result = await dispatchDueCampaigns();
-        return new Response(JSON.stringify(result), { headers: { "content-type": "application/json" } });
+        return new Response(JSON.stringify(result), {
+          headers: { "content-type": "application/json" },
+        });
       },
     },
   },

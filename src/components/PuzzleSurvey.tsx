@@ -79,7 +79,6 @@ export function PuzzleSurvey({
     setStep("done");
   }
 
-
   const btnClass = big
     ? "w-full border-2 border-foreground px-4 py-4 text-left font-serif text-lg font-bold hover:bg-foreground hover:text-background"
     : "border border-foreground px-3 py-1.5 eyebrow";
@@ -90,9 +89,7 @@ export function PuzzleSurvey({
 
   const difficultyBlock = (isFirst: boolean) => (
     <>
-      <div className={headClass}>
-        Kakšna se ti je zdela današnja {game.name}?
-      </div>
+      <div className={headClass}>Kakšna se ti je zdela današnja {game.name}?</div>
       <div className={listClass}>
         {DIFFICULTY.map((o) => (
           <button
@@ -109,20 +106,12 @@ export function PuzzleSurvey({
 
   const enjoymentBlock = (isFirst: boolean) => (
     <>
-      <div className={headClass}>
-        Ti je bila današnja igra {game.name} všeč?
-      </div>
+      <div className={headClass}>Ti je bila današnja igra {game.name} všeč?</div>
       <div className={listClass}>
-        <button
-          onClick={() => answerEnjoyment("love", isFirst)}
-          className={btnClass}
-        >
+        <button onClick={() => answerEnjoyment("love", isFirst)} className={btnClass}>
           👍 Da
         </button>
-        <button
-          onClick={() => answerEnjoyment("dislike", isFirst)}
-          className={btnClass}
-        >
+        <button onClick={() => answerEnjoyment("dislike", isFirst)} className={btnClass}>
           👎 Ne
         </button>
       </div>
@@ -143,20 +132,14 @@ export function PuzzleSurvey({
         Neobvezno · anonimno
       </div>
       <div className={big ? "mt-4" : "mt-2"}>
-        {step === "first" &&
-          (enjoymentFirst ? enjoymentBlock(true) : difficultyBlock(true))}
-        {step === "second" &&
-          (enjoymentFirst ? difficultyBlock(false) : enjoymentBlock(false))}
+        {step === "first" && (enjoymentFirst ? enjoymentBlock(true) : difficultyBlock(true))}
+        {step === "second" && (enjoymentFirst ? difficultyBlock(false) : enjoymentBlock(false))}
         {step === "reason" && (
           <>
             <div className={headClass}>Kaj ni bilo v redu?</div>
             <div className={listClass}>
               {REASONS.map((o) => (
-                <button
-                  key={o.value}
-                  onClick={() => answerReason(o.value)}
-                  className={btnClass}
-                >
+                <button key={o.value} onClick={() => answerReason(o.value)} className={btnClass}>
                   {o.label}
                 </button>
               ))}
@@ -169,9 +152,7 @@ export function PuzzleSurvey({
             </button>
           </>
         )}
-        {step === "done" && (
-          <div className={headClass}>Hvala za oceno.</div>
-        )}
+        {step === "done" && <div className={headClass}>Hvala za oceno.</div>}
       </div>
     </div>
   );

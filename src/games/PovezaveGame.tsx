@@ -16,7 +16,6 @@ import {
 } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
 
-
 interface Group {
   id: string;
   theme: string;
@@ -42,7 +41,13 @@ export function PovezaveGame({
   game: GameMeta;
   groups: Group[];
   puzzleTitle?: string | null;
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
+  onSubmit: (r: {
+    solved: boolean;
+    mistakes: number;
+    hintsUsed: number;
+    gaveUp: boolean;
+    durationMs: number;
+  }) => Promise<ResultInfo>;
 }) {
   interface Saved {
     tiles: string[];
@@ -62,7 +67,9 @@ export function PovezaveGame({
   const [selected, setSelected] = useState<string[]>([]);
   const [solvedIds, setSolvedIds] = useState<string[]>(saved?.solvedIds ?? []);
   const [tiles, setTiles] = useState<string[]>(saved?.tiles ?? []);
-  const [message, setMessage] = useState<{ text: string; tone: "warn" | "bad" | "ok" } | null>(null);
+  const [message, setMessage] = useState<{ text: string; tone: "warn" | "bad" | "ok" } | null>(
+    null,
+  );
   const [shake, setShake] = useState(false);
   const [popId, setPopId] = useState<string | null>(null);
   const [locked, setLocked] = useState(false);
@@ -90,13 +97,10 @@ export function PovezaveGame({
     clock.elapsed,
   );
 
-
   function toggle(w: string) {
     if (locked || gameOver) return;
     setMessage(null);
-    setSelected((s) =>
-      s.includes(w) ? s.filter((x) => x !== w) : s.length < 4 ? [...s, w] : s,
-    );
+    setSelected((s) => (s.includes(w) ? s.filter((x) => x !== w) : s.length < 4 ? [...s, w] : s));
   }
 
   function shuffleTiles() {
@@ -133,8 +137,14 @@ export function PovezaveGame({
         progress.clear();
         const durationMs = clock.freeze();
         if (once()) {
-          const r = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false, durationMs });
-        completion.finish(r);
+          const r = await onSubmit({
+            solved: true,
+            mistakes: 0,
+            hintsUsed,
+            gaveUp: false,
+            durationMs,
+          });
+          completion.finish(r);
         }
       }
       return;
@@ -206,12 +216,18 @@ export function PovezaveGame({
       setPopId(null);
       setLocked(false);
       if (nextSolved.length === groups.length) {
-      setGameOver(true);
-      progress.clear();
-      const durationMs = clock.freeze();
-      if (once()) {
-        const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs });
-        completion.finish(res);
+        setGameOver(true);
+        progress.clear();
+        const durationMs = clock.freeze();
+        if (once()) {
+          const res = await onSubmit({
+            solved: true,
+            mistakes: 0,
+            hintsUsed: hintsUsed + 1,
+            gaveUp: false,
+            durationMs,
+          });
+          completion.finish(res);
         }
       }
     }
@@ -234,7 +250,7 @@ export function PovezaveGame({
   async function reveal() {
     if (gameOver) return;
     applySolution();
-        progress.clear();
+    progress.clear();
     const durationMs = clock.freeze();
     if (!once()) return;
     const r = await onSubmit({ solved: false, mistakes: 0, hintsUsed, gaveUp: true, durationMs });
@@ -242,7 +258,10 @@ export function PovezaveGame({
   }
 
   const sortedSolved = [...solvedIds]
-    .flatMap((id) => { const group = groups.find((g) => g.id === id); return group ? [group] : []; })
+    .flatMap((id) => {
+      const group = groups.find((g) => g.id === id);
+      return group ? [group] : [];
+    })
     .sort((a, b) => LEVEL_ORDER.indexOf(a.color) - LEVEL_ORDER.indexOf(b.color));
 
   /** Velikost glede na najdaljšo neprekinjeno besedo, da se nikoli ne odreže. */
@@ -258,7 +277,6 @@ export function PovezaveGame({
     const n = Math.max(...w.split(/\s+/).map((p) => p.length));
     return n >= 8 ? "-0.025em" : "0";
   }
-
 
   return (
     <>
@@ -283,7 +301,9 @@ export function PovezaveGame({
                   borderRadius: "10px",
                 }}
               >
-                <div className="text-[13px] font-extrabold uppercase tracking-normal">{g.theme}</div>
+                <div className="text-[13px] font-extrabold uppercase tracking-normal">
+                  {g.theme}
+                </div>
                 <div className="mt-1 text-[13px] font-bold">{g.words.join(" · ")}</div>
               </div>
             ))}
@@ -291,9 +311,7 @@ export function PovezaveGame({
         )}
 
         {tiles.length > 0 && (
-          <div
-            className="mx-auto mt-[7px] grid w-full max-w-[600px] grid-cols-4 gap-[7px]"
-          >
+          <div className="mx-auto mt-[7px] grid w-full max-w-[600px] grid-cols-4 gap-[7px]">
             {tiles.map((w) => {
               const isSel = selected.includes(w);
               const isPop = popId !== null && wordToGroup.get(w)?.id === popId;
@@ -303,10 +321,10 @@ export function PovezaveGame({
               const bg = isPop
                 ? COLOR_MAP[g.color]
                 : isSel
-                ? "var(--foreground)"
-                : isRev
-                ? COLOR_MAP[g.color]
-                : "var(--tile)";
+                  ? "var(--foreground)"
+                  : isRev
+                    ? COLOR_MAP[g.color]
+                    : "var(--tile)";
               return (
                 <button
                   key={w}
@@ -318,7 +336,13 @@ export function PovezaveGame({
                   style={{
                     fontSize: fontFor(w),
                     backgroundColor: bg,
-                    color: isPop ? "var(--conn-ink)" : isSel ? "var(--primary-foreground)" : isRev ? "var(--conn-ink)" : "var(--foreground)",
+                    color: isPop
+                      ? "var(--conn-ink)"
+                      : isSel
+                        ? "var(--primary-foreground)"
+                        : isRev
+                          ? "var(--conn-ink)"
+                          : "var(--foreground)",
                   }}
                 >
                   {w}
@@ -328,15 +352,27 @@ export function PovezaveGame({
           </div>
         )}
 
-        <div className="mt-3 flex min-h-6 items-center justify-center" role="status" aria-live="polite">
+        <div
+          className="mt-3 flex min-h-6 items-center justify-center"
+          role="status"
+          aria-live="polite"
+        >
           {message && (
             <span
               className="rounded-[var(--r-sm)] px-3 py-1 text-xs font-bold"
               style={{
                 backgroundColor:
-                  message.tone === "ok" ? "var(--muted)" : message.tone === "warn" ? "hsl(45 80% 90%)" : "hsl(0 70% 92%)",
+                  message.tone === "ok"
+                    ? "var(--muted)"
+                    : message.tone === "warn"
+                      ? "hsl(45 80% 90%)"
+                      : "hsl(0 70% 92%)",
                 color:
-                  message.tone === "ok" ? "var(--foreground)" : message.tone === "warn" ? "hsl(35 80% 25%)" : "hsl(0 70% 30%)",
+                  message.tone === "ok"
+                    ? "var(--foreground)"
+                    : message.tone === "warn"
+                      ? "hsl(35 80% 25%)"
+                      : "hsl(0 70% 30%)",
               }}
             >
               {message.text}
@@ -349,8 +385,8 @@ export function PovezaveGame({
             gameOver
               ? undefined
               : selected.length > 0
-              ? `Izbrane ${selected.length} od 4`
-              : "Izberi štiri besede iz iste skupine."
+                ? `Izbrane ${selected.length} od 4`
+                : "Izberi štiri besede iz iste skupine."
           }
         >
           <div className="grid grid-cols-[1fr_1fr_1fr_1.25fr] gap-2">
@@ -383,8 +419,6 @@ export function PovezaveGame({
             </Button>
           </div>
         </GameActionBar>
-
-
       </GameShell>
       {completion.node}
     </>

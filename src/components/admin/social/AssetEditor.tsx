@@ -1,7 +1,9 @@
 import { RotateCcw } from "lucide-react";
 import { BAR_COLORS, GAME_COLOR, type AssetSpec } from "@/lib/social/spec";
 
-export type SpecOverride = Partial<Pick<AssetSpec, "eyebrow" | "headline" | "sub" | "footnote" | "accent">> & {
+export type SpecOverride = Partial<
+  Pick<AssetSpec, "eyebrow" | "headline" | "sub" | "footnote" | "accent">
+> & {
   quote?: string;
 };
 
@@ -9,15 +11,12 @@ export type SpecOverride = Partial<Pick<AssetSpec, "eyebrow" | "headline" | "sub
 export function applyOverride(spec: AssetSpec, ov: SpecOverride | undefined): AssetSpec {
   if (!ov) return spec;
   const next: AssetSpec = { ...spec, ...ov };
-  if (ov.quote !== undefined && spec.art?.type === "quote") next.art = { type: "quote", text: ov.quote };
+  if (ov.quote !== undefined && spec.art?.type === "quote")
+    next.art = { type: "quote", text: ov.quote };
   return next;
 }
 
-const SWATCHES = [
-  "#141414",
-  ...BAR_COLORS,
-  GAME_COLOR.preklop!,
-];
+const SWATCHES = ["#141414", ...BAR_COLORS, GAME_COLOR.preklop!];
 
 export function AssetEditor({
   spec,
@@ -38,7 +37,10 @@ export function AssetEditor({
       <div className="flex items-center justify-between">
         <div className="admin-eyebrow">Uredi vizual</div>
         {dirty && (
-          <button className="flex items-center gap-1 bg-transparent text-[11px] font-semibold underline" onClick={onReset}>
+          <button
+            className="flex items-center gap-1 bg-transparent text-[11px] font-semibold underline"
+            onClick={onReset}
+          >
             <RotateCcw className="h-3 w-3" /> ponastavi
           </button>
         )}
@@ -104,7 +106,9 @@ export function AssetEditor({
               aria-label={c}
               onClick={() => onChange({ accent: c })}
               className={`h-6 w-6 rounded-sm border ${
-                merged.accent.toLowerCase() === c.toLowerCase() ? "ring-2 ring-offset-1 ring-black" : ""
+                merged.accent.toLowerCase() === c.toLowerCase()
+                  ? "ring-2 ring-offset-1 ring-black"
+                  : ""
               }`}
               style={{ background: c }}
             />

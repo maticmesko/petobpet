@@ -91,14 +91,7 @@ function tone(freq: number, dur: number, type: OscillatorType, peak: number, sli
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0];
 
 export type CelebrationCue =
-  | "bar0"
-  | "bar1"
-  | "bar2"
-  | "bar3"
-  | "bar4"
-  | "whoosh"
-  | "close"
-  | "sparkle";
+  "bar0" | "bar1" | "bar2" | "bar3" | "bar4" | "whoosh" | "close" | "sparkle";
 
 export function playCelebrationCue(cue: CelebrationCue): void {
   if (isCelebrationMuted()) return;

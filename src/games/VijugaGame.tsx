@@ -7,16 +7,16 @@ import { GameShell } from "@/components/GameShell";
 import { useSolutionView } from "@/lib/solution-view";
 import { GameActionBar } from "@/components/GameActionBar";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
-import {
-  useGameProgress,
-  useProgressAutosave,
-} from "@/lib/game-progress";
+import { useGameProgress, useProgressAutosave } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
 import { Button } from "@/components/ui/button";
 import { useBoardCell } from "@/lib/use-board-scale";
 
 type PairCell = [number, number];
-interface WordDef { word: string; path: PairCell[] }
+interface WordDef {
+  word: string;
+  path: PairCell[];
+}
 
 /** Nežni pasteli za najdene besede (ozadje polj) in malo močnejši ton za črto pod njimi. */
 const WORD_COLORS = [
@@ -43,14 +43,23 @@ export function VijugaGame({
   grid: string[];
   words: WordDef[];
   theme: string;
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
+  onSubmit: (r: {
+    solved: boolean;
+    mistakes: number;
+    hintsUsed: number;
+    gaveUp: boolean;
+    durationMs: number;
+  }) => Promise<ResultInfo>;
 }) {
   // Support both flat char arrays (["M","O",...]) and row-string arrays (["MORJE","POLJE",...]).
   const isRowStrings = grid.length > 0 && grid.some((s) => (s ?? "").length > 1);
   const ROWS = isRowStrings ? grid.length : Math.round(Math.sqrt(grid.length));
   const COLS = isRowStrings ? (grid[0]?.length ?? ROWS) : ROWS;
   const flat = useMemo(
-    () => (isRowStrings ? grid.flatMap((r) => r.toUpperCase().split("")) : grid.map((c) => (c ?? "").toUpperCase())),
+    () =>
+      isRowStrings
+        ? grid.flatMap((r) => r.toUpperCase().split(""))
+        : grid.map((c) => (c ?? "").toUpperCase()),
     [grid, isRowStrings],
   );
   const SIZE = ROWS * COLS;
@@ -72,7 +81,7 @@ export function VijugaGame({
   const [hintsUsed, setHints] = useState(saved?.hintsUsed ?? 0);
   const [mistakes, setMistakes] = useState(saved?.mistakes ?? 0);
   const [found, setFound] = useState<number[]>(saved?.found ?? []); // indices into words
-  const [drag, setDrag] = useState<number[]>([]);   // path of flat cell indices
+  const [drag, setDrag] = useState<number[]>([]); // path of flat cell indices
   const [flash, setFlash] = useState<"ok" | "bad" | null>(null);
   const [revealCounts, setRevealCounts] = useState<Record<number, number>>(
     saved?.revealCounts ?? {},
@@ -105,8 +114,12 @@ export function VijugaGame({
   const dragRef = useRef(drag);
   const foundRef = useRef(found);
   const drawingRef = useRef(false);
-  useEffect(() => { dragRef.current = drag; }, [drag]);
-  useEffect(() => { foundRef.current = found; }, [found]);
+  useEffect(() => {
+    dragRef.current = drag;
+  }, [drag]);
+  useEffect(() => {
+    foundRef.current = found;
+  }, [found]);
 
   const adjacent = (a: number, b: number) => {
     const [r1, c1] = [Math.floor(a / COLS), a % COLS];
@@ -118,32 +131,46 @@ export function VijugaGame({
   const lineBetween = (a: number, b: number): number[] | null => {
     const [r1, c1] = [Math.floor(a / COLS), a % COLS];
     const [r2, c2] = [Math.floor(b / COLS), b % COLS];
-    const dr = r2 - r1, dc = c2 - c1;
+    const dr = r2 - r1,
+      dc = c2 - c1;
     const steps = Math.max(Math.abs(dr), Math.abs(dc));
     if (steps === 0) return null;
     if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return null;
-    const sr = Math.sign(dr), sc = Math.sign(dc);
+    const sr = Math.sign(dr),
+      sc = Math.sign(dc);
     const out: number[] = [];
     for (let i = 1; i <= steps; i++) out.push((r1 + sr * i) * COLS + (c1 + sc * i));
     return out;
   };
 
-  const extend = useCallback((cell: number) => {
-    if (gameOver) return;
-    if (foundCells.has(cell)) return;
-    const p = dragRef.current;
-    if (p.length === 0) { setDrag([cell]); return; }
-    const last = p[p.length - 1];
-    if (cell === last) return;
-    if (p.length >= 2 && cell === p[p.length - 2]) { setDrag(p.slice(0, -1)); return; }
-    if (p.includes(cell)) return;
-    if (adjacent(last, cell)) { setDrag([...p, cell]); return; }
-    // Prst preskoči polje (pogosto pri diagonalah) — dopolni vmesna polja.
-    const seg = lineBetween(last, cell);
-    if (!seg) return;
-    if (seg.some((c) => p.includes(c) || foundCells.has(c))) return;
-    setDrag([...p, ...seg]);
-  }, [gameOver, foundCells, COLS]);
+  const extend = useCallback(
+    (cell: number) => {
+      if (gameOver) return;
+      if (foundCells.has(cell)) return;
+      const p = dragRef.current;
+      if (p.length === 0) {
+        setDrag([cell]);
+        return;
+      }
+      const last = p[p.length - 1];
+      if (cell === last) return;
+      if (p.length >= 2 && cell === p[p.length - 2]) {
+        setDrag(p.slice(0, -1));
+        return;
+      }
+      if (p.includes(cell)) return;
+      if (adjacent(last, cell)) {
+        setDrag([...p, cell]);
+        return;
+      }
+      // Prst preskoči polje (pogosto pri diagonalah) — dopolni vmesna polja.
+      const seg = lineBetween(last, cell);
+      if (!seg) return;
+      if (seg.some((c) => p.includes(c) || foundCells.has(c))) return;
+      setDrag([...p, ...seg]);
+    },
+    [gameOver, foundCells, COLS],
+  );
 
   const commit = useCallback(async () => {
     const p = dragRef.current;
@@ -168,7 +195,13 @@ export function VijugaGame({
         setGameOver(true);
         progress.clear();
         if (!once()) return;
-        const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
+        const r = await onSubmit({
+          solved: true,
+          mistakes,
+          hintsUsed,
+          gaveUp: false,
+          durationMs: clock.freeze(),
+        });
         completion.finish({ ...r, metric: { title: `${nextFound.length}/${wordsFlat.length}` } });
       }
     } else {
@@ -234,7 +267,8 @@ export function VijugaGame({
     const by = (y - rect.top) / scale;
     const last = p[p.length - 1];
     const [lx, ly] = [(last % COLS) * STEP + CELL / 2, Math.floor(last / COLS) * STEP + CELL / 2];
-    const dx = bx - lx, dy = by - ly;
+    const dx = bx - lx,
+      dy = by - ly;
     const dist = Math.hypot(dx, dy);
     // Varna cona: dokler je prst blizu središča zadnje črke, ne izbiramo naprej.
     if (dist < CELL * 0.62) return null;
@@ -242,9 +276,17 @@ export function VijugaGame({
     if (dist > STEP * 1.6) return cellFromPoint(x, y);
     const oct = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) & 7;
     const [odc, odr] = [
-      [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+      [-1, 1],
+      [-1, 0],
+      [-1, -1],
+      [0, -1],
+      [1, -1],
     ][oct];
-    const r = Math.floor(last / COLS) + odr, c = (last % COLS) + odc;
+    const r = Math.floor(last / COLS) + odr,
+      c = (last % COLS) + odc;
     if (r < 0 || c < 0 || r >= ROWS || c >= COLS) return null;
     return r * COLS + c;
   };
@@ -264,7 +306,10 @@ export function VijugaGame({
       if (!drawingRef.current) return;
       drawingRef.current = false;
       // Tap-po-tap način: sled ostane, beseda se prizna samodejno.
-      if (!movedRef.current) { tapCheck(); return; }
+      if (!movedRef.current) {
+        tapCheck();
+        return;
+      }
       commit();
     }
     window.addEventListener("pointermove", onMove);
@@ -280,7 +325,11 @@ export function VijugaGame({
   function onBoardDown(e: React.PointerEvent) {
     if (gameOver) return;
     e.preventDefault();
-    try { (e.target as Element).releasePointerCapture?.(e.pointerId); } catch { /* iOS */ }
+    try {
+      (e.target as Element).releasePointerCapture?.(e.pointerId);
+    } catch {
+      /* iOS */
+    }
     drawingRef.current = true;
     movedRef.current = false;
     startPtRef.current = [e.clientX, e.clientY];
@@ -292,9 +341,7 @@ export function VijugaGame({
     if (gameOver) return;
     // Namig nadaljuje TRENUTNO stanje: najprej beseda, ki jo igralec ravno riše,
     // nato beseda z največ že razkritimi črkami, šele nazadnje prva nenajdena.
-    const candidates = wordsFlat
-      .map((w, i) => ({ w, i }))
-      .filter(({ i }) => !found.includes(i));
+    const candidates = wordsFlat.map((w, i) => ({ w, i })).filter(({ i }) => !found.includes(i));
     if (candidates.length === 0) return;
     const traceScore = ({ w }: { w: (typeof wordsFlat)[number] }) => {
       // Koliko začetnih polj igralčeve sledi se ujema z začetkom besede
@@ -333,7 +380,13 @@ export function VijugaGame({
         setGameOver(true);
         progress.clear();
         if (!once()) return;
-        const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs: clock.freeze() });
+        const r = await onSubmit({
+          solved: true,
+          mistakes,
+          hintsUsed: hintsUsed + 1,
+          gaveUp: false,
+          durationMs: clock.freeze(),
+        });
         completion.finish({ ...r, metric: { title: `${nextFound.length}/${wordsFlat.length}` } });
       }
     } else {
@@ -355,9 +408,15 @@ export function VijugaGame({
   async function reveal() {
     if (gameOver) return;
     applySolution();
-        progress.clear();
+    progress.clear();
     if (!once()) return;
-    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
+    const r = await onSubmit({
+      solved: false,
+      mistakes,
+      hintsUsed,
+      gaveUp: true,
+      durationMs: clock.freeze(),
+    });
     completion.finish({ ...r, metric: { title: `${found.length}/${wordsFlat.length}` } });
   }
 
@@ -376,7 +435,8 @@ export function VijugaGame({
   const BOARD_W = COLS * CELL + (COLS - 1) * GAP;
   const BOARD_H = ROWS * CELL + (ROWS - 1) * GAP;
   const center = (cell: number): [number, number] => {
-    const r = Math.floor(cell / COLS), c = cell % COLS;
+    const r = Math.floor(cell / COLS),
+      c = cell % COLS;
     return [c * STEP + CELL / 2, r * STEP + CELL / 2];
   };
   const dragPoints = drag.map((c) => center(c).join(",")).join(" ");
@@ -458,7 +518,8 @@ export function VijugaGame({
               )}
             </svg>
             {flat.map((ch, i) => {
-              const r = Math.floor(i / COLS), c = i % COLS;
+              const r = Math.floor(i / COLS),
+                c = i % COLS;
               const wi = foundCells.get(i);
               const isLocked = wi !== undefined;
               const col = isLocked ? WORD_COLORS[wi % WORD_COLORS.length] : null;
@@ -481,8 +542,18 @@ export function VijugaGame({
                     height: CELL,
                     fontSize: Math.min(30, CELL * 0.55),
                     background: col ? col.bg : inDrag ? "var(--foreground)" : "var(--card)",
-                    borderColor: col ? col.line : inDrag ? "var(--foreground)" : isRev ? "var(--vijuga)" : "var(--border)",
-                    color: col ? "#1a1a1a" : inDrag ? "var(--primary-foreground)" : "var(--foreground)",
+                    borderColor: col
+                      ? col.line
+                      : inDrag
+                        ? "var(--foreground)"
+                        : isRev
+                          ? "var(--vijuga)"
+                          : "var(--border)",
+                    color: col
+                      ? "#1a1a1a"
+                      : inDrag
+                        ? "var(--primary-foreground)"
+                        : "var(--foreground)",
                     zIndex: 2,
                   }}
                 >
@@ -494,11 +565,11 @@ export function VijugaGame({
         </div>
 
         <div className="mt-3 flex h-[30px] items-center justify-center text-center">
-          {gameOver
-            ? null
-            : drag.length > 0
-            ? <span className="text-[22px] font-bold uppercase tracking-normal text-foreground">{currentWord}</span>
-            : null}
+          {gameOver ? null : drag.length > 0 ? (
+            <span className="text-[22px] font-bold uppercase tracking-normal text-foreground">
+              {currentWord}
+            </span>
+          ) : null}
         </div>
 
         <div className="mt-1 text-center text-sm text-muted-foreground">

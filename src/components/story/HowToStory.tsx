@@ -2,13 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DAILY_GAME_KEYS, getGame, type GameKey } from "@/lib/game-config";
 import { GameIcon } from "@/components/icons/GameIcon";
-import {
-  PovezaveStory,
-  CasovnicaStory,
-  VijugaStory,
-  OdmevStory,
-  PlaninkaStory,
-} from "./stories";
+import { PovezaveStory, CasovnicaStory, VijugaStory, OdmevStory, PlaninkaStory } from "./stories";
 
 /**
  * »Kako igrati« kot vodena celozaslonska zgodba (v slogu storyjev).
@@ -16,14 +10,7 @@ import {
  * Ne vpliva na prave točke, čas, namige, niz ali dnevni napredek.
  */
 
-type SlideId =
-  | "kaj"
-  | "pet"
-  | "ura"
-  | "uredništvo"
-  | "jezik"
-  | GameKey
-  | "konec";
+type SlideId = "kaj" | "pet" | "ura" | "uredništvo" | "jezik" | GameKey | "konec";
 
 const SLIDES: SlideId[] = [
   "kaj",
@@ -54,7 +41,6 @@ const GAME_HINT: Record<string, string> = {
   odmev: "To je ta. Samo potrdi.",
   planinka: "Še korak do vrha.",
 };
-
 
 const STORY_CSS = `
 .st-root[data-motion="off"] *{animation:none!important;transition:none!important}
@@ -296,7 +282,6 @@ export function HowToStory({
                 </button>
               )}
             </div>
-
           ) : slide === "konec" ? (
             <Finale bars={bars} onFinish={onFinish} />
           ) : (

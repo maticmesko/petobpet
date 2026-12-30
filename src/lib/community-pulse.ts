@@ -36,10 +36,30 @@ function jitter(seed: string, spread: number): number {
 
 /** Ključne točke dnevne krivulje (ura → delež opravljenih rešitev). */
 const CURVE: Record<number, number> = {
-  5: 0.005, 6: 0.03, 7: 0.08, 8: 0.14, 9: 0.19, 10: 0.24, 11: 0.29,
-  12: 0.35, 13: 0.4, 14: 0.45, 15: 0.51, 16: 0.57, 17: 0.64,
-  18: 0.71, 19: 0.79, 20: 0.86, 21: 0.92, 22: 0.96, 23: 0.985,
-  0: 0.99, 1: 0.993, 2: 0.995, 3: 0.997, 4: 0.999,
+  5: 0.005,
+  6: 0.03,
+  7: 0.08,
+  8: 0.14,
+  9: 0.19,
+  10: 0.24,
+  11: 0.29,
+  12: 0.35,
+  13: 0.4,
+  14: 0.45,
+  15: 0.51,
+  16: 0.57,
+  17: 0.64,
+  18: 0.71,
+  19: 0.79,
+  20: 0.86,
+  21: 0.92,
+  22: 0.96,
+  23: 0.985,
+  0: 0.99,
+  1: 0.993,
+  2: 0.995,
+  3: 0.997,
+  4: 0.999,
 };
 
 /** Zaporedje ur znotraj ugankarskega dneva (začne se ob 5.00). */
@@ -66,7 +86,6 @@ function dayFactor(date: string): number {
   const weekend = dow === 0 || dow === 6;
   return (weekend ? 0.92 : 1.03) + jitter(`${date}:dayf`, 0.05);
 }
-
 
 /** mm:ss */
 export function formatMmSs(totalSeconds: number): string {
@@ -160,7 +179,6 @@ export function buildPulseFacts(opts: {
     pct: Math.max(52, Math.min(84, Math.round(66 * df + jitter(day + "ret", 4)))),
     note: "rednih igralcev",
   });
-
 
   // Osebni fanfakti — samo ob dejanski aktivnosti.
   if (solvedToday > 0 || activeDays7 > 0) {

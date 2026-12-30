@@ -16,7 +16,9 @@ export function SplashScreen() {
     try {
       if (sessionStorage.getItem(SEEN)) setVisible(false);
       else sessionStorage.setItem(SEEN, "1");
-    } catch { /* zasebni način */ }
+    } catch {
+      /* zasebni način */
+    }
   }, []);
   useEffect(() => {
     const start = setTimeout(() => setFading(true), 900);

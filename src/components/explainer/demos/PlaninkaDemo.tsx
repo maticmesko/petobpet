@@ -5,25 +5,24 @@ const TOTAL = SIZE * SIZE;
 // checkpoints: 1 at [0,0]=0, 2 at [1,0]=4, 3 at [3,0]=12
 const CHECKS: Record<number, number> = { 0: 1, 4: 2, 12: 3 };
 
-export function PlaninkaDemo({
-  color,
-  onSolved,
-}: {
-  color: string;
-  onSolved: () => void;
-}) {
+export function PlaninkaDemo({ color, onSolved }: { color: string; onSolved: () => void }) {
   const [path, setPath] = useState<number[]>([]);
   const [solved, setSolved] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const drawingRef = useRef(false);
   const pathRef = useRef(path);
-  useEffect(() => { pathRef.current = path; }, [path]);
+  useEffect(() => {
+    pathRef.current = path;
+  }, [path]);
 
-  const CELL = 56, GAP = 3, STEP = CELL + GAP;
+  const CELL = 56,
+    GAP = 3,
+    STEP = CELL + GAP;
   const BOARD = SIZE * CELL + (SIZE - 1) * GAP;
 
   function center(cell: number): [number, number] {
-    const r = Math.floor(cell / SIZE), c = cell % SIZE;
+    const r = Math.floor(cell / SIZE),
+      c = cell % SIZE;
     return [c * STEP + CELL / 2, r * STEP + CELL / 2];
   }
   function adjacent(a: number, b: number) {
@@ -42,19 +41,31 @@ export function PlaninkaDemo({
     if (solved) return;
     const p = pathRef.current;
     if (p.length === 0) {
-      if (cell !== 0) { setMsg("Začni pri točki 1."); return; }
+      if (cell !== 0) {
+        setMsg("Začni pri točki 1.");
+        return;
+      }
       setMsg(null);
       setPath([0]);
       return;
     }
     const last = p[p.length - 1];
     if (cell === last) return;
-    if (p.length >= 2 && cell === p[p.length - 2]) { setPath(p.slice(0, -1)); return; }
-    if (!adjacent(last, cell)) { setMsg("Pot lahko nadaljuješ le v sosednje polje."); return; }
+    if (p.length >= 2 && cell === p[p.length - 2]) {
+      setPath(p.slice(0, -1));
+      return;
+    }
+    if (!adjacent(last, cell)) {
+      setMsg("Pot lahko nadaljuješ le v sosednje polje.");
+      return;
+    }
     if (p.includes(cell)) return;
     // enforce checkpoint order
     if (CHECKS[cell]) {
-      const visitedChecks = p.filter((c) => CHECKS[c]).map((c) => CHECKS[c]).sort();
+      const visitedChecks = p
+        .filter((c) => CHECKS[c])
+        .map((c) => CHECKS[c])
+        .sort();
       const nextExpected = visitedChecks.length + 1;
       if (CHECKS[cell] !== nextExpected) {
         setMsg("Kontrolne točke obišči po vrsti.");
@@ -81,7 +92,9 @@ export function PlaninkaDemo({
       const c = cellFromPoint(e.clientX, e.clientY);
       if (c !== null) extend(c);
     }
-    function onUp() { drawingRef.current = false; }
+    function onUp() {
+      drawingRef.current = false;
+    }
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
@@ -130,7 +143,8 @@ export function PlaninkaDemo({
             )}
           </svg>
           {Array.from({ length: TOTAL }).map((_, i) => {
-            const r = Math.floor(i / SIZE), c = i % SIZE;
+            const r = Math.floor(i / SIZE),
+              c = i % SIZE;
             const inPath = path.includes(i);
             const check = CHECKS[i];
             return (
@@ -143,7 +157,9 @@ export function PlaninkaDemo({
                   top: r * STEP,
                   width: CELL,
                   height: CELL,
-                  background: inPath ? `color-mix(in oklab, ${color} 18%, var(--card))` : "var(--card)",
+                  background: inPath
+                    ? `color-mix(in oklab, ${color} 18%, var(--card))`
+                    : "var(--card)",
                   borderColor: inPath ? color : "var(--border)",
                 }}
               >
@@ -160,8 +176,15 @@ export function PlaninkaDemo({
           })}
         </div>
       </div>
-      <div className="mt-3 min-h-[1.25rem] text-center text-xs text-muted-foreground" role="status" aria-live="polite">
-        {msg ?? (path.length === 0 ? "Začni pri točki 1 in obišči vsako polje." : `${path.length} / ${TOTAL}`)}
+      <div
+        className="mt-3 min-h-[1.25rem] text-center text-xs text-muted-foreground"
+        role="status"
+        aria-live="polite"
+      >
+        {msg ??
+          (path.length === 0
+            ? "Začni pri točki 1 in obišči vsako polje."
+            : `${path.length} / ${TOTAL}`)}
       </div>
       {!solved && path.length > 0 && (
         <button

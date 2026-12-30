@@ -8,10 +8,7 @@ const RULES: Record<string, string[]> = {
     "Tapni polje, spodaj se izpiše namig.",
     "Ko je beseda polna, gremo samodejno na naslednjo.",
   ],
-  midi: [
-    "Tapni polje, spodaj se izpiše namig.",
-    "S puščicama ‹ › preskočiš na drugo geslo.",
-  ],
+  midi: ["Tapni polje, spodaj se izpiše namig.", "S puščicama ‹ › preskočiš na drugo geslo."],
   skandi: [
     "V mreži so samo puščice — celoten namig je spodaj.",
     "Ob izbiri gesla se mreža približa, po rešitvi spet oddalji.",
@@ -82,7 +79,11 @@ export function CrosswordExplainer({
           <div className="border-2 border-dashed border-foreground bg-background p-5 md:p-6">
             <header className="border-b border-foreground pb-4">
               <div className="flex items-center gap-3">
-                <CrosswordIcon variant={meta.variant} size={36} className="text-foreground shrink-0" />
+                <CrosswordIcon
+                  variant={meta.variant}
+                  size={36}
+                  className="text-foreground shrink-0"
+                />
                 <h2 className="font-serif text-3xl md:text-4xl font-black tracking-tight leading-[0.95]">
                   Kako igrati: {meta.name}
                 </h2>

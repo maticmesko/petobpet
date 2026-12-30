@@ -12,13 +12,7 @@ const CARDS: EventCard[] = [
   { id: "luna", label: "Človek stopi na Luno", year: 1969 },
 ];
 
-export function CasovnicaDemo({
-  color,
-  onSolved,
-}: {
-  color: string;
-  onSolved: () => void;
-}) {
+export function CasovnicaDemo({ color, onSolved }: { color: string; onSolved: () => void }) {
   const correct = [...CARDS].sort((a, b) => a.year - b.year).map((c) => c.id);
   const [order, setOrder] = useState<string[]>(CARDS.map((c) => c.id)); // intentionally wrong
   const [locked, setLocked] = useState<boolean[]>([false, false, false]);
@@ -30,8 +24,12 @@ export function CasovnicaDemo({
   const orderRef = useRef(order);
   const lockedRef = useRef(locked);
   const draggingRef = useRef(false);
-  useEffect(() => { orderRef.current = order; }, [order]);
-  useEffect(() => { lockedRef.current = locked; }, [locked]);
+  useEffect(() => {
+    orderRef.current = order;
+  }, [order]);
+  useEffect(() => {
+    lockedRef.current = locked;
+  }, [locked]);
 
   function moveTo(fromPos: number, toPos: number) {
     const ord = orderRef.current;
@@ -39,12 +37,15 @@ export function CasovnicaDemo({
     if (lk[fromPos] || lk[toPos]) return;
     const free = ord.map((_, i) => i).filter((i) => !lk[i]);
     const items = free.map((p) => ord[p]);
-    const a = free.indexOf(fromPos), b = free.indexOf(toPos);
+    const a = free.indexOf(fromPos),
+      b = free.indexOf(toPos);
     if (a < 0 || b < 0 || a === b) return;
     const [moved] = items.splice(a, 1);
     items.splice(b, 0, moved);
     const next = [...ord];
-    free.forEach((p, k) => { next[p] = items[k]; });
+    free.forEach((p, k) => {
+      next[p] = items[k];
+    });
     setOrder(next);
   }
 
@@ -66,7 +67,10 @@ export function CasovnicaDemo({
       const cur = orderRef.current.indexOf(dragId);
       if (cur !== t) moveTo(cur, t);
     }
-    function onUp() { draggingRef.current = false; setDragId(null); }
+    function onUp() {
+      draggingRef.current = false;
+      setDragId(null);
+    }
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
@@ -109,7 +113,9 @@ export function CasovnicaDemo({
 
   return (
     <div>
-      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">▲ najstarejše</div>
+      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        ▲ najstarejše
+      </div>
       <div className="mt-1 space-y-1.5 touch-none select-none">
         {order.map((id, pos) => {
           const card = CARDS.find((c) => c.id === id)!;
@@ -118,12 +124,16 @@ export function CasovnicaDemo({
           return (
             <div
               key={id}
-              ref={(el) => { rowRefs.current[pos] = el; }}
+              ref={(el) => {
+                rowRefs.current[pos] = el;
+              }}
               onPointerDown={(e) => onDown(e, pos)}
               className={`flex items-center gap-2 border p-2.5 ${isDragging ? "opacity-50" : ""}`}
               style={{
                 borderColor: isLocked ? color : "var(--border)",
-                backgroundColor: isLocked ? `color-mix(in oklab, ${color} 8%, var(--card))` : "var(--card)",
+                backgroundColor: isLocked
+                  ? `color-mix(in oklab, ${color} 8%, var(--card))`
+                  : "var(--card)",
                 borderRadius: "var(--r-card)",
                 cursor: isLocked || solved ? "default" : "grab",
               }}
@@ -152,25 +162,39 @@ export function CasovnicaDemo({
               {!solved && !isLocked && (
                 <div className="flex flex-col">
                   <button
-                    onPointerDown={(e) => { e.stopPropagation(); }}
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                    }}
                     onClick={() => nudge(pos, -1)}
                     aria-label="Premakni gor"
                     className="grid h-5 w-11 place-items-center text-muted-foreground/70"
-                  >▲</button>
+                  >
+                    ▲
+                  </button>
                   <button
-                    onPointerDown={(e) => { e.stopPropagation(); }}
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                    }}
                     onClick={() => nudge(pos, 1)}
                     aria-label="Premakni dol"
                     className="grid h-5 w-11 place-items-center text-muted-foreground/70"
-                  >▼</button>
+                  >
+                    ▼
+                  </button>
                 </div>
               )}
             </div>
           );
         })}
       </div>
-      <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">▼ najnovejše</div>
-      <div className="mt-3 min-h-[1.25rem] text-center text-xs text-muted-foreground" role="status" aria-live="polite">
+      <div className="mt-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        ▼ najnovejše
+      </div>
+      <div
+        className="mt-3 min-h-[1.25rem] text-center text-xs text-muted-foreground"
+        role="status"
+        aria-live="polite"
+      >
         {msg ?? "Vleci kartice v pravilni vrstni red."}
       </div>
       <button

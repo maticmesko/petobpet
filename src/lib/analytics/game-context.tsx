@@ -35,4 +35,3 @@ export function GameTrackingValueProvider({
 export function useGameTracker(): GameTracker | null {
   return useContext(GameTrackingContext);
 }
-

@@ -22,8 +22,8 @@ function Page() {
       <PageHeader eyebrow="Uredništvo" title="Pišite nam" />
       <Prose>
         <p>
-          Predlogi, napake, ideje za nove uganke — napiši nam kar tukaj. Sporočilo pride
-          neposredno v uredništvo. E-naslov pripiši le, če želiš odgovor.
+          Predlogi, napake, ideje za nove uganke — napiši nam kar tukaj. Sporočilo pride neposredno
+          v uredništvo. E-naslov pripiši le, če želiš odgovor.
         </p>
       </Prose>
       <div className="mt-6">
@@ -35,4 +35,3 @@ function Page() {
     </PageShell>
   );
 }
-

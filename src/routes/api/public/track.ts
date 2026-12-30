@@ -14,7 +14,14 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { isAllowedEvent, FORBIDDEN_PROPERTY_KEYS, MAX_BATCH_EVENTS, MAX_PAYLOAD_BYTES, MAX_PROPERTY_KEYS, MAX_PROPERTY_STRING_LENGTH } from "@/lib/analytics/events";
+import {
+  isAllowedEvent,
+  FORBIDDEN_PROPERTY_KEYS,
+  MAX_BATCH_EVENTS,
+  MAX_PAYLOAD_BYTES,
+  MAX_PROPERTY_KEYS,
+  MAX_PROPERTY_STRING_LENGTH,
+} from "@/lib/analytics/events";
 import { canonicalGameKey, countsTowardDailyGoal } from "@/lib/analytics/catalog";
 import { getPuzzleDate } from "@/lib/time";
 
@@ -27,7 +34,11 @@ const eventSchema = z.object({
   gameKey: z.string().max(40).optional().nullable(),
   puzzleId: z.string().max(120).optional().nullable(),
   puzzleNumber: z.number().int().min(0).max(100000).optional().nullable(),
-  editionDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable(),
+  editionDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .nullable(),
   attemptId: z.string().uuid().optional().nullable(),
   attemptMode: z.enum(["canonical", "replay"]).optional(),
   properties: z.record(z.string(), z.unknown()).optional().default({}),
@@ -37,7 +48,10 @@ const envelopeSchema = z.object({
   sessionId: z.string().uuid(),
   anonymousId: z.string().uuid().nullable().optional(),
   userId: z.string().uuid().nullable().optional(),
-  analyticsDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  analyticsDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   landingPage: z.string().max(200).nullable().optional(),
   referrerDomain: z.string().max(200).nullable().optional(),
   utm: z
@@ -62,7 +76,12 @@ const envelopeSchema = z.object({
     .object({
       startedAt: z.string().max(40).optional(),
       lastActivityAt: z.string().max(40).optional(),
-      activeMs: z.number().int().min(0).max(24 * 3600 * 1000).optional(),
+      activeMs: z
+        .number()
+        .int()
+        .min(0)
+        .max(24 * 3600 * 1000)
+        .optional(),
       pageviews: z.number().int().min(0).max(10000).optional(),
       interactions: z.number().int().min(0).max(100000).optional(),
       gameStarts: z.number().int().min(0).max(1000).optional(),
@@ -196,7 +215,8 @@ export const Route = createFileRoute("/api/public/track")({
         const sb = supabaseAdmin;
 
         const accepted = envelope.events.filter((e) => isAllowedEvent(e.eventName));
-        if (accepted.length === 0) return Response.json({ ok: true, stored: 0, rejected: envelope.events.length });
+        if (accepted.length === 0)
+          return Response.json({ ok: true, stored: 0, rejected: envelope.events.length });
 
         const rows = accepted.map((e) => {
           const canonical = canonicalGameKey(e.gameKey ?? null);
@@ -355,14 +375,18 @@ export const Route = createFileRoute("/api/public/track")({
               break;
             case "hint_revealed":
               acc.hintDelta += 1;
-              if (props["solution"] === true || props["hint_kind"] === "solution") acc.solutionUsed = true;
+              if (props["solution"] === true || props["hint_kind"] === "solution")
+                acc.solutionUsed = true;
               break;
             case "puzzle_resumed":
               acc.resumeDelta += 1;
               break;
             case "puzzle_exited":
               acc.exited = true;
-              acc.exitStage = typeof props["exit_stage"] === "string" ? (props["exit_stage"] as string) : acc.exitStage;
+              acc.exitStage =
+                typeof props["exit_stage"] === "string"
+                  ? (props["exit_stage"] as string)
+                  : acc.exitStage;
               acc.earlyExit = props["early_exit"] === true ? true : (acc.earlyExit ?? false);
               acc.activeDurationMs = num(props, "active_ms") ?? acc.activeDurationMs;
               acc.wallDurationMs = num(props, "wall_ms") ?? acc.wallDurationMs;
@@ -387,7 +411,11 @@ export const Route = createFileRoute("/api/public/track")({
           }
         }
 
-        return Response.json({ ok: true, stored: rows.length, rejected: envelope.events.length - rows.length });
+        return Response.json({
+          ok: true,
+          stored: rows.length,
+          rejected: envelope.events.length - rows.length,
+        });
       },
     },
   },
@@ -435,15 +463,17 @@ async function applyAttempt(sb: AdminClient, acc: AttemptAccumulator, receivedAt
       ? "completed"
       : acc.exited
         ? "in_progress"
-        : (existing?.["status"] as string | undefined) ?? "started";
+        : ((existing?.["status"] as string | undefined) ?? "started");
 
   const payload = {
     ...base,
     status,
     started_at: (existing?.["started_at"] as string | undefined) ?? acc.startedAt ?? receivedAt,
     completed_at: acc.completedAt ?? (existing?.["completed_at"] as string | null) ?? null,
-    active_duration_ms: acc.activeDurationMs ?? (existing?.["active_duration_ms"] as number | null) ?? null,
-    wall_duration_ms: acc.wallDurationMs ?? (existing?.["wall_duration_ms"] as number | null) ?? null,
+    active_duration_ms:
+      acc.activeDurationMs ?? (existing?.["active_duration_ms"] as number | null) ?? null,
+    wall_duration_ms:
+      acc.wallDurationMs ?? (existing?.["wall_duration_ms"] as number | null) ?? null,
     meaningful_action_count: prevActions + acc.actionDelta,
     mistake_count: prevMistakes + acc.mistakeDelta,
     hint_count: hintCount,
@@ -453,7 +483,9 @@ async function applyAttempt(sb: AdminClient, acc: AttemptAccumulator, receivedAt
     early_exit: acc.earlyExit ?? (existing?.["early_exit"] as boolean | null) ?? null,
     resumed_count: prevResumes + acc.resumeDelta,
     completion_position_in_daily_sequence:
-      acc.completionPosition ?? (existing?.["completion_position_in_daily_sequence"] as number | null) ?? null,
+      acc.completionPosition ??
+      (existing?.["completion_position_in_daily_sequence"] as number | null) ??
+      null,
   };
 
   if (existing) {
@@ -466,4 +498,3 @@ async function applyAttempt(sb: AdminClient, acc: AttemptAccumulator, receivedAt
   const { error } = await table.insert(payload as never);
   if (error) console.error("[track] attempt insert failed", error.message);
 }
-

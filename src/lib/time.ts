@@ -14,7 +14,10 @@ function partsInTZ(date: Date) {
     hour12: false,
   });
   const parts = Object.fromEntries(
-    fmt.formatToParts(date).filter((p) => p.type !== "literal").map((p) => [p.type, p.value]),
+    fmt
+      .formatToParts(date)
+      .filter((p) => p.type !== "literal")
+      .map((p) => [p.type, p.value]),
   ) as Record<string, string>;
   return {
     year: Number(parts.year),
@@ -68,13 +71,33 @@ export function formatDuration(ms: number): string {
 
 const DAYS = ["nedelja", "ponedeljek", "torek", "sreda", "četrtek", "petek", "sobota"];
 export const MONTHS = [
-  "januar", "februar", "marec", "april", "maj", "junij",
-  "julij", "avgust", "september", "oktober", "november", "december",
+  "januar",
+  "februar",
+  "marec",
+  "april",
+  "maj",
+  "junij",
+  "julij",
+  "avgust",
+  "september",
+  "oktober",
+  "november",
+  "december",
 ];
 
 const MONTHS_GEN = [
-  "januarja", "februarja", "marca", "aprila", "maja", "junija",
-  "julija", "avgusta", "septembra", "oktobra", "novembra", "decembra",
+  "januarja",
+  "februarja",
+  "marca",
+  "aprila",
+  "maja",
+  "junija",
+  "julija",
+  "avgusta",
+  "septembra",
+  "oktobra",
+  "novembra",
+  "decembra",
 ];
 
 /** e.g. "sobota, 22. avgusta" — vedno rodilnik. */
@@ -84,7 +107,6 @@ export function formatDateSlovenian(dateStr: string): string {
   const dow = DAYS[dt.getUTCDay()];
   return `${dow}, ${d}. ${MONTHS_GEN[m - 1]}`;
 }
-
 
 /** e.g. "SOBOTA, 25. JULIJA" */
 export function formatDateSlovenianGenitiveUpper(dateStr: string): string {

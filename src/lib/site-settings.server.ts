@@ -22,10 +22,11 @@ export async function isArchiveEnabled(): Promise<boolean> {
 
 export async function setArchiveEnabled(enabled: boolean) {
   const sb = await adm();
-  const { error } = await sb.from("optional_game_settings" as never).upsert(
-    { game_key: ARCHIVE_KEY, is_visible: enabled, weekdays: [], dates: [] } as never,
-    { onConflict: "game_key" },
-  );
+  const { error } = await sb
+    .from("optional_game_settings" as never)
+    .upsert({ game_key: ARCHIVE_KEY, is_visible: enabled, weekdays: [], dates: [] } as never, {
+      onConflict: "game_key",
+    });
   if (error) throw new Error(error.message);
   return { ok: true as const };
 }

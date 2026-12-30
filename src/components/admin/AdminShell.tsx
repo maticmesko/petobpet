@@ -11,7 +11,6 @@ import {
   BadgePercent,
   LibraryBig,
   ListChecks,
-
   PanelLeftClose,
   PanelLeftOpen,
   LogOut,
@@ -39,7 +38,6 @@ const ICONS = {
   shelves: LibraryBig,
   queue: ListChecks,
 };
-
 
 export type AdminNavGroup<T extends string> = { label: string; items: AdminNavItem<T>[] };
 
@@ -86,9 +84,7 @@ export function AdminShell<T extends string>({
     <div className="space-y-5">
       {groups.map((group) => (
         <div key={group.label}>
-          {!collapsed && (
-            <div className="admin-eyebrow px-2 pb-1.5 opacity-70">{group.label}</div>
-          )}
+          {!collapsed && <div className="admin-eyebrow px-2 pb-1.5 opacity-70">{group.label}</div>}
           <ul className="space-y-0.5">
             {group.items.map((item) => {
               const Icon = ICONS[item.icon];

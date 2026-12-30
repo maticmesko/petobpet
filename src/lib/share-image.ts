@@ -38,7 +38,14 @@ function logo(ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
   ctx.fillText("5", x + w, y);
 }
 
-function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+function rounded(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
   ctx.fill();
@@ -49,7 +56,10 @@ function niz(streak: number, short = false) {
   return short ? ` · niz ${streak}` : ` · niz ${streak} ${streak === 1 ? "dan" : "dni"}`;
 }
 
-export async function renderShareImage(kind: "story" | "square", d: ShareImageInput): Promise<Blob | null> {
+export async function renderShareImage(
+  kind: "story" | "square",
+  d: ShareImageInput,
+): Promise<Blob | null> {
   if (typeof document === "undefined") return null;
   try {
     await document.fonts?.ready;

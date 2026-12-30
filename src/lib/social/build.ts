@@ -6,7 +6,11 @@ import { formatDateSlovenian, puzzleNumber } from "@/lib/time";
 export type DailyLike = {
   povezave: Array<{ theme: string; words: string[]; color: string }>;
   casovnica: Array<{ label: string; year: number; category?: string | null }>;
-  wend: { theme: string; grid: string[]; words: Array<{ word: string; path: Array<[number, number]> }> } | null;
+  wend: {
+    theme: string;
+    grid: string[];
+    words: Array<{ word: string; path: Array<[number, number]> }>;
+  } | null;
   zip: {
     size: number;
     points: Array<{ n: number; r: number; c: number }>;
@@ -35,7 +39,13 @@ export type WeeklyLike = {
 export type InsightsLike = {
   players: number;
   fiveOfFive: number;
-  perGame: Array<{ game: string; attempts: number; solveRate: number; medianMs: number; enough: boolean }>;
+  perGame: Array<{
+    game: string;
+    attempts: number;
+    solveRate: number;
+    medianMs: number;
+    enough: boolean;
+  }>;
   insights: Array<{ id: string; gameKey: string | null; title: string; line: string }>;
   slovenia: string[];
   worthPosting: boolean;
@@ -50,9 +60,13 @@ export type BuildCtx = {
   featureGame: string;
   quoteOverride?: string | null;
   /** Slika dneva (če je naložena) — za full-screen objavo. */
-  visual?: { url?: string | null; caption?: string | null; alt?: string | null; occasion?: string | null } | null;
+  visual?: {
+    url?: string | null;
+    caption?: string | null;
+    alt?: string | null;
+    occasion?: string | null;
+  } | null;
 };
-
 
 /** Deterministično mešanje (isti datum → ista razporeditev). */
 function shuffleSeeded<T>(arr: readonly T[], seed: number): T[] {
@@ -84,7 +98,6 @@ function pct(x: number) {
   return `${Math.round(x * 100)} %`;
 }
 
-
 function mmss(ms: number) {
   const s = Math.round(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -96,7 +109,13 @@ function gameName(key: string) {
 
 /* --------------------------- artwork po igri --------------------------- */
 
-function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean, seed = 0): AssetSpec["art"] | undefined {
+function puzzleArt(
+  d: DailyLike,
+  cw: CwMap,
+  key: string,
+  reveal: boolean,
+  seed = 0,
+): AssetSpec["art"] | undefined {
   if (key === "povezave" && d.povezave.length) {
     return reveal
       ? {
@@ -107,7 +126,13 @@ function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean, seed =
             color: CONN_COLOR[g.color] ?? GAME_COLOR.povezave!,
           })),
         }
-      : { type: "wordGrid", words: shuffleSeeded(d.povezave.flatMap((g) => g.words), seed) };
+      : {
+          type: "wordGrid",
+          words: shuffleSeeded(
+            d.povezave.flatMap((g) => g.words),
+            seed,
+          ),
+        };
   }
 
   if (key === "casovnica" && d.casovnica.length) {
@@ -115,13 +140,20 @@ function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean, seed =
       ? {
           type: "timeline",
           ordered: true,
-          items: [...d.casovnica].sort((a, b) => a.year - b.year).map((i) => ({ label: i.label, year: i.year })),
+          items: [...d.casovnica]
+            .sort((a, b) => a.year - b.year)
+            .map((i) => ({ label: i.label, year: i.year })),
         }
       : { type: "timeline", ordered: false, items: d.casovnica.map((i) => ({ label: i.label })) };
   }
   if (key === "vijuga" && d.wend) {
     return reveal
-      ? { type: "letterGrid", grid: d.wend.grid, paths: d.wend.words.map((w) => w.path), words: d.wend.words.map((w) => w.word) }
+      ? {
+          type: "letterGrid",
+          grid: d.wend.grid,
+          paths: d.wend.words.map((w) => w.path),
+          words: d.wend.words.map((w) => w.word),
+        }
       : { type: "letterGrid", grid: d.wend.grid };
   }
   if (key === "planinka" && d.zip) {
@@ -135,7 +167,8 @@ function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean, seed =
       ...(reveal ? { path: z.solution } : {}),
     };
   }
-  if (key === "odmev" && d.odmev && reveal) return { type: "song", title: d.odmev.title, artist: d.odmev.artist };
+  if (key === "odmev" && d.odmev && reveal)
+    return { type: "song", title: d.odmev.title, artist: d.odmev.artist };
   if (key === "preklop" && d.flux) {
     const flux = d.flux;
     return {
@@ -147,7 +180,10 @@ function puzzleArt(d: DailyLike, cw: CwMap, key: string, reveal: boolean, seed =
   }
 
   const c = cw[key];
-  if (c) return reveal ? { type: "crossword", pattern: c.pattern, solution: c.solution } : { type: "crossword", pattern: c.pattern };
+  if (c)
+    return reveal
+      ? { type: "crossword", pattern: c.pattern, solution: c.solution }
+      : { type: "crossword", pattern: c.pattern };
   return undefined;
 }
 
@@ -179,7 +215,10 @@ export function buildAtoms(ctx: BuildCtx, key: string): AssetSpec[] {
     gameKey: key,
     accent,
     eyebrow: `Danes v ${name}`,
-    headline: key === "povezave" ? "Ena skupina se danes skriva precej dobro." : "Danes je treba pogledati dvakrat.",
+    headline:
+      key === "povezave"
+        ? "Ena skupina se danes skriva precej dobro."
+        : "Danes je treba pogledati dvakrat.",
     sub: "Izdaja je zunaj od 5.00.",
     footnote: `#${num}`,
     formats: ["story", "square", "feed"],
@@ -268,7 +307,9 @@ export function buildAtoms(ctx: BuildCtx, key: string): AssetSpec[] {
       accent,
       eyebrow: "Teden v pregledu",
       headline: `${name} ta teden`,
-      sub: ctx.weekly ? `${formatDateSlovenian(ctx.weekly.from)} – ${formatDateSlovenian(ctx.weekly.to)}` : undefined,
+      sub: ctx.weekly
+        ? `${formatDateSlovenian(ctx.weekly.from)} – ${formatDateSlovenian(ctx.weekly.to)}`
+        : undefined,
       footnote: "5ob5.si",
       art: {
         type: "stats",
@@ -328,7 +369,6 @@ export function buildSpecs(ctx: BuildCtx): AssetSpec[] {
 
   if (!d) return list;
 
-
   const has = {
     povezave: d.povezave.length > 0,
     casovnica: d.casovnica.length > 0,
@@ -373,7 +413,13 @@ export function buildSpecs(ctx: BuildCtx): AssetSpec[] {
       headline: "Štiri skupine. Šestnajst besed.",
       sub: "Ali jih znaš razvrstiti brez namiga?",
       footnote: `#${num}`,
-      art: { type: "wordGrid", words: shuffleSeeded(d.povezave.flatMap((g) => g.words), dateSeed(ctx.date)).slice(0, 16) },
+      art: {
+        type: "wordGrid",
+        words: shuffleSeeded(
+          d.povezave.flatMap((g) => g.words),
+          dateSeed(ctx.date),
+        ).slice(0, 16),
+      },
       formats: ["story", "square", "feed"],
       aiContext: "Napovednik današnjih Povezav — brez razkritja skupin.",
     });
@@ -409,7 +455,17 @@ export function buildSpecs(ctx: BuildCtx): AssetSpec[] {
   });
 
   /* --- rešitve --- */
-  const solOrder = ["povezave", "casovnica", "vijuga", "planinka", "odmev", "preklop", "mini", "midi", "skandi"];
+  const solOrder = [
+    "povezave",
+    "casovnica",
+    "vijuga",
+    "planinka",
+    "odmev",
+    "preklop",
+    "mini",
+    "midi",
+    "skandi",
+  ];
   for (const key of solOrder) {
     const art = puzzleArt(d, cw, key, true);
     if (!art) continue;

@@ -31,9 +31,19 @@ export function EditionLine({
         data-edition-title
         className="relative inline-block font-serif text-[16px] italic text-muted-foreground md:text-[17px]"
       >
-        <span>{(() => { const s = formatDateSlovenian(date); return s.charAt(0).toUpperCase() + s.slice(1); })()} {date.slice(0, 4)}</span>
+        <span>
+          {(() => {
+            const s = formatDateSlovenian(date);
+            return s.charAt(0).toUpperCase() + s.slice(1);
+          })()}{" "}
+          {date.slice(0, 4)}
+        </span>
         &nbsp;·&nbsp;
-        <span className={stamp ? "t5-stamp-num inline-block font-bold text-foreground not-italic" : undefined}>
+        <span
+          className={
+            stamp ? "t5-stamp-num inline-block font-bold text-foreground not-italic" : undefined
+          }
+        >
           št.&nbsp;{number}
         </span>
         {stamp && <span aria-hidden className="t5-stamp-shine" />}

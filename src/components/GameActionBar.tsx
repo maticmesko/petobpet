@@ -7,13 +7,7 @@ import { useGameViewport } from "@/lib/game-viewport";
  * zato ostane vidna, kakorkoli igralec drsa. Ostane nad Safarijevo spodnjo
  * vrstico dank env(safe-area-inset-bottom).
  */
-export function GameActionBar({
-  children,
-  hint,
-}: {
-  children: ReactNode;
-  hint?: ReactNode;
-}) {
+export function GameActionBar({ children, hint }: { children: ReactNode; hint?: ReactNode }) {
   const { footer } = useGameViewport();
 
   const content = (

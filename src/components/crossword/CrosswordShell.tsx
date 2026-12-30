@@ -37,7 +37,6 @@ function useHardwareKeyboard() {
   return [hw, () => setManual(!hw)] as const;
 }
 
-
 /** Skupna ovojnica v slogu Top5ob5: utility vrstica, uredniška glava, tipkovnica. */
 export function CrosswordShell({
   meta,
@@ -66,7 +65,9 @@ export function CrosswordShell({
   const [collapsed, setCollapsed] = useState(false);
   const [short, setShort] = useState(false);
   const [fitScale, setFitScale] = useState(1);
-  const fitRef = useRef<{ key: string; scale: number; collapsed: boolean; locked: boolean } | null>(null);
+  const fitRef = useRef<{ key: string; scale: number; collapsed: boolean; locked: boolean } | null>(
+    null,
+  );
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -105,7 +106,6 @@ export function CrosswordShell({
       }
 
       fitRef.current = { key, scale, collapsed: wantCollapsed, locked: true };
-
     };
     const scheduleMeasure = () => window.requestAnimationFrame(measure);
     // Ob rotaciji zavržemo zaklenjeno merilo, da se mreža takoj prilagodi.
@@ -192,13 +192,28 @@ export function CrosswordShell({
   }, [state, letters]);
 
   return (
-    <main className="game-presentation flex h-[100dvh] flex-col overflow-hidden bg-background" style={{ ["--game-accent" as string]: `var(--${meta.color})` }}>
+    <main
+      className="game-presentation flex h-[100dvh] flex-col overflow-hidden bg-background"
+      style={{ ["--game-accent" as string]: `var(--${meta.color})` }}
+    >
       {/* ===== Fiksna glava (6.3, brez peterčka in navodila) ===== */}
-      <div className="shrink-0 bg-background pt-[env(safe-area-inset-top)]" data-collapsed={collapsed || undefined}>
-        <GameHeader name={meta.name} icon={<CrosswordIcon variant={meta.variant} size={22} />} timer={state.locked ? "Rešitev" : fmt(state.elapsedMs)} onRules={onHelp} archiveDate={archiveDate} />
+      <div
+        className="shrink-0 bg-background pt-[env(safe-area-inset-top)]"
+        data-collapsed={collapsed || undefined}
+      >
+        <GameHeader
+          name={meta.name}
+          icon={<CrosswordIcon variant={meta.variant} size={22} />}
+          timer={state.locked ? "Rešitev" : fmt(state.elapsedMs)}
+          onRules={onHelp}
+          archiveDate={archiveDate}
+        />
         <div className="mx-auto w-full max-w-[600px] px-4 lg:max-w-[560px]">
           <div className="mt-1 h-[2px] w-full bg-border">
-            <div className="h-full transition-[width] duration-300" style={{ width: `${pct}%`, backgroundColor: color }} />
+            <div
+              className="h-full transition-[width] duration-300"
+              style={{ width: `${pct}%`, backgroundColor: color }}
+            />
           </div>
         </div>
       </div>
@@ -210,10 +225,7 @@ export function CrosswordShell({
         // Mreža se meri po tem prostoru (cqw/cqh), da je vedno vidna cela.
         style={{ containerType: "size" }}
       >
-        <div
-          ref={contentRef}
-          className="flex min-h-full flex-1 flex-col"
-        >
+        <div ref={contentRef} className="flex min-h-full flex-1 flex-col">
           {children}
         </div>
 
@@ -228,7 +240,6 @@ export function CrosswordShell({
                 <span className="eyebrow normal-case text-muted-foreground">
                   Križanka vsebuje napake — napačne črke so označene rdeče.
                 </span>
-
               </div>
             )}
             {state.locked && (
@@ -243,12 +254,13 @@ export function CrosswordShell({
         )}
       </div>
 
-
       {/* ===== Fiksna noga: geslo + tipkovnica ===== */}
       <div className="shrink-0 bg-background">
         <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-3xl lg:max-w-3xl px-5 md:px-8">
           <div className="flex items-center gap-2 rule-top py-2.5">
-            <Button variant="ghost" size="icon"
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => state.stepWord(-1)}
               aria-label="Prejšnje geslo"
               className="h-12 w-10 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
@@ -266,10 +278,16 @@ export function CrosswordShell({
                   clue && clue.clue.length > 60 ? "text-[14px]" : "text-[16px]"
                 }`}
               >
-                {clue ? clue.clue : hwKeyboard ? "Kliknite v mrežo in tipkajte" : "Dotaknite se mreže"}
+                {clue
+                  ? clue.clue
+                  : hwKeyboard
+                    ? "Kliknite v mrežo in tipkajte"
+                    : "Dotaknite se mreže"}
               </div>
             </div>
-            <Button variant="ghost" size="icon"
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => state.stepWord(1)}
               aria-label="Naslednje geslo"
               className="h-12 w-10 shrink-0 text-2xl leading-none text-muted-foreground active:opacity-60"
@@ -332,4 +350,3 @@ export function CrosswordShell({
     </main>
   );
 }
-

@@ -14,7 +14,9 @@ export function useActiveClock(initialElapsedMs = 0) {
   const hiddenAtRef = useRef<number | null>(null);
   const frozenRef = useRef<number | null>(null);
 
-  useEffect(() => { startedAtRef.current = startedAt; }, [startedAt]);
+  useEffect(() => {
+    startedAtRef.current = startedAt;
+  }, [startedAt]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;

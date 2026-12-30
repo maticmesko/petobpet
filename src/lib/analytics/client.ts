@@ -67,7 +67,10 @@ function uuid(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
   return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}-4${Math.random()
     .toString(16)
-    .slice(2, 5)}-8${Math.random().toString(16).slice(2, 5)}-${Math.random().toString(16).slice(2, 14)}`;
+    .slice(
+      2,
+      5,
+    )}-8${Math.random().toString(16).slice(2, 5)}-${Math.random().toString(16).slice(2, 14)}`;
 }
 
 function anonymousId(): string {
@@ -92,7 +95,8 @@ export function setAnalyticsUserId(userId: string | null) {
 export function environment(): "production" | "staging" | "development" {
   const host = window.location.hostname;
   if (host === "localhost" || host === "127.0.0.1") return "development";
-  if (host.includes("id-preview") || host.includes("-dev.") || host.includes("lovableproject")) return "staging";
+  if (host.includes("id-preview") || host.includes("-dev.") || host.includes("lovableproject"))
+    return "staging";
   return "production";
 }
 
@@ -207,7 +211,8 @@ function newSession(): SessionState {
 
 function loadSession(): SessionState | null {
   try {
-    const raw = window.sessionStorage.getItem(SESSION_KEY) ?? window.localStorage.getItem(SESSION_KEY);
+    const raw =
+      window.sessionStorage.getItem(SESSION_KEY) ?? window.localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as SessionState;
     if (!parsed.sessionId) return null;
@@ -361,7 +366,11 @@ function enqueue(name: string, properties: Record<string, unknown>, ctx: TrackCo
 }
 
 /** Zabeleži dogodek. Neznana imena so zavrnjena (allowlist). */
-export function track(name: EventName | string, properties: Record<string, unknown> = {}, ctx: TrackContext = {}) {
+export function track(
+  name: EventName | string,
+  properties: Record<string, unknown> = {},
+  ctx: TrackContext = {},
+) {
   if (typeof window === "undefined") return;
   currentSession();
   const canonical = canonicalGameKey(ctx.gameKey ?? null);

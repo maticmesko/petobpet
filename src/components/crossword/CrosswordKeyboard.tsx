@@ -97,7 +97,9 @@ export function CrosswordKeyboard({
                   <DirArrow active={dir === "H"} />
                   <DirArrow active={dir === "V"} vertical />
                 </span>
-                <span className="text-[9px] font-bold uppercase leading-none tracking-wide">Smer</span>
+                <span className="text-[9px] font-bold uppercase leading-none tracking-wide">
+                  Smer
+                </span>
               </button>
             )}
             {row.map((ch) => (
@@ -146,7 +148,9 @@ export function CrosswordKeyboard({
                 style={{ ...RADIUS, flex: `0 0 ${WIDE_W}` }}
               >
                 <Delete className="h-4 w-4" aria-hidden />
-                <span className="text-[9px] font-bold uppercase leading-none tracking-wide">Zbriši</span>
+                <span className="text-[9px] font-bold uppercase leading-none tracking-wide">
+                  Zbriši
+                </span>
               </button>
             )}
           </div>

@@ -10,9 +10,7 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(async (
 
 /** Admin: vklopi ali izklopi arhiv. */
 export const adminSetArchiveEnabled = createServerFn({ method: "POST" })
-  .inputValidator((data: { enabled: boolean }) =>
-    z.object({ enabled: z.boolean() }).parse(data),
-  )
+  .inputValidator((data: { enabled: boolean }) => z.object({ enabled: z.boolean() }).parse(data))
   .handler(async ({ data }) => {
     const { requireAdmin } = await import("./admin-auth.server");
     await requireAdmin();

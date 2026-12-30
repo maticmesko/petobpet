@@ -42,14 +42,12 @@ export const Route = createFileRoute("/api/public/odstop")({
         const when = ljubljanaTime();
         const statement = `Odstopam od pogodbe o naročnini Top5ob5.\nIme: ${name}\nE-naslov: ${email}\nNaročilo: ${order || "ni navedeno"}\nPrejeto: ${when}`;
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { error } = await supabaseAdmin
-          .from("user_messages" as "praise_lines")
-          .insert({
-            kind: "general",
-            message: `ODSTOP OD POGODBE\n${statement}`,
-            reply_email: email,
-            page_path: "/vracila",
-          } as never);
+        const { error } = await supabaseAdmin.from("user_messages" as "praise_lines").insert({
+          kind: "general",
+          message: `ODSTOP OD POGODBE\n${statement}`,
+          reply_email: email,
+          page_path: "/vracila",
+        } as never);
         if (error) {
           console.error("[odstop] zapis ni uspel", error);
           return new Response("Storage error", { status: 500 });

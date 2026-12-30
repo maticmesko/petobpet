@@ -13,24 +13,43 @@ import { NO_FACTS, shouldStartDontgo, type PlayerFacts } from "./offers";
 const KEY = "t5:offer";
 type LocalFacts = Pick<PlayerFacts, "firstSeen" | "closes" | "dontgoAt">;
 export function readOfferFacts(): LocalFacts {
-  try { return { firstSeen: null, closes: 0, dontgoAt: null, ...(JSON.parse(localStorage.getItem(KEY) || "{}") as Partial<LocalFacts>) }; } catch { return { firstSeen: null, closes: 0, dontgoAt: null }; }
+  try {
+    return {
+      firstSeen: null,
+      closes: 0,
+      dontgoAt: null,
+      ...(JSON.parse(localStorage.getItem(KEY) || "{}") as Partial<LocalFacts>),
+    };
+  } catch {
+    return { firstSeen: null, closes: 0, dontgoAt: null };
+  }
 }
 export function writeOfferFacts(patch: Partial<LocalFacts>) {
-  try { localStorage.setItem(KEY, JSON.stringify({ ...readOfferFacts(), ...patch })); } catch { /* ni obvezno */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...readOfferFacts(), ...patch }));
+  } catch {
+    /* ni obvezno */
+  }
 }
 
 const PENDING = "t5:kupi";
 type PendingBuy = { offer: string; plan: "year" | "month"; at: number };
 /** Zapomni si izbrani paket, ko mora igralec pred plačilom še na prijavo. */
 export function savePendingBuy(p: Omit<PendingBuy, "at">) {
-  try { localStorage.setItem(PENDING, JSON.stringify({ ...p, at: Date.now() })); } catch { /* ni obvezno */ }
+  try {
+    localStorage.setItem(PENDING, JSON.stringify({ ...p, at: Date.now() }));
+  } catch {
+    /* ni obvezno */
+  }
 }
 function takePendingBuy(): PendingBuy | null {
   try {
     const p = JSON.parse(localStorage.getItem(PENDING) || "null") as PendingBuy | null;
     localStorage.removeItem(PENDING);
     return p && Date.now() - p.at < 30 * 60_000 ? p : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 let resuming = false;
 let finishing = false;
@@ -47,12 +66,19 @@ export interface Access {
   refresh: () => Promise<boolean>;
 }
 export function useAccess(): Access {
-  const promo = useQuery({ queryKey: ["promo"], queryFn: () => getPromoConfig(), staleTime: 60_000 });
+  const promo = useQuery({
+    queryKey: ["promo"],
+    queryFn: () => getPromoConfig(),
+    staleTime: 60_000,
+  });
   // Prvi izris mora biti enak strežniškemu, tudi če so nastavitve medtem že prispele.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const today = getPuzzleDate();
-  const cfg = useMemo(() => (mounted && promo.data) || withReleases(DEFAULT_PROMO, today), [mounted, promo.data, today]);
+  const cfg = useMemo(
+    () => (mounted && promo.data) || withReleases(DEFAULT_PROMO, today),
+    [mounted, promo.data, today],
+  );
   const enabled = cfg.billing.enabled;
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
@@ -63,9 +89,17 @@ export function useAccess(): Access {
     return () => data.subscription.unsubscribe();
   }, [enabled]);
   const userId = session?.user.id;
-  const sub = useQuery({ queryKey: ["subscription", userId], queryFn: () => getMySubscription(), enabled: enabled && !!userId, staleTime: 5 * 60_000 });
+  const sub = useQuery({
+    queryKey: ["subscription", userId],
+    queryFn: () => getMySubscription(),
+    enabled: enabled && !!userId,
+    staleTime: 5 * 60_000,
+  });
   const subscribed = subscriptionActive(sub.data);
-  const ready = mounted && promo.isSuccess && (!enabled || session === null || (!!userId && sub.isFetched && !sub.isError));
+  const ready =
+    mounted &&
+    promo.isSuccess &&
+    (!enabled || session === null || (!!userId && sub.isFetched && !sub.isError));
   const { refetch } = sub;
   // Po prijavi (korak 1 od 2) nadaljuj naravnost na plačilo.
   useEffect(() => {
@@ -73,7 +107,11 @@ export function useAccess(): Access {
     const p = takePendingBuy();
     if (!p) return;
     resuming = true;
-    void import("./checkout").then(({ openCheckout }) => openCheckout({ cfg, offer: p.offer as never, plan: p.plan })).catch(() => { resuming = false; });
+    void import("./checkout")
+      .then(({ openCheckout }) => openCheckout({ cfg, offer: p.offer as never, plan: p.plan }))
+      .catch(() => {
+        resuming = false;
+      });
   }, [enabled, userId, sub.isFetched, sub.data, cfg]);
   // Vrnitev s Stripove strani (?narocnina=hvala&cs=…): gost se prijavi z enkratnim žetonom.
   useEffect(() => {
@@ -84,10 +122,13 @@ export function useAccess(): Access {
     finishing = true;
     url.searchParams.delete("cs");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
-    void finishCheckout({ data: { sessionId: cs } }).then(async (r) => {
-      if (r.tokenHash) await supabase.auth.verifyOtp({ token_hash: r.tokenHash, type: "email" });
-      else if (r.needsCode) window.location.assign(`/prijava?next=${encodeURIComponent(url.pathname)}`);
-    }).catch(() => {});
+    void finishCheckout({ data: { sessionId: cs } })
+      .then(async (r) => {
+        if (r.tokenHash) await supabase.auth.verifyOtp({ token_hash: r.tokenHash, type: "email" });
+        else if (r.needsCode)
+          window.location.assign(`/prijava?next=${encodeURIComponent(url.pathname)}`);
+      })
+      .catch(() => {});
   }, [enabled, session]);
   // Vrnitev s Stripove strani za plačilo (?narocnina=hvala): počakaj na potrditev in osveži dostop.
   useEffect(() => {
@@ -108,22 +149,43 @@ export function useAccess(): Access {
     };
   }, [userId, refetch]);
   return {
-    cfg, enabled, ready, subscribed, subscription: sub.data ?? null, session: session ?? null,
+    cfg,
+    enabled,
+    ready,
+    subscribed,
+    subscription: sub.data ?? null,
+    session: session ?? null,
     // Dokler stanje naročnine ni znano, ničesar ne zaklepamo.
     locked: (r) => enabled && ready && isLocked(cfg, subscribed, getPuzzleDate(), r),
     refresh: useCallback(async () => subscriptionActive((await refetch()).data), [refetch]),
   };
 }
 /** Podatki za izbiro ponudbe; prebere jih šele odprto okno. */
-export function useOfferFacts(access: Access, open: boolean): { facts: PlayerFacts; ready: boolean } {
-  const first = useQuery({ queryKey: ["first-play"], queryFn: () => getFirstPlayDate({ data: { playerId: getOrCreatePlayer().id } }), enabled: open && access.enabled && access.cfg.offers.rojstni.mode !== "off", staleTime: Infinity, retry: false });
+export function useOfferFacts(
+  access: Access,
+  open: boolean,
+): { facts: PlayerFacts; ready: boolean } {
+  const first = useQuery({
+    queryKey: ["first-play"],
+    queryFn: () => getFirstPlayDate({ data: { playerId: getOrCreatePlayer().id } }),
+    enabled: open && access.enabled && access.cfg.offers.rojstni.mode !== "off",
+    staleTime: Infinity,
+    retry: false,
+  });
   const [local, setLocal] = useState<LocalFacts>(NO_FACTS);
   const hadSubscription = !!access.subscription;
   useEffect(() => {
     if (!open) return;
-    const f = { ...readOfferFacts(), firstPlay: null, hadSubscription }, now = Date.now();
-    if (access.ready && shouldStartDontgo(access.cfg, getPuzzleDate(), now, f)) { writeOfferFacts({ dontgoAt: now, closes: 0 }); f.dontgoAt = now; }
+    const f = { ...readOfferFacts(), firstPlay: null, hadSubscription },
+      now = Date.now();
+    if (access.ready && shouldStartDontgo(access.cfg, getPuzzleDate(), now, f)) {
+      writeOfferFacts({ dontgoAt: now, closes: 0 });
+      f.dontgoAt = now;
+    }
     setLocal(f);
   }, [open, access.ready, access.cfg, hadSubscription]);
-  return { facts: { ...local, firstPlay: first.data?.date ?? null, hadSubscription }, ready: !first.isLoading };
+  return {
+    facts: { ...local, firstPlay: first.data?.date ?? null, hadSubscription },
+    ready: !first.isLoading,
+  };
 }
