@@ -264,7 +264,7 @@ function ArchivePage() {
           <h2 className="font-serif text-xl font-bold capitalize">{formatDateGenitive(selected)}</h2>
           {selected < today && billing.locked({ kind: "game", key: "povezave", date: selected }) && (
             <div className="mt-4 rounded-[var(--r-card)] border-[1.5px] border-foreground bg-card p-4">
-              <strong className="block text-[15px]">🔒 Pretekle uganke so za naročnike</strong>
+              <strong className="block text-[15px]">🔒 Pretekle uganke so za naročnike.</strong>
               <span className="mt-1 block text-[13px] text-muted-foreground">Današnjih pet je vedno brezplačnih. Z naročnino odpreš celoten arhiv.</span>
               <button type="button" onClick={() => setOfferOpen(true)} className="mt-3 min-h-11 rounded-[var(--r-btn)] bg-foreground px-4 text-sm font-bold text-background">Odkleni arhiv</button>
             </div>

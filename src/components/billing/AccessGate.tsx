@@ -24,7 +24,7 @@ export function AccessGate({ game, date, children }: { game: string; date: strin
   const color = isCrosswordVariant(game) ? CROSSWORDS[game].color : game;
   return (
     <main className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center" style={{ backgroundColor: `var(--${color}-soft)` }}>
-      <h1 className="text-balance font-serif text-[34px] font-black leading-[1.05]">{context.ctx === "archive" ? "Arhiv je za naročnike" : `${nameOf(game)}: za naročnike`}</h1>
+      <h1 className="text-balance font-serif text-[34px] font-black leading-[1.05]">{context.ctx === "archive" ? "Arhiv je za naročnike." : `${nameOf(game)} je za naročnike.`}</h1>
       <p className="max-w-[300px] font-serif text-lg leading-snug">Pet ugank dneva ostane brezplačnih.</p>
       <div className="flex w-full max-w-[300px] flex-col gap-2.5">
         <Button size="xl" onClick={() => setOpen(true)}>Poglej ponudbo</Button>

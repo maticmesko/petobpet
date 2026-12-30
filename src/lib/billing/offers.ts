@@ -66,12 +66,12 @@ export function sheetView(cfg: PromoConfig, active: ActiveOffer, context: OfferC
   const baseMonth: PlanView = { key: "month", title: "Mesečno", price: base.monthPrice, per: "na mesec", note: "Prekličeš kadarkoli" };
   const ownTitle = context.ctx === "game" ? `${context.name}: za naročnike` : context.ctx === "archive" ? "Arhiv je za naročnike" : context.ctx === "stats" ? "Celotna statistika je za naročnike" : null;
   const view: SheetView = {
-    eyebrow: "Top5ob5 · Vse igre", title: ownTitle ?? "Odkleni vse igre", body: "Pet ugank dneva ostane brezplačnih. Naročnina odklene vse ostalo:",
+    eyebrow: "Top5ob5 · Vse igre", title: ownTitle ? `${ownTitle}.` : "Odkleni vse igre.", body: "Pet ugank dneva ostane brezplačnih. Naročnina odklene vse ostalo:",
     plans: [baseYear, baseMonth], cta: (p) => `Naroči se · ${p.price} ${p.per}`, fine: () => RENEW,
   };
   if (active.key === "osnovno") return view;
   if (active.key === "trial") return {
-    ...view, eyebrow: ownTitle ?? o.label, title: "Preizkusi vse igre en teden brezplačno", body: "Prvih 7 dni ne plačaš ničesar. Odklenejo se vse uganke, tudi zaklenjene, in ni oglasov. Do konca preizkusa prekličeš brez stroškov.",
+    ...view, eyebrow: ownTitle ?? o.label, title: "Preizkusi vse igre en teden brezplačno.", body: "Prvih 7 dni ne plačaš ničesar. Odklenejo se vse uganke, tudi zaklenjene, in ni oglasov. Do konca preizkusa prekličeš brez stroškov.",
     steps: [{ when: "Danes", what: "Odklenemo vse igre, arhiv in celotno statistiko." }, { when: longDate(now + 7 * DAY), what: "Zaračunamo izbrani paket. Do tedaj prekličeš brez stroškov." }],
     plans: [{ ...baseYear, note: `Po preizkusu · ${perMonth}` }, { ...baseMonth, note: "Po preizkusu · prekličeš kadarkoli" }],
     cta: () => "Začni teden brezplačno", fine: (p) => `Danes 0 €. Od ${genitiveDate(now + 7 * DAY)} ${p.price} ${p.per}, dokler ne prekličeš.`,
@@ -80,11 +80,11 @@ export function sheetView(cfg: PromoConfig, active: ActiveOffer, context: OfferC
     price && price !== p.price ? { ...p, price, per: first, note: o.note || `Nato ${regular}`, badge: o.badge || undefined, strike: p.price } : { ...p, badge: undefined };
   const plans = [deal(baseYear, o.yearPrice, "prvo leto", `${base.yearPrice} na leto`), deal(baseMonth, o.monthPrice, "prvi mesec", `${base.monthPrice} na mesec`)];
   const copy: Partial<Record<OfferKey, { eyebrow: string; title: string; body: string }>> = {
-    nedodi: { eyebrow: "Posebna ponudba · 24 ur", title: "Rešuj ceneje", body: "Vse uganke, tudi zaklenjene, celoten arhiv in brez oglasov. Ponudba velja samo 24 ur." },
-    uvod: { eyebrow: "Za nove igralce", title: "Začni po nižji ceni", body: "Vse uganke, tudi zaklenjene, celoten arhiv in brez oglasov. Prvi mesec za 0,99 €, prekličeš kadarkoli." },
-    rojstni: { eyebrow: "Obletnica tvoje prve uganke", title: "Vztrajnost se splača", body: "Leto dni rešuješ z nami. V zahvalo dobiš vse uganke, tudi zaklenjene, brez oglasov za pol cene." },
+    nedodi: { eyebrow: "Posebna ponudba · 24 ur", title: "Rešuj ceneje.", body: "Vse uganke, tudi zaklenjene, celoten arhiv in brez oglasov. Ponudba velja samo 24 ur." },
+    uvod: { eyebrow: "Za nove igralce", title: "Začni po nižji ceni.", body: "Vse uganke, tudi zaklenjene, celoten arhiv in brez oglasov. Prvi mesec za 0,99 €, prekličeš kadarkoli." },
+    rojstni: { eyebrow: "Obletnica tvoje prve uganke", title: "Vztrajnost se splača.", body: "Leto dni rešuješ z nami. V zahvalo dobiš vse uganke, tudi zaklenjene, brez oglasov za pol cene." },
     sezona: isNewYear(o)
-      ? { eyebrow: "Novoletna zaobljuba 2027", title: "Letos treniraj tudi možgane", body: "Vse uganke, tudi zaklenjene, križanke, celoten arhiv in brez oglasov. Letna naročnina je prvo leto za pol cene." }
+      ? { eyebrow: "Novoletna zaobljuba 2027", title: "Letos treniraj tudi možgane.", body: "Vse uganke, tudi zaklenjene, križanke, celoten arhiv in brez oglasov. Letna naročnina je prvo leto za pol cene." }
       : { eyebrow: o.label, title: o.label, body: "Vse uganke, tudi zaklenjene, celoten arhiv in brez oglasov po nižji ceni." },
   };
   const c = copy[active.key] ?? { eyebrow: o.label, title: o.label, body: view.body };
