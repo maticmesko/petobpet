@@ -10,7 +10,10 @@ interface StripeJs { initEmbeddedCheckout: (o: { fetchClientSecret: () => Promis
 declare global { interface Window { Stripe?: (key: string, o?: { locale?: string }) => StripeJs } }
 
 let loading: Promise<void> | null = null;
-function loadStripeJs(): Promise<void> {
+async function loadStripeJs(): Promise<void> {
+  try { await loadOnce(); } catch { await new Promise((r) => setTimeout(r, 800)); await loadOnce(); }
+}
+function loadOnce(): Promise<void> {
   if (window.Stripe) return Promise.resolve();
   loading ??= new Promise<void>((resolve, reject) => {
     const s = document.createElement("script");

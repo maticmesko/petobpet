@@ -239,8 +239,8 @@ function NewYearHeader() {
   return (
     <div aria-hidden className="relative -mx-5 -mt-3 mb-1 shrink-0 overflow-hidden px-5 pb-6 pt-10 text-center" style={{ background: "linear-gradient(160deg,#0f1b3d 0%,#1b2a5c 60%,#2a1d4f 100%)", color: "#fff" }}>
       {dots.map((d, i) => <span key={i} className="absolute rounded-[1px]" style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.s, height: d.s * 2, background: d.c, transform: `rotate(${d.r}deg)`, opacity: 0.85 }} />)}
-      <div className="relative font-serif text-[64px] font-black leading-none tracking-[-0.04em]" style={{ color: "#f5c542" }}>2027</div>
-      <div className="relative mt-2 inline-block rounded-full border-2 px-3 py-1 text-[13px] font-bold uppercase tracking-[0.14em]" style={{ borderColor: "#f5c542", color: "#f5c542" }}>Letna −50 %</div>
+      <div className="relative z-[1] font-serif text-[64px] font-black leading-none tracking-[-0.04em]" style={{ color: "#f5c542", textShadow: "0 2px 0 #0f1b3d" }}>2027</div>
+      <div className="relative z-[1] mt-2 inline-block rounded-full border-2 px-3 py-1 text-[13px] font-bold uppercase tracking-[0.14em]" style={{ borderColor: "#f5c542", color: "#f5c542", background: "#16234d" }}>Letna −50 %</div>
     </div>
   );
 }

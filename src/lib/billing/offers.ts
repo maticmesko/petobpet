@@ -31,8 +31,9 @@ export function isAnniversaryWeek(firstPlay: string | null, today: string): bool
 export function pickOffer(cfg: PromoConfig, today: string, now: number, f: PlayerFacts): ActiveOffer {
   const can = (k: OfferKey) => isOfferLive(cfg.offers[k], today) && isPurchasable(cfg, k);
   const is = (key: OfferKey, until: number | null = null): ActiveOffer => ({ key, offer: cfg.offers[key], until });
-  if (can("nedodi") && f.dontgoAt && now - f.dontgoAt < DAY) return is("nedodi", f.dontgoAt + DAY);
+  // Sezonska akcija (npr. novoletna) ima prednost pred vsemi drugimi.
   if (can("sezona")) return is("sezona");
+  if (can("nedodi") && f.dontgoAt && now - f.dontgoAt < DAY) return is("nedodi", f.dontgoAt + DAY);
   if (can("rojstni") && isAnniversaryWeek(f.firstPlay, today)) return is("rojstni");
   if (can("trial") && !f.hadSubscription) return is("trial");
   if (can("uvod") && !f.hadSubscription && f.firstSeen && now - f.firstSeen < 7 * DAY) return is("uvod");

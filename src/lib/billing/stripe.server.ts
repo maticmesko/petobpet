@@ -58,6 +58,8 @@ export async function createCheckoutSession(a: {
     client_reference_id: a.userId ?? undefined,
     customer_email: a.email,
     locale: "sl",
+    // Cena vedno v evrih, brez Stripove pretvorbe valute (+4 %).
+    "adaptive_pricing[enabled]": false,
     "metadata[user_id]": a.userId ?? undefined,
     "metadata[offer]": a.offer,
     "subscription_data[metadata][user_id]": a.userId ?? undefined,

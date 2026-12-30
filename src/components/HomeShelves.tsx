@@ -8,6 +8,7 @@ import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { ExtraIcon } from "@/components/extra/ExtraIcon";
 import { EXTRA_GAMES, isExtraKey } from "@/lib/extra/games";
 import { getShelvesConfig } from "@/lib/shelves.functions";
+import { useAccess } from "@/lib/billing/use-access";
 import { GENERATED_GAMES, SHELF_GAME_NAMES, solvedLocally, puzzleTitle, type ShelfItem } from "@/lib/shelves";
 import povezaveArt from "@/assets/icons/povezave-art.png";
 import casovnicaArt from "@/assets/icons/casovnica-art.png";
@@ -60,6 +61,7 @@ function pack(days: ArchiveDay[], key: string, from: string, to: string, kicker:
 }
 
 export function HomeShelves({ today, playerId }: { today: string; playerId?: string }) {
+  const access = useAccess();
   const to = shift(today, -1);
   const from = shift(today, -28);
   const [, setV] = useState(0);
@@ -142,7 +144,7 @@ export function HomeShelves({ today, playerId }: { today: string; playerId?: str
             <Link to="/arhiv" search={{ d: to }} className="shrink-0 text-[11px] font-bold uppercase tracking-[.12em] text-foreground">Vse ›</Link>
           </div>
           <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 md:scroll-px-10 xl:scroll-px-0 gap-3 overflow-x-auto px-6 pt-4 [scrollbar-width:none] md:-mx-10 md:px-10 xl:mx-0 xl:px-0 [&::-webkit-scrollbar]:hidden">
-            {s.cards.map((c) => <ShelfCard key={c.key + c.next + c.title} c={c} />)}
+            {s.cards.map((c) => <ShelfCard key={c.key + c.next + c.title} c={c} locked={access.locked({ kind: "game", key: c.nextGame ?? c.key, date: c.next })} />)}
           </div>
         </section>
       ))}
@@ -150,7 +152,7 @@ export function HomeShelves({ today, playerId }: { today: string; playerId?: str
   );
 }
 
-function ShelfCard({ c }: { c: Card }) {
+function ShelfCard({ c, locked }: { c: Card; locked: boolean }) {
   const cw = isCrosswordVariant(c.key) ? c.key : null;
   const color = cw ? CROSSWORDS[cw].color : c.key;
   const complete = c.done >= c.total;
@@ -163,6 +165,9 @@ function ShelfCard({ c }: { c: Card }) {
         <span className="size-2 rounded-[2px]" style={{ background: `var(--${color})` }} />
         <span className="text-[12px] font-bold">{c.label ?? NAMES[c.key] ?? SHELF_GAME_NAMES[c.key as keyof typeof SHELF_GAME_NAMES]}</span>
       </div>
+      {locked && !complete && (
+        <span aria-label="Za naročnike" className="absolute top-2.5 right-2.5 grid size-[24px] place-items-center rounded-full bg-background/85 text-[12px]">🔒</span>
+      )}
       {complete && (
         <span aria-label="Rešeno" className="absolute top-2.5 right-2.5 grid size-[22px] place-items-center rounded-full bg-foreground text-[12px] font-bold text-background">✓</span>
       )}

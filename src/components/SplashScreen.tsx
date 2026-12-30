@@ -1,16 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+
+const SEEN = "t5:splash";
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 import { DAILY_GAME_KEYS } from "@/lib/game-config";
 
 /**
- * Full-screen splash shown for a maximum of 2s on every mount.
+ * Uvodni zaslon: samo ob prvem odprtju v seji in največ 1,2 s.
  * Peterček petih barvnih črtic (staggered pulse) namesto klasičnega progress traku.
  */
 export function SplashScreen() {
   const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
+  // Ob vnovičnem nalaganju v isti seji ga skrijemo, še preden se izriše.
+  useIsoLayoutEffect(() => {
+    try {
+      if (sessionStorage.getItem(SEEN)) setVisible(false);
+      else sessionStorage.setItem(SEEN, "1");
+    } catch { /* zasebni način */ }
+  }, []);
   useEffect(() => {
-    const start = setTimeout(() => setFading(true), 1700);
-    const done = setTimeout(() => setVisible(false), 2000);
+    const start = setTimeout(() => setFading(true), 900);
+    const done = setTimeout(() => setVisible(false), 1200);
     return () => {
       clearTimeout(start);
       clearTimeout(done);
