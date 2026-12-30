@@ -127,7 +127,7 @@ export const RETENTION_COPY: Record<RetentionAction, RetentionCopy> = {
   ENABLE_REMINDER: {
     eyebrow: "Opomnik",
     title: "Naj te spomnimo ob pravi uri?",
-    body: "Kratko obvestilo okoli ure, ko običajno igraš. Največ dvakrat na dan, po igri nikoli.",
+    body: "Kratko obvestilo okoli ure, ko običajno igraš. Največ dvakrat na dan.",
     primary: "Vklopi obvestila",
     secondary: "Ne zdaj",
   },

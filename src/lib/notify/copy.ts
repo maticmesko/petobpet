@@ -91,7 +91,7 @@ const WINBACK: Record<number, readonly Line[]> = {
 export const TEST_COPY: NotifyCopy = {
   key: "test",
   title: "Tako bo videti",
-  body: "Opomnik pride okoli ure, ko običajno igraš. Največ dvakrat na dan, nikoli po igri.",
+  body: "Opomnik pride okoli ure, ko običajno igraš. Največ dvakrat na dan.",
   url: "/",
 };
 

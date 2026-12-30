@@ -364,6 +364,7 @@ export async function runScheduledNotifications(
       summary.disabled += res.disabled;
     } else if (r.email) {
       const res = await sendReminderEmail(r.email, {
+        playerId: r.playerId,
         kind: d.kind,
         copy,
         day,

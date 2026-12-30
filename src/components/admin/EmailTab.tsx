@@ -180,7 +180,7 @@ export default function EmailTab() {
         <p className="mt-1 text-xs text-muted-foreground">
           Samodejno vsakih 15 minut: obvestila (brez računa) ali e-pošta (prijavljeni brez
           obvestil). Ob igralčevi običajni uri, zvečer za niz 3+, ob novi igri in vikend
-          skandinavki, po 3/7/21 dneh odsotnosti. Nikoli po igri, največ 2 na dan.
+          skandinavki, po 3/7/21 dneh odsotnosti. Ne, če je igralec že igral; največ 2 na dan.
         </p>
         <NotifyStats data={notify.data} loading={notify.isLoading} />
         <button
