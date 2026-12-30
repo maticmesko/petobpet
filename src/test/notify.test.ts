@@ -363,8 +363,7 @@ describe("e-poštni opomniki", async () => {
     for (const s of samples) {
       const r = reminderEmail({ ...s, unsubscribeUrl: unsub });
       expect(r.subject.length).toBeGreaterThan(3);
-      expect(r.html).toContain("/email/glava.png");
-      expect(r.html.replace(/&#8203;/g, "")).toContain("št. 172");
+      expect(r.html).toMatch(/\/email\/(logo|napis)-(crn|bel)\.png/);
       expect(r.html).toContain(unsub.replace(/&/g, "&amp;"));
       expect(r.html).toContain("https://5ob5.si/opomniki");
       expect(r.html).toContain("utm_source=opomnik");
@@ -378,10 +377,12 @@ describe("e-poštni opomniki", async () => {
     const d = reminderEmail({ ...daily, unsubscribeUrl: unsub }).html;
     for (const n of ["Povezave", "Časovnica", "Vijuga", "Odmev", "Planinka"])
       expect(d).toContain(n);
-    expect(d).toContain("Za začetek");
+    expect(d).toContain("Glavna zgodba");
+    expect(d.replace(/&zwnj;/g, "")).toContain("Št. 169");
+    expect(d).toContain("Tudi v tej izdaji");
     const s = reminderEmail({ ...streak, unsubscribeUrl: unsub }).html;
-    expect(s).toContain("Trenutni niz");
-    expect(s).toMatch(/>14 <span[^>]*>dni<\/span>/);
+    expect(s).toMatch(/>14<\/div>/);
+    expect(s).toContain("dni zapored");
     expect(s).toContain("Danes je na vrsti 15. dan.");
   });
 
@@ -407,12 +408,34 @@ describe("vsi e-maili Top5ob5", async () => {
     expect(all.length).toBe(15);
     expect(new Set(all.map((s) => s.key)).size).toBe(all.length);
     for (const s of all) {
-      expect(s.html).toContain("/email/glava.png");
+      expect(s.html).toMatch(/\/email\/(logo|napis)-(crn|bel)\.png/);
       expect(s.html).toContain("Top5ob5</b> · 5ob5.si");
       expect(s.html).toContain('content="light only"');
       expect(s.html).not.toMatch(/undefined|NaN|\$\{/);
       expect(s.subject.trim().length).toBeGreaterThan(3);
       expect(s.text.trim().length).toBeGreaterThan(10);
     }
+  });
+});
+
+describe("vsak tip ima svoj dizajn", async () => {
+  const { reminderDesign } = await import("@/lib/notify/email");
+  const { emailSamples } = await import("@/lib/email/samples");
+  it("opomniki dobijo šest različnih podob", () => {
+    const designs = new Set([
+      reminderDesign("daily", null, 1),
+      reminderDesign("streak", null, 1),
+      reminderDesign("news", { type: "release", gameKey: "nit", gameName: "Rdeča nit", teaser: "", route: "/igra/nit" }, 1),
+      reminderDesign("news", { type: "skandi" }, 1),
+      reminderDesign("winback", null, 7),
+      reminderDesign("winback", null, 21),
+    ]);
+    expect(designs.size).toBe(6);
+  });
+  it("e-maili se med sabo razlikujejo (ozadje kartice ali postavitev)", () => {
+    const all = emailSamples("2027-01-09");
+    const card = (h: string) => /class="t5-card"[^>]*bgcolor="([^"]+)"/.exec(h)?.[1] ?? "";
+    const backgrounds = new Set(all.map((s) => card(s.html)));
+    expect(backgrounds.size).toBeGreaterThanOrEqual(6);
   });
 });
