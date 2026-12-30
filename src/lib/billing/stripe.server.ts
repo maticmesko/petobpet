@@ -19,7 +19,8 @@ function form(params: Record<string, string | number | boolean | undefined | nul
 }
 
 async function stripe<T>(env: BillingEnv, method: "GET" | "POST", path: string, params: Record<string, string | number | boolean | undefined | null> = {}): Promise<T> {
-  const key = process.env[SECRET_KEY[env]];
+  // Lovablova povezava s Stripom ključ shrani kot STRIPE_SECRET_KEY; velja za pravo okolje.
+  const key = process.env[SECRET_KEY[env]] || (env === "live" ? process.env.STRIPE_SECRET_KEY : undefined);
   if (!key) throw new Error("Plačila še niso nastavljena.");
   const body = form(params);
   const res = await fetch(`https://api.stripe.com/v1${path}${method === "GET" && body ? `?${body}` : ""}`, {
