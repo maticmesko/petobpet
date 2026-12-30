@@ -47,12 +47,15 @@ export function shouldStartDontgo(cfg: PromoConfig, today: string, now: number, 
 
 export type OfferContext = { ctx: "banner" } | { ctx: "game"; key: string; name: string } | { ctx: "archive" } | { ctx: "stats" };
 export interface PlanView { key: "year" | "month"; title: string; price: string; per: string; note: string; badge?: string; strike?: string }
-export interface SheetView { eyebrow: string; title: string; body: string; stamp?: string; steps?: { when: string; what: string }[]; plans: PlanView[]; cta: (p: PlanView) => string; fine: (p: PlanView) => string }
+export interface SheetView { festive?: boolean; eyebrow: string; title: string; body: string; stamp?: string; steps?: { when: string; what: string }[]; plans: PlanView[]; cta: (p: PlanView) => string; fine: (p: PlanView) => string }
 
 const RENEW = "Naročnina se samodejno podaljša. Prekličeš jo lahko kadarkoli v nastavitvah računa.";
 const genitiveDate = (ms: number) => formatDayMonthGenitive(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Ljubljana" }).format(ms));
 const longDate = (ms: number) => new Intl.DateTimeFormat("sl-SI", { day: "numeric", month: "long", timeZone: "Europe/Ljubljana" }).format(ms);
 export const euro = (s: string) => Number(s.replace(/[^\d,.-]/g, "").replace(",", "."));
+
+/** Sezonska akcija z novoletnim videzom (ime vsebuje »novolet« ali »zaobljub«). */
+export const isNewYear = (o: { label: string }) => /novolet|zaobljub/i.test(o.label);
 
 export function sheetView(cfg: PromoConfig, active: ActiveOffer, context: OfferContext, now: number): SheetView {
   const base = cfg.offers.osnovno, o = active.offer;
@@ -80,11 +83,13 @@ export function sheetView(cfg: PromoConfig, active: ActiveOffer, context: OfferC
     nedodi: { eyebrow: "Posebna ponudba", title: "Naročnina za manj", body: "Vse igre, arhiv in celotna statistika po nižji ceni. Ponudba velja 24 ur." },
     uvod: { eyebrow: "Za nove igralce", title: "Začni z nižjo ceno", body: "Vse igre, arhiv in celotna statistika. Prekličeš kadarkoli." },
     rojstni: { eyebrow: "Obletnica", title: "Hvala za leto skupnih ugank", body: "Ob obletnici tvoje prve uganke ti podarjamo popust." },
-    sezona: { eyebrow: o.label, title: o.label, body: "Vse igre, arhiv in celotna statistika po nižji ceni." },
+    sezona: isNewYear(o)
+      ? { eyebrow: "Novoletna zaobljuba 2027", title: "Letos treniraš možgane", body: "Vsak dan nove miselne uganke, križanke in celoten arhiv. Letna naročnina je prvo leto za pol cene." }
+      : { eyebrow: o.label, title: o.label, body: "Vse igre, arhiv in celotna statistika po nižji ceni." },
   };
   const c = copy[active.key] ?? { eyebrow: o.label, title: o.label, body: view.body };
   return {
-    ...view, eyebrow: c.eyebrow, title: ownTitle ?? c.title, body: c.body, stamp: /^[−-]?\d+\s*%/.test(o.badge) ? o.badge.match(/^[−-]?\d+\s*%/)![0] : undefined,
+    ...view, festive: active.key === "sezona" && isNewYear(o), eyebrow: c.eyebrow, title: ownTitle ?? c.title, body: c.body, stamp: /^[−-]?\d+\s*%/.test(o.badge) ? o.badge.match(/^[−-]?\d+\s*%/)![0] : undefined,
     plans: active.key === "uvod" ? [...plans].reverse() : plans,
     fine: () => "Popust velja za prvo obdobje, nato se naročnina podaljša po redni ceni. Prekličeš jo lahko kadarkoli.",
   };

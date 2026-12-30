@@ -14,7 +14,7 @@ export const Route = createFileRoute("/prijava")({
       description: "Prijava za igranje v družbi s prijatelji ali sodelavci.",
       noindex: true,
     }),
-  validateSearch: (s: Record<string, unknown>) => ({ next: typeof s.next === "string" ? s.next : undefined }),
+  validateSearch: (s: Record<string, unknown>): { next?: string; nakup?: "1" } => ({ next: typeof s.next === "string" ? s.next : undefined, ...(s.nakup ? { nakup: "1" as const } : {}) }),
   component: PrijavaPage,
 });
 
@@ -25,7 +25,7 @@ function safeNext(v: string | undefined): string {
 }
 
 function PrijavaPage() {
-  const { next } = Route.useSearch();
+  const { next, nakup } = Route.useSearch();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -124,12 +124,18 @@ function PrijavaPage() {
       <PageNav />
       <PageHeader
         center
-        eyebrow="Prijava"
-        title="Tekmuj s svojimi"
+        eyebrow={nakup ? "Naročnina · korak 1 od 2" : "Prijava"}
+        title={nakup ? "Najprej se prijavi" : "Tekmuj s svojimi"}
         subtitle={
-          <>
-            Prijava odklene <b>Družbe</b> — zasebno tekmovanje s prijatelji, družino ali sodelavci.
-          </>
+          nakup ? (
+            <>
+              Naročnino vežemo na tvoj račun, da jo imaš na telefonu in računalniku. Takoj po prijavi te peljemo na <b>plačilo</b>.
+            </>
+          ) : (
+            <>
+              Prijava odklene <b>Družbe</b> — zasebno tekmovanje s prijatelji, družino ali sodelavci.
+            </>
+          )
         }
       />
 
