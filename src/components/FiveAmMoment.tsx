@@ -241,7 +241,6 @@ export function FiveAmMoment({
         }}
       />
 
-
       {/* Kompozicija */}
       <div
         className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"

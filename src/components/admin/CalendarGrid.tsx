@@ -14,9 +14,21 @@ type Row = {
   has_skandi?: boolean;
 };
 
-
-const MONTHS = ["Januar","Februar","Marec","April","Maj","Junij","Julij","Avgust","September","Oktober","November","December"];
-const WEEKDAYS = ["Pon","Tor","Sre","Čet","Pet","Sob","Ned"];
+const MONTHS = [
+  "Januar",
+  "Februar",
+  "Marec",
+  "April",
+  "Maj",
+  "Junij",
+  "Julij",
+  "Avgust",
+  "September",
+  "Oktober",
+  "November",
+  "December",
+];
+const WEEKDAYS = ["Pon", "Tor", "Sre", "Čet", "Pet", "Sob", "Ned"];
 
 function toISO(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -44,7 +56,15 @@ export interface CalendarGridProps {
   onNextMonth: () => void;
 }
 
-export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMonth, onNextMonth }: CalendarGridProps) {
+export function CalendarGrid({
+  cursor,
+  today,
+  selected,
+  rows,
+  onSelect,
+  onPrevMonth,
+  onNextMonth,
+}: CalendarGridProps) {
   const cur = parseISO(cursor);
   const year = cur.getFullYear();
   const month = cur.getMonth();
@@ -67,12 +87,26 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
   return (
     <div className="rounded-2xl bg-card border border-border p-3">
       <div className="flex items-center justify-between px-1 pb-2">
-        <button onClick={onPrevMonth} className="rounded-full border border-border px-2 py-1 text-xs font-bold hover:bg-muted">←</button>
-        <div className="text-sm font-extrabold">{MONTHS[month]} {year}</div>
-        <button onClick={onNextMonth} className="rounded-full border border-border px-2 py-1 text-xs font-bold hover:bg-muted">→</button>
+        <button
+          onClick={onPrevMonth}
+          className="rounded-full border border-border px-2 py-1 text-xs font-bold hover:bg-muted"
+        >
+          ←
+        </button>
+        <div className="text-sm font-extrabold">
+          {MONTHS[month]} {year}
+        </div>
+        <button
+          onClick={onNextMonth}
+          className="rounded-full border border-border px-2 py-1 text-xs font-bold hover:bg-muted"
+        >
+          →
+        </button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-[10px] text-center text-muted-foreground pb-1">
-        {WEEKDAYS.map((w) => <div key={w}>{w}</div>)}
+        {WEEKDAYS.map((w) => (
+          <div key={w}>{w}</div>
+        ))}
       </div>
       <div className="grid grid-cols-7 gap-1">
         {days.map((d) => {
@@ -103,7 +137,9 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
                 isToday && !isSelected ? "border border-primary" : "border border-transparent",
               ].join(" ")}
             >
-              <div className={`text-[11px] font-bold ${complete ? "text-emerald-600" : ""}`}>{d.getDate()}</div>
+              <div className={`text-[11px] font-bold ${complete ? "text-emerald-600" : ""}`}>
+                {d.getDate()}
+              </div>
               <div className="flex items-center gap-[2px] flex-wrap">
                 <Dot on={hasPov} color="bg-yellow-400" title="Povezave" />
                 <Dot on={hasCas} color="bg-sky-400" title="Časovnica" />
@@ -130,13 +166,17 @@ export function CalendarGrid({ cursor, today, selected, rows, onSelect, onPrevMo
         <Legend color="bg-teal-300" label="Midi" />
         <Legend color="bg-indigo-300" label="Skandi" />
       </div>
-
     </div>
   );
 }
 
 function Dot({ on, color, title }: { on: boolean; color: string; title: string }) {
-  return <span title={title} className={`inline-block w-[6px] h-[6px] rounded-full ${on ? color : "bg-muted-foreground/20"}`} />;
+  return (
+    <span
+      title={title}
+      className={`inline-block w-[6px] h-[6px] rounded-full ${on ? color : "bg-muted-foreground/20"}`}
+    />
+  );
 }
 function Legend({ color, label }: { color: string; label: string }) {
   return (

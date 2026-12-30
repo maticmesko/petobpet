@@ -41,11 +41,14 @@ export function HintButton({
   useEffect(() => {
     if (!cooling) return;
     const left = HINT_COOLDOWN_MS - (Date.now() - since);
-    const t = setTimeout(() => {
-      force((n) => n + 1);
-      setReady(true);
-      setTimeout(() => setReady(false), 700);
-    }, Math.max(0, left));
+    const t = setTimeout(
+      () => {
+        force((n) => n + 1);
+        setReady(true);
+        setTimeout(() => setReady(false), 700);
+      },
+      Math.max(0, left),
+    );
     return () => clearTimeout(t);
   }, [since, cooling]);
 
@@ -79,10 +82,15 @@ export function HintButton({
             animationDelay: `-${Math.min(HINT_COOLDOWN_MS, Date.now() - since)}ms`,
           }}
         >
-          <span className="t5-hint-edge" style={{ animationDuration: "inherit", animationDelay: "inherit" }} />
+          <span
+            className="t5-hint-edge"
+            style={{ animationDuration: "inherit", animationDelay: "inherit" }}
+          />
         </span>
       )}
-      <span className={cn("relative transition-[filter,opacity] duration-300", cooling && "opacity-60")}>
+      <span
+        className={cn("relative transition-[filter,opacity] duration-300", cooling && "opacity-60")}
+      >
         {label}
       </span>
     </Button>

@@ -18,8 +18,16 @@ import {
 type Audience = "marketing" | "opomniki" | "vsi";
 
 const LISTS: { value: Audience; label: string; hint: string }[] = [
-  { value: "marketing", label: "Obvestila (privolitev)", hint: "Igralci s privolitvijo za obvestila." },
-  { value: "opomniki", label: "Opomniki (privolitev)", hint: "Igralci s privolitvijo za dnevne opomnike." },
+  {
+    value: "marketing",
+    label: "Obvestila (privolitev)",
+    hint: "Igralci s privolitvijo za obvestila.",
+  },
+  {
+    value: "opomniki",
+    label: "Opomniki (privolitev)",
+    hint: "Igralci s privolitvijo za dnevne opomnike.",
+  },
   { value: "vsi", label: "Vsi kontakti", hint: "Vsi naslovi v bazi — uporabi previdno." },
 ];
 
@@ -44,7 +52,10 @@ function fmt(ts: string | null): string {
 
 export default function CampaignSection({ onMessage }: { onMessage: (m: string) => void }) {
   const qc = useQueryClient();
-  const overview = useQuery({ queryKey: ["admin-campaigns"], queryFn: () => adminCampaignOverview() });
+  const overview = useQuery({
+    queryKey: ["admin-campaigns"],
+    queryFn: () => adminCampaignOverview(),
+  });
 
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
@@ -66,19 +77,25 @@ export default function CampaignSection({ onMessage }: { onMessage: (m: string) 
   const fail = (e: unknown) => onMessage(e instanceof Error ? e.message : "Napaka.");
 
   const previewM = useMutation({
-    mutationFn: () => adminPreviewCampaign({ data: { subject: subject.trim(), body: body.trim() } }),
+    mutationFn: () =>
+      adminPreviewCampaign({ data: { subject: subject.trim(), body: body.trim() } }),
     onSuccess: (r) => setPreview(r.html),
     onError: fail,
   });
 
   const testM = useMutation({
-    mutationFn: () => adminTestCampaign({ data: { subject: subject.trim(), body: body.trim(), to: testTo.trim() } }),
-    onSuccess: (r) => onMessage(r.sent ? "Testno sporočilo poslano." : `Test ni uspel: ${r.error ?? "napaka"}`),
+    mutationFn: () =>
+      adminTestCampaign({
+        data: { subject: subject.trim(), body: body.trim(), to: testTo.trim() },
+      }),
+    onSuccess: (r) =>
+      onMessage(r.sent ? "Testno sporočilo poslano." : `Test ni uspel: ${r.error ?? "napaka"}`),
     onError: fail,
   });
 
   const sendNow = useMutation({
-    mutationFn: () => adminSendCampaignNow({ data: { subject: subject.trim(), body: body.trim(), audience } }),
+    mutationFn: () =>
+      adminSendCampaignNow({ data: { subject: subject.trim(), body: body.trim(), audience } }),
     onSuccess: (r) => {
       onMessage(`Poslano ${r.sent} prejemnikom${r.failed ? `, napak: ${r.failed}` : ""}.`);
       invalidate();
@@ -91,7 +108,9 @@ export default function CampaignSection({ onMessage }: { onMessage: (m: string) 
       const iso = localInputToIso(when);
       if (!iso) throw new Error("Izberi veljaven datum in uro.");
       if (new Date(iso).getTime() < Date.now()) throw new Error("Izbrani čas je že mimo.");
-      return adminScheduleCampaign({ data: { subject: subject.trim(), body: body.trim(), audience, scheduledAt: iso } });
+      return adminScheduleCampaign({
+        data: { subject: subject.trim(), body: body.trim(), audience, scheduledAt: iso },
+      });
     },
     onSuccess: (r) => {
       onMessage(`Kampanja načrtovana za ${fmt(r.scheduledAt)}.`);
@@ -113,7 +132,9 @@ export default function CampaignSection({ onMessage }: { onMessage: (m: string) 
   const dispatch = useMutation({
     mutationFn: () => adminDispatchCampaigns(),
     onSuccess: (r) => {
-      onMessage(`Obdelano ${r.processed} kampanj, poslano ${r.sent}${r.failed ? `, napak ${r.failed}` : ""}.`);
+      onMessage(
+        `Obdelano ${r.processed} kampanj, poslano ${r.sent}${r.failed ? `, napak ${r.failed}` : ""}.`,
+      );
       invalidate();
     },
     onError: fail,
@@ -202,10 +223,13 @@ export default function CampaignSection({ onMessage }: { onMessage: (m: string) 
       {/* Pošiljanje / načrtovanje */}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-border p-3">
-          <div className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Pošlji takoj</div>
+          <div className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+            Pošlji takoj
+          </div>
           <button
             onClick={() => {
-              if (!window.confirm(`Poslati kampanjo zdaj (${recipients ?? 0} prejemnikov)?`)) return;
+              if (!window.confirm(`Poslati kampanjo zdaj (${recipients ?? 0} prejemnikov)?`))
+                return;
               sendNow.mutate();
             }}
             disabled={!ready || sendNow.isPending}
@@ -271,11 +295,15 @@ export default function CampaignSection({ onMessage }: { onMessage: (m: string) 
         )}
         <div className="mt-2 space-y-2">
           {scheduled.map((c) => (
-            <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3">
+            <div
+              key={c.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3"
+            >
               <div className="min-w-0">
                 <div className="truncate text-sm font-bold">{c.subject}</div>
                 <div className="text-[11px] text-muted-foreground">
-                  {fmt(c.scheduled_at)} · {LISTS.find((l) => l.value === c.audience)?.label ?? c.audience}
+                  {fmt(c.scheduled_at)} ·{" "}
+                  {LISTS.find((l) => l.value === c.audience)?.label ?? c.audience}
                 </div>
               </div>
               <button
@@ -311,9 +339,13 @@ export default function CampaignSection({ onMessage }: { onMessage: (m: string) 
             <tbody>
               {history.map((c) => (
                 <tr key={c.id} className="border-t border-border">
-                  <td className="py-1.5 pr-3 whitespace-nowrap">{fmt(c.sent_at ?? c.created_at)}</td>
+                  <td className="py-1.5 pr-3 whitespace-nowrap">
+                    {fmt(c.sent_at ?? c.created_at)}
+                  </td>
                   <td className="max-w-[220px] truncate py-1.5 pr-3">{c.subject}</td>
-                  <td className="py-1.5 pr-3">{LISTS.find((l) => l.value === c.audience)?.label ?? c.audience}</td>
+                  <td className="py-1.5 pr-3">
+                    {LISTS.find((l) => l.value === c.audience)?.label ?? c.audience}
+                  </td>
                   <td className="py-1.5 pr-3 font-bold">{STATUS_LABEL[c.status] ?? c.status}</td>
                   <td className="py-1.5">
                     {c.recipients_count} / {c.failed_count}

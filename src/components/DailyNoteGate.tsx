@@ -7,13 +7,7 @@ import { getDailyVisual } from "@/lib/games.functions";
  * če je za ta datum v adminu naložena (slika ima prednost pred mislijo).
  * Prikaže se enkrat na dan pred vsako uganko. Uporabnik z dotikom nadaljuje.
  */
-export function DailyNoteGate({
-  date,
-  children,
-}: {
-  date: string;
-  children: React.ReactNode;
-}) {
+export function DailyNoteGate({ date, children }: { date: string; children: React.ReactNode }) {
   // Enkrat na dan (ne per-game).
   const storageKey = `top5-note-seen:${date}`;
   const [dismissed, setDismissed] = useState<boolean | null>(null);
@@ -36,7 +30,7 @@ export function DailyNoteGate({
   });
 
   // Pozitivne misli so ukinjene — prikaže se samo ročno naložena slika dneva.
-  const content = visual.data ? ({ kind: "image" as const, data: visual.data }) : null;
+  const content = visual.data ? { kind: "image" as const, data: visual.data } : null;
 
   useEffect(() => {
     if (dismissed === false && content) {
@@ -89,8 +83,7 @@ export function DailyNoteGate({
               style={{
                 opacity: visible ? settleOpacity : 0,
                 transform: visible ? "scale(1)" : "scale(1.02)",
-                transition:
-                  "opacity 2200ms ease-out 150ms, transform 2600ms ease-out 150ms",
+                transition: "opacity 2200ms ease-out 150ms, transform 2600ms ease-out 150ms",
               }}
             />
             {/* Zatemnitvena sloja, da je besedilo vedno berljivo */}
@@ -139,7 +132,9 @@ export function DailyNoteGate({
           </div>
         ) : null}
       </div>
-      <div aria-hidden style={{ visibility: "hidden" }}>{children}</div>
+      <div aria-hidden style={{ visibility: "hidden" }}>
+        {children}
+      </div>
     </>
   );
 }

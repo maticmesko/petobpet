@@ -108,9 +108,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Top5ob5" },
-      { name: "twitter:description", content: "Pet novih slovenskih miselnih ugank vsak dan ob 5.00 zjutraj — enakih za vse. Igraj sam ali tekmuj s prijatelji v zasebni Družbi." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/v5SHAhm45QXcoAcXN3s1DDrPTzG2/social-images/social-1785617666667-social-image.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/v5SHAhm45QXcoAcXN3s1DDrPTzG2/social-images/social-1785617666667-social-image.webp" },
+      {
+        name: "twitter:description",
+        content:
+          "Pet novih slovenskih miselnih ugank vsak dan ob 5.00 zjutraj — enakih za vse. Igraj sam ali tekmuj s prijatelji v zasebni Družbi.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/v5SHAhm45QXcoAcXN3s1DDrPTzG2/social-images/social-1785617666667-social-image.webp",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/v5SHAhm45QXcoAcXN3s1DDrPTzG2/social-images/social-1785617666667-social-image.webp",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -123,9 +135,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;0,8..60,900;1,8..60,400&family=Libre+Franklin:wght@400;700;800&display=swap",
       },
       { rel: "icon", type: "image/png", href: "/favicon.png?v=3" },
-
     ],
-    scripts: [{ children: THEME_INIT_SCRIPT }, { children: PIXEL_SNIPPET }, { src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3527477776054147", async: true, crossOrigin: "anonymous" }],
+    scripts: [
+      { children: THEME_INIT_SCRIPT },
+      { children: PIXEL_SNIPPET },
+      {
+        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3527477776054147",
+        async: true,
+        crossOrigin: "anonymous",
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -170,15 +189,20 @@ function RootComponent() {
     let sub: { data: { subscription: { unsubscribe: () => void } } } | null = null;
 
     // Dynamic import so the browser-only supabase client stays out of SSR-time module graph work.
-    import("@/integrations/supabase/client").then(({ supabase }) => {
-      if (cancelled) return;
-      sub = supabase.auth.onAuthStateChange((event) => {
-        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-        router.invalidate();
-        if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
-      });
-    }).catch(() => {});
-    return () => { cancelled = true; sub?.data.subscription.unsubscribe(); };
+    import("@/integrations/supabase/client")
+      .then(({ supabase }) => {
+        if (cancelled) return;
+        sub = supabase.auth.onAuthStateChange((event) => {
+          if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+          router.invalidate();
+          if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      sub?.data.subscription.unsubscribe();
+    };
   }, [queryClient, router]);
   return (
     <QueryClientProvider client={queryClient}>

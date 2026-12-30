@@ -49,7 +49,9 @@ export function PovezaveDemo({
           style={{ backgroundColor: color }}
         >
           <span className="text-xs font-bold uppercase tracking-widest">{matched.label} ✓</span>
-          <span className="text-[11px] font-bold uppercase tracking-widest opacity-90">To je povezava!</span>
+          <span className="text-[11px] font-bold uppercase tracking-widest opacity-90">
+            To je povezava!
+          </span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {matched.words.map((w) => (
@@ -90,7 +92,11 @@ export function PovezaveDemo({
           );
         })}
       </div>
-      <div className="mt-3 min-h-[1.25rem] text-center text-xs text-muted-foreground" role="status" aria-live="polite">
+      <div
+        className="mt-3 min-h-[1.25rem] text-center text-xs text-muted-foreground"
+        role="status"
+        aria-live="polite"
+      >
         {msg ?? (selected.length === 0 ? "Izberi 4 besede." : `${selected.length} / 4`)}
       </div>
       <button

@@ -34,11 +34,14 @@ export const qualifyStreak = createServerFn({ method: "POST" })
     // Izdaja se določi na strežniku — uri naprave ne zaupamo.
     const edition = getPuzzleDate();
     await sb.from("players").upsert({ id: data.playerId }, { onConflict: "id" });
-    const { data: res, error } = await sb.rpc("streak_qualify" as never, {
-      p_player_id: data.playerId,
-      p_edition: edition,
-      p_game: data.game,
-    } as never);
+    const { data: res, error } = await sb.rpc(
+      "streak_qualify" as never,
+      {
+        p_player_id: data.playerId,
+        p_edition: edition,
+        p_game: data.game,
+      } as never,
+    );
     if (error) throw error;
     return res as unknown as StreakResult;
   });
@@ -105,7 +108,7 @@ export const linkStreakAccount = createServerFn({ method: "POST" })
         pauses: Math.max(a.pauses, r.streak_pauses_available ?? 0),
         last:
           !a.last || (r.last_accounted_edition_id ?? "") > a.last
-            ? r.last_accounted_edition_id ?? a.last
+            ? (r.last_accounted_edition_id ?? a.last)
             : a.last,
       }),
       { current: 0, longest: 0, total: 0, pauses: 0, last: null as string | null },
@@ -120,22 +123,20 @@ export const linkStreakAccount = createServerFn({ method: "POST" })
           .eq("player_id" as never, r.player_id);
       }
     }
-    await sb
-      .from("player_streaks" as "praise_lines")
-      .upsert(
-        {
-          player_id: data.playerId,
-          user_id: userId,
-          current_streak: merged.current,
-          longest_streak: merged.longest,
-          total_active_days: merged.total,
-          streak_pauses_available: Math.min(2, merged.pauses),
-          last_accounted_edition_id: merged.last,
-          last_qualified_edition_id: merged.last,
-          updated_at: new Date().toISOString(),
-        } as never,
-        { onConflict: "player_id" } as never,
-      );
+    await sb.from("player_streaks" as "praise_lines").upsert(
+      {
+        player_id: data.playerId,
+        user_id: userId,
+        current_streak: merged.current,
+        longest_streak: merged.longest,
+        total_active_days: merged.total,
+        streak_pauses_available: Math.min(2, merged.pauses),
+        last_accounted_edition_id: merged.last,
+        last_qualified_edition_id: merged.last,
+        updated_at: new Date().toISOString(),
+      } as never,
+      { onConflict: "player_id" } as never,
+    );
     return { ok: true, linked: true };
   });
 

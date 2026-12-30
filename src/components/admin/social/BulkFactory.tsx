@@ -27,7 +27,8 @@ function datesFor(start: string, days: number | "month") {
     const [y, m] = start.split("-").map(Number);
     const last = new Date(Date.UTC(y!, m!, 0)).getUTCDate();
     const out: string[] = [];
-    for (let d = 1; d <= last; d++) out.push(`${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`);
+    for (let d = 1; d <= last; d++)
+      out.push(`${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`);
     return out;
   }
   return Array.from({ length: days }, (_, i) => shift(start, i));
@@ -40,8 +41,13 @@ async function loadCw(date: string): Promise<CwMap> {
     for (const [variant, id] of Object.entries(av.puzzleIds ?? {})) {
       if (!id) continue;
       const res = await adminGetCrossword({ data: { id } });
-      const p = res.puzzle as unknown as { pattern?: string[]; solution?: string[]; title?: string } | null;
-      if (p?.pattern) out[variant] = { pattern: p.pattern, solution: p.solution ?? [], title: p.title ?? "" };
+      const p = res.puzzle as unknown as {
+        pattern?: string[];
+        solution?: string[];
+        title?: string;
+      } | null;
+      if (p?.pattern)
+        out[variant] = { pattern: p.pattern, solution: p.solution ?? [], title: p.title ?? "" };
     }
   } catch {
     /* neobvezno */
@@ -97,7 +103,10 @@ export function BulkFactory({
         const f: FormatKey = spec.formats[0]!;
         const c = document.createElement("canvas");
         await renderAsset(c, spec, f);
-        await downloadCanvas(c, `top5ob5-${day.date}-${spec.kind}${spec.gameKey ? `-${spec.gameKey}` : ""}-${f}.png`);
+        await downloadCanvas(
+          c,
+          `top5ob5-${day.date}-${spec.kind}${spec.gameKey ? `-${spec.gameKey}` : ""}-${f}.png`,
+        );
         await new Promise((res) => setTimeout(res, 200));
       }
     } finally {
@@ -146,13 +155,19 @@ export function BulkFactory({
                 <span className="text-[color:var(--admin-muted)]">{d.specs.length} assetov</span>
                 <span className="flex flex-wrap gap-1">
                   {[...new Set(d.specs.map((s) => s.section))].map((s) => (
-                    <span key={s} className="rounded-sm bg-[oklch(0.96_0.004_250)] px-1.5 py-0.5 text-[10px] font-bold">
+                    <span
+                      key={s}
+                      className="rounded-sm bg-[oklch(0.96_0.004_250)] px-1.5 py-0.5 text-[10px] font-bold"
+                    >
                       {s}
                     </span>
                   ))}
                 </span>
                 <span className="ml-auto flex gap-2">
-                  <button className="bg-transparent font-semibold underline" onClick={() => onOpenDate(d.date)}>
+                  <button
+                    className="bg-transparent font-semibold underline"
+                    onClick={() => onOpenDate(d.date)}
+                  >
                     kuriraj
                   </button>
                   <button
@@ -160,7 +175,8 @@ export function BulkFactory({
                     disabled={exporting}
                     onClick={() => void exportDay(d)}
                   >
-                    <Download className="h-3 w-3" /> izvozi ({FORMATS[d.specs[0]!.formats[0]!].short}…)
+                    <Download className="h-3 w-3" /> izvozi (
+                    {FORMATS[d.specs[0]!.formats[0]!].short}…)
                   </button>
                 </span>
               </li>

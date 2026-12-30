@@ -8,9 +8,7 @@ import audio from "@/assets/furelise.mp3.asset.json";
  */
 
 function Rule({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-center text-[13px] leading-snug text-muted-foreground">{children}</p>
-  );
+  return <p className="text-center text-[13px] leading-snug text-muted-foreground">{children}</p>;
 }
 
 /* ─────────────────────────── Povezave ─────────────────────────── */
@@ -114,7 +112,11 @@ export function CasovnicaStory({
             <div
               key={e.title}
               className={`flex items-center justify-between gap-3 px-3 py-3 ${
-                pending ? "animate-pulse" : solved && i === TIMELINE.length - 1 ? "animate-scale-in" : ""
+                pending
+                  ? "animate-pulse"
+                  : solved && i === TIMELINE.length - 1
+                    ? "animate-scale-in"
+                    : ""
               }`}
               style={{
                 borderRadius: "var(--r-cell)",
@@ -153,7 +155,9 @@ export function VijugaStory({
   solved: boolean;
   onSolve: () => void;
 }) {
-  const CELL = 66, GAP = 5, STEP = CELL + GAP;
+  const CELL = 66,
+    GAP = 5,
+    STEP = CELL + GAP;
   const BOARD = 3 * CELL + 2 * GAP;
   const center = (c: number): [number, number] => [
     (c % 3) * STEP + CELL / 2,
@@ -310,7 +314,9 @@ export function PlaninkaStory({
   solved: boolean;
   onSolve: () => void;
 }) {
-  const CELL = 66, GAP = 5, STEP = CELL + GAP;
+  const CELL = 66,
+    GAP = 5,
+    STEP = CELL + GAP;
   const BOARD = 3 * CELL + 2 * GAP;
   const center = (c: number): [number, number] => [
     (c % 3) * STEP + CELL / 2,

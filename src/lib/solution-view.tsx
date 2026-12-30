@@ -7,13 +7,7 @@ import { createContext, useContext, type ReactNode } from "react";
  */
 const Ctx = createContext(false);
 
-export function SolutionViewProvider({
-  value,
-  children,
-}: {
-  value: boolean;
-  children: ReactNode;
-}) {
+export function SolutionViewProvider({ value, children }: { value: boolean; children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -62,7 +62,10 @@ export function OdmevDemo({ color, onSolved }: { color: string; onSolved: () => 
   if (solved) {
     return (
       <div className="space-y-3" role="status" aria-live="polite">
-        <div className="rounded-[var(--r-card)] px-4 py-4 text-white" style={{ backgroundColor: color }}>
+        <div
+          className="rounded-[var(--r-card)] px-4 py-4 text-white"
+          style={{ backgroundColor: color }}
+        >
           <div className="text-[10px] font-bold uppercase tracking-widest opacity-90">
             Ujeto v {fmt(STAGES[stage])} · {stage + 1}. poskus
           </div>
@@ -114,7 +117,8 @@ export function OdmevDemo({ color, onSolved }: { color: string; onSolved: () => 
             className="w-full rounded-[var(--r-card)] border bg-card px-3 py-2.5 text-left text-sm font-bold"
             style={{ borderColor: color }}
           >
-            Za Elizo <span className="text-muted-foreground font-normal">— Ludwig van Beethoven</span>
+            Za Elizo{" "}
+            <span className="text-muted-foreground font-normal">— Ludwig van Beethoven</span>
           </button>
         </div>
       )}

@@ -1,7 +1,8 @@
 // Client-safe: promotions, seasonal mode and extra-game access, edited in admin.
 import { isReleased } from "@/lib/extra/games";
 
-export type OfferKey = "osnovno" | "trial" | "nedodi" | "freeweek" | "uvod" | "oglas" | "rojstni" | "sezona";
+export type OfferKey =
+  "osnovno" | "trial" | "nedodi" | "freeweek" | "uvod" | "oglas" | "rojstni" | "sezona";
 export type OfferMode = "off" | "auto" | "force";
 export type GameAccess = "free" | "sub" | "hidden";
 
@@ -45,7 +46,16 @@ export interface PromoConfig {
   advent: Record<string, { game: string; date: string | null }>;
 }
 
-export const OFFER_KEYS: OfferKey[] = ["osnovno", "trial", "nedodi", "freeweek", "uvod", "oglas", "rojstni", "sezona"];
+export const OFFER_KEYS: OfferKey[] = [
+  "osnovno",
+  "trial",
+  "nedodi",
+  "freeweek",
+  "uvod",
+  "oglas",
+  "rojstni",
+  "sezona",
+];
 
 export const OFFER_TRIGGER: Record<OfferKey, string> = {
   osnovno: "Zaklenjena igra, arhiv, statistika in pasica na naslovnici",
@@ -58,11 +68,36 @@ export const OFFER_TRIGGER: Record<OfferKey, string> = {
   sezona: "Izbrano obdobje (Black Friday, Novo leto …)",
 };
 
-const o = (label: string, badge: string, yearPrice: string, monthPrice: string, mode: OfferMode = "off", note = ""): OfferConfig =>
-  ({ mode, label, badge, yearPrice, monthPrice, from: null, to: null, note, yearPriceId: "", monthPriceId: "", discountId: "" });
+const o = (
+  label: string,
+  badge: string,
+  yearPrice: string,
+  monthPrice: string,
+  mode: OfferMode = "off",
+  note = "",
+): OfferConfig => ({
+  mode,
+  label,
+  badge,
+  yearPrice,
+  monthPrice,
+  from: null,
+  to: null,
+  note,
+  yearPriceId: "",
+  monthPriceId: "",
+  discountId: "",
+});
 
 export const DEFAULT_PROMO: PromoConfig = {
-  billing: { enabled: false, environment: "sandbox", clientToken: "", publishableKey: "", lockArchive: true, lockStats: true },
+  billing: {
+    enabled: false,
+    environment: "sandbox",
+    clientToken: "",
+    publishableKey: "",
+    lockArchive: true,
+    lockStats: true,
+  },
   xmas: "auto",
   halloween: "auto",
   offers: {
@@ -73,22 +108,49 @@ export const DEFAULT_PROMO: PromoConfig = {
     uvod: o("Prvi mesec 0,99 €", "Prvi mesec 0,99 €", "29,99 €", "0,99 €"),
     oglas: o("Igra za 24 h z oglasom", "", "", ""),
     rojstni: o("Rojstni dan · obletnica", "−50 %", "14,99 €", "1,49 €"),
-    sezona: { ...o("Black Friday", "−50 % letno", "14,99 €", "2,99 €"), from: "2026-11-27", to: "2026-11-30" },
+    sezona: {
+      ...o("Black Friday", "−50 % letno", "14,99 €", "2,99 €"),
+      from: "2026-11-27",
+      to: "2026-11-30",
+    },
   },
   advent: {},
-  games: { nit: "sub", stopnice: "sub", sestavljanka: "sub", puscice: "sub", cvetober: "sub", lestvica: "sub", mozaik: "sub", sudoku: "sub", kraljice: "free", flux: "free", mini: "free", midi: "free", skandi: "free" },
+  games: {
+    nit: "sub",
+    stopnice: "sub",
+    sestavljanka: "sub",
+    puscice: "sub",
+    cvetober: "sub",
+    lestvica: "sub",
+    mozaik: "sub",
+    sudoku: "sub",
+    kraljice: "free",
+    flux: "free",
+    mini: "free",
+    midi: "free",
+    skandi: "free",
+  },
 };
 
 export function mergePromo(raw: unknown): PromoConfig {
   const r = (raw ?? {}) as Partial<PromoConfig>;
   const offers = { ...DEFAULT_PROMO.offers };
   for (const k of OFFER_KEYS) offers[k] = { ...offers[k], ...(r.offers?.[k] ?? {}) };
-  return { billing: { ...DEFAULT_PROMO.billing, ...(r.billing ?? {}) }, xmas: r.xmas ?? DEFAULT_PROMO.xmas, halloween: r.halloween ?? DEFAULT_PROMO.halloween, offers, games: { ...DEFAULT_PROMO.games, ...(r.games ?? {}) }, advent: { ...(r.advent ?? {}) } };
+  return {
+    billing: { ...DEFAULT_PROMO.billing, ...(r.billing ?? {}) },
+    xmas: r.xmas ?? DEFAULT_PROMO.xmas,
+    halloween: r.halloween ?? DEFAULT_PROMO.halloween,
+    offers,
+    games: { ...DEFAULT_PROMO.games, ...(r.games ?? {}) },
+    advent: { ...(r.advent ?? {}) },
+  };
 }
 
 /** Igre, ki še niso izšle, so za igralce skrite ne glede na nastavitev v adminu. */
 export function withReleases(cfg: PromoConfig, today: string): PromoConfig {
-  const games = Object.fromEntries(Object.entries(cfg.games).map(([k, v]) => [k, isReleased(k, today) ? v : "hidden"])) as PromoConfig["games"];
+  const games = Object.fromEntries(
+    Object.entries(cfg.games).map(([k, v]) => [k, isReleased(k, today) ? v : "hidden"]),
+  ) as PromoConfig["games"];
   return { ...cfg, games };
 }
 
@@ -126,7 +188,8 @@ export function isHalloweenLive(cfg: PromoConfig, today: string) {
 
 /** Ponudbo je mogoče kupiti, ko ima svoji ceni v Stripu, kupon na osnovno ceno ali je preizkus. */
 export function isPurchasable(cfg: PromoConfig, k: OfferKey): boolean {
-  const c = cfg.offers[k], base = cfg.offers.osnovno;
+  const c = cfg.offers[k],
+    base = cfg.offers.osnovno;
   if (c.yearPriceId && c.monthPriceId) return true;
   const coupon = !!(c.discountId || c.yearDiscountId || c.monthDiscountId);
   return k !== "osnovno" && (coupon || k === "trial") && !!base.yearPriceId && !!base.monthPriceId;

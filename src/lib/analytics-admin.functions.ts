@@ -78,9 +78,13 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
       rpc("analytics_technical_health", { p_from: from, p_to: day, p_include_internal: inc }),
       rpc("analytics_data_quality"),
       rpc("analytics_realtime"),
-      rpc("analytics_error_log", { p_from: from, p_to: day, p_include_internal: true, p_limit: 300 }),
+      rpc("analytics_error_log", {
+        p_from: from,
+        p_to: day,
+        p_include_internal: true,
+        p_limit: 300,
+      }),
     ]);
-
 
     const { data: metricDefs } = await sb
       .from("metric_definitions" as never)
@@ -160,15 +164,16 @@ export const adminAnalyticsDashboard = createServerFn({ method: "POST" })
 
 /** Kdaj ljudje igrajo: časovna okna (15/30/60 min) in dnevi v tednu. */
 export const adminAnalyticsPlayTimes = createServerFn({ method: "POST" })
-  .inputValidator((data: { from: string; to: string; slotMinutes?: number; includeInternal?: boolean }) =>
-    z
-      .object({
-        from: dateSchema,
-        to: dateSchema,
-        slotMinutes: z.union([z.literal(15), z.literal(30), z.literal(60)]).optional(),
-        includeInternal: z.boolean().optional(),
-      })
-      .parse(data),
+  .inputValidator(
+    (data: { from: string; to: string; slotMinutes?: number; includeInternal?: boolean }) =>
+      z
+        .object({
+          from: dateSchema,
+          to: dateSchema,
+          slotMinutes: z.union([z.literal(15), z.literal(30), z.literal(60)]).optional(),
+          includeInternal: z.boolean().optional(),
+        })
+        .parse(data),
   )
   .handler(async ({ data }) => {
     const sb = await guardedAdmin();
@@ -252,7 +257,10 @@ export const adminAnalyticsExport = createServerFn({ method: "POST" })
     } else if (kind === "dnevni_pregled") {
       const out: Array<Record<string, unknown>> = [];
       for (let d = from; d <= to; d = shiftDay(d, 1)) {
-        const row = (await rpc("analytics_daily_overview", { p_day: d })) as Record<string, unknown> | null;
+        const row = (await rpc("analytics_daily_overview", { p_day: d })) as Record<
+          string,
+          unknown
+        > | null;
         if (row) out.push(row);
       }
       rows = out;
@@ -260,10 +268,11 @@ export const adminAnalyticsExport = createServerFn({ method: "POST" })
       const out: Array<Record<string, unknown>> = [];
       const games = ["povezave", "casovnica", "vijuga", "odmev", "planinka", "preklop"];
       for (const g of games) {
-        const row = (await rpc("analytics_game_window", { p_game: g, p_from: from, p_to: to })) as Record<
-          string,
-          unknown
-        > | null;
+        const row = (await rpc("analytics_game_window", {
+          p_game: g,
+          p_from: from,
+          p_to: to,
+        })) as Record<string, unknown> | null;
         if (row) out.push(row);
       }
       rows = out;
@@ -274,8 +283,12 @@ export const adminAnalyticsExport = createServerFn({ method: "POST" })
       > | null;
       rows = row ? [row] : [];
     } else if (kind === "napake") {
-      rows = ((await rpc("analytics_error_log", { p_from: from, p_to: to, p_include_internal: true, p_limit: 2000 })) ??
-        []) as Array<Record<string, unknown>>;
+      rows = ((await rpc("analytics_error_log", {
+        p_from: from,
+        p_to: to,
+        p_include_internal: true,
+        p_limit: 2000,
+      })) ?? []) as Array<Record<string, unknown>>;
     } else if (kind === "kakovost") {
       const row = (await rpc("analytics_data_quality")) as Record<string, unknown> | null;
       rows = row ? [row] : [];

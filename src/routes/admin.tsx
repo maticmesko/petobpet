@@ -39,8 +39,22 @@ function deviceId(): string {
 
 function deviceLabel(): string {
   const ua = navigator.userAgent;
-  const os = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Mac/.test(ua) ? "macOS" : /Windows/.test(ua) ? "Windows" : "naprava";
-  const br = /Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : /Firefox/.test(ua) ? "Firefox" : "brskalnik";
+  const os = /iPhone|iPad/.test(ua)
+    ? "iOS"
+    : /Android/.test(ua)
+      ? "Android"
+      : /Mac/.test(ua)
+        ? "macOS"
+        : /Windows/.test(ua)
+          ? "Windows"
+          : "naprava";
+  const br = /Chrome/.test(ua)
+    ? "Chrome"
+    : /Safari/.test(ua)
+      ? "Safari"
+      : /Firefox/.test(ua)
+        ? "Firefox"
+        : "brskalnik";
   return `${os} · ${br}`;
 }
 
@@ -68,7 +82,13 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
         return;
       }
       if (res.stage === "enroll") {
-        setStep({ kind: "enroll", secret: res.secret, qr: res.qr, uri: res.uri, ticket: res.ticket });
+        setStep({
+          kind: "enroll",
+          secret: res.secret,
+          qr: res.qr,
+          uri: res.uri,
+          ticket: res.ticket,
+        });
       } else {
         setStep({ kind: "totp", ticket: res.ticket });
       }
@@ -105,7 +125,6 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
     onError: (e: Error) => setErr(e.message),
   });
 
-
   return (
     <main className="admin-ui min-h-screen flex items-center justify-center p-6">
       <form
@@ -118,16 +137,22 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
         className="admin-card w-full max-w-sm p-6"
       >
         <div className="flex items-center gap-2">
-          <div className="grid h-8 w-8 place-items-center rounded-md bg-foreground font-serif text-base font-black text-background">5</div>
+          <div className="grid h-8 w-8 place-items-center rounded-md bg-foreground font-serif text-base font-black text-background">
+            5
+          </div>
           <div>
             <h1 className="text-[15px] font-bold leading-tight">Top5ob5 · Admin</h1>
-            <p className="text-[11px] uppercase tracking-widest text-[color:var(--admin-muted)]">Nadzorna plošča</p>
+            <p className="text-[11px] uppercase tracking-widest text-[color:var(--admin-muted)]">
+              Nadzorna plošča
+            </p>
           </div>
         </div>
 
         {step.kind === "password" && (
           <>
-            <p className="mt-4 text-[13px] text-[color:var(--admin-muted)]">Vnesi geslo za dostop.</p>
+            <p className="mt-4 text-[13px] text-[color:var(--admin-muted)]">
+              Vnesi geslo za dostop.
+            </p>
             <input
               type="password"
               value={pw}
@@ -143,9 +168,16 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
         {step.kind === "enroll" && (
           <>
             <p className="mt-4 text-[13px] text-[color:var(--admin-muted)]">
-              Enkratna nastavitev: skeniraj QR kodo v aplikaciji (Google Authenticator, Authy, 1Password) in vpiši 6-mestno kodo.
+              Enkratna nastavitev: skeniraj QR kodo v aplikaciji (Google Authenticator, Authy,
+              1Password) in vpiši 6-mestno kodo.
             </p>
-            <img src={step.qr} alt="QR koda za dvofaktorsko avtentikacijo" className="mt-3 mx-auto rounded-md border" width={200} height={200} />
+            <img
+              src={step.qr}
+              alt="QR koda za dvofaktorsko avtentikacijo"
+              className="mt-3 mx-auto rounded-md border"
+              width={200}
+              height={200}
+            />
             <p className="mt-2 break-all text-center text-[11px] text-[color:var(--admin-muted)]">
               Ročni vnos: <span className="font-mono">{step.secret}</span>
             </p>
@@ -171,14 +203,22 @@ function LoginForm({ onLogin }: { onLogin: () => void }) {
           disabled={login.isPending || verify.isPending}
           className="mt-4 w-full bg-[color:var(--admin-accent)] py-2.5 text-[13px] text-white disabled:opacity-50"
         >
-          {login.isPending || verify.isPending ? "Preverjam…" : step.kind === "password" ? "Naprej" : "Potrdi kodo"}
+          {login.isPending || verify.isPending
+            ? "Preverjam…"
+            : step.kind === "password"
+              ? "Naprej"
+              : "Potrdi kodo"}
         </button>
 
         {step.kind !== "password" && (
           <button
             type="button"
             className="mt-2 w-full bg-transparent py-1 text-[12px] text-[color:var(--admin-muted)] underline"
-            onClick={() => { setStep({ kind: "password" }); setErr(null); setCode(""); }}
+            onClick={() => {
+              setStep({ kind: "password" });
+              setErr(null);
+              setCode("");
+            }}
           >
             Nazaj na geslo
           </button>

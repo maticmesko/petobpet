@@ -24,12 +24,20 @@ export const Route = createFileRoute("/api/public/odjava")({
         const token = url.searchParams.get("token") ?? "";
         const vrsta = url.searchParams.get("vrsta") === "marketing" ? "marketing" : "opomniki";
         if (!/^[0-9a-fA-F-]{36}$/.test(token)) {
-          return page("Neveljavna povezava", "Povezava za odjavo ni veljavna. Nastavitve lahko urediš v aplikaciji pod Nastavitve e-pošte.", false);
+          return page(
+            "Neveljavna povezava",
+            "Povezava za odjavo ni veljavna. Nastavitve lahko urediš v aplikaciji pod Nastavitve e-pošte.",
+            false,
+          );
         }
         const { unsubscribeByToken } = await import("@/lib/account-email.server");
         const result = await unsubscribeByToken(token, vrsta);
         if (!result.ok) {
-          return page("Odjava ni uspela", "Povezave nismo našli. Nastavitve lahko urediš v aplikaciji pod Nastavitve e-pošte.", false);
+          return page(
+            "Odjava ni uspela",
+            "Povezave nismo našli. Nastavitve lahko urediš v aplikaciji pod Nastavitve e-pošte.",
+            false,
+          );
         }
         return page(
           "Odjavljen si",

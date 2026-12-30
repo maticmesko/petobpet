@@ -11,7 +11,7 @@ let preparation: Promise<void> | undefined;
 export function prepareGameAssets(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   preparation ??= Promise.allSettled([
-    ...[povezave, casovnica, vijuga, planinka, flux, kraljice.url, puscice.url].map(url => {
+    ...[povezave, casovnica, vijuga, planinka, flux, kraljice.url, puscice.url].map((url) => {
       const image = new Image();
       image.src = url;
       return image.decode();

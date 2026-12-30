@@ -5,14 +5,7 @@ const BASE_URL = "https://5ob5.si";
 
 interface SitemapEntry {
   path: string;
-  changefreq?:
-    | "always"
-    | "hourly"
-    | "daily"
-    | "weekly"
-    | "monthly"
-    | "yearly"
-    | "never";
+  changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: string;
   lastmod?: string;
 }
@@ -58,11 +51,13 @@ export const Route = createFileRoute("/sitemap.xml")({
             changefreq: "daily",
             priority: "0.8",
           },
-          ...["kraljice", "puscice", "sudoku", "mozaik", "sestavljanka"].map((game): SitemapEntry => ({
-            path: `/igra/${game}`,
-            changefreq: "daily",
-            priority: "0.8",
-          })),
+          ...["kraljice", "puscice", "sudoku", "mozaik", "sestavljanka"].map(
+            (game): SitemapEntry => ({
+              path: `/igra/${game}`,
+              changefreq: "daily",
+              priority: "0.8",
+            }),
+          ),
 
           {
             path: "/kako-igrati",
@@ -95,15 +90,9 @@ export const Route = createFileRoute("/sitemap.xml")({
           [
             "  <url>",
             `    <loc>${BASE_URL}${entry.path}</loc>`,
-            entry.lastmod
-              ? `    <lastmod>${entry.lastmod}</lastmod>`
-              : null,
-            entry.changefreq
-              ? `    <changefreq>${entry.changefreq}</changefreq>`
-              : null,
-            entry.priority
-              ? `    <priority>${entry.priority}</priority>`
-              : null,
+            entry.lastmod ? `    <lastmod>${entry.lastmod}</lastmod>` : null,
+            entry.changefreq ? `    <changefreq>${entry.changefreq}</changefreq>` : null,
+            entry.priority ? `    <priority>${entry.priority}</priority>` : null,
             "  </url>",
           ]
             .filter(Boolean)

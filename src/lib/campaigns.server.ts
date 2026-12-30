@@ -46,7 +46,8 @@ async function audienceContacts(audience: CampaignAudience): Promise<Contact[]> 
 
 /** Število prejemnikov po seznamu. */
 export async function audienceCounts(): Promise<Record<CampaignAudience, number>> {
-  const base = () => supabaseAdmin.from("email_contacts").select("*", { count: "exact", head: true });
+  const base = () =>
+    supabaseAdmin.from("email_contacts").select("*", { count: "exact", head: true });
   const [vsi, marketing, opomniki] = await Promise.all([
     base(),
     base().eq("marketing_opt_in", true),
@@ -73,7 +74,9 @@ export function renderCampaignPreview(args: { subject: string; body: string }) {
 export async function listCampaigns(limit = 60): Promise<CampaignRow[]> {
   const { data, error } = await supabaseAdmin
     .from("email_campaigns")
-    .select("id, subject, body, audience, status, scheduled_at, sent_at, created_at, recipients_count, failed_count, error")
+    .select(
+      "id, subject, body, audience, status, scheduled_at, sent_at, created_at, recipients_count, failed_count, error",
+    )
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
@@ -90,7 +93,12 @@ export async function sendCampaignTest(args: { subject: string; body: string; to
     text: tpl.text,
     kind: "marketing-test",
   });
-  return { sent: r.ok ? 1 : 0, failed: r.ok ? 0 : 1, test: true as const, error: r.ok ? null : r.error };
+  return {
+    sent: r.ok ? 1 : 0,
+    failed: r.ok ? 0 : 1,
+    test: true as const,
+    error: r.ok ? null : r.error,
+  };
 }
 
 /** Načrtuj kampanjo na določen čas (ISO). */
@@ -132,7 +140,10 @@ async function deliver(args: { subject: string; body: string; audience: Campaign
   let sent = 0;
   let failed = 0;
   for (const c of contacts) {
-    const unsub = unsubscribeUrl(c.unsubscribe_token, args.audience === "opomniki" ? "opomniki" : "marketing");
+    const unsub = unsubscribeUrl(
+      c.unsubscribe_token,
+      args.audience === "opomniki" ? "opomniki" : "marketing",
+    );
     const tpl = marketingEmail({ subject: args.subject, body: args.body, unsubscribeUrl: unsub });
     const r = await sendEmail({
       to: c.email,

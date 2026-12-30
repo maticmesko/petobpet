@@ -30,7 +30,6 @@ interface Song {
   clipStartMs?: number | null;
 }
 
-
 function normalize(s: string): string {
   return s
     .toLowerCase()
@@ -46,8 +45,14 @@ function formatSec(n: number): string {
   return `${n.toString().replace(".", ",")} s`;
 }
 
-function matches(guess: { title: string; artist: string }, truth: { title: string; artist: string }): boolean {
-  return normalize(guess.title) === normalize(truth.title) && normalize(guess.artist) === normalize(truth.artist);
+function matches(
+  guess: { title: string; artist: string },
+  truth: { title: string; artist: string },
+): boolean {
+  return (
+    normalize(guess.title) === normalize(truth.title) &&
+    normalize(guess.artist) === normalize(truth.artist)
+  );
 }
 
 export function OdmevGame({
@@ -57,7 +62,13 @@ export function OdmevGame({
 }: {
   game: GameMeta;
   song: Song;
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
+  onSubmit: (r: {
+    solved: boolean;
+    mistakes: number;
+    hintsUsed: number;
+    gaveUp: boolean;
+    durationMs: number;
+  }) => Promise<ResultInfo>;
 }) {
   interface Saved {
     stage: number;
@@ -113,11 +124,16 @@ export function OdmevGame({
         const resp = await fetch(song.previewUrl);
         if (!resp.ok) return;
         const arr = await resp.arrayBuffer();
-        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AC =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         if (!AC) return;
         const ctx = new AC();
         const buf = await ctx.decodeAudioData(arr);
-        if (cancelled) { ctx.close().catch(() => {}); return; }
+        if (cancelled) {
+          ctx.close().catch(() => {});
+          return;
+        }
         ctxRef.current = ctx;
         bufferRef.current = buf;
       } catch {
@@ -128,7 +144,11 @@ export function OdmevGame({
     return () => {
       cancelled = true;
       if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current);
-      try { sourceRef.current?.stop(); } catch { /* ignore */ }
+      try {
+        sourceRef.current?.stop();
+      } catch {
+        /* ignore */
+      }
       sourceRef.current = null;
       ctxRef.current?.close().catch(() => {});
       ctxRef.current = null;
@@ -143,73 +163,109 @@ export function OdmevGame({
     if (stopTimerRef.current) window.clearTimeout(stopTimerRef.current);
     stopTimerRef.current = null;
     if (sourceRef.current) {
-      try { sourceRef.current.stop(); } catch { /* ignore */ }
+      try {
+        sourceRef.current.stop();
+      } catch {
+        /* ignore */
+      }
       sourceRef.current = null;
     }
     const a = audioElRef.current;
-    if (a) { a.pause(); try { a.currentTime = 0; } catch { /* ignore */ } }
+    if (a) {
+      a.pause();
+      try {
+        a.currentTime = 0;
+      } catch {
+        /* ignore */
+      }
+    }
     setPlaying(false);
   }, []);
 
   const clipStart = Math.max(0, (song.clipStartMs ?? 0) / 1000);
 
-  const play = useCallback((seconds: number) => {
-    stopAll();
-    setAudioError(false);
-    setPlaying(true);
+  const play = useCallback(
+    (seconds: number) => {
+      stopAll();
+      setAudioError(false);
+      setPlaying(true);
 
-    const buf = bufferRef.current;
-    const ctx = ctxRef.current;
-    if (buf && ctx) {
-      ctx.resume().catch(() => {});
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(ctx.destination);
-      const offset = Math.min(clipStart, Math.max(0, buf.duration - 0.5));
-      const dur = Math.min(seconds, Math.max(0.1, buf.duration - offset));
-      sourceRef.current = src;
-      src.onended = () => setPlaying(false);
-      try {
-        src.start(0, offset, dur);
-      } catch {
-        setAudioError(true);
-        setPlaying(false);
+      const buf = bufferRef.current;
+      const ctx = ctxRef.current;
+      if (buf && ctx) {
+        ctx.resume().catch(() => {});
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        const offset = Math.min(clipStart, Math.max(0, buf.duration - 0.5));
+        const dur = Math.min(seconds, Math.max(0.1, buf.duration - offset));
+        sourceRef.current = src;
+        src.onended = () => setPlaying(false);
+        try {
+          src.start(0, offset, dur);
+        } catch {
+          setAudioError(true);
+          setPlaying(false);
+          return;
+        }
+        stopTimerRef.current = window.setTimeout(
+          () => {
+            try {
+              src.stop();
+            } catch {
+              /* ignore */
+            }
+            setPlaying(false);
+          },
+          dur * 1000 + 40,
+        );
         return;
       }
-      stopTimerRef.current = window.setTimeout(() => {
-        try { src.stop(); } catch { /* ignore */ }
-        setPlaying(false);
-      }, dur * 1000 + 40);
-      return;
-    }
 
-    const a = audioElRef.current;
-    if (!a) { setPlaying(false); setAudioError(true); return; }
-    try { a.currentTime = clipStart; } catch { /* ignore */ }
-    a.play()
-      .then(() => {
-        try { if (Math.abs(a.currentTime - clipStart) > 0.3) a.currentTime = clipStart; } catch { /* ignore */ }
-        stopTimerRef.current = window.setTimeout(() => {
-          a.pause();
-          setPlaying(false);
-        }, seconds * 1000);
-      })
-      .catch(() => {
+      const a = audioElRef.current;
+      if (!a) {
         setPlaying(false);
         setAudioError(true);
-      });
-  }, [stopAll, clipStart]);
-
+        return;
+      }
+      try {
+        a.currentTime = clipStart;
+      } catch {
+        /* ignore */
+      }
+      a.play()
+        .then(() => {
+          try {
+            if (Math.abs(a.currentTime - clipStart) > 0.3) a.currentTime = clipStart;
+          } catch {
+            /* ignore */
+          }
+          stopTimerRef.current = window.setTimeout(() => {
+            a.pause();
+            setPlaying(false);
+          }, seconds * 1000);
+        })
+        .catch(() => {
+          setPlaying(false);
+          setAudioError(true);
+        });
+    },
+    [stopAll, clipStart],
+  );
 
   // Iskanje po iTunes z zamikom.
   useEffect(() => {
-    if (!query.trim()) { setResults([]); setSearching(false); return; }
+    if (!query.trim()) {
+      setResults([]);
+      setSearching(false);
+      return;
+    }
     setSearching(true);
     const t = window.setTimeout(async () => {
       try {
         const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=8`;
         const resp = await fetch(url);
-        const j = await resp.json() as { results: ITunesResult[] };
+        const j = (await resp.json()) as { results: ITunesResult[] };
         setResults((j.results ?? []).filter((r) => r.previewUrl));
       } catch {
         setResults([]);
@@ -235,16 +291,15 @@ export function OdmevGame({
     if (!once()) return;
     const r = await onSubmit({ solved, mistakes, hintsUsed: longerUsed, gaveUp, durationMs });
     completion.finish({
-          ...r,
-          extraFacts: songFacts,
-          metric: {
-            title: `${formatSec(snippet)} · ${attempt}. poskus`,
-            body: "Krajši odlomek pomeni boljši rezultat.",
-          },
-          hideTimeFacts: true,
-        });
+      ...r,
+      extraFacts: songFacts,
+      metric: {
+        title: `${formatSec(snippet)} · ${attempt}. poskus`,
+        body: "Krajši odlomek pomeni boljši rezultat.",
+      },
+      hideTimeFacts: true,
+    });
   }
-
 
   async function submitGuess(pick?: ITunesResult) {
     const guess = pick ?? selected;
@@ -319,13 +374,16 @@ export function OdmevGame({
       >
         <div className="border border-border bg-card p-4" style={{ borderRadius: "var(--r-card)" }}>
           <div className="flex items-center justify-between game-status text-muted-foreground">
-            <span>Poskus {Math.min(stage + 1, MAX_TRIES)} od {MAX_TRIES}</span>
+            <span>
+              Poskus {Math.min(stage + 1, MAX_TRIES)} od {MAX_TRIES}
+            </span>
             <span className="tabular-nums">{formatSec(currentSec)}</span>
           </div>
           <div className="mt-3 flex items-center justify-center gap-[3px] h-12" aria-hidden>
             {Array.from({ length: 40 }).map((_, i) => {
               const seed = (song.previewUrl.length * 7 + i * 13) % 100;
-              const base = 6 + (Math.abs(Math.sin(seed * 0.31)) + Math.abs(Math.cos(seed * 0.53))) * 12;
+              const base =
+                6 + (Math.abs(Math.sin(seed * 0.31)) + Math.abs(Math.cos(seed * 0.53))) * 12;
               return (
                 <span
                   key={i}
@@ -357,13 +415,16 @@ export function OdmevGame({
           )}
           {!done && (
             <div className="mt-4 border-t border-dashed border-border pt-3">
-              <p className="text-center text-[13px] sm:text-[15px] font-bold">Ne prepoznaš pesmi?</p>
+              <p className="text-center text-[13px] sm:text-[15px] font-bold">
+                Ne prepoznaš pesmi?
+              </p>
               <button
                 onClick={longerSnippet}
                 className="mt-2 w-full h-12 md:h-14 rounded-[var(--r-btn)] border-2 border-foreground bg-transparent text-[15px] md:text-base font-bold text-foreground flex items-center justify-center gap-2"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                  <path d="M13 5v14l9-7z" /><path d="M2 5v14l9-7z" />
+                  <path d="M13 5v14l9-7z" />
+                  <path d="M2 5v14l9-7z" />
                 </svg>
                 {nextSec
                   ? `Poslušaj daljši odlomek · ${formatSec(nextSec)}`
@@ -378,7 +439,6 @@ export function OdmevGame({
           )}
         </div>
 
-
         <div className="flex justify-center gap-2">
           {progressCells.map((s, i) => (
             <span
@@ -386,10 +446,13 @@ export function OdmevGame({
               className="grid place-items-center h-7 w-7 rounded-full text-[11px] font-bold tabular-nums"
               style={{
                 backgroundColor:
-                  s === "correct" ? color
-                  : s === "used" ? "var(--muted)"
-                  : s === "current" ? "var(--foreground)"
-                  : "transparent",
+                  s === "correct"
+                    ? color
+                    : s === "used"
+                      ? "var(--muted)"
+                      : s === "current"
+                        ? "var(--foreground)"
+                        : "transparent",
                 color: s === "correct" || s === "current" ? "white" : "var(--muted-foreground)",
                 border: s === "empty" ? "1.5px solid var(--border)" : "none",
               }}
@@ -418,10 +481,19 @@ export function OdmevGame({
                 {results.map((r) => (
                   <li key={r.trackId}>
                     <button
-                      onClick={() => { setSelected(r); void submitGuess(r); }}
+                      onClick={() => {
+                        setSelected(r);
+                        void submitGuess(r);
+                      }}
                       className={`w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-muted ${selected?.trackId === r.trackId ? "bg-muted" : ""}`}
                     >
-                      {r.artworkUrl100 && <img src={r.artworkUrl100} alt="" className="h-10 w-10 rounded object-cover" />}
+                      {r.artworkUrl100 && (
+                        <img
+                          src={r.artworkUrl100}
+                          alt=""
+                          className="h-10 w-10 rounded object-cover"
+                        />
+                      )}
                       <div className="flex-1 min-w-0">
                         <div className="truncate text-sm sm:text-base font-bold">{r.trackName}</div>
                         <div className="truncate text-xs text-muted-foreground">{r.artistName}</div>
@@ -438,9 +510,18 @@ export function OdmevGame({
         )}
 
         {done && (
-          <div className="border border-border bg-card p-4 text-center" style={{ borderRadius: "var(--r-card)" }}>
+          <div
+            className="border border-border bg-card p-4 text-center"
+            style={{ borderRadius: "var(--r-card)" }}
+          >
             <div className="eyebrow text-muted-foreground">Pesem dneva</div>
-            {song.artworkUrl && <img src={song.artworkUrl} alt="" className="mx-auto mt-2 h-32 w-32 rounded object-cover" />}
+            {song.artworkUrl && (
+              <img
+                src={song.artworkUrl}
+                alt=""
+                className="mx-auto mt-2 h-32 w-32 rounded object-cover"
+              />
+            )}
             <div className="mt-2 font-serif text-xl font-bold">{song.title}</div>
             <div className="text-sm text-muted-foreground">{song.artist}</div>
           </div>

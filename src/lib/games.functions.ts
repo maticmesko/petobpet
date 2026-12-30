@@ -262,7 +262,6 @@ export const getDailyBundle = createServerFn({ method: "POST" })
         }
       : null;
 
-
     // Assigned archive numbers for today's real (non-default) puzzles.
     const numbers: {
       povezave?: number;
@@ -631,9 +630,7 @@ export const getDailyVisual = createServerFn({ method: "POST" })
  */
 export const getPlayResult = createServerFn({ method: "POST" })
   .inputValidator((data: { playerId: string; date: string; game: string }) =>
-    z
-      .object({ playerId: z.string().uuid(), date: dateSchema, game: gameSchema })
-      .parse(data),
+    z.object({ playerId: z.string().uuid(), date: dateSchema, game: gameSchema }).parse(data),
   )
   .handler(async ({ data }) => {
     const sb = await admin();
@@ -745,7 +742,8 @@ export const getDayTotalPercentile = createServerFn({ method: "POST" })
       totals.push(sum);
     }
 
-    if (totals.length < 5) return { percentileFaster: null as number | null, sampleSize: totals.length };
+    if (totals.length < 5)
+      return { percentileFaster: null as number | null, sampleSize: totals.length };
     const slower = totals.filter((t) => t > data.totalMs).length;
     return {
       percentileFaster: Math.round((slower / totals.length) * 100),

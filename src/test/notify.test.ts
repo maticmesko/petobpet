@@ -427,7 +427,11 @@ describe("vsak tip ima svoj dizajn", async () => {
     const designs = new Set([
       reminderDesign("daily", null, 1),
       reminderDesign("streak", null, 1),
-      reminderDesign("news", { type: "release", gameKey: "nit", gameName: "Rdeča nit", teaser: "", route: "/igra/nit" }, 1),
+      reminderDesign(
+        "news",
+        { type: "release", gameKey: "nit", gameName: "Rdeča nit", teaser: "", route: "/igra/nit" },
+        1,
+      ),
       reminderDesign("news", { type: "skandi" }, 1),
       reminderDesign("winback", null, 7),
       reminderDesign("winback", null, 21),
@@ -450,8 +454,28 @@ describe("več podob za dnevni opomnik in niz", async () => {
     expect(REMINDER_VARIANTS.daily).toBeGreaterThanOrEqual(5);
     expect(REMINDER_VARIANTS.streak).toBeGreaterThanOrEqual(5);
     for (const kind of ["daily", "streak"] as const) {
-      const copy = notifyCopy({ kind, playerId: "p", day: "2027-01-06", streak: 12, daysAway: 1, news: null });
-      const htmls = Array.from({ length: 5 }, (_, v) => reminderEmail({ kind, copy, day: "2027-01-06", streak: 12, daysAway: 1, news: null, unsubscribeUrl: unsub, variant: v }).html);
+      const copy = notifyCopy({
+        kind,
+        playerId: "p",
+        day: "2027-01-06",
+        streak: 12,
+        daysAway: 1,
+        news: null,
+      });
+      const htmls = Array.from(
+        { length: 5 },
+        (_, v) =>
+          reminderEmail({
+            kind,
+            copy,
+            day: "2027-01-06",
+            streak: 12,
+            daysAway: 1,
+            news: null,
+            unsubscribeUrl: unsub,
+            variant: v,
+          }).html,
+      );
       expect(new Set(htmls).size).toBe(5);
       for (const h of htmls) expect(h).not.toMatch(/undefined|NaN|po igri/);
     }
@@ -460,11 +484,40 @@ describe("več podob za dnevni opomnik in niz", async () => {
     const picks = new Set<string>();
     for (let d = 1; d <= 20; d++) {
       const day = `2027-02-${String(d).padStart(2, "0")}`;
-      const copy = notifyCopy({ kind: "streak", playerId: "p", day, streak: 12, daysAway: 1, news: null });
-      const a = reminderEmail({ kind: "streak", copy, day, streak: 12, daysAway: 1, news: null, unsubscribeUrl: unsub, playerId: "p" }).html;
-      const b = reminderEmail({ kind: "streak", copy, day, streak: 12, daysAway: 1, news: null, unsubscribeUrl: unsub, playerId: "p" }).html;
+      const copy = notifyCopy({
+        kind: "streak",
+        playerId: "p",
+        day,
+        streak: 12,
+        daysAway: 1,
+        news: null,
+      });
+      const a = reminderEmail({
+        kind: "streak",
+        copy,
+        day,
+        streak: 12,
+        daysAway: 1,
+        news: null,
+        unsubscribeUrl: unsub,
+        playerId: "p",
+      }).html;
+      const b = reminderEmail({
+        kind: "streak",
+        copy,
+        day,
+        streak: 12,
+        daysAway: 1,
+        news: null,
+        unsubscribeUrl: unsub,
+        playerId: "p",
+      }).html;
       expect(a).toBe(b);
-      picks.add(/class="t5-card"[^>]*bgcolor="([^"]+)"/.exec(a)?.[1] + (a.includes("Kronika niza") ? "k" : "") + (a.includes("Naslednji mejnik") ? "m" : ""));
+      picks.add(
+        /class="t5-card"[^>]*bgcolor="([^"]+)"/.exec(a)?.[1] +
+          (a.includes("Kronika niza") ? "k" : "") +
+          (a.includes("Naslednji mejnik") ? "m" : ""),
+      );
     }
     expect(picks.size).toBeGreaterThanOrEqual(3);
   });

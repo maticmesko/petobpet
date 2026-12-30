@@ -55,7 +55,12 @@ export function GameRulesSheet({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const knownGame = getGame(game.key);
-  const rules = customRules ?? (knownGame ? RULES[knownGame.key] : undefined) ?? [game.shortHow, game.tagline, "Reši uganko in preveri svoj rezultat."];
+  const rules = customRules ??
+    (knownGame ? RULES[knownGame.key] : undefined) ?? [
+      game.shortHow,
+      game.tagline,
+      "Reši uganko in preveri svoj rezultat.",
+    ];
 
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -70,7 +75,10 @@ export function GameRulesSheet({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-dim md:items-center md:p-6" onMouseDown={onClose}>
+    <div
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-dim md:items-center md:p-6"
+      onMouseDown={onClose}
+    >
       <div
         ref={panelRef}
         tabIndex={-1}
@@ -82,8 +90,15 @@ export function GameRulesSheet({
       >
         <div className="mx-auto h-1 w-9 rounded-sm bg-border" aria-hidden />
         <header className="mt-4 grid grid-cols-[3px_40px_minmax(0,1fr)] items-center gap-3 border-b border-foreground pb-3">
-          <span className="h-10 rounded-sm" style={{ backgroundColor: `var(--${game.color})` }} aria-hidden />
-          {icon ?? (knownGame && <GameIcon game={knownGame.key} size={40} className="shrink-0 text-foreground" />)}
+          <span
+            className="h-10 rounded-sm"
+            style={{ backgroundColor: `var(--${game.color})` }}
+            aria-hidden
+          />
+          {icon ??
+            (knownGame && (
+              <GameIcon game={knownGame.key} size={40} className="shrink-0 text-foreground" />
+            ))}
           <div className="min-w-0">
             <p className="eyebrow text-muted-foreground">Kako igrati</p>
             <h2 className="truncate font-serif text-[28px] font-bold leading-none">{game.name}</h2>
@@ -91,13 +106,27 @@ export function GameRulesSheet({
         </header>
         <ol className="my-4 space-y-3.5">
           {rules.map((rule, index) => (
-            <li key={rule} className="grid grid-cols-[28px_minmax(0,1fr)] gap-2.5 text-[15px] leading-[1.45]">
-              <span className="font-serif text-[22px] font-black" style={{ color: `var(--${game.color})` }}>{index + 1}</span>
+            <li
+              key={rule}
+              className="grid grid-cols-[28px_minmax(0,1fr)] gap-2.5 text-[15px] leading-[1.45]"
+            >
+              <span
+                className="font-serif text-[22px] font-black"
+                style={{ color: `var(--${game.color})` }}
+              >
+                {index + 1}
+              </span>
               <span>{rule}</span>
             </li>
           ))}
         </ol>
-        <Button size="xl" className={`w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`} onClick={onConfirm}>{startLabel}</Button>
+        <Button
+          size="xl"
+          className={`w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`}
+          onClick={onConfirm}
+        >
+          {startLabel}
+        </Button>
       </div>
     </div>
   );

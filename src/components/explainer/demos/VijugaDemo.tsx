@@ -5,25 +5,24 @@ const COLS = 3;
 const TARGET = "MUCA";
 const TARGET_CELLS = [0, 1, 5, 8]; // M[0,0] U[0,1] C[1,2] A[2,2]
 
-export function VijugaDemo({
-  color,
-  onSolved,
-}: {
-  color: string;
-  onSolved: () => void;
-}) {
+export function VijugaDemo({ color, onSolved }: { color: string; onSolved: () => void }) {
   const [drag, setDrag] = useState<number[]>([]);
   const [solved, setSolved] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const dragRef = useRef(drag);
   const drawingRef = useRef(false);
-  useEffect(() => { dragRef.current = drag; }, [drag]);
+  useEffect(() => {
+    dragRef.current = drag;
+  }, [drag]);
 
-  const CELL = 68, GAP = 4, STEP = CELL + GAP;
+  const CELL = 68,
+    GAP = 4,
+    STEP = CELL + GAP;
   const BOARD = 3 * CELL + 2 * GAP;
 
   function center(cell: number): [number, number] {
-    const r = Math.floor(cell / COLS), c = cell % COLS;
+    const r = Math.floor(cell / COLS),
+      c = cell % COLS;
     return [c * STEP + CELL / 2, r * STEP + CELL / 2];
   }
 
@@ -36,10 +35,16 @@ export function VijugaDemo({
   function extend(cell: number) {
     if (solved) return;
     const p = dragRef.current;
-    if (p.length === 0) { setDrag([cell]); return; }
+    if (p.length === 0) {
+      setDrag([cell]);
+      return;
+    }
     const last = p[p.length - 1];
     if (cell === last) return;
-    if (p.length >= 2 && cell === p[p.length - 2]) { setDrag(p.slice(0, -1)); return; }
+    if (p.length >= 2 && cell === p[p.length - 2]) {
+      setDrag(p.slice(0, -1));
+      return;
+    }
     if (!adjacent(last, cell)) return;
     if (p.includes(cell)) return;
     setDrag([...p, cell]);
@@ -54,7 +59,10 @@ export function VijugaDemo({
 
   function commit() {
     const p = dragRef.current;
-    if (p.length < 2) { setDrag([]); return; }
+    if (p.length < 2) {
+      setDrag([]);
+      return;
+    }
     const str = p.map((c) => GRID[c]).join("");
     if (str === TARGET && [...p].sort().join(",") === [...TARGET_CELLS].sort().join(",")) {
       setSolved(true);
@@ -93,7 +101,10 @@ export function VijugaDemo({
     e.preventDefault();
     drawingRef.current = true;
     const c = cellFromPoint(e.clientX, e.clientY);
-    if (c !== null) { setMsg(null); extend(c); }
+    if (c !== null) {
+      setMsg(null);
+      extend(c);
+    }
   }
 
   const dragPoints = drag.map((c) => center(c).join(",")).join(" ");
@@ -121,7 +132,8 @@ export function VijugaDemo({
             )}
           </svg>
           {GRID.map((ch, i) => {
-            const r = Math.floor(i / COLS), c = i % COLS;
+            const r = Math.floor(i / COLS),
+              c = i % COLS;
             const inDrag = drag.includes(i);
             return (
               <div
@@ -147,19 +159,19 @@ export function VijugaDemo({
       </div>
       <div className="mt-3 min-h-[1.5rem] text-center" role="status" aria-live="polite">
         {solved ? (
-          <span className="text-base font-extrabold tracking-widest" style={{ color }}>{TARGET} ✓</span>
+          <span className="text-base font-extrabold tracking-widest" style={{ color }}>
+            {TARGET} ✓
+          </span>
         ) : drag.length > 0 ? (
-          <span className="text-base font-extrabold tracking-widest text-foreground">{currentWord}</span>
+          <span className="text-base font-extrabold tracking-widest text-foreground">
+            {currentWord}
+          </span>
         ) : (
           <span className="text-xs text-muted-foreground">Povleci od M do A.</span>
         )}
       </div>
-      {msg && !solved && (
-        <div className="text-center text-xs text-muted-foreground">{msg}</div>
-      )}
-      {solved && (
-        <div className="text-center text-xs text-muted-foreground">Lepo zavito!</div>
-      )}
+      {msg && !solved && <div className="text-center text-xs text-muted-foreground">{msg}</div>}
+      {solved && <div className="text-center text-xs text-muted-foreground">Lepo zavito!</div>}
     </div>
   );
 }

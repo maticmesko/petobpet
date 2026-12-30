@@ -62,7 +62,14 @@ function streakWord(n: number) {
   return n === 1 ? "dan" : "dni";
 }
 
-export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, plays, onClose }: Props) {
+export function FiveOfFiveCelebration({
+  origins,
+  date,
+  totalMs,
+  totalPoints,
+  plays,
+  onClose,
+}: Props) {
   const reduced = prefersReduced();
   const [muted, setMuted] = useState(false);
   const [stage, setStage] = useState(0); // 0 let, 1 pristanek, 5 besedilo, 6 vse
@@ -118,7 +125,9 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
           key,
           name: getGame(key)!.name,
           time: formatDuration(t),
-          score: p?.solved ? computeScore({ solved: true, durationMs: t, hintsUsed: p.hintsUsed }) : 0,
+          score: p?.solved
+            ? computeScore({ solved: true, durationMs: t, hintsUsed: p.hintsUsed })
+            : 0,
         };
       }),
     [plays],
@@ -177,10 +186,13 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
       },
       reduced ? 120 : T_BURST,
     );
-    push(() => {
-      setStage(5);
-      playCelebrationCue("sparkle");
-    }, reduced ? 160 : T_TEXT);
+    push(
+      () => {
+        setStage(5);
+        playCelebrationCue("sparkle");
+      },
+      reduced ? 160 : T_TEXT,
+    );
     push(() => setStage(6), reduced ? 200 : T_STATS);
     return () => {
       timers.current.forEach(clearTimeout);
@@ -208,7 +220,10 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
       el.animate(
         [
           { transform: "translate(-50%,-50%) rotate(0deg)", opacity: 1 },
-          { transform: `translate(-50%,-50%) translate(${dx}px, ${dy + 220}px) rotate(${360 + Math.random() * 540}deg)`, opacity: 0 },
+          {
+            transform: `translate(-50%,-50%) translate(${dx}px, ${dy + 220}px) rotate(${360 + Math.random() * 540}deg)`,
+            opacity: 0,
+          },
         ],
         { duration: dur, easing: "cubic-bezier(0.15,0.7,0.3,1)", fill: "forwards" },
       );
@@ -270,7 +285,8 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
         if (fmt === "text") await navigator.share({ text: shareText });
         else {
           const file = await imageFile(fmt);
-          if (file && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: SITE });
+          if (file && navigator.canShare?.({ files: [file] }))
+            await navigator.share({ files: [file], text: SITE });
           else await navigator.share({ text: shareText });
         }
         return;
@@ -284,13 +300,53 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
   const enc = encodeURIComponent(shareText);
   const targets: Array<{ label: string; mono: string; solid: boolean; run: () => void }> = [
     { label: "Instagram", mono: "IG", solid: true, run: () => shareImage("story") },
-    { label: "WhatsApp", mono: "WA", solid: true, run: () => { setFmt("text"); openUrl(`https://wa.me/?text=${enc}`); } },
-    { label: "Messenger", mono: "M", solid: true, run: () => { setFmt("text"); openUrl(`fb-messenger://share/?link=${encodeURIComponent(SITE)}`); } },
-    { label: "SMS", mono: "SMS", solid: true, run: () => { setFmt("text"); window.location.href = `sms:?&body=${enc}`; } },
+    {
+      label: "WhatsApp",
+      mono: "WA",
+      solid: true,
+      run: () => {
+        setFmt("text");
+        openUrl(`https://wa.me/?text=${enc}`);
+      },
+    },
+    {
+      label: "Messenger",
+      mono: "M",
+      solid: true,
+      run: () => {
+        setFmt("text");
+        openUrl(`fb-messenger://share/?link=${encodeURIComponent(SITE)}`);
+      },
+    },
+    {
+      label: "SMS",
+      mono: "SMS",
+      solid: true,
+      run: () => {
+        setFmt("text");
+        window.location.href = `sms:?&body=${enc}`;
+      },
+    },
     { label: "Facebook", mono: "f", solid: true, run: () => shareImage("square") },
-    { label: "E-pošta", mono: "@", solid: true, run: () => { setFmt("text"); window.location.href = `mailto:?subject=${encodeURIComponent(`Top5ob5 · ${dateLabel}`)}&body=${enc}`; } },
+    {
+      label: "E-pošta",
+      mono: "@",
+      solid: true,
+      run: () => {
+        setFmt("text");
+        window.location.href = `mailto:?subject=${encodeURIComponent(`Top5ob5 · ${dateLabel}`)}&body=${enc}`;
+      },
+    },
     { label: "Več …", mono: "···", solid: false, run: shareMore },
-    { label: "Kopiraj", mono: "⧉", solid: false, run: () => { setFmt("text"); copyText(); } },
+    {
+      label: "Kopiraj",
+      mono: "⧉",
+      solid: false,
+      run: () => {
+        setFmt("text");
+        copyText();
+      },
+    },
   ];
 
   const show = (s: number) => ({
@@ -321,7 +377,11 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
         >
           {muted ? "Zvok ×" : "Zvok ✓"}
         </button>
-        <button onClick={onClose} aria-label="Zapri" className="h-9 w-9 flex items-center justify-center text-2xl leading-none text-foreground">
+        <button
+          onClick={onClose}
+          aria-label="Zapri"
+          className="h-9 w-9 flex items-center justify-center text-2xl leading-none text-foreground"
+        >
           ×
         </button>
       </div>
@@ -380,7 +440,9 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
               {dateLabel}
               {streak > 0 && ` · Niz ${streak} ${streakWord(streak)}`}
             </p>
-            <h1 className="mt-3 font-serif text-[28px] font-black leading-tight">Vseh pet rešenih.</h1>
+            <h1 className="mt-3 font-serif text-[28px] font-black leading-tight">
+              Vseh pet rešenih.
+            </h1>
             <p className="mt-2 text-[15px] leading-snug text-muted-foreground">
               Čestitamo, danes ti je uspelo rešiti vse uganke. Nove pridejo jutri ob 5:00.
             </p>
@@ -392,13 +454,22 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
           {/* tabela iger */}
           <div className="mt-8">
             {rows.map((r) => (
-              <div key={r.key} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-6 border-b border-border py-3">
+              <div
+                key={r.key}
+                className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-6 border-b border-border py-3"
+              >
                 <div className="flex items-center gap-3">
-                  <span aria-hidden className="h-5 w-[3px] rounded-sm" style={{ backgroundColor: `var(--${r.key})` }} />
+                  <span
+                    aria-hidden
+                    className="h-5 w-[3px] rounded-sm"
+                    style={{ backgroundColor: `var(--${r.key})` }}
+                  />
                   <span className="text-[15px] font-bold">{r.name}</span>
                 </div>
                 <span className="text-[15px] tabular-nums text-muted-foreground">{r.time}</span>
-                <span className="w-12 text-right text-[15px] font-bold tabular-nums">{r.score}</span>
+                <span className="w-12 text-right text-[15px] font-bold tabular-nums">
+                  {r.score}
+                </span>
               </div>
             ))}
             <div className="flex items-center justify-between pt-3 text-[13px] font-bold">
@@ -419,8 +490,17 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
               <h2 className="font-serif text-[22px] font-black leading-none">Pohvali se</h2>
               <span className="text-xs text-muted-foreground">brez razkritja odgovorov</span>
             </div>
-            <div className="flex overflow-hidden rounded-lg border border-foreground" role="tablist">
-              {([["story", "Story 9:16"], ["square", "Kvadrat"], ["text", "Besedilo"]] as const).map(([k, l]) => (
+            <div
+              className="flex overflow-hidden rounded-lg border border-foreground"
+              role="tablist"
+            >
+              {(
+                [
+                  ["story", "Story 9:16"],
+                  ["square", "Kvadrat"],
+                  ["text", "Besedilo"],
+                ] as const
+              ).map(([k, l]) => (
                 <button
                   key={k}
                   role="tab"
@@ -439,8 +519,12 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
                   <div className="font-serif text-xl font-black tracking-[-0.03em]">
                     Top5<span className="font-normal italic">ob</span>5
                   </div>
-                  <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] opacity-60">{dateLabel}</div>
-                  <div className="mt-[22px] font-serif text-[76px] font-black leading-none tracking-[-0.04em]">5/5</div>
+                  <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] opacity-60">
+                    {dateLabel}
+                  </div>
+                  <div className="mt-[22px] font-serif text-[76px] font-black leading-none tracking-[-0.04em]">
+                    5/5
+                  </div>
                   <div className="mt-1 text-xs opacity-70">
                     v {total}
                     {streak > 0 && ` · niz ${streak} ${streakWord(streak)}`}
@@ -448,13 +532,18 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
                   <div className="mt-auto flex flex-col gap-[7px]">
                     {rows.map((r) => (
                       <div key={r.key} className="flex items-center gap-2 text-[11px]">
-                        <span className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: `var(--${r.key})` }} />
+                        <span
+                          className="h-2.5 w-2.5 rounded-[2px]"
+                          style={{ backgroundColor: `var(--${r.key})` }}
+                        />
                         <span className="flex-1">{r.name}</span>
                         <span className="tabular-nums opacity-70">{r.time}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 text-[10px] font-bold tracking-[0.08em] opacity-60">5ob5.si</div>
+                  <div className="mt-4 text-[10px] font-bold tracking-[0.08em] opacity-60">
+                    5ob5.si
+                  </div>
                 </div>
               )}
               {fmt === "square" && (
@@ -463,10 +552,14 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
                     <div className="font-serif text-lg font-black tracking-[-0.03em]">
                       Top5<span className="font-normal italic">ob</span>5
                     </div>
-                    <div className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">{dateLabel}</div>
+                    <div className="text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                      {dateLabel}
+                    </div>
                   </div>
                   <div className="mt-3.5 flex items-baseline gap-2.5">
-                    <div className="font-serif text-[58px] font-black leading-none tracking-[-0.04em]">5/5</div>
+                    <div className="font-serif text-[58px] font-black leading-none tracking-[-0.04em]">
+                      5/5
+                    </div>
                     <div className="text-xs text-muted-foreground">
                       {total}
                       {streak > 0 && ` · niz ${streak}`}
@@ -475,12 +568,17 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
                   <div className="mt-auto grid grid-cols-5 gap-1.5">
                     {rows.map((r) => (
                       <div key={r.key} className="flex flex-col items-center gap-[5px]">
-                        <span className="aspect-square w-full rounded-md" style={{ backgroundColor: `var(--${r.key})` }} />
+                        <span
+                          className="aspect-square w-full rounded-md"
+                          style={{ backgroundColor: `var(--${r.key})` }}
+                        />
                         <span className="text-[10px] font-bold tabular-nums">{r.time}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-3 text-[10px] font-bold tracking-[0.08em] text-muted-foreground">5ob5.si</div>
+                  <div className="mt-3 text-[10px] font-bold tracking-[0.08em] text-muted-foreground">
+                    5ob5.si
+                  </div>
                 </div>
               )}
               {fmt === "text" && (
@@ -492,13 +590,19 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
 
             <div className="grid grid-cols-4 gap-2">
               {targets.map((t) => (
-                <button key={t.label} onClick={t.run} className="flex flex-col items-center gap-1.5 active:opacity-60">
+                <button
+                  key={t.label}
+                  onClick={t.run}
+                  className="flex flex-col items-center gap-1.5 active:opacity-60"
+                >
                   <span
                     className={`grid h-12 w-12 place-items-center rounded-[14px] text-[13px] font-extrabold ${t.solid ? "bg-foreground text-background" : "border-[1.5px] border-foreground text-foreground"}`}
                   >
                     {t.mono}
                   </span>
-                  <span className="text-center text-[11px] font-semibold leading-tight">{t.label}</span>
+                  <span className="text-center text-[11px] font-semibold leading-tight">
+                    {t.label}
+                  </span>
                 </button>
               ))}
             </div>
@@ -512,7 +616,9 @@ export function FiveOfFiveCelebration({ origins, date, totalMs, totalPoints, pla
           {/* odštevanje */}
           <div className="mt-6 flex items-center justify-between gap-3 rounded-[14px] border-[1.5px] border-foreground px-[18px] py-4">
             <div className="flex flex-col gap-[3px]">
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em]">Nove uganke ob 5:00</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em]">
+                Nove uganke ob 5:00
+              </span>
               <span className="text-[13px] text-muted-foreground">Vidimo se jutri zjutraj.</span>
             </div>
             <span className="font-serif text-2xl font-black leading-none tabular-nums">

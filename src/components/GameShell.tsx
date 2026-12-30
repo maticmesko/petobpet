@@ -17,7 +17,6 @@ import { GameRulesSheet } from "@/components/GameRulesSheet";
 import { Button } from "@/components/ui/button";
 import { HINT_COOLDOWN_MS, ShellHintContext } from "@/components/HintButton";
 
-
 const IDLE_NUDGE_MS = 15_000;
 
 /** Dejanska notranja širina igralne površine (brez robov vsebnika). */
@@ -27,8 +26,6 @@ function measureWidth(scroll: HTMLElement, content: HTMLElement | null) {
   const pad = cs ? parseFloat(cs.paddingLeft || "0") + parseFloat(cs.paddingRight || "0") : 40;
   return Math.max(0, el.clientWidth - pad);
 }
-
-
 
 export function GameShell({
   game,
@@ -82,7 +79,6 @@ export function GameShell({
     setNudge(false);
   }
 
-
   // Sledenje namigom: sproži se ob dejanskem povečanju števca.
   const lastHints = useRef(hintsUsed);
   useEffect(() => {
@@ -126,7 +122,9 @@ export function GameShell({
   // Merilo je odvisno SAMO od dejanske velikosti viewporta, ne od višine glave,
   // footerja ali obvestil. S tem preprečimo preklapljanje med dvema velikostma,
   // ko zgoščena glava spremeni razpoložljivo višino in sproži nov ResizeObserver.
-  const fitRef = useRef<{ key: string; scale: number; collapsed: boolean; locked: boolean } | null>(null);
+  const fitRef = useRef<{ key: string; scale: number; collapsed: boolean; locked: boolean } | null>(
+    null,
+  );
   useEffect(() => {
     const el = scrollRef.current;
     const content = contentRef.current;
@@ -213,7 +211,6 @@ export function GameShell({
     };
   }, [footerEl, freeScroll]);
 
-
   const viewport: GameViewport = {
     footer: footerEl,
     height: box.height,
@@ -225,43 +222,85 @@ export function GameShell({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [footerEl, box.height, box.width, short]);
 
-
-
   return (
-    <main className={`${unified ? "game-presentation" : ""} flex h-[100dvh] flex-col overflow-hidden bg-background`} style={{ "--game-accent": `var(--${game.key})` } as CSSProperties}>
+    <main
+      className={`${unified ? "game-presentation" : ""} flex h-[100dvh] flex-col overflow-hidden bg-background`}
+      style={{ "--game-accent": `var(--${game.key})` } as CSSProperties}
+    >
       <div className="shrink-0 bg-background pt-[env(safe-area-inset-top)]">
-        {unified ? <GameHeader name={game.name} icon={<GameIcon game={game.key} size={22} />} archiveDate={archiveDate} timer={solutionView ? "Rešitev" : !hideTimer ? <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} /> : undefined} onRules={() => { track("explainer_opened", { source: "game_shell" }, { gameKey: game.key }); setRulesOpen(true); }} /> : <header className="grid h-[52px] grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
-          <Link to={archiveDate ? "/arhiv" : "/"} search={archiveDate ? { d: archiveDate } : {}} aria-label={archiveDate ? "Nazaj v arhiv" : "Nazaj domov"} className="justify-self-start text-[22px] leading-none">←</Link>
-          <div className="flex min-w-0 items-center gap-2">
-            <GameIcon game={game.key} size={22} className="text-foreground" />
-            <h1 className="truncate font-serif text-[17px] font-bold">{game.name}</h1>
-          </div>
-          <div className="flex items-center justify-self-end gap-2.5">
-            {!hideTimer && !solutionView && <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />}
-            {solutionView && <span className="text-xs font-bold text-muted-foreground">Rešitev</span>}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
-                setRulesOpen(true);
-              }}
-              aria-label="Pravila"
-              className="size-6 rounded-full border-[1.5px] border-foreground p-0 text-[13px] font-bold"
-            >?</Button>
-          </div>
-        </header>}
+        {unified ? (
+          <GameHeader
+            name={game.name}
+            icon={<GameIcon game={game.key} size={22} />}
+            archiveDate={archiveDate}
+            timer={
+              solutionView ? (
+                "Rešitev"
+              ) : !hideTimer ? (
+                <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
+              ) : undefined
+            }
+            onRules={() => {
+              track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
+              setRulesOpen(true);
+            }}
+          />
+        ) : (
+          <header className="grid h-[52px] grid-cols-[1fr_auto_1fr] items-center border-b border-border px-3.5">
+            <Link
+              to={archiveDate ? "/arhiv" : "/"}
+              search={archiveDate ? { d: archiveDate } : {}}
+              aria-label={archiveDate ? "Nazaj v arhiv" : "Nazaj domov"}
+              className="justify-self-start text-[22px] leading-none"
+            >
+              ←
+            </Link>
+            <div className="flex min-w-0 items-center gap-2">
+              <GameIcon game={game.key} size={22} className="text-foreground" />
+              <h1 className="truncate font-serif text-[17px] font-bold">{game.name}</h1>
+            </div>
+            <div className="flex items-center justify-self-end gap-2.5">
+              {!hideTimer && !solutionView && (
+                <ElapsedTimer startedAt={startedAt} penaltyMs={penaltyMs} />
+              )}
+              {solutionView && (
+                <span className="text-xs font-bold text-muted-foreground">Rešitev</span>
+              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  track("explainer_opened", { source: "game_shell" }, { gameKey: game.key });
+                  setRulesOpen(true);
+                }}
+                aria-label="Pravila"
+                className="size-6 rounded-full border-[1.5px] border-foreground p-0 text-[13px] font-bold"
+              >
+                ?
+              </Button>
+            </div>
+          </header>
+        )}
         <div className="mx-auto w-full max-w-[600px] px-4 pt-2.5 lg:max-w-[560px]">
-          {(DAILY_GAME_KEYS as readonly string[]).includes(game.key) && <BrandBars variant="single" active={game.key} size="game" />}
-          {(unified ? title : puzzleTitle) && <p className={unified ? "game-puzzle-title" : `${collapsed ? "mt-1.5" : "mt-3.5"} truncate text-center font-serif text-[16px] font-bold`}>{unified ? title : puzzleTitle}</p>}
+          {(DAILY_GAME_KEYS as readonly string[]).includes(game.key) && (
+            <BrandBars variant="single" active={game.key} size="game" />
+          )}
+          {(unified ? title : puzzleTitle) && (
+            <p
+              className={
+                unified
+                  ? "game-puzzle-title"
+                  : `${collapsed ? "mt-1.5" : "mt-3.5"} truncate text-center font-serif text-[16px] font-bold`
+              }
+            >
+              {unified ? title : puzzleTitle}
+            </p>
+          )}
         </div>
       </div>
 
       {/* ===== Drsno igralno območje ===== */}
-      <div
-        ref={scrollRef}
-        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain"
-      >
+      <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {/* Obvestila plavajo NAD igro pri DNU, da ne prekrivajo igralne površine. */}
         {(solutionView || showNudge) && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 mx-auto w-full max-w-full sm:max-w-2xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl px-4 sm:px-5 md:px-8">
@@ -282,14 +321,16 @@ export function GameShell({
                 <span className="eyebrow normal-case text-muted-foreground">
                   Se je zataknilo? Namig ti odkrije naslednji korak.
                 </span>
-                <button onClick={triggerHint} className="eyebrow border-b border-foreground shrink-0">
+                <button
+                  onClick={triggerHint}
+                  className="eyebrow border-b border-foreground shrink-0"
+                >
                   Uporabi namig
                 </button>
               </div>
             )}
           </div>
         )}
-
 
         <div
           ref={contentRef}
@@ -310,12 +351,16 @@ export function GameShell({
         </div>
       </div>
 
-
       {/* ===== Fiksna noga (portal za GameActionBar) ===== */}
       <div ref={setFooterEl} className="shrink-0 bg-background" />
-      {rulesOpen && <GameRulesSheet game={game} startLabel="Razumem" onClose={() => setRulesOpen(false)} onConfirm={() => setRulesOpen(false)} />}
+      {rulesOpen && (
+        <GameRulesSheet
+          game={game}
+          startLabel="Razumem"
+          onClose={() => setRulesOpen(false)}
+          onConfirm={() => setRulesOpen(false)}
+        />
+      )}
     </main>
   );
 }
-
-

@@ -18,13 +18,7 @@ const PLAYER_KEY = "top5-player";
 
 export type Difficulty = "too_easy" | "just_right" | "too_hard";
 export type Enjoyment = "love" | "dislike";
-export type Reason =
-  | "unclear"
-  | "not_fun"
-  | "too_easy"
-  | "too_hard"
-  | "technical"
-  | "other";
+export type Reason = "unclear" | "not_fun" | "too_easy" | "too_hard" | "technical" | "other";
 
 interface SurveyState {
   date: string;
@@ -71,10 +65,7 @@ export function surveyState(date: string): SurveyState | null {
 }
 
 /** Ali za to igro danes pokažemo anketo. */
-export function surveyPlan(
-  gameKey: string,
-  date: string,
-): { enjoymentFirst: boolean } | null {
+export function surveyPlan(gameKey: string, date: string): { enjoymentFirst: boolean } | null {
   const state = surveyState(date);
   if (!state) return null;
   if (state.gameKey !== gameKey) return null;
@@ -108,12 +99,16 @@ export async function saveSurveyAnswer(
     /* ignore */
   }
 
-  track("feedback_submitted", { ...answer }, {
-    gameKey: ctx.gameKey,
-    puzzleId: ctx.puzzleId ?? null,
-    puzzleNumber: ctx.puzzleNumber ?? null,
-    editionDate: ctx.editionDate,
-  });
+  track(
+    "feedback_submitted",
+    { ...answer },
+    {
+      gameKey: ctx.gameKey,
+      puzzleId: ctx.puzzleId ?? null,
+      puzzleNumber: ctx.puzzleNumber ?? null,
+      editionDate: ctx.editionDate,
+    },
+  );
 
   const body = JSON.stringify({
     sessionId: sessionSnapshot()?.sessionId ?? null,

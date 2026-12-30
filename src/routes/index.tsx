@@ -4,11 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getDailyBundle, ensurePlayer } from "@/lib/games.functions";
 import { getOrCreatePlayer } from "@/lib/player";
-import {
-  getPuzzleDate,
-  puzzleNumber,
-  msUntilNextRelease,
-} from "@/lib/time";
+import { getPuzzleDate, puzzleNumber, msUntilNextRelease } from "@/lib/time";
 import { computeScore } from "@/lib/scoring";
 
 import { dailyGames, bonusGames, DAILY_GAME_ORDER as DAILY_GAME_KEYS } from "@/lib/game-config";
@@ -53,7 +49,6 @@ import { HomeStatsStrip } from "@/components/HomeStatsStrip";
 import { AdSlot } from "@/components/AdSlot";
 import { Button } from "@/components/ui/button";
 
-
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -95,7 +90,6 @@ function HomePage() {
     debugButton: show5amDebug,
   } = useEditionRollover();
 
-
   useEffect(() => {
     const rec = getOrCreatePlayer();
     setPlayerId(rec.id);
@@ -110,7 +104,6 @@ function HomePage() {
 
   // Vodena predstavitev se NIKOLI ne odpre samodejno — samo prek gumba "Kako igrati"
   // oz. ob prvem vstopu v igro (glej GameExplainer).
-
 
   useEffect(() => {
     setMs(msUntilNextRelease());
@@ -157,7 +150,6 @@ function HomePage() {
   });
   const archiveEnabled = siteSettings.data?.archiveEnabled === true;
 
-
   const availability = useQuery({
     queryKey: ["disabled-games", date],
     queryFn: () => getDisabledGames({ data: { date } }),
@@ -189,18 +181,24 @@ function HomePage() {
   }, [crosswordIds.mini, crosswordIds.midi, crosswordIds.skandi]);
   // Dodatne igre: uredniške se pokažejo samo ob dnevih s potrjeno uganko.
   const access = useAccess();
-  const extraDays = useQuery({ queryKey: ["extra-days", date], queryFn: () => getExtraDays({ data: { from: date, to: date } }), staleTime: 5 * 60 * 1000 });
+  const extraDays = useQuery({
+    queryKey: ["extra-days", date],
+    queryFn: () => getExtraDays({ data: { from: date, to: date } }),
+    staleTime: 5 * 60 * 1000,
+  });
   // Igre pred izidom: skrivnostne zaklenjene kartice (ime ostane skrito do petka).
   const upcoming = upcomingGames(date);
-  const visibleExtras = EXTRA_KEYS.filter((k) => access.cfg.games[k] !== "hidden" && (!isEditorial(k) || extraDays.data?.some((d) => d.game === k)));
+  const visibleExtras = EXTRA_KEYS.filter(
+    (k) =>
+      access.cfg.games[k] !== "hidden" &&
+      (!isEditorial(k) || extraDays.data?.some((d) => d.game === k)),
+  );
   const visibleDaily = dailyGames().filter((g) => isVisible(g.key));
   const activeDailyKeys = DAILY_GAME_KEYS.filter((k) => isVisible(k));
   const nextDailyIndex = visibleDaily.findIndex((g) => {
     const state = cardState(g.key);
     return state.kind === "todo" || state.kind === "inProgress";
   });
-
-
 
   function cardState(key: string): React.ComponentProps<typeof GameCard>["state"] {
     const p = plays.get(key);
@@ -224,8 +222,7 @@ function HomePage() {
     const p = plays.get(k);
     if (!p?.solved) return sum;
     return (
-      sum +
-      computeScore({ solved: true, durationMs: p.duration_ms ?? 0, hintsUsed: p.hints_used })
+      sum + computeScore({ solved: true, durationMs: p.duration_ms ?? 0, hintsUsed: p.hints_used })
     );
   }, 0);
   const totalDailyMs = activeDailyKeys.reduce((sum, k) => {
@@ -233,7 +230,6 @@ function HomePage() {
     if (!p?.solved) return sum;
     return sum + (p.duration_ms ?? 0) + (p.penalty_ms ?? 0);
   }, 0);
-
 
   /* --- 5/5 praznovanje: shared-element animacija iz dejanskih črtic --- */
   const barsHostRef = useRef<HTMLDivElement | null>(null);
@@ -342,7 +338,6 @@ function HomePage() {
     }
   }
 
-
   return (
     <main className="min-h-screen bg-background pb-24 xl:pb-0">
       <WhatsNew />
@@ -360,7 +355,8 @@ function HomePage() {
         {/* Top utility bar */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 eyebrow xl:hidden">
           <div className="flex min-w-0 items-center gap-3">
-            <Button variant="ghost"
+            <Button
+              variant="ghost"
               onClick={() => setStory(true)}
               className="h-auto rounded-none p-0 text-[11px] font-bold text-muted-foreground shrink-0 whitespace-nowrap uppercase hover:bg-transparent"
             >
@@ -376,11 +372,12 @@ function HomePage() {
               className="flex items-center gap-1 text-foreground shrink-0 whitespace-nowrap"
             >
               <span>Družbe</span>
-              <span aria-hidden className="text-muted-foreground">›</span>
+              <span aria-hidden className="text-muted-foreground">
+                ›
+              </span>
             </Link>
           </div>
         </div>
-
 
         {/* Masthead — uredniška glava izdaje */}
         <header className="mt-[18px] border-b border-foreground pb-6 text-center md:mt-9 md:pb-7 xl:mt-11">
@@ -389,43 +386,65 @@ function HomePage() {
             Top5<span className="italic font-normal">ob</span>5
           </h1>
           <div ref={barsHostRef} className="mt-4 flex justify-center">
-            <BrandBars variant="progress" size="lg" invisible={barsHidden} solved={preview ? [...activeDailyKeys] : activeDailyKeys.filter((k) => plays.get(k)?.solved)} />
+            <BrandBars
+              variant="progress"
+              size="lg"
+              invisible={barsHidden}
+              solved={
+                preview ? [...activeDailyKeys] : activeDailyKeys.filter((k) => plays.get(k)?.solved)
+              }
+            />
           </div>
-          <EditionLine date={date} number={puzzleNumber(date)} stamp={editionStamp.active && !rollover} />
+          <EditionLine
+            date={date}
+            number={puzzleNumber(date)}
+            stamp={editionStamp.active && !rollover}
+          />
 
           <XmasCountdownLine />
           {editorName && <span className="sr-only">Danes pripravil {editorName}</span>}
         </header>
 
-
         <AdventCard />
         <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-14">
-        <div>
-        <SectionHeader className="mt-[30px] xl:mt-8" title="Današnje uganke" aside={<><strong className="text-foreground">{solvedDaily}</strong> od {activeDailyKeys.length}</>} />
-        <section className="mt-2.5 space-y-2.5">
-          {visibleDaily.map((game, i) => (
-            <GameCard key={game.key} game={game} state={cardState(game.key)} index={i} next={i === nextDailyIndex} />
-          ))}
-        </section>
+          <div>
+            <SectionHeader
+              className="mt-[30px] xl:mt-8"
+              title="Današnje uganke"
+              aside={
+                <>
+                  <strong className="text-foreground">{solvedDaily}</strong> od{" "}
+                  {activeDailyKeys.length}
+                </>
+              }
+            />
+            <section className="mt-2.5 space-y-2.5">
+              {visibleDaily.map((game, i) => (
+                <GameCard
+                  key={game.key}
+                  game={game}
+                  state={cardState(game.key)}
+                  index={i}
+                  next={i === nextDailyIndex}
+                />
+              ))}
+            </section>
+          </div>
+          <aside className="hidden xl:mt-8 xl:block">
+            <HomeStatsStrip playerId={playerId} ms={ms} points={totalPoints} />
 
-        </div>
-        <aside className="hidden xl:mt-8 xl:block">
-        <HomeStatsStrip playerId={playerId} ms={ms} points={totalPoints} />
-
-        {allSolved && (
-          <Button variant="ghost" onClick={shareResult} className="mt-3 h-auto p-0 eyebrow">
-            Deli rezultat →
-          </Button>
-        )}
-        <AdSlot variant="rectangle" className="mt-12" />
-        </aside>
+            {allSolved && (
+              <Button variant="ghost" onClick={shareResult} className="mt-3 h-auto p-0 eyebrow">
+                Deli rezultat →
+              </Button>
+            )}
+            <AdSlot variant="rectangle" className="mt-12" />
+          </aside>
         </div>
         <AdSlot variant="banner" className="mt-12" />
 
         {/* Poskusi tudi — občasne uganke */}
-        {(
-          <SectionHeader className="mt-12" title="Več iger" aside="Ne štejejo v niz" />
-        )}
+        {<SectionHeader className="mt-12" title="Več iger" aside="Ne štejejo v niz" />}
         <section className="mt-2.5 grid gap-2.5 xl:grid-cols-3">
           {visibleBonus.map((game, i) => (
             <GameCard
@@ -451,11 +470,7 @@ function HomePage() {
                   className="h-[52px] self-center rounded-[2px]"
                   style={{ backgroundColor: `var(--${cw.color})` }}
                 />
-                <CrosswordIcon
-                  variant={v}
-                  size={40}
-                  className="shrink-0 text-foreground"
-                />
+                <CrosswordIcon variant={v} size={40} className="shrink-0 text-foreground" />
                 <div className="min-w-0">
                   <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">
                     {cw.name}
@@ -474,13 +489,24 @@ function HomePage() {
               </Link>
             );
           })}
-          {visibleExtras.map((k) => <ExtraGameCard key={k} game={k} date={date} locked={access.locked({ kind: "game", key: k, date })} />)}
+          {visibleExtras.map((k) => (
+            <ExtraGameCard
+              key={k}
+              game={k}
+              date={date}
+              locked={access.locked({ kind: "game", key: k, date })}
+            />
+          ))}
         </section>
         {upcoming.length > 0 && (
           <section className="mt-6" aria-labelledby="prihaja-kmalu">
-            <h2 id="prihaja-kmalu" className="eyebrow text-muted-foreground">Prihaja kmalu · vsak petek ob 5.00</h2>
+            <h2 id="prihaja-kmalu" className="eyebrow text-muted-foreground">
+              Prihaja kmalu · vsak petek ob 5.00
+            </h2>
             <div className="mt-2.5 grid gap-2.5 xl:grid-cols-3">
-              {upcoming.map((u) => <UpcomingGameCard key={u.key} game={u.key} date={u.date} teaser={u.teaser} />)}
+              {upcoming.map((u) => (
+                <UpcomingGameCard key={u.key} game={u.key} date={u.date} teaser={u.teaser} />
+              ))}
             </div>
           </section>
         )}
@@ -488,7 +514,6 @@ function HomePage() {
         <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
         <HomeShelves today={date} playerId={playerId} />
         {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
-
       </div>
       {celebration && (
         <FiveOfFiveCelebration

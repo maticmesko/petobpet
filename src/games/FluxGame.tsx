@@ -9,10 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useBoardCell } from "@/lib/use-board-scale";
 import { useSolutionView } from "@/lib/solution-view";
 import { useActiveClock, useOnceGuard } from "@/lib/game-session";
-import {
-  useGameProgress,
-  useProgressAutosave,
-} from "@/lib/game-progress";
+import { useGameProgress, useProgressAutosave } from "@/lib/game-progress";
 import { toggle, isSolved, nextHint, solveLightsOut, type FluxBoard } from "@/lib/flux-solver";
 
 export function FluxGame({
@@ -24,7 +21,13 @@ export function FluxGame({
   game: GameMeta;
   size: number;
   initial: boolean[];
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
+  onSubmit: (r: {
+    solved: boolean;
+    mistakes: number;
+    hintsUsed: number;
+    gaveUp: boolean;
+    durationMs: number;
+  }) => Promise<ResultInfo>;
 }) {
   interface Saved {
     board: FluxBoard;
@@ -67,15 +70,21 @@ export function FluxGame({
       setDone(true);
       progress.clear();
       if (!once()) return;
-      const res = await onSubmit({ solved: true, mistakes: 0, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
+      const res = await onSubmit({
+        solved: true,
+        mistakes: 0,
+        hintsUsed,
+        gaveUp: false,
+        durationMs: clock.freeze(),
+      });
       const usedPresses = presses + 1;
       completion.finish({
-            ...res,
-            metric: {
-              title: `${usedPresses} ${usedPresses === 1 ? "pritisk" : "pritiskov"}`,
-            },
-            hideTimeFacts: true,
-          });
+        ...res,
+        metric: {
+          title: `${usedPresses} ${usedPresses === 1 ? "pritisk" : "pritiskov"}`,
+        },
+        hideTimeFacts: true,
+      });
     }
   }
 
@@ -108,9 +117,15 @@ export function FluxGame({
   async function reveal() {
     if (done) return;
     applySolution();
-      progress.clear();
+    progress.clear();
     if (!once()) return;
-    const r = await onSubmit({ solved: false, mistakes: 0, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
+    const r = await onSubmit({
+      solved: false,
+      mistakes: 0,
+      hintsUsed,
+      gaveUp: true,
+      durationMs: clock.freeze(),
+    });
     completion.finish(r);
   }
 
@@ -179,7 +194,13 @@ export function FluxGame({
         </p>
         <GameActionBar>
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" size="xl" onClick={reset} disabled={done} className={ACTION_BTN_OUTLINE}>
+            <Button
+              variant="outline"
+              size="xl"
+              onClick={reset}
+              disabled={done}
+              className={ACTION_BTN_OUTLINE}
+            >
               Ponastavi
             </Button>
             <ShellHint disabled={done} />

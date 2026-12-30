@@ -15,17 +15,24 @@ function randomCode(len = 6): string {
 }
 
 /** Compute a per-game score. Kazen za namige se vedno izračuna na strežniku. */
-export function scoreFor(input: { solved: boolean; gaveUp: boolean; hintsUsed: number; durationMs: number; penaltyMs: number }): number {
+export function scoreFor(input: {
+  solved: boolean;
+  gaveUp: boolean;
+  hintsUsed: number;
+  durationMs: number;
+  penaltyMs: number;
+}): number {
   if (!input.solved || input.gaveUp) return 0;
   const penalty = Math.max(0, input.hintsUsed) * 30_000;
   const seconds = Math.floor((Math.max(0, input.durationMs) + penalty) / 1000);
   return Math.max(400, 1000 - 50 * input.hintsUsed - seconds);
 }
 
-
 /** Public: preview an invite without joining. */
 export const previewInvite = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string }) => z.object({ code: z.string().min(3).max(16) }).parse(data))
+  .inputValidator((data: { code: string }) =>
+    z.object({ code: z.string().min(3).max(16) }).parse(data),
+  )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: g } = await supabaseAdmin
@@ -47,7 +54,12 @@ export const previewInvite = createServerFn({ method: "POST" })
 export const createGroup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { name: string; emoji?: string | null }) =>
-    z.object({ name: z.string().trim().min(1).max(60), emoji: z.string().max(4).nullable().optional() }).parse(data),
+    z
+      .object({
+        name: z.string().trim().min(1).max(60),
+        emoji: z.string().max(4).nullable().optional(),
+      })
+      .parse(data),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -55,7 +67,12 @@ export const createGroup = createServerFn({ method: "POST" })
       const code = randomCode(6);
       const { data: row, error } = await supabaseAdmin
         .from("groups")
-        .insert({ name: data.name, emoji: data.emoji ?? null, owner_id: context.userId, invite_code: code })
+        .insert({
+          name: data.name,
+          emoji: data.emoji ?? null,
+          owner_id: context.userId,
+          invite_code: code,
+        })
         .select("*")
         .single();
       if (!error && row) return row;
@@ -69,7 +86,9 @@ export const createGroup = createServerFn({ method: "POST" })
  *  memberships (no INSERT policy on group_members). */
 export const joinGroupByCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { code: string }) => z.object({ code: z.string().min(3).max(16) }).parse(data))
+  .inputValidator((data: { code: string }) =>
+    z.object({ code: z.string().min(3).max(16) }).parse(data),
+  )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: g, error: gErr } = await supabaseAdmin
@@ -86,7 +105,6 @@ export const joinGroupByCode = createServerFn({ method: "POST" })
     return { groupId: g.id as string };
   });
 
-
 /** Auth: list groups the current user belongs to. */
 export const listMyGroups = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -97,7 +115,18 @@ export const listMyGroups = createServerFn({ method: "GET" })
       .eq("user_id", context.userId);
     if (error) throw error;
     return (data ?? []).map((row) => {
-      const g = (row as unknown as { groups: { id: string; name: string; emoji: string | null; invite_code: string; owner_id: string; created_at: string } }).groups;
+      const g = (
+        row as unknown as {
+          groups: {
+            id: string;
+            name: string;
+            emoji: string | null;
+            invite_code: string;
+            owner_id: string;
+            created_at: string;
+          };
+        }
+      ).groups;
       return { ...g, role: (row as unknown as { role: string }).role };
     });
   });
@@ -121,14 +150,20 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
       .from("group_members")
       .select("user_id, role, joined_at")
       .eq("group_id", data.groupId);
-    const rawMembers = (members ?? []) as Array<{ user_id: string; role: string; joined_at: string }>;
+    const rawMembers = (members ?? []) as Array<{
+      user_id: string;
+      role: string;
+      joined_at: string;
+    }>;
     const memberIds = rawMembers.map((m) => m.user_id);
     const { data: profs } = memberIds.length
       ? await context.supabase
           .from("profiles")
           .select("id, display_name, avatar_url")
           .in("id", memberIds)
-      : { data: [] as Array<{ id: string; display_name: string | null; avatar_url: string | null }> };
+      : {
+          data: [] as Array<{ id: string; display_name: string | null; avatar_url: string | null }>,
+        };
     const profMap = new Map((profs ?? []).map((p) => [p.id, p]));
     const memberList = rawMembers.map((m) => {
       const p = profMap.get(m.user_id);
@@ -159,8 +194,12 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
 
     // Aggregate today: total score + total time + per-game score/time
     type GameEntry = { score: number; timeMs: number; solved: boolean };
-    const today = new Map<string, { total: number; totalTimeMs: number; games: Record<string, GameEntry>; playedGames: number }>();
-    for (const m of memberList) today.set(m.userId, { total: 0, totalTimeMs: 0, games: {}, playedGames: 0 });
+    const today = new Map<
+      string,
+      { total: number; totalTimeMs: number; games: Record<string, GameEntry>; playedGames: number }
+    >();
+    for (const m of memberList)
+      today.set(m.userId, { total: 0, totalTimeMs: 0, games: {}, playedGames: 0 });
     for (const r of todayRows ?? []) {
       const rec = today.get(r.user_id);
       if (!rec) continue;
@@ -192,14 +231,23 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
       if (games) {
         const t = (r.duration_ms ?? 0) + (r.penalty_ms ?? 0);
         const prev = games[r.game_key] ?? { score: 0, timeMs: 0, solved: false };
-        games[r.game_key] = { score: prev.score + (r.score as number), timeMs: prev.timeMs + t, solved: prev.solved || !!r.solved };
+        games[r.game_key] = {
+          score: prev.score + (r.score as number),
+          timeMs: prev.timeMs + t,
+          solved: prev.solved || !!r.solved,
+        };
         weeklyTotalTime.set(key, (weeklyTotalTime.get(key) ?? 0) + t);
         weeklyPlayedGames.get(key)?.add(r.game_key as string);
       }
     }
     for (const [uid, m] of byUserDay) {
-      const daily = Array.from(m.values()).sort((a, b) => b - a).slice(0, 5);
-      weekly.set(uid, daily.reduce((a, b) => a + b, 0));
+      const daily = Array.from(m.values())
+        .sort((a, b) => b - a)
+        .slice(0, 5);
+      weekly.set(
+        uid,
+        daily.reduce((a, b) => a + b, 0),
+      );
     }
 
     // Winners per game today
@@ -217,7 +265,15 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
       group,
       isOwner: group.owner_id === context.userId,
       members: memberList,
-      today: memberList.map((m) => ({ ...m, ...(today.get(m.userId) ?? { total: 0, totalTimeMs: 0, games: {} as Record<string, GameEntry>, playedGames: 0 }) })),
+      today: memberList.map((m) => ({
+        ...m,
+        ...(today.get(m.userId) ?? {
+          total: 0,
+          totalTimeMs: 0,
+          games: {} as Record<string, GameEntry>,
+          playedGames: 0,
+        }),
+      })),
       weekly: memberList
         .map((m) => ({
           ...m,
@@ -227,7 +283,8 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
           games: weeklyGames.get(m.userId) ?? {},
         }))
         .sort((a, b) => b.total - a.total),
-      playedToday: (todayRows ?? []).map((r) => r.user_id).filter((v, i, a) => a.indexOf(v) === i).length,
+      playedToday: (todayRows ?? []).map((r) => r.user_id).filter((v, i, a) => a.indexOf(v) === i)
+        .length,
       totalMembers: memberList.length,
       gameWinners,
     };
@@ -236,21 +293,38 @@ export const getGroupDashboard = createServerFn({ method: "POST" })
 /** Auth: submit today's per-game score for this signed-in user (idempotent). */
 export const submitGroupScore = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: {
-    date: string; game: string;
-    solved: boolean; gaveUp: boolean;
-    mistakes: number; hintsUsed: number;
-    durationMs: number; penaltyMs: number;
-  }) => z.object({
-    date: dateSchema,
-    game: gameSchema,
-    solved: z.boolean(),
-    gaveUp: z.boolean(),
-    mistakes: z.number().int().min(0).max(50),
-    hintsUsed: z.number().int().min(0).max(50),
-    durationMs: z.number().int().min(0).max(24 * 3600 * 1000),
-    penaltyMs: z.number().int().min(0).max(24 * 3600 * 1000),
-  }).parse(data))
+  .inputValidator(
+    (data: {
+      date: string;
+      game: string;
+      solved: boolean;
+      gaveUp: boolean;
+      mistakes: number;
+      hintsUsed: number;
+      durationMs: number;
+      penaltyMs: number;
+    }) =>
+      z
+        .object({
+          date: dateSchema,
+          game: gameSchema,
+          solved: z.boolean(),
+          gaveUp: z.boolean(),
+          mistakes: z.number().int().min(0).max(50),
+          hintsUsed: z.number().int().min(0).max(50),
+          durationMs: z
+            .number()
+            .int()
+            .min(0)
+            .max(24 * 3600 * 1000),
+          penaltyMs: z
+            .number()
+            .int()
+            .min(0)
+            .max(24 * 3600 * 1000),
+        })
+        .parse(data),
+  )
   .handler(async ({ data, context }) => {
     if (data.date > getPuzzleDate()) throw new Error("Uganka še ni na voljo.");
     const score = scoreFor(data);
@@ -273,7 +347,9 @@ export const submitGroupScore = createServerFn({ method: "POST" })
 
 export const regenerateInviteCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { groupId: string }) => z.object({ groupId: z.string().uuid() }).parse(data))
+  .inputValidator((data: { groupId: string }) =>
+    z.object({ groupId: z.string().uuid() }).parse(data),
+  )
   .handler(async ({ data, context }) => {
     for (let i = 0; i < 5; i++) {
       const code = randomCode(6);
@@ -308,7 +384,9 @@ export const removeMember = createServerFn({ method: "POST" })
 
 export const leaveGroup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { groupId: string }) => z.object({ groupId: z.string().uuid() }).parse(data))
+  .inputValidator((data: { groupId: string }) =>
+    z.object({ groupId: z.string().uuid() }).parse(data),
+  )
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("group_members")
@@ -319,11 +397,11 @@ export const leaveGroup = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-
-
 export const deleteGroup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { groupId: string }) => z.object({ groupId: z.string().uuid() }).parse(data))
+  .inputValidator((data: { groupId: string }) =>
+    z.object({ groupId: z.string().uuid() }).parse(data),
+  )
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("groups")

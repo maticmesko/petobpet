@@ -137,9 +137,7 @@ export function DailyVisualsSection() {
           {save.isPending ? "Shranjujem…" : "Shrani sliko za datum"}
         </button>
         <button
-          onClick={() =>
-            setPreview({ url: dataUrl!, alt, caption, occasion })
-          }
+          onClick={() => setPreview({ url: dataUrl!, alt, caption, occasion })}
           disabled={!dataUrl}
           className="rounded-full border border-border px-4 py-2 text-sm font-bold disabled:opacity-40"
         >
@@ -165,7 +163,11 @@ export function DailyVisualsSection() {
           {rows.map((r) => (
             <li key={r.date} className="flex items-center gap-3 py-2">
               {r.url && (
-                <img src={r.url} alt="" className="h-12 w-16 rounded object-cover border border-border" />
+                <img
+                  src={r.url}
+                  alt=""
+                  className="h-12 w-16 rounded object-cover border border-border"
+                />
               )}
               <div className="min-w-0 flex-1 text-sm">
                 <div className="font-mono font-bold">{r.date}</div>

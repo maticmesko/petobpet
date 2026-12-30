@@ -61,7 +61,12 @@ export const getArchiveRange = createServerFn({ method: "POST" })
     const today = getPuzzleDate();
     const { isArchiveEnabled } = await import("./site-settings.server");
     if (!(await isArchiveEnabled())) {
-      return { days: [] as ArchiveDay[], today, firstDate: null as string | null, disabled: true as const };
+      return {
+        days: [] as ArchiveDay[],
+        today,
+        firstDate: null as string | null,
+        disabled: true as const,
+      };
     }
     const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
     const { loadGameSwitches, loadDisabledDays } = await import("./availability.server");
@@ -130,9 +135,7 @@ export const getArchiveRange = createServerFn({ method: "POST" })
     const ids = (key: keyof (typeof dailyRows)[number]) =>
       Array.from(new Set(dailyRows.map((r) => r[key]).filter((v): v is string => !!v)));
     const cwIds = Array.from(
-      new Set(
-        [...crosswords.values()].flatMap((m) => [...m.values()]).filter((v) => v.length > 0),
-      ),
+      new Set([...crosswords.values()].flatMap((m) => [...m.values()]).filter((v) => v.length > 0)),
     );
     const fetchTitles = async (
       table: string,
@@ -262,16 +265,14 @@ export const getArchiveRange = createServerFn({ method: "POST" })
       const entry = titlesByDate.get(key) ?? {};
       entry[r.game_type] = t;
       titlesByDate.set(key, entry);
-
     }
-
-
 
     // Dodatne igre z uredniško vsebino. Napaka tu ne sme zapreti arhiva.
     const extrasByDate = new Map<string, { game: string; title: string }[]>();
     try {
       const { publishedBetween } = await import("./extra/puzzles.server");
-      for (const e of await publishedBetween(from, to < today ? to : today)) extrasByDate.set(e.date, [...(extrasByDate.get(e.date) ?? []), e]);
+      for (const e of await publishedBetween(from, to < today ? to : today))
+        extrasByDate.set(e.date, [...(extrasByDate.get(e.date) ?? []), e]);
     } catch (e) {
       console.error("[arhiv] dodatne igre:", e instanceof Error ? e.message : e);
     }
@@ -318,12 +319,15 @@ export const getArchiveRange = createServerFn({ method: "POST" })
           if (!blocked.has(k) && publishedDaily.has(k)) games.push(withTitle(k, "daily"));
         }
 
-        const fluxRow = ((fluxRes.data ?? []) as unknown as Array<{
-          puzzle_date: string;
-          flux_board_id: string | null;
-        }>).find((row) => String(row.puzzle_date).slice(0, 10) === d);
+        const fluxRow = (
+          (fluxRes.data ?? []) as unknown as Array<{
+            puzzle_date: string;
+            flux_board_id: string | null;
+          }>
+        ).find((row) => String(row.puzzle_date).slice(0, 10) === d);
         if (!blocked.has("flux") && fluxRow?.flux_board_id) games.push(withTitle("flux", "bonus"));
-        for (const e of extrasByDate.get(d) ?? []) games.push({ key: e.game, kind: "bonus", title: e.title });
+        for (const e of extrasByDate.get(d) ?? [])
+          games.push({ key: e.game, kind: "bonus", title: e.title });
         for (const v of CROSSWORD_VARIANTS) {
           if (blocked.has(v)) continue;
           if (crosswords.get(d)?.has(v)) games.push(withTitle(v, "crossword"));
@@ -342,8 +346,9 @@ export const getArchiveRange = createServerFn({ method: "POST" })
 
     const firstDate =
       ((firstRes as { data?: { puzzle_date?: string } | null }).data?.puzzle_date ?? today) &&
-      String((firstRes as { data?: { puzzle_date?: string } | null }).data?.puzzle_date ?? today)
-        .slice(0, 10);
+      String(
+        (firstRes as { data?: { puzzle_date?: string } | null }).data?.puzzle_date ?? today,
+      ).slice(0, 10);
 
     return { days, today, firstDate, disabled: false as const };
   });

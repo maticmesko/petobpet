@@ -119,7 +119,6 @@ export type AssetSpec = {
   aiContext?: string;
 };
 
-
 export type Tone = "minimal" | "editorial" | "playful";
 
 export const TONE_LABEL: Record<Tone, string> = {

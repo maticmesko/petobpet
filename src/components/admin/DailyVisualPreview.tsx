@@ -69,12 +69,22 @@ export function DailyVisualPreview({
                 transition: "opacity 2200ms ease-out 150ms, transform 2600ms ease-out 150ms",
               }}
             />
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/60 to-transparent" />
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/60 to-transparent"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/75 via-black/35 to-transparent"
+            />
             {occasion && (
               <div
                 className="absolute top-5 left-0 right-0 text-center eyebrow text-white tracking-widest uppercase text-[10px]"
-                style={{ opacity: visible ? 1 : 0, transition: "opacity 1200ms ease-out 400ms", textShadow: "0 1px 12px rgba(0,0,0,0.7)" }}
+                style={{
+                  opacity: visible ? 1 : 0,
+                  transition: "opacity 1200ms ease-out 400ms",
+                  textShadow: "0 1px 12px rgba(0,0,0,0.7)",
+                }}
               >
                 {occasion}
               </div>
@@ -82,14 +92,22 @@ export function DailyVisualPreview({
             {caption && (
               <p
                 className="absolute bottom-12 left-0 right-0 px-6 text-center font-serif text-base italic text-white"
-                style={{ opacity: visible ? 1 : 0, transition: "opacity 1600ms ease-out 600ms", textShadow: "0 1px 14px rgba(0,0,0,0.75)" }}
+                style={{
+                  opacity: visible ? 1 : 0,
+                  transition: "opacity 1600ms ease-out 600ms",
+                  textShadow: "0 1px 14px rgba(0,0,0,0.75)",
+                }}
               >
                 {caption}
               </p>
             )}
             <div
               className="absolute bottom-4 left-0 right-0 text-center eyebrow text-white/90 text-[10px] tracking-widest uppercase"
-              style={{ opacity: visible ? 1 : 0, transition: "opacity 1200ms ease-out 1400ms", textShadow: "0 1px 12px rgba(0,0,0,0.7)" }}
+              style={{
+                opacity: visible ? 1 : 0,
+                transition: "opacity 1200ms ease-out 1400ms",
+                textShadow: "0 1px 12px rgba(0,0,0,0.7)",
+              }}
             >
               Dotakni se za nadaljevanje →
             </div>

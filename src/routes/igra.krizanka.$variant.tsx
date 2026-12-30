@@ -26,10 +26,7 @@ import { markArchiveDone, markArchiveStarted } from "@/lib/archive-progress";
 
 export const Route = createFileRoute("/igra/krizanka/$variant")({
   validateSearch: (search: Record<string, unknown>): { d?: string } => ({
-    d:
-      typeof search.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search.d)
-        ? search.d
-        : undefined,
+    d: typeof search.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search.d) ? search.d : undefined,
   }),
   head: ({ params }) => {
     const meta = isCrosswordVariant(params.variant) ? CROSSWORDS[params.variant] : null;
@@ -55,7 +52,11 @@ export const Route = createFileRoute("/igra/krizanka/$variant")({
 
 function GatedCrosswordPage() {
   const { variant } = Route.useParams();
-  return <AccessGate game={variant} date={Route.useSearch().d ?? getPuzzleDate()}><CrosswordPage /></AccessGate>;
+  return (
+    <AccessGate game={variant} date={Route.useSearch().d ?? getPuzzleDate()}>
+      <CrosswordPage />
+    </AccessGate>
+  );
 }
 
 function CrosswordPage() {
@@ -76,7 +77,10 @@ function CrosswordPage() {
   const [started, setStarted] = useState(false);
   const [welcomeRules, setWelcomeRules] = useState(false);
   const [checkedSaved, setCheckedSaved] = useState(false);
-  useEffect(() => { setStarted(false); setCheckedSaved(false); }, [variant, date]);
+  useEffect(() => {
+    setStarted(false);
+    setCheckedSaved(false);
+  }, [variant, date]);
   useEffect(() => {
     if (!q.data?.puzzle) return;
     setStarted(!!loadResult(q.data.puzzle.id));
@@ -92,25 +96,24 @@ function CrosswordPage() {
     return (
       <PageShell width="wide">
         <PageNav right={<span>Nalagam…</span>} />
-          <header className="mt-5 border-t border-b border-foreground py-4">
-            <div
-              className="flex items-center gap-2 eyebrow"
-              style={{ color: `var(--${meta.color})` }}
-            >
-              <CrosswordIcon variant={variant} size={20} />
-              <h1 className="m-0 p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
-                {meta.name}
-              </h1>
-            </div>
-            <p className="mt-2 font-serif text-lg leading-snug">{meta.shortHow}</p>
-          </header>
-          <div className="mt-6 pb-10">
-            <CrosswordSkeleton cols={meta.cols} rows={meta.rows} />
+        <header className="mt-5 border-t border-b border-foreground py-4">
+          <div
+            className="flex items-center gap-2 eyebrow"
+            style={{ color: `var(--${meta.color})` }}
+          >
+            <CrosswordIcon variant={variant} size={20} />
+            <h1 className="m-0 p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
+              {meta.name}
+            </h1>
           </div>
+          <p className="mt-2 font-serif text-lg leading-snug">{meta.shortHow}</p>
+        </header>
+        <div className="mt-6 pb-10">
+          <CrosswordSkeleton cols={meta.cols} rows={meta.rows} />
+        </div>
       </PageShell>
     );
   }
-
 
   if (q.data?.hidden || !q.data?.puzzle) {
     return (
@@ -124,14 +127,39 @@ function CrosswordPage() {
     );
   }
 
-  if (!started || !checkedSaved) return <>
-    <GameWelcome game={welcomeMeta} date={date} archiveDate={archiveDate} fact={`${q.data.puzzle.cols} × ${q.data.puzzle.rows}`} icon={<CrosswordIcon variant={variant} size={96} />} onPlay={() => setStarted(true)} onRules={() => setWelcomeRules(true)} />
-    {welcomeRules && <GameRulesSheet game={welcomeMeta} icon={<CrosswordIcon variant={variant} size={40} />} rules={[
-      variant === "skandi" ? "Namigi so v mreži; puščica določa smer gesla." : "Izberi polje in vpiši geslo po oštevilčenem opisu.",
-      "Ponoven dotik istega polja zamenja smer. Med gesli se lahko premikaš s puščicama.",
-      "Namig razkrije črko. Ko pravilno izpolniš mrežo, se prikaže tvoj rezultat.",
-    ]} startLabel="Igraj" onClose={() => setWelcomeRules(false)} onConfirm={() => { setWelcomeRules(false); setStarted(true); }} />}
-  </>;
+  if (!started || !checkedSaved)
+    return (
+      <>
+        <GameWelcome
+          game={welcomeMeta}
+          date={date}
+          archiveDate={archiveDate}
+          fact={`${q.data.puzzle.cols} × ${q.data.puzzle.rows}`}
+          icon={<CrosswordIcon variant={variant} size={96} />}
+          onPlay={() => setStarted(true)}
+          onRules={() => setWelcomeRules(true)}
+        />
+        {welcomeRules && (
+          <GameRulesSheet
+            game={welcomeMeta}
+            icon={<CrosswordIcon variant={variant} size={40} />}
+            rules={[
+              variant === "skandi"
+                ? "Namigi so v mreži; puščica določa smer gesla."
+                : "Izberi polje in vpiši geslo po oštevilčenem opisu.",
+              "Ponoven dotik istega polja zamenja smer. Med gesli se lahko premikaš s puščicama.",
+              "Namig razkrije črko. Ko pravilno izpolniš mrežo, se prikaže tvoj rezultat.",
+            ]}
+            startLabel="Igraj"
+            onClose={() => setWelcomeRules(false)}
+            onConfirm={() => {
+              setWelcomeRules(false);
+              setStarted(true);
+            }}
+          />
+        )}
+      </>
+    );
   return (
     <CrosswordGame
       key={`${variant}:${date}`}
@@ -227,12 +255,10 @@ function CrosswordGame({
   ]);
 
   return (
-    <GameFlowProvider value={{ date, plays: {}, archiveDate, viewSolution: () => setViewingSolution(true) }}>
-      <CrosswordShell
-        meta={meta}
-        state={state}
-        onHelp={() => setHelp(true)}
-      >
+    <GameFlowProvider
+      value={{ date, plays: {}, archiveDate, viewSolution: () => setViewingSolution(true) }}
+    >
+      <CrosswordShell meta={meta} state={state} onHelp={() => setHelp(true)}>
         {variant === "skandi" ? (
           <SkandiGrid state={state} color={meta.color} />
         ) : (
@@ -243,7 +269,21 @@ function CrosswordGame({
       {help && <CrosswordExplainer meta={meta} onClose={() => setHelp(false)} />}
 
       {completion.node}
-      {state.lockedResult && !viewingSolution && <ResultModal meta={completionMeta} quiet result={{ solved: !state.lockedResult.gaveUp, gaveUp: state.lockedResult.gaveUp, totalMs: state.lockedResult.totalMs, hintsUsed: state.lockedResult.hintsUsed, mistakes: 0, hideTimeFacts: true }} onClose={() => setViewingSolution(true)} />}
+      {state.lockedResult && !viewingSolution && (
+        <ResultModal
+          meta={completionMeta}
+          quiet
+          result={{
+            solved: !state.lockedResult.gaveUp,
+            gaveUp: state.lockedResult.gaveUp,
+            totalMs: state.lockedResult.totalMs,
+            hintsUsed: state.lockedResult.hintsUsed,
+            mistakes: 0,
+            hideTimeFacts: true,
+          }}
+          onClose={() => setViewingSolution(true)}
+        />
+      )}
     </GameFlowProvider>
   );
 }

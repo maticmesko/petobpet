@@ -29,11 +29,14 @@ export const adminLogin = createServerFn({ method: "POST" })
     const row = await S.securityRow();
     const session = await S.adminSession();
     if (!row.totp_secret || !row.totp_enrolled_at) {
-      const secretB32 = row.totp_secret && !row.totp_enrolled_at ? row.totp_secret : S.generateTotpSecret();
+      const secretB32 =
+        row.totp_secret && !row.totp_enrolled_at ? row.totp_secret : S.generateTotpSecret();
       await S.saveTotpSecret(secretB32);
       try {
         await session.update({ admin: false, pending: true, enroll: true, issuedAt: Date.now() });
-      } catch { /* piškotki niso nujni – uporabimo vmesni žeton */ }
+      } catch {
+        /* piškotki niso nujni – uporabimo vmesni žeton */
+      }
       const uri = S.totpUri(secretB32);
       const QR = await import("qrcode");
       const qr = await QR.toDataURL(uri, { margin: 1, width: 240 });
@@ -48,26 +51,30 @@ export const adminLogin = createServerFn({ method: "POST" })
     }
     try {
       await session.update({ admin: false, pending: true, enroll: false, issuedAt: Date.now() });
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
     return { ok: true as const, stage: "totp" as const, ticket: S.createPendingTicket(false) };
   });
 
 /** 2. korak: koda iz aplikacije. Ob uspehu se seja odpre in naprava zaupa. */
 export const adminVerifyTotp = createServerFn({ method: "POST" })
-  .inputValidator((data: { code: string; deviceId: string; deviceLabel?: string; ticket?: string }) =>
-    z
-      .object({
-        code: z.string().trim().min(6).max(8),
-        deviceId: z.string().trim().min(16).max(100),
-        deviceLabel: z.string().trim().max(80).optional(),
-        ticket: z.string().trim().max(500).optional(),
-      })
-      .parse(data),
+  .inputValidator(
+    (data: { code: string; deviceId: string; deviceLabel?: string; ticket?: string }) =>
+      z
+        .object({
+          code: z.string().trim().min(6).max(8),
+          deviceId: z.string().trim().min(16).max(100),
+          deviceLabel: z.string().trim().max(80).optional(),
+          ticket: z.string().trim().max(500).optional(),
+        })
+        .parse(data),
   )
   .handler(async ({ data }) => {
     const S = await import("@/lib/admin-security.server");
     const lock = await S.lockoutState();
-    if (lock.locked) return { ok: false as const, stage: "locked" as const, retryInSec: lock.retryInSec };
+    if (lock.locked)
+      return { ok: false as const, stage: "locked" as const, retryInSec: lock.retryInSec };
 
     const session = await S.adminSession();
     const ticket = S.verifyPendingTicket(data.ticket);
@@ -102,10 +109,11 @@ export const adminVerifyTotp = createServerFn({ method: "POST" })
         deviceHash: device.hash,
         issuedAt: Date.now(),
       });
-    } catch { /* žeton v localStorage zadostuje */ }
+    } catch {
+      /* žeton v localStorage zadostuje */
+    }
     return { ok: true as const, token: S.createAdminToken(device.hash), newDevice: device.isNew };
   });
-
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
   const S = await import("@/lib/admin-security.server");
@@ -140,8 +148,7 @@ async function adm() {
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 type ArchiveGame =
-  | "povezave" | "casovnica" | "vijuga" | "planinka" | "odmev"
-  | "flux" | "mini" | "midi" | "skandi";
+  "povezave" | "casovnica" | "vijuga" | "planinka" | "odmev" | "flux" | "mini" | "midi" | "skandi";
 
 async function assignArchiveNumber(args: {
   game: ArchiveGame;
@@ -162,20 +169,28 @@ async function assignArchiveNumber(args: {
     };
     const src = SRC[args.game];
     if (!title && src) {
-      const { data: s } = await sb.from(src.table as "povezave_events").select(src.col as "name").eq("id", args.puzzleId).maybeSingle();
+      const { data: s } = await sb
+        .from(src.table as "povezave_events")
+        .select(src.col as "name")
+        .eq("id", args.puzzleId)
+        .maybeSingle();
       title = ((s as Record<string, unknown> | null)?.[src.col] as string | undefined) ?? null;
     }
-    await sb.rpc("assign_puzzle_number" as never, {
-      p_game_type: args.game,
-      p_puzzle_id: args.puzzleId,
-      p_publication_date: args.date,
-      p_title: title,
-      p_theme: args.theme ?? null,
-      p_status: "scheduled",
-    } as never);
+    await sb.rpc(
+      "assign_puzzle_number" as never,
+      {
+        p_game_type: args.game,
+        p_puzzle_id: args.puzzleId,
+        p_publication_date: args.date,
+        p_title: title,
+        p_theme: args.theme ?? null,
+        p_status: "scheduled",
+      } as never,
+    );
     // En dan = ena uganka na igro: prejšnjo uganko tega dne odveži (postane spet neuporabljena).
     if (args.date) {
-      await sb.from("puzzle_archive_entries" as "praise_lines")
+      await sb
+        .from("puzzle_archive_entries" as "praise_lines")
         .update({ publication_date: null, status: "draft", first_published_at: null } as never)
         .eq("game_type" as never, args.game)
         .eq("publication_date" as never, args.date)
@@ -189,8 +204,15 @@ async function assignArchiveNumber(args: {
 /* ============================ OVERVIEW ============================ */
 /** Vse igre v sistemu — peterček, Preklop in križanke. */
 export const OVERVIEW_GAMES = [
-  "povezave", "casovnica", "vijuga", "odmev", "planinka",
-  "preklop", "mini", "midi", "skandi",
+  "povezave",
+  "casovnica",
+  "vijuga",
+  "odmev",
+  "planinka",
+  "preklop",
+  "mini",
+  "midi",
+  "skandi",
 ] as const;
 
 export const adminOverview = createServerFn({ method: "POST" })
@@ -201,18 +223,32 @@ export const adminOverview = createServerFn({ method: "POST" })
     // Merilna tabela poskusov pokriva vse igre (tudi Preklop in križanke).
     const { data: attempts } = await sb
       .from("puzzle_attempts")
-      .select("game_key, status, active_duration_ms, hint_count, mistake_count, solution_used, identity_key")
+      .select(
+        "game_key, status, active_duration_ms, hint_count, mistake_count, solution_used, identity_key",
+      )
       .eq("analytics_day", data.date)
       .limit(20000);
     const rows = (attempts ?? []) as Array<{
-      game_key: string; status: string; active_duration_ms: number | null;
-      hint_count: number | null; mistake_count: number | null;
-      solution_used: boolean | null; identity_key: string;
+      game_key: string;
+      status: string;
+      active_duration_ms: number | null;
+      hint_count: number | null;
+      mistake_count: number | null;
+      solution_used: boolean | null;
+      identity_key: string;
     }>;
-    const perGame: Record<string, {
-      total: number; solved: number; gaveUp: number;
-      medianMs: number; avgHints: number; avgMistakes: number; measured: boolean;
-    }> = {};
+    const perGame: Record<
+      string,
+      {
+        total: number;
+        solved: number;
+        gaveUp: number;
+        medianMs: number;
+        avgHints: number;
+        avgMistakes: number;
+        measured: boolean;
+      }
+    > = {};
     const players = new Set(rows.map((r) => r.identity_key));
     for (const g of OVERVIEW_GAMES) {
       const gr = rows.filter((r) => r.game_key === g);
@@ -234,20 +270,23 @@ export const adminOverview = createServerFn({ method: "POST" })
         measured: gr.length > 0,
       };
     }
-    const { count: totalPlayers } = await sb.from("players").select("*", { count: "exact", head: true });
+    const { count: totalPlayers } = await sb
+      .from("players")
+      .select("*", { count: "exact", head: true });
     return { dailyPlayers: players.size, totalPlayers: totalPlayers ?? 0, perGame };
   });
-
 
 export const adminCoverage = createServerFn({ method: "GET" }).handler(async () => {
   await requireAdmin();
   const sb = await adm();
   const today = new Date();
-  today.setUTCHours(0,0,0,0);
-  const todayStr = today.toISOString().slice(0,10);
+  today.setUTCHours(0, 0, 0, 0);
+  const todayStr = today.toISOString().slice(0, 10);
   const { data: rows } = await sb
     .from("daily_puzzles")
-    .select("puzzle_date, quote_id, povezave_event_id, casovnica_event_id, vijuga_event_id, planinka_event_id, flux_board_id")
+    .select(
+      "puzzle_date, quote_id, povezave_event_id, casovnica_event_id, vijuga_event_id, planinka_event_id, flux_board_id",
+    )
     .gte("puzzle_date", todayStr)
     .order("puzzle_date", { ascending: true });
   const list = rows ?? [];
@@ -259,7 +298,10 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
     .gte("puzzle_date" as never, todayStr)
     .order("puzzle_date" as never, { ascending: true });
   const songByDate = new Map<string, string | null>();
-  for (const r of ((songRows ?? []) as unknown) as Array<{ puzzle_date: string; itunes_track_id: number | null }>) {
+  for (const r of (songRows ?? []) as unknown as Array<{
+    puzzle_date: string;
+    itunes_track_id: number | null;
+  }>) {
     songByDate.set(r.puzzle_date, r.itunes_track_id ? String(r.itunes_track_id) : "song");
   }
 
@@ -270,12 +312,15 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
     vijuga: "vijuga_event_id",
     planinka: "planinka_event_id",
   };
-  const perGame: Record<Game, { scheduledUntil: string | null; scheduledDays: number; usedIds: Set<string> }> = {
+  const perGame: Record<
+    Game,
+    { scheduledUntil: string | null; scheduledDays: number; usedIds: Set<string> }
+  > = {
     povezave: { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
     casovnica: { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
-    vijuga:   { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
+    vijuga: { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
     planinka: { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
-    odmev:    { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
+    odmev: { scheduledUntil: null, scheduledDays: 0, usedIds: new Set() },
   };
   for (const r of list) {
     for (const g of Object.keys(COL) as Array<Exclude<Game, "odmev">>) {
@@ -289,7 +334,8 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
   }
   for (const [d, tid] of songByDate) {
     perGame.odmev.scheduledDays++;
-    if (!perGame.odmev.scheduledUntil || d > perGame.odmev.scheduledUntil) perGame.odmev.scheduledUntil = d;
+    if (!perGame.odmev.scheduledUntil || d > perGame.odmev.scheduledUntil)
+      perGame.odmev.scheduledUntil = d;
     if (tid) perGame.odmev.usedIds.add(tid);
   }
 
@@ -306,12 +352,12 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
     casovnica: (cas.data ?? []).map((r) => r.id as string),
     vijuga: (vij.data ?? []).map((r) => r.id as string),
     planinka: (plan.data ?? []).map((r) => (r as { id: string }).id),
-    odmev: (((songPool.data ?? []) as unknown) as Array<{ itunes_track_id: number | null }>)
+    odmev: ((songPool.data ?? []) as unknown as Array<{ itunes_track_id: number | null }>)
       .map((r) => (r.itunes_track_id ? String(r.itunes_track_id) : ""))
       .filter(Boolean),
   };
 
-  const games = (["povezave","casovnica","vijuga","planinka","odmev"] as Game[]).map((g) => {
+  const games = (["povezave", "casovnica", "vijuga", "planinka", "odmev"] as Game[]).map((g) => {
     const total = totals[g].length;
     const used = totals[g].filter((id) => perGame[g].usedIds.has(id)).length;
     const unused = Math.max(0, total - used);
@@ -331,10 +377,16 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
   // Complete-until: latest consecutive date from today where ALL 5 daily games are present.
   const manualGames: Game[] = ["povezave", "casovnica", "vijuga", "planinka", "odmev"];
   const bySet: Record<Game, Set<string>> = {
-    povezave: new Set(), casovnica: new Set(), vijuga: new Set(), planinka: new Set(), odmev: new Set(),
+    povezave: new Set(),
+    casovnica: new Set(),
+    vijuga: new Set(),
+    planinka: new Set(),
+    odmev: new Set(),
   };
   for (const r of list) {
-    for (const g of ["povezave","casovnica","vijuga","planinka"] as Array<Exclude<Game, "odmev">>) {
+    for (const g of ["povezave", "casovnica", "vijuga", "planinka"] as Array<
+      Exclude<Game, "odmev">
+    >) {
       if ((r as Record<string, unknown>)[COL[g] as string]) bySet[g].add(r.puzzle_date as string);
     }
   }
@@ -370,24 +422,41 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
   let fluxDays = 0;
   for (const r of list) {
     const v = (r as Record<string, unknown>).flux_board_id as string | null | undefined;
-    if (v) { fluxUsedIds.add(v); fluxDays++; fluxUntil = r.puzzle_date as string; }
+    if (v) {
+      fluxUsedIds.add(v);
+      fluxDays++;
+      fluxUntil = r.puzzle_date as string;
+    }
   }
   const optional: Array<{
-    game: string; total: number; used: number; unused: number;
-    scheduledUntil: string | null; scheduledDays: number; generative: boolean;
-  }> = [{
-    game: "preklop",
-    total: fluxTotal,
-    used: fluxUsedIds.size,
-    unused: Math.max(0, fluxTotal - fluxUsedIds.size),
-    scheduledUntil: fluxUntil,
-    scheduledDays: fluxDays,
-    generative: true,
-  }];
-  const cwRows = ((cwAll.data ?? []) as unknown) as Array<{ id: string; variant: string; publication_date: string | null }>;
+    game: string;
+    total: number;
+    used: number;
+    unused: number;
+    scheduledUntil: string | null;
+    scheduledDays: number;
+    generative: boolean;
+  }> = [
+    {
+      game: "preklop",
+      total: fluxTotal,
+      used: fluxUsedIds.size,
+      unused: Math.max(0, fluxTotal - fluxUsedIds.size),
+      scheduledUntil: fluxUntil,
+      scheduledDays: fluxDays,
+      generative: true,
+    },
+  ];
+  const cwRows = (cwAll.data ?? []) as unknown as Array<{
+    id: string;
+    variant: string;
+    publication_date: string | null;
+  }>;
   for (const variant of ["mini", "midi", "skandi"]) {
     const mine = cwRows.filter((r) => r.variant === variant);
-    const future = mine.filter((r) => r.publication_date && (r.publication_date as string) >= todayStr);
+    const future = mine.filter(
+      (r) => r.publication_date && (r.publication_date as string) >= todayStr,
+    );
     const dates = future.map((r) => r.publication_date as string).sort();
     optional.push({
       game: variant,
@@ -404,7 +473,9 @@ export const adminCoverage = createServerFn({ method: "GET" }).handler(async () 
     todayStr,
     totalScheduled: scheduledAllDates.length,
     consecutiveFromToday: scheduledAllDates.length,
-    lastScheduled: scheduledAllDates.length ? scheduledAllDates[scheduledAllDates.length - 1] : null,
+    lastScheduled: scheduledAllDates.length
+      ? scheduledAllDates[scheduledAllDates.length - 1]
+      : null,
     completeUntil,
     withQuote,
     quotesTotal: quotesCount ?? 0,
@@ -434,10 +505,21 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
     sb.from("povezave_events").select("id, created_at").order("created_at", { ascending: true }),
     sb.from("casovnica_events").select("id, created_at").order("created_at", { ascending: true }),
     sb.from("vijuga_events").select("id, created_at").order("created_at", { ascending: true }),
-    sb.from("planinka_events" as "povezave_events").select("id, created_at").order("created_at", { ascending: true }),
-    sb.from("daily_puzzles").select("*").gte("puzzle_date", todayStr).order("puzzle_date", { ascending: true }).limit(2000),
+    sb
+      .from("planinka_events" as "povezave_events")
+      .select("id, created_at")
+      .order("created_at", { ascending: true }),
+    sb
+      .from("daily_puzzles")
+      .select("*")
+      .gte("puzzle_date", todayStr)
+      .order("puzzle_date", { ascending: true })
+      .limit(2000),
     // Full history: an event assigned in the past must not be reassigned.
-    sb.from("daily_puzzles").select("povezave_event_id,casovnica_event_id,vijuga_event_id,planinka_event_id").limit(10000),
+    sb
+      .from("daily_puzzles")
+      .select("povezave_event_id,casovnica_event_id,vijuga_event_id,planinka_event_id")
+      .limit(10000),
   ]);
   const allEvents: Record<Game, string[]> = {
     povezave: (pov.data ?? []).map((r) => r.id as string),
@@ -449,8 +531,13 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
   const byDate = new Map<string, Record<string, unknown>>();
   for (const r of dailyRows) byDate.set(r.puzzle_date as string, r);
 
-  const usedIds: Record<Game, Set<string>> = { povezave: new Set(), casovnica: new Set(), vijuga: new Set(), planinka: new Set() };
-  for (const r of ((allDaily.data ?? []) as Array<Record<string, unknown>>)) {
+  const usedIds: Record<Game, Set<string>> = {
+    povezave: new Set(),
+    casovnica: new Set(),
+    vijuga: new Set(),
+    planinka: new Set(),
+  };
+  for (const r of (allDaily.data ?? []) as Array<Record<string, unknown>>) {
     for (const g of Object.keys(COL) as Game[]) {
       const v = r[COL[g]] as string | null | undefined;
       if (v) usedIds[g].add(v);
@@ -477,7 +564,10 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
         if (!row || !row[col]) {
           assignedDate = d;
           if (row) {
-            await sb.from("daily_puzzles").update({ [col]: eventId } as never).eq("puzzle_date", d);
+            await sb
+              .from("daily_puzzles")
+              .update({ [col]: eventId } as never)
+              .eq("puzzle_date", d);
             row[col] = eventId;
           } else {
             const insertRow: Record<string, unknown> = { puzzle_date: d, [col]: eventId };
@@ -498,7 +588,12 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
 
   // Compute complete-until across pov/cas/vij (planinka is generative fallback)
   const manualGames: Game[] = ["povezave", "casovnica", "vijuga"];
-  const bySet: Record<Game, Set<string>> = { povezave: new Set(), casovnica: new Set(), vijuga: new Set(), planinka: new Set() };
+  const bySet: Record<Game, Set<string>> = {
+    povezave: new Set(),
+    casovnica: new Set(),
+    vijuga: new Set(),
+    planinka: new Set(),
+  };
   for (const [d, r] of byDate) for (const g of manualGames) if (r[COL[g]]) bySet[g].add(d);
   let completeUntil: string | null = null;
   for (let i = 0; i < 3650; i++) {
@@ -519,8 +614,12 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
     .from("crossword_puzzles" as "povezave_events")
     .select("id, variant, title, publication_date, created_at")
     .order("created_at", { ascending: true });
-  const cwAll = ((cwRows ?? []) as unknown) as Array<{
-    id: string; variant: string; title: string | null; publication_date: string | null; created_at: string;
+  const cwAll = (cwRows ?? []) as unknown as Array<{
+    id: string;
+    variant: string;
+    title: string | null;
+    publication_date: string | null;
+    created_at: string;
   }>;
   for (const variant of ["mini", "midi", "skandi"] as const) {
     const mine = cwAll.filter((r) => r.variant === variant);
@@ -531,7 +630,11 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
       let date: string | null = null;
       for (let i = offset; i < 3650; i++) {
         const ds = new Date(today.getTime() + i * 86400000).toISOString().slice(0, 10);
-        if (!taken.has(ds)) { date = ds; offset = i + 1; break; }
+        if (!taken.has(ds)) {
+          date = ds;
+          offset = i + 1;
+          break;
+        }
       }
       if (!date) break;
       const { error } = await sb
@@ -570,8 +673,10 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
       const boardId = (ins as { id: string } | null)?.id;
       if (!boardId) continue;
       if (row) {
-        const { error } = await sb.from("daily_puzzles")
-          .update({ flux_board_id: boardId } as never).eq("puzzle_date", date);
+        const { error } = await sb
+          .from("daily_puzzles")
+          .update({ flux_board_id: boardId } as never)
+          .eq("puzzle_date", date);
         if (error) throw error;
         row.flux_board_id = boardId;
       } else {
@@ -581,8 +686,11 @@ export const adminAutoPlanAll = createServerFn({ method: "POST" }).handler(async
         byDate.set(date, insertRow);
       }
       await assignArchiveNumber({
-        game: "flux", puzzleId: boardId, date,
-        title: `Preklop ${board.size}×${board.size}`, theme: `težavnost ${board.difficulty}`,
+        game: "flux",
+        puzzleId: boardId,
+        date,
+        title: `Preklop ${board.size}×${board.size}`,
+        theme: `težavnost ${board.difficulty}`,
       });
       optionalResult.preklop.assigned++;
       optionalResult.preklop.lastDate = date;
@@ -604,22 +712,31 @@ export const adminListCalendar = createServerFn({ method: "POST" })
     to.setDate(to.getDate() + data.days);
     const toStr = to.toISOString().slice(0, 10);
     const [rows, songs, crosswords] = await Promise.all([
-      sb.from("daily_puzzles").select("*")
+      sb
+        .from("daily_puzzles")
+        .select("*")
         .gte("puzzle_date", data.from)
         .order("puzzle_date", { ascending: true })
         .limit(data.days),
-      sb.from("daily_song" as "praise_lines").select("puzzle_date")
+      sb
+        .from("daily_song" as "praise_lines")
+        .select("puzzle_date")
         .gte("puzzle_date" as never, data.from)
         .lt("puzzle_date" as never, toStr),
-      sb.from("crossword_puzzles" as "povezave_events").select("variant, publication_date")
+      sb
+        .from("crossword_puzzles" as "povezave_events")
+        .select("variant, publication_date")
         .gte("publication_date" as never, data.from)
         .lt("publication_date" as never, toStr),
     ]);
     const songDates = new Set(
-      (((songs.data ?? []) as unknown) as Array<{ puzzle_date: string }>).map((r) => r.puzzle_date),
+      ((songs.data ?? []) as unknown as Array<{ puzzle_date: string }>).map((r) => r.puzzle_date),
     );
     const cwByDate = new Map<string, Set<string>>();
-    for (const r of (((crosswords.data ?? []) as unknown) as Array<{ variant: string; publication_date: string | null }>)) {
+    for (const r of (crosswords.data ?? []) as unknown as Array<{
+      variant: string;
+      publication_date: string | null;
+    }>) {
       if (!r.publication_date) continue;
       const set = cwByDate.get(r.publication_date) ?? new Set<string>();
       set.add(r.variant);
@@ -646,34 +763,84 @@ export const adminGetDaily = createServerFn({ method: "POST" })
     const sb = await adm();
     const { generateFlux, generatePlaninka } = await import("./generators");
     const { data: daily } = await sb
-      .from("daily_puzzles").select("*")
-      .eq("puzzle_date", data.date).maybeSingle();
+      .from("daily_puzzles")
+      .select("*")
+      .eq("puzzle_date", data.date)
+      .maybeSingle();
 
     const povId = (daily?.povezave_event_id as string | null) ?? null;
     const casId = (daily?.casovnica_event_id as string | null) ?? null;
     const vijId = (daily?.vijuga_event_id as string | null) ?? null;
-    const planId = ((daily as unknown as { planinka_event_id?: string | null })?.planinka_event_id) ?? null;
+    const planId =
+      (daily as unknown as { planinka_event_id?: string | null })?.planinka_event_id ?? null;
 
     const [povEv, casEv, vijEv, planEv, quote] = await Promise.all([
-      povId ? sb.from("povezave_events").select("*").eq("id", povId).maybeSingle() : Promise.resolve({ data: null }),
-      casId ? sb.from("casovnica_events").select("*").eq("id", casId).maybeSingle() : Promise.resolve({ data: null }),
-      vijId ? sb.from("vijuga_events").select("*").eq("id", vijId).maybeSingle() : Promise.resolve({ data: null }),
-      planId ? sb.from("planinka_events" as "povezave_events").select("*").eq("id", planId).maybeSingle() : Promise.resolve({ data: null }),
+      povId
+        ? sb.from("povezave_events").select("*").eq("id", povId).maybeSingle()
+        : Promise.resolve({ data: null }),
+      casId
+        ? sb.from("casovnica_events").select("*").eq("id", casId).maybeSingle()
+        : Promise.resolve({ data: null }),
+      vijId
+        ? sb.from("vijuga_events").select("*").eq("id", vijId).maybeSingle()
+        : Promise.resolve({ data: null }),
+      planId
+        ? sb
+            .from("planinka_events" as "povezave_events")
+            .select("*")
+            .eq("id", planId)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
       daily?.quote_id
-        ? sb.from("praise_lines").select("*").eq("id", daily.quote_id as string).maybeSingle()
+        ? sb
+            .from("praise_lines")
+            .select("*")
+            .eq("id", daily.quote_id as string)
+            .maybeSingle()
         : Promise.resolve({ data: null }),
     ]);
 
-    const LEVEL_TO_COLOR = ["yellow","green","blue","purple"] as const;
-    interface PovG { level: number; name?: string; category?: string; theme?: string; title?: string; label?: string; topic?: string; kategorija?: string; words: string[] }
-    interface CasIt { text: string; year: number; yearLabel?: string; fact?: string }
-    interface VijW { word: string; path: [number, number][] }
-    interface PlanCk { n: number; r: number; c: number }
+    const LEVEL_TO_COLOR = ["yellow", "green", "blue", "purple"] as const;
+    interface PovG {
+      level: number;
+      name?: string;
+      category?: string;
+      theme?: string;
+      title?: string;
+      label?: string;
+      topic?: string;
+      kategorija?: string;
+      words: string[];
+    }
+    interface CasIt {
+      text: string;
+      year: number;
+      yearLabel?: string;
+      fact?: string;
+    }
+    interface VijW {
+      word: string;
+      path: [number, number][];
+    }
+    interface PlanCk {
+      n: number;
+      r: number;
+      c: number;
+    }
 
     const povezave = povEv.data
       ? (povEv.data.groups as unknown as PovG[]).map((g, i) => ({
           id: `${povEv.data!.id}:${i}`,
-          theme: firstNonEmptyText(g.category, g.kategorija, g.name, g.theme, g.title, g.label, g.topic) || `Skupina ${i + 1}`,
+          theme:
+            firstNonEmptyText(
+              g.category,
+              g.kategorija,
+              g.name,
+              g.theme,
+              g.title,
+              g.label,
+              g.topic,
+            ) || `Skupina ${i + 1}`,
           words: g.words,
           color: LEVEL_TO_COLOR[g.level] ?? "yellow",
           difficulty: g.level ?? null,
@@ -712,22 +879,39 @@ export const adminGetDaily = createServerFn({ method: "POST" })
       date: data.date,
       exists: Boolean(daily),
       daily: daily ?? null,
-      povezave, casovnica, wend,
+      povezave,
+      casovnica,
+      wend,
       flux: generateFlux(data.date),
       zip,
       quote: quote.data,
-      odmev: (song ?? null) as unknown as { category: string; itunes_track_id: number; artist: string; title: string; preview_url: string; clip_start_ms: number | null } | null,
+      odmev: (song ?? null) as unknown as {
+        category: string;
+        itunes_track_id: number;
+        artist: string;
+        title: string;
+        preview_url: string;
+        clip_start_ms: number | null;
+      } | null,
     };
   });
 
 /** Assign an event to a day, per game. Pass id or null to clear. */
 export const adminSetDailyEvent = createServerFn({ method: "POST" })
-  .inputValidator((data: { date: string; game: "povezave" | "casovnica" | "vijuga" | "planinka"; eventId: string | null }) =>
-    z.object({
-      date: dateSchema,
-      game: z.enum(["povezave","casovnica","vijuga","planinka"]),
-      eventId: z.string().uuid().nullable(),
-    }).parse(data))
+  .inputValidator(
+    (data: {
+      date: string;
+      game: "povezave" | "casovnica" | "vijuga" | "planinka";
+      eventId: string | null;
+    }) =>
+      z
+        .object({
+          date: dateSchema,
+          game: z.enum(["povezave", "casovnica", "vijuga", "planinka"]),
+          eventId: z.string().uuid().nullable(),
+        })
+        .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -750,18 +934,30 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
       if (dates.length > 0) {
         movedFrom = dates[0];
         for (const d of dates) {
-          const { error: clrErr } = await sb.from("daily_puzzles").update({ [col]: null } as never).eq("puzzle_date", d);
+          const { error: clrErr } = await sb
+            .from("daily_puzzles")
+            .update({ [col]: null } as never)
+            .eq("puzzle_date", d);
           if (clrErr) throw clrErr;
         }
       }
     }
 
-    const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", data.date).maybeSingle();
+    const { data: existing } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date")
+      .eq("puzzle_date", data.date)
+      .maybeSingle();
     if (existing) {
-      const { error } = await sb.from("daily_puzzles").update({ [col]: data.eventId } as never).eq("puzzle_date", data.date);
+      const { error } = await sb
+        .from("daily_puzzles")
+        .update({ [col]: data.eventId } as never)
+        .eq("puzzle_date", data.date);
       if (error) throw error;
     } else {
-      const { error } = await sb.from("daily_puzzles").insert({ puzzle_date: data.date, [col]: data.eventId } as never);
+      const { error } = await sb
+        .from("daily_puzzles")
+        .insert({ puzzle_date: data.date, [col]: data.eventId } as never);
       if (error) throw error;
     }
     if (data.eventId) {
@@ -772,11 +968,15 @@ export const adminSetDailyEvent = createServerFn({ method: "POST" })
 
 /** Auto-assign an event to the next date (from today onwards) that doesn't have this game assigned yet. */
 export const adminAutoAssignEvent = createServerFn({ method: "POST" })
-  .inputValidator((data: { game: "povezave" | "casovnica" | "vijuga" | "planinka"; eventId: string }) =>
-    z.object({
-      game: z.enum(["povezave","casovnica","vijuga","planinka"]),
-      eventId: z.string().uuid(),
-    }).parse(data))
+  .inputValidator(
+    (data: { game: "povezave" | "casovnica" | "vijuga" | "planinka"; eventId: string }) =>
+      z
+        .object({
+          game: z.enum(["povezave", "casovnica", "vijuga", "planinka"]),
+          eventId: z.string().uuid(),
+        })
+        .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -808,13 +1008,20 @@ export const adminAutoAssignEvent = createServerFn({ method: "POST" })
       .order("puzzle_date", { ascending: true })
       .limit(200);
     const filled = new Map<string, boolean>();
-    for (const r of rows ?? []) filled.set((r as Record<string, unknown>).puzzle_date as string, Boolean((r as Record<string, unknown>)[col]));
+    for (const r of rows ?? [])
+      filled.set(
+        (r as Record<string, unknown>).puzzle_date as string,
+        Boolean((r as Record<string, unknown>)[col]),
+      );
     for (let i = 0; i < 200; i++) {
       const d = new Date(today.getTime() + i * 24 * 3600 * 1000).toISOString().slice(0, 10);
       if (!filled.get(d)) {
         const hasRow = filled.has(d);
         if (hasRow) {
-          await sb.from("daily_puzzles").update({ [col]: data.eventId } as never).eq("puzzle_date", d);
+          await sb
+            .from("daily_puzzles")
+            .update({ [col]: data.eventId } as never)
+            .eq("puzzle_date", d);
         } else {
           await sb.from("daily_puzzles").insert({ puzzle_date: d, [col]: data.eventId } as never);
         }
@@ -825,33 +1032,52 @@ export const adminAutoAssignEvent = createServerFn({ method: "POST" })
     return { ok: false, date: null };
   });
 
-
 export const adminSetDailyQuote = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string; quoteId: string | null }) =>
-    z.object({ date: dateSchema, quoteId: z.string().uuid().nullable() }).parse(data))
+    z.object({ date: dateSchema, quoteId: z.string().uuid().nullable() }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", data.date).maybeSingle();
+    const { data: existing } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date")
+      .eq("puzzle_date", data.date)
+      .maybeSingle();
     if (existing) {
-      await sb.from("daily_puzzles").update({ quote_id: data.quoteId } as never).eq("puzzle_date", data.date);
+      await sb
+        .from("daily_puzzles")
+        .update({ quote_id: data.quoteId } as never)
+        .eq("puzzle_date", data.date);
     } else {
-      await sb.from("daily_puzzles").insert({ puzzle_date: data.date, quote_id: data.quoteId } as never);
+      await sb
+        .from("daily_puzzles")
+        .insert({ puzzle_date: data.date, quote_id: data.quoteId } as never);
     }
     return { ok: true };
   });
 
 export const adminSetDailyEditor = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string; editorName: string | null }) =>
-    z.object({ date: dateSchema, editorName: z.string().max(120).nullable() }).parse(data))
+    z.object({ date: dateSchema, editorName: z.string().max(120).nullable() }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", data.date).maybeSingle();
+    const { data: existing } = await sb
+      .from("daily_puzzles")
+      .select("puzzle_date")
+      .eq("puzzle_date", data.date)
+      .maybeSingle();
     if (existing) {
-      await sb.from("daily_puzzles").update({ editor_name: data.editorName } as never).eq("puzzle_date", data.date);
+      await sb
+        .from("daily_puzzles")
+        .update({ editor_name: data.editorName } as never)
+        .eq("puzzle_date", data.date);
     } else {
-      await sb.from("daily_puzzles").insert({ puzzle_date: data.date, editor_name: data.editorName } as never);
+      await sb
+        .from("daily_puzzles")
+        .insert({ puzzle_date: data.date, editor_name: data.editorName } as never);
     }
     return { ok: true };
   });
@@ -868,28 +1094,47 @@ export const adminDeleteDaily = createServerFn({ method: "POST" })
 /** Copy a day's event/quote assignments to a range of future dates (skips days that already have any assignment). */
 export const adminCopySchedule = createServerFn({ method: "POST" })
   .inputValidator((data: { from: string; toDates: string[]; overwrite?: boolean }) =>
-    z.object({
-      from: dateSchema,
-      toDates: z.array(dateSchema).min(1).max(60),
-      overwrite: z.boolean().optional(),
-    }).parse(data))
+    z
+      .object({
+        from: dateSchema,
+        toDates: z.array(dateSchema).min(1).max(60),
+        overwrite: z.boolean().optional(),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { data: src } = await sb.from("daily_puzzles").select("*").eq("puzzle_date", data.from).maybeSingle();
+    const { data: src } = await sb
+      .from("daily_puzzles")
+      .select("*")
+      .eq("puzzle_date", data.from)
+      .maybeSingle();
     if (!src) throw new Error("Izvorni dan nima zapisa.");
-    let copied = 0, skipped = 0;
+    let copied = 0,
+      skipped = 0;
     for (const d of data.toDates) {
       if (d === data.from) continue;
-      const { data: existing } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", d).maybeSingle();
-      if (existing && !data.overwrite) { skipped++; continue; }
+      const { data: existing } = await sb
+        .from("daily_puzzles")
+        .select("puzzle_date")
+        .eq("puzzle_date", d)
+        .maybeSingle();
+      if (existing && !data.overwrite) {
+        skipped++;
+        continue;
+      }
       // Event IDs are unique across dates — copy only non-unique fields (quote / editor).
       const payload = {
         puzzle_date: d,
         quote_id: src.quote_id,
         editor_name: (src as { editor_name?: string | null }).editor_name ?? null,
       };
-      if (existing) await sb.from("daily_puzzles").update(payload as never).eq("puzzle_date", d);
+      if (existing)
+        await sb
+          .from("daily_puzzles")
+          .update(payload as never)
+          .eq("puzzle_date", d);
       else await sb.from("daily_puzzles").insert(payload as never);
       copied++;
     }
@@ -897,8 +1142,13 @@ export const adminCopySchedule = createServerFn({ method: "POST" })
   });
 
 /* ============================ EVENTS CRUD ============================ */
-const EVENT_TABLES = ["povezave_events","casovnica_events","vijuga_events","planinka_events"] as const;
-type EventTable = typeof EVENT_TABLES[number];
+const EVENT_TABLES = [
+  "povezave_events",
+  "casovnica_events",
+  "vijuga_events",
+  "planinka_events",
+] as const;
+type EventTable = (typeof EVENT_TABLES)[number];
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
 
@@ -932,30 +1182,51 @@ const TABLE_TO_COL: Record<EventTable, string> = {
 
 export const adminListEvents = createServerFn({ method: "POST" })
   .inputValidator((data: { table: EventTable; search?: string }) =>
-    z.object({
-      table: z.enum(EVENT_TABLES),
-      search: z.string().optional(),
-    }).parse(data))
+    z
+      .object({
+        table: z.enum(EVENT_TABLES),
+        search: z.string().optional(),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }): Promise<EventRow[]> => {
     await requireAdmin();
     const sb = await adm();
-    let q = sb.from(data.table as "povezave_events").select("*").limit(500);
+    let q = sb
+      .from(data.table as "povezave_events")
+      .select("*")
+      .limit(500);
     if (data.search) {
-      const col = data.table === "povezave_events" ? "name" : data.table === "planinka_events" ? "peak" : "theme";
+      const col =
+        data.table === "povezave_events"
+          ? "name"
+          : data.table === "planinka_events"
+            ? "peak"
+            : "theme";
       q = q.ilike(col, `%${data.search}%`);
     }
     const { data: rows, error } = await q.order("created_at", { ascending: false });
     if (error) throw error;
     const eventRows = (rows ?? []) as unknown as EventRow[];
     const col = TABLE_TO_COL[data.table];
-    const { data: schedRows } = await (sb
-      .from("daily_puzzles")
-      .select(`puzzle_date, ${col}`) as unknown as { not: (c: string, o: string, v: null) => { order: (c: string, o: { ascending: boolean }) => Promise<{ data: Array<Record<string, unknown>> | null }> } })
+    const { data: schedRows } = await (
+      sb.from("daily_puzzles").select(`puzzle_date, ${col}`) as unknown as {
+        not: (
+          c: string,
+          o: string,
+          v: null,
+        ) => {
+          order: (
+            c: string,
+            o: { ascending: boolean },
+          ) => Promise<{ data: Array<Record<string, unknown>> | null }>;
+        };
+      }
+    )
       .not(col, "is", null)
       .order("puzzle_date", { ascending: true });
     const byId = new Map<string, string[]>();
     for (const r of (schedRows ?? []) as Array<Record<string, unknown>>) {
-
       const id = r[col] as string | null;
       if (!id) continue;
       const arr = byId.get(id) ?? [];
@@ -964,7 +1235,6 @@ export const adminListEvents = createServerFn({ method: "POST" })
     }
     return eventRows.map((e) => ({ ...e, usedOn: byId.get(e.id) ?? [] }));
   });
-
 
 function cleanEventRow(row: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -978,10 +1248,13 @@ function cleanEventRow(row: Record<string, unknown>): Record<string, unknown> {
 
 export const adminUpsertEvent = createServerFn({ method: "POST" })
   .inputValidator((data: { table: EventTable; row: Record<string, unknown> }) =>
-    z.object({
-      table: z.enum(EVENT_TABLES),
-      row: z.record(z.string(), z.unknown()),
-    }).parse(data))
+    z
+      .object({
+        table: z.enum(EVENT_TABLES),
+        row: z.record(z.string(), z.unknown()),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -989,29 +1262,42 @@ export const adminUpsertEvent = createServerFn({ method: "POST" })
     const hasId = typeof row.id === "string" && (row.id as string).length > 0;
     const query = sb.from(data.table as "povezave_events");
     const { data: out, error } = hasId
-      ? await query.upsert(row as never, { onConflict: "id" }).select("*").maybeSingle()
-      : await query.insert(row as never).select("*").maybeSingle();
+      ? await query
+          .upsert(row as never, { onConflict: "id" })
+          .select("*")
+          .maybeSingle()
+      : await query
+          .insert(row as never)
+          .select("*")
+          .maybeSingle();
     if (error) throw error;
     return out;
   });
 
 export const adminDeleteEvent = createServerFn({ method: "POST" })
   .inputValidator((data: { table: EventTable; id: string }) =>
-    z.object({ table: z.enum(EVENT_TABLES), id: z.string().uuid() }).parse(data))
+    z.object({ table: z.enum(EVENT_TABLES), id: z.string().uuid() }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { error } = await sb.from(data.table as "povezave_events").delete().eq("id", data.id);
+    const { error } = await sb
+      .from(data.table as "povezave_events")
+      .delete()
+      .eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });
 
 export const adminBulkImportEvents = createServerFn({ method: "POST" })
   .inputValidator((data: { table: EventTable; rows: Array<Record<string, unknown>> }) =>
-    z.object({
-      table: z.enum(EVENT_TABLES),
-      rows: z.array(z.record(z.string(), z.unknown())).min(1).max(1000),
-    }).parse(data))
+    z
+      .object({
+        table: z.enum(EVENT_TABLES),
+        rows: z.array(z.record(z.string(), z.unknown())).min(1).max(1000),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -1022,18 +1308,25 @@ export const adminBulkImportEvents = createServerFn({ method: "POST" })
       const hasId = typeof row.id === "string" && (row.id as string).length > 0;
       const query = sb.from(data.table as "povezave_events");
       const { data: out, error } = hasId
-        ? await query.upsert(row as never, { onConflict: "id" }).select("id").maybeSingle()
-        : await query.insert(row as never).select("id").maybeSingle();
+        ? await query
+            .upsert(row as never, { onConflict: "id" })
+            .select("id")
+            .maybeSingle()
+        : await query
+            .insert(row as never)
+            .select("id")
+            .maybeSingle();
       if (error) throw error;
       ids.push((out as { id: string } | null)?.id ?? "");
     }
     return { ok: true, count: ids.length, ids };
   });
 
-
 /* ============================ QUOTES ============================ */
 export const adminListQuotes = createServerFn({ method: "POST" })
-  .inputValidator((data: { search?: string }) => z.object({ search: z.string().optional() }).parse(data))
+  .inputValidator((data: { search?: string }) =>
+    z.object({ search: z.string().optional() }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -1045,13 +1338,16 @@ export const adminListQuotes = createServerFn({ method: "POST" })
 
 export const adminUpsertQuote = createServerFn({ method: "POST" })
   .inputValidator((data: { row: Record<string, unknown> }) =>
-    z.object({ row: z.record(z.string(), z.unknown()) }).parse(data))
+    z.object({ row: z.record(z.string(), z.unknown()) }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { data: out, error } = await sb.from("praise_lines")
+    const { data: out, error } = await sb
+      .from("praise_lines")
       .upsert(data.row as never, { onConflict: "id" })
-      .select("*").maybeSingle();
+      .select("*")
+      .maybeSingle();
     if (error) throw error;
     return out;
   });
@@ -1066,26 +1362,36 @@ export const adminDeleteQuote = createServerFn({ method: "POST" })
   });
 
 export const adminBulkImportQuotes = createServerFn({ method: "POST" })
-  .inputValidator((data: { lines: string[] }) => z.object({ lines: z.array(z.string()).min(1).max(2000) }).parse(data))
+  .inputValidator((data: { lines: string[] }) =>
+    z.object({ lines: z.array(z.string()).min(1).max(2000) }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
     const rows = data.lines.map((t) => ({ text: t, kind: "quote" }));
-    const { error, count } = await sb.from("praise_lines").insert(rows as never, { count: "exact" });
+    const { error, count } = await sb
+      .from("praise_lines")
+      .insert(rows as never, { count: "exact" });
     if (error) throw error;
     return { ok: true, count: count ?? rows.length };
   });
 
 export const adminAssignQuotes = createServerFn({ method: "POST" })
   .inputValidator((data: { from: string; days: number }) =>
-    z.object({
-      from: dateSchema,
-      days: z.number().int().min(1).max(400),
-    }).parse(data))
+    z
+      .object({
+        from: dateSchema,
+        days: z.number().int().min(1).max(400),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { data: quotes } = await sb.from("praise_lines").select("id").order("created_at", { ascending: true });
+    const { data: quotes } = await sb
+      .from("praise_lines")
+      .select("id")
+      .order("created_at", { ascending: true });
     const pool = (quotes ?? []).map((q) => q.id);
     if (pool.length === 0) return { ok: false as const, reason: "no-quotes" };
     const [y, m, d] = data.from.split("-").map(Number);
@@ -1096,12 +1402,21 @@ export const adminAssignQuotes = createServerFn({ method: "POST" })
       const dateStr = dt.toISOString().slice(0, 10);
       const doy = Math.floor((dt.getTime() - Date.UTC(dt.getUTCFullYear(), 0, 0)) / 86400000);
       const quoteId = pool[(doy - 1 + pool.length) % pool.length];
-      const { data: row } = await sb.from("daily_puzzles").select("puzzle_date").eq("puzzle_date", dateStr).maybeSingle();
+      const { data: row } = await sb
+        .from("daily_puzzles")
+        .select("puzzle_date")
+        .eq("puzzle_date", dateStr)
+        .maybeSingle();
       if (row) {
-        const { error } = await sb.from("daily_puzzles").update({ quote_id: quoteId } as never).eq("puzzle_date", dateStr);
+        const { error } = await sb
+          .from("daily_puzzles")
+          .update({ quote_id: quoteId } as never)
+          .eq("puzzle_date", dateStr);
         if (!error) updated++;
       } else {
-        const { error } = await sb.from("daily_puzzles").insert({ puzzle_date: dateStr, quote_id: quoteId } as never);
+        const { error } = await sb
+          .from("daily_puzzles")
+          .insert({ puzzle_date: dateStr, quote_id: quoteId } as never);
         if (!error) updated++;
       }
     }
@@ -1118,25 +1433,44 @@ export const adminListEditorialNotes = createServerFn({ method: "GET" }).handler
     .from("editorial_notes" as "praise_lines")
     .select("*")
     .order("md" as never, { ascending: true });
-  return (data ?? []) as unknown as Array<{ md: string; tag: string | null; occasion: string; note: string; theme: string | null }>;
+  return (data ?? []) as unknown as Array<{
+    md: string;
+    tag: string | null;
+    occasion: string;
+    note: string;
+    theme: string | null;
+  }>;
 });
 
 export const adminUpsertEditorialNote = createServerFn({ method: "POST" })
-  .inputValidator((data: { row: { md: string; tag?: string | null; occasion: string; note: string; theme?: string | null } }) =>
-    z.object({
-      row: z.object({
-        md: mdSchema,
-        tag: z.string().nullable().optional(),
-        occasion: z.string().min(1),
-        note: z.string().min(1),
-        theme: z.string().nullable().optional(),
-      }),
-    }).parse(data),
+  .inputValidator(
+    (data: {
+      row: {
+        md: string;
+        tag?: string | null;
+        occasion: string;
+        note: string;
+        theme?: string | null;
+      };
+    }) =>
+      z
+        .object({
+          row: z.object({
+            md: mdSchema,
+            tag: z.string().nullable().optional(),
+            occasion: z.string().min(1),
+            note: z.string().min(1),
+            theme: z.string().nullable().optional(),
+          }),
+        })
+        .parse(data),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { error } = await sb.from("editorial_notes" as "praise_lines").upsert(data.row as never, { onConflict: "md" } as never);
+    const { error } = await sb
+      .from("editorial_notes" as "praise_lines")
+      .upsert(data.row as never, { onConflict: "md" } as never);
     if (error) throw error;
     return { ok: true };
   });
@@ -1146,7 +1480,10 @@ export const adminDeleteEditorialNote = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { error } = await sb.from("editorial_notes" as "praise_lines").delete().eq("md" as never, data.md);
+    const { error } = await sb
+      .from("editorial_notes" as "praise_lines")
+      .delete()
+      .eq("md" as never, data.md);
     if (error) throw error;
     return { ok: true };
   });
@@ -1158,7 +1495,13 @@ export const adminBulkImportEditorialNotes = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const normalized: Array<{ md: string; tag: string | null; occasion: string; note: string; theme: string | null }> = [];
+    const normalized: Array<{
+      md: string;
+      tag: string | null;
+      occasion: string;
+      note: string;
+      theme: string | null;
+    }> = [];
     for (const raw of data.rows) {
       const dateVal = String((raw.date ?? raw.md ?? "") as string).trim();
       // accepts "MM-DD" or "YYYY-MM-DD"
@@ -1182,7 +1525,9 @@ export const adminBulkImportEditorialNotes = createServerFn({ method: "POST" })
     let count = 0;
     for (let i = 0; i < normalized.length; i += 100) {
       const chunk = normalized.slice(i, i + 100);
-      const { error } = await sb.from("editorial_notes" as "praise_lines").upsert(chunk as never, { onConflict: "md" } as never);
+      const { error } = await sb
+        .from("editorial_notes" as "praise_lines")
+        .upsert(chunk as never, { onConflict: "md" } as never);
       if (error) throw error;
       count += chunk.length;
     }
@@ -1191,26 +1536,30 @@ export const adminBulkImportEditorialNotes = createServerFn({ method: "POST" })
 
 /* ============================ ODMEV — DAILY SONG ============================ */
 export const adminSetDailySong = createServerFn({ method: "POST" })
-  .inputValidator((data: {
-    date: string;
-    title: string;
-    artist: string;
-    previewUrl: string;
-    artworkUrl?: string | null;
-    itunesId?: number | null;
-    category: string;
-    clipStartMs?: number | null;
-  }) =>
-    z.object({
-      date: dateSchema,
-      title: z.string().min(1).max(300),
-      artist: z.string().min(1).max(300),
-      previewUrl: z.string().url(),
-      artworkUrl: z.string().url().nullable().optional(),
-      itunesId: z.number().int().nullable().optional(),
-      category: z.string().min(1).max(200),
-      clipStartMs: z.number().int().min(0).max(600000).nullable().optional(),
-    }).parse(data))
+  .inputValidator(
+    (data: {
+      date: string;
+      title: string;
+      artist: string;
+      previewUrl: string;
+      artworkUrl?: string | null;
+      itunesId?: number | null;
+      category: string;
+      clipStartMs?: number | null;
+    }) =>
+      z
+        .object({
+          date: dateSchema,
+          title: z.string().min(1).max(300),
+          artist: z.string().min(1).max(300),
+          previewUrl: z.string().url(),
+          artworkUrl: z.string().url().nullable().optional(),
+          itunesId: z.number().int().nullable().optional(),
+          category: z.string().min(1).max(200),
+          clipStartMs: z.number().int().min(0).max(600000).nullable().optional(),
+        })
+        .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -1232,11 +1581,16 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
         .select("puzzle_date")
         .eq("itunes_track_id" as never, data.itunesId as never)
         .neq("puzzle_date" as never, data.date as never);
-      for (const r of (((dupes ?? []) as unknown) as Array<{ puzzle_date: string }>)) {
-        await sb.from("daily_song" as "praise_lines").delete().eq("puzzle_date" as never, r.puzzle_date as never);
+      for (const r of (dupes ?? []) as unknown as Array<{ puzzle_date: string }>) {
+        await sb
+          .from("daily_song" as "praise_lines")
+          .delete()
+          .eq("puzzle_date" as never, r.puzzle_date as never);
       }
     }
-    const { error } = await sb.from("daily_song" as "praise_lines").upsert(row as never, { onConflict: "puzzle_date" } as never);
+    const { error } = await sb
+      .from("daily_song" as "praise_lines")
+      .upsert(row as never, { onConflict: "puzzle_date" } as never);
     if (error) throw error;
     const puzzleId = data.itunesId ? String(data.itunesId) : `date:${data.date}`;
     // Naslov uganke NIKOLI ni naslov pesmi (to je rešitev) — uporabimo namig/kategorijo.
@@ -1252,17 +1606,34 @@ export const adminSetDailySong = createServerFn({ method: "POST" })
   });
 
 export const adminListArchive = createServerFn({ method: "POST" })
-  .inputValidator((data: { game?: ArchiveGame; search?: string; limit?: number; offset?: number }) =>
-    z.object({
-      game: z.enum(["povezave", "casovnica", "vijuga", "planinka", "odmev", "flux", "mini", "midi", "skandi"]).optional(),
-      search: z.string().optional(),
-      limit: z.number().int().min(1).max(500).optional(),
-      offset: z.number().int().min(0).optional(),
-    }).parse(data))
+  .inputValidator(
+    (data: { game?: ArchiveGame; search?: string; limit?: number; offset?: number }) =>
+      z
+        .object({
+          game: z
+            .enum([
+              "povezave",
+              "casovnica",
+              "vijuga",
+              "planinka",
+              "odmev",
+              "flux",
+              "mini",
+              "midi",
+              "skandi",
+            ])
+            .optional(),
+          search: z.string().optional(),
+          limit: z.number().int().min(1).max(500).optional(),
+          offset: z.number().int().min(0).optional(),
+        })
+        .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    let q = sb.from("puzzle_archive_entries" as "praise_lines")
+    let q = sb
+      .from("puzzle_archive_entries" as "praise_lines")
       .select("*", { count: "exact" } as never)
       .order("game_type" as never, { ascending: true })
       .order("puzzle_number" as never, { ascending: false });
@@ -1273,12 +1644,19 @@ export const adminListArchive = createServerFn({ method: "POST" })
     q = q.range(offset, offset + limit - 1);
     const { data: rows, count } = await q;
     type ArchiveRow = {
-      id: string; game_type: string; puzzle_id: string; puzzle_number: number;
-      publication_date: string | null; status: string;
-      title: string | null; theme: string | null;
-      first_published_at: string | null; created_at: string; updated_at: string;
+      id: string;
+      game_type: string;
+      puzzle_id: string;
+      puzzle_number: number;
+      publication_date: string | null;
+      status: string;
+      title: string | null;
+      theme: string | null;
+      first_published_at: string | null;
+      created_at: string;
+      updated_at: string;
     };
-    const list = ((rows ?? []) as unknown) as ArchiveRow[];
+    const list = (rows ?? []) as unknown as ArchiveRow[];
 
     // Fallback: derive missing title/theme straight from each game's source record.
     const missing = list.filter((r) => !r.title && !r.theme);
@@ -1307,7 +1685,7 @@ export const adminListArchive = createServerFn({ method: "POST" })
           .select(`${src.key}, ${src.title}, ${src.theme}` as never)
           .in(src.key as never, ids as never);
         const map = new Map<string, Record<string, unknown>>();
-        for (const s of ((srcRows ?? []) as unknown as Array<Record<string, unknown>>)) {
+        for (const s of (srcRows ?? []) as unknown as Array<Record<string, unknown>>) {
           map.set(String(s[src.key]), s);
         }
         for (const r of list) {
@@ -1322,28 +1700,37 @@ export const adminListArchive = createServerFn({ method: "POST" })
     return { rows: list, total: count ?? 0 };
   });
 
-
 export const adminGetDailySong = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string }) => z.object({ date: dateSchema }).parse(data))
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { data: row } = await sb.from("daily_song" as "praise_lines")
-      .select("*").eq("puzzle_date" as never, data.date).maybeSingle();
+    const { data: row } = await sb
+      .from("daily_song" as "praise_lines")
+      .select("*")
+      .eq("puzzle_date" as never, data.date)
+      .maybeSingle();
     return row as unknown as null | {
-      puzzle_date: string; title: string; artist: string; preview_url: string;
-      artwork_url: string | null; itunes_track_id: number | null; category: string;
+      puzzle_date: string;
+      title: string;
+      artist: string;
+      preview_url: string;
+      artwork_url: string | null;
+      itunes_track_id: number | null;
+      category: string;
       clip_start_ms: number | null;
     };
   });
 
 export const adminSetSongClipStart = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string; clipStartMs: number }) =>
-    z.object({ date: dateSchema, clipStartMs: z.number().int().min(0).max(600000) }).parse(data))
+    z.object({ date: dateSchema, clipStartMs: z.number().int().min(0).max(600000) }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    const { error } = await sb.from("daily_song" as "praise_lines")
+    const { error } = await sb
+      .from("daily_song" as "praise_lines")
       .update({ clip_start_ms: data.clipStartMs } as never)
       .eq("puzzle_date" as never, data.date as never);
     if (error) throw error;
@@ -1355,10 +1742,12 @@ export const adminDeleteDailySong = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
-    await sb.from("daily_song" as "praise_lines").delete().eq("puzzle_date" as never, data.date);
+    await sb
+      .from("daily_song" as "praise_lines")
+      .delete()
+      .eq("puzzle_date" as never, data.date);
     return { ok: true };
   });
-
 
 /** Audit the schedule for any event ID that appears on more than one date. */
 export const adminAuditSchedule = createServerFn({ method: "GET" }).handler(async () => {
@@ -1366,7 +1755,9 @@ export const adminAuditSchedule = createServerFn({ method: "GET" }).handler(asyn
   const sb = await adm();
   const { data: rows } = await sb
     .from("daily_puzzles")
-    .select("puzzle_date, povezave_event_id, casovnica_event_id, vijuga_event_id, planinka_event_id")
+    .select(
+      "puzzle_date, povezave_event_id, casovnica_event_id, vijuga_event_id, planinka_event_id",
+    )
     .limit(10000);
   type Game = "povezave" | "casovnica" | "vijuga" | "planinka";
   const COL: Record<Game, string> = {
@@ -1376,9 +1767,12 @@ export const adminAuditSchedule = createServerFn({ method: "GET" }).handler(asyn
     planinka: "planinka_event_id",
   };
   const seen: Record<Game, Map<string, string[]>> = {
-    povezave: new Map(), casovnica: new Map(), vijuga: new Map(), planinka: new Map(),
+    povezave: new Map(),
+    casovnica: new Map(),
+    vijuga: new Map(),
+    planinka: new Map(),
   };
-  for (const r of ((rows ?? []) as Array<Record<string, unknown>>)) {
+  for (const r of (rows ?? []) as Array<Record<string, unknown>>) {
     const d = r.puzzle_date as string;
     for (const g of Object.keys(COL) as Game[]) {
       const v = r[COL[g]] as string | null | undefined;
@@ -1400,7 +1794,10 @@ export const adminAuditSchedule = createServerFn({ method: "GET" }).handler(asyn
     .select("puzzle_date, itunes_track_id")
     .limit(10000);
   const songSeen = new Map<string, string[]>();
-  for (const r of (((songs ?? []) as unknown) as Array<{ puzzle_date: string; itunes_track_id: number | null }>)) {
+  for (const r of (songs ?? []) as unknown as Array<{
+    puzzle_date: string;
+    itunes_track_id: number | null;
+  }>) {
     if (!r.itunes_track_id) continue;
     const key = String(r.itunes_track_id);
     const arr = songSeen.get(key) ?? [];
@@ -1419,7 +1816,8 @@ export const adminAuditSchedule = createServerFn({ method: "GET" }).handler(asyn
 /** Vrne dneve izbranega meseca z dodeljenim Planinka eventom (ime vrha + težavnost). */
 export const adminPlaninkaMonth = createServerFn({ method: "POST" })
   .inputValidator((data: { month: string }) =>
-    z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) }).parse(data))
+    z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -1435,7 +1833,10 @@ export const adminPlaninkaMonth = createServerFn({ method: "POST" })
       .gte("puzzle_date", dates[0])
       .lte("puzzle_date", dates[dates.length - 1]);
     const byDate = new Map<string, string | null>();
-    for (const r of (((rows ?? []) as unknown) as Array<{ puzzle_date: string; planinka_event_id: string | null }>)) {
+    for (const r of (rows ?? []) as unknown as Array<{
+      puzzle_date: string;
+      planinka_event_id: string | null;
+    }>) {
       byDate.set(r.puzzle_date, r.planinka_event_id);
     }
     const ids = [...byDate.values()].filter((v): v is string => Boolean(v));
@@ -1445,7 +1846,11 @@ export const adminPlaninkaMonth = createServerFn({ method: "POST" })
         .from("planinka_events" as "povezave_events")
         .select("id, peak, difficulty")
         .in("id", ids);
-      for (const e of (((evs ?? []) as unknown) as Array<{ id: string; peak: string | null; difficulty: number | null }>)) {
+      for (const e of (evs ?? []) as unknown as Array<{
+        id: string;
+        peak: string | null;
+        difficulty: number | null;
+      }>) {
         evById.set(e.id, { peak: e.peak, difficulty: e.difficulty });
       }
     }
@@ -1464,11 +1869,14 @@ export const adminPlaninkaMonth = createServerFn({ method: "POST" })
 /** Ustvari in dodeli Planinka uganke za cel mesec (en event na dan). */
 export const adminGeneratePlaninkaMonth = createServerFn({ method: "POST" })
   .inputValidator((data: { month: string; difficulty?: number | null; overwrite?: boolean }) =>
-    z.object({
-      month: z.string().regex(/^\d{4}-\d{2}$/),
-      difficulty: z.number().int().min(1).max(5).nullable().optional(),
-      overwrite: z.boolean().optional().default(false),
-    }).parse(data))
+    z
+      .object({
+        month: z.string().regex(/^\d{4}-\d{2}$/),
+        difficulty: z.number().int().min(1).max(5).nullable().optional(),
+        overwrite: z.boolean().optional().default(false),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -1486,7 +1894,10 @@ export const adminGeneratePlaninkaMonth = createServerFn({ method: "POST" })
       .gte("puzzle_date", `${data.month}-01`)
       .lte("puzzle_date", `${data.month}-${String(last).padStart(2, "0")}`);
     const existing = new Map<string, string | null>();
-    for (const r of (((rows ?? []) as unknown) as Array<{ puzzle_date: string; planinka_event_id: string | null }>)) {
+    for (const r of (rows ?? []) as unknown as Array<{
+      puzzle_date: string;
+      planinka_event_id: string | null;
+    }>) {
       existing.set(r.puzzle_date, r.planinka_event_id);
     }
 
@@ -1495,7 +1906,10 @@ export const adminGeneratePlaninkaMonth = createServerFn({ method: "POST" })
     for (let d = 1; d <= last; d++) {
       const date = `${data.month}-${String(d).padStart(2, "0")}`;
       const has = existing.get(date);
-      if (has && !data.overwrite) { skipped++; continue; }
+      if (has && !data.overwrite) {
+        skipped++;
+        continue;
+      }
 
       const dow = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7; // 0 = pon
       const difficulty = data.difficulty ?? byWeekday[dow];
@@ -1511,12 +1925,14 @@ export const adminGeneratePlaninkaMonth = createServerFn({ method: "POST" })
       if (!eventId) continue;
 
       if (existing.has(date)) {
-        const { error } = await sb.from("daily_puzzles")
+        const { error } = await sb
+          .from("daily_puzzles")
           .update({ planinka_event_id: eventId } as never)
           .eq("puzzle_date", date);
         if (error) throw error;
       } else {
-        const { error } = await sb.from("daily_puzzles")
+        const { error } = await sb
+          .from("daily_puzzles")
           .insert({ puzzle_date: date, planinka_event_id: eventId } as never);
         if (error) throw error;
         existing.set(date, eventId);
@@ -1530,16 +1946,22 @@ export const adminGeneratePlaninkaMonth = createServerFn({ method: "POST" })
 /** Hitro urejanje enega dneva: ime vrha in/ali težavnost. */
 export const adminUpdatePlaninkaDay = createServerFn({ method: "POST" })
   .inputValidator((data: { eventId: string; peak?: string; difficulty?: number }) =>
-    z.object({
-      eventId: z.string().uuid(),
-      peak: z.string().min(1).max(80).optional(),
-      difficulty: z.number().int().min(1).max(5).optional(),
-    }).parse(data))
+    z
+      .object({
+        eventId: z.string().uuid(),
+        peak: z.string().min(1).max(80).optional(),
+        difficulty: z.number().int().min(1).max(5).optional(),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
     const patch: Record<string, unknown> = {};
-    if (data.peak !== undefined) { patch.peak = data.peak.trim(); patch.name = data.peak.trim(); }
+    if (data.peak !== undefined) {
+      patch.peak = data.peak.trim();
+      patch.name = data.peak.trim();
+    }
     if (data.difficulty !== undefined) patch.difficulty = data.difficulty;
     if (Object.keys(patch).length === 0) return { ok: true };
     const { error } = await sb
@@ -1554,7 +1976,8 @@ export const adminUpdatePlaninkaDay = createServerFn({ method: "POST" })
 /** Testno sporočilo prek povezave Resend Top5ob5. Samo admin. */
 export const adminSendTestEmail = createServerFn({ method: "POST" })
   .inputValidator((data: { to: string }) =>
-    z.object({ to: z.string().email().max(200) }).parse(data))
+    z.object({ to: z.string().email().max(200) }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const { sendEmail } = await import("@/lib/email.server");
@@ -1595,7 +2018,11 @@ export const adminSendCampaign = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const { sendMarketingCampaign } = await import("@/lib/account-email.server");
-    return sendMarketingCampaign({ subject: data.subject, body: data.body, testTo: data.testTo ?? null });
+    return sendMarketingCampaign({
+      subject: data.subject,
+      body: data.body,
+      testTo: data.testTo ?? null,
+    });
   });
 
 /** Admin: takoj izvedi en prehod razporejevalnika (pošlje le, kar je ta hip na vrsti). */
@@ -1608,7 +2035,9 @@ export const adminSendReminders = createServerFn({ method: "POST" }).handler(asy
 
 /** Admin: pošlji primere vseh e-mailov Top5ob5 na izbran naslov (za pregled videza). */
 export const adminSendEmailSamples = createServerFn({ method: "POST" })
-  .inputValidator((data: { to: string }) => z.object({ to: z.string().email().max(200) }).parse(data))
+  .inputValidator((data: { to: string }) =>
+    z.object({ to: z.string().email().max(200) }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const { sendEmail } = await import("@/lib/email.server");
@@ -1639,7 +2068,10 @@ export const adminNotifyOverview = createServerFn({ method: "POST" }).handler(as
   const { runScheduledNotifications } = await import("@/lib/notify/run.server");
   const since = new Date(Date.now() - 7 * 86400000).toISOString();
   const [{ count: subs }, { data: log }, preview] = await Promise.all([
-    supabaseAdmin.from("push_subscriptions").select("id", { count: "exact", head: true }).eq("enabled", true),
+    supabaseAdmin
+      .from("push_subscriptions")
+      .select("id", { count: "exact", head: true })
+      .eq("enabled", true),
     supabaseAdmin
       .from("notification_log")
       .select("channel, kind, status, clicked_at")
@@ -1658,7 +2090,12 @@ export const adminNotifyOverview = createServerFn({ method: "POST" }).handler(as
   return {
     subscriptions: subs ?? 0,
     byKind,
-    preview: { day: preview.day, minute: preview.minute, candidates: preview.candidates, decisions: preview.decisions.length },
+    preview: {
+      day: preview.day,
+      minute: preview.minute,
+      candidates: preview.candidates,
+      decisions: preview.decisions.length,
+    },
   };
 });
 
@@ -1675,7 +2112,10 @@ export const adminReminderCronUrl = createServerFn({ method: "POST" }).handler(a
   await requireAdmin();
   const secret = process.env.CRON_SECRET;
   if (!secret) throw new Error("CRON_SECRET ni nastavljen");
-  return { url: `https://5ob5.si/api/public/opomniki?secret=${encodeURIComponent(secret)}`, method: "POST" as const };
+  return {
+    url: `https://5ob5.si/api/public/opomniki?secret=${encodeURIComponent(secret)}`,
+    method: "POST" as const,
+  };
 });
 
 /** Admin: seznam vseh kontaktov na mailing listi. */
@@ -1699,13 +2139,19 @@ export const adminAddContact = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
     const { addEmailContact } = await import("@/lib/account-email.server");
-    return addEmailContact({ email: data.email, marketing: data.marketing, reminders: data.reminders });
+    return addEmailContact({
+      email: data.email,
+      marketing: data.marketing,
+      reminders: data.reminders,
+    });
   });
 
 /** Admin: posodobi privolitve kontakta. */
 export const adminUpdateContact = createServerFn({ method: "POST" })
   .inputValidator((data: { userId: string; marketing: boolean; reminders: boolean }) =>
-    z.object({ userId: z.string().uuid(), marketing: z.boolean(), reminders: z.boolean() }).parse(data),
+    z
+      .object({ userId: z.string().uuid(), marketing: z.boolean(), reminders: z.boolean() })
+      .parse(data),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -1735,7 +2181,12 @@ export const adminCampaignOverview = createServerFn({ method: "POST" }).handler(
 /** Admin: izriši predogled kampanje (HTML, kot ga vidi prejemnik). */
 export const adminPreviewCampaign = createServerFn({ method: "POST" })
   .inputValidator((data: { subject: string; body: string }) =>
-    z.object({ subject: z.string().trim().min(1).max(150), body: z.string().trim().min(1).max(20000) }).parse(data),
+    z
+      .object({
+        subject: z.string().trim().min(1).max(150),
+        body: z.string().trim().min(1).max(20000),
+      })
+      .parse(data),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -1762,14 +2213,15 @@ export const adminTestCampaign = createServerFn({ method: "POST" })
 
 /** Admin: pošlji kampanjo takoj izbranemu seznamu. */
 export const adminSendCampaignNow = createServerFn({ method: "POST" })
-  .inputValidator((data: { subject: string; body: string; audience: "marketing" | "opomniki" | "vsi" }) =>
-    z
-      .object({
-        subject: z.string().trim().min(3).max(150),
-        body: z.string().trim().min(10).max(20000),
-        audience: z.enum(["marketing", "opomniki", "vsi"]),
-      })
-      .parse(data),
+  .inputValidator(
+    (data: { subject: string; body: string; audience: "marketing" | "opomniki" | "vsi" }) =>
+      z
+        .object({
+          subject: z.string().trim().min(3).max(150),
+          body: z.string().trim().min(10).max(20000),
+          audience: z.enum(["marketing", "opomniki", "vsi"]),
+        })
+        .parse(data),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -1779,15 +2231,21 @@ export const adminSendCampaignNow = createServerFn({ method: "POST" })
 
 /** Admin: načrtuj kampanjo na določen datum in uro (ISO). */
 export const adminScheduleCampaign = createServerFn({ method: "POST" })
-  .inputValidator((data: { subject: string; body: string; audience: "marketing" | "opomniki" | "vsi"; scheduledAt: string }) =>
-    z
-      .object({
-        subject: z.string().trim().min(3).max(150),
-        body: z.string().trim().min(10).max(20000),
-        audience: z.enum(["marketing", "opomniki", "vsi"]),
-        scheduledAt: z.string().datetime(),
-      })
-      .parse(data),
+  .inputValidator(
+    (data: {
+      subject: string;
+      body: string;
+      audience: "marketing" | "opomniki" | "vsi";
+      scheduledAt: string;
+    }) =>
+      z
+        .object({
+          subject: z.string().trim().min(3).max(150),
+          body: z.string().trim().min(10).max(20000),
+          audience: z.enum(["marketing", "opomniki", "vsi"]),
+          scheduledAt: z.string().datetime(),
+        })
+        .parse(data),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -1816,7 +2274,10 @@ export const adminCampaignCronUrl = createServerFn({ method: "POST" }).handler(a
   await requireAdmin();
   const secret = process.env.CRON_SECRET;
   if (!secret) throw new Error("CRON_SECRET ni nastavljen");
-  return { url: `https://5ob5.si/api/public/kampanje?secret=${encodeURIComponent(secret)}`, method: "POST" as const };
+  return {
+    url: `https://5ob5.si/api/public/kampanje?secret=${encodeURIComponent(secret)}`,
+    method: "POST" as const,
+  };
 });
 
 /* ============================ PREKLOP — MESEČNI PLANER ============================ */
@@ -1824,7 +2285,8 @@ export const adminCampaignCronUrl = createServerFn({ method: "POST" }).handler(a
 /** Dnevi meseca z dodeljeno Preklop ploščo (velikost + težavnost). */
 export const adminFluxMonth = createServerFn({ method: "POST" })
   .inputValidator((data: { month: string }) =>
-    z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) }).parse(data))
+    z.object({ month: z.string().regex(/^\d{4}-\d{2}$/) }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -1838,7 +2300,10 @@ export const adminFluxMonth = createServerFn({ method: "POST" })
       .gte("puzzle_date", from)
       .lte("puzzle_date", to);
     const byDate = new Map<string, string | null>();
-    for (const r of (((rows ?? []) as unknown) as Array<{ puzzle_date: string; flux_board_id: string | null }>)) {
+    for (const r of (rows ?? []) as unknown as Array<{
+      puzzle_date: string;
+      flux_board_id: string | null;
+    }>) {
       byDate.set(r.puzzle_date, r.flux_board_id);
     }
     const ids = [...byDate.values()].filter((v): v is string => Boolean(v));
@@ -1848,11 +2313,20 @@ export const adminFluxMonth = createServerFn({ method: "POST" })
         .from("flux_boards" as "povezave_events")
         .select("id, size, difficulty")
         .in("id", ids);
-      for (const b of (((bs ?? []) as unknown) as Array<{ id: string; size: number; difficulty: number }>)) {
+      for (const b of (bs ?? []) as unknown as Array<{
+        id: string;
+        size: number;
+        difficulty: number;
+      }>) {
         boards.set(b.id, { size: b.size, difficulty: b.difficulty });
       }
     }
-    const days: Array<{ date: string; boardId: string | null; size: number | null; difficulty: number | null }> = [];
+    const days: Array<{
+      date: string;
+      boardId: string | null;
+      size: number | null;
+      difficulty: number | null;
+    }> = [];
     for (let d = 1; d <= last; d++) {
       const date = `${data.month}-${String(d).padStart(2, "0")}`;
       const id = byDate.get(date) ?? null;
@@ -1865,11 +2339,14 @@ export const adminFluxMonth = createServerFn({ method: "POST" })
 /** Ustvari in dodeli Preklop uganke za cel mesec. */
 export const adminGenerateFluxMonth = createServerFn({ method: "POST" })
   .inputValidator((data: { month: string; difficulty?: number | null; overwrite?: boolean }) =>
-    z.object({
-      month: z.string().regex(/^\d{4}-\d{2}$/),
-      difficulty: z.number().int().min(1).max(5).nullable().optional(),
-      overwrite: z.boolean().optional().default(false),
-    }).parse(data))
+    z
+      .object({
+        month: z.string().regex(/^\d{4}-\d{2}$/),
+        difficulty: z.number().int().min(1).max(5).nullable().optional(),
+        overwrite: z.boolean().optional().default(false),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -1884,7 +2361,10 @@ export const adminGenerateFluxMonth = createServerFn({ method: "POST" })
       .gte("puzzle_date", `${data.month}-01`)
       .lte("puzzle_date", `${data.month}-${String(last).padStart(2, "0")}`);
     const existing = new Map<string, string | null>();
-    for (const r of (((rows ?? []) as unknown) as Array<{ puzzle_date: string; flux_board_id: string | null }>)) {
+    for (const r of (rows ?? []) as unknown as Array<{
+      puzzle_date: string;
+      flux_board_id: string | null;
+    }>) {
       existing.set(r.puzzle_date, r.flux_board_id);
     }
 
@@ -1892,7 +2372,10 @@ export const adminGenerateFluxMonth = createServerFn({ method: "POST" })
     let skipped = 0;
     for (let d = 1; d <= last; d++) {
       const date = `${data.month}-${String(d).padStart(2, "0")}`;
-      if (existing.get(date) && !data.overwrite) { skipped++; continue; }
+      if (existing.get(date) && !data.overwrite) {
+        skipped++;
+        continue;
+      }
       const dow = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
       const difficulty = data.difficulty ?? byWeekday[dow];
       const board = generateFluxBoard(date, difficulty);
@@ -1907,12 +2390,14 @@ export const adminGenerateFluxMonth = createServerFn({ method: "POST" })
       if (!boardId) continue;
 
       if (existing.has(date)) {
-        const { error } = await sb.from("daily_puzzles")
+        const { error } = await sb
+          .from("daily_puzzles")
           .update({ flux_board_id: boardId } as never)
           .eq("puzzle_date", date);
         if (error) throw error;
       } else {
-        const { error } = await sb.from("daily_puzzles")
+        const { error } = await sb
+          .from("daily_puzzles")
           .insert({ puzzle_date: date, flux_board_id: boardId } as never);
         if (error) throw error;
       }
@@ -1932,7 +2417,8 @@ export const adminGenerateFluxMonth = createServerFn({ method: "POST" })
 /** Sprememba težavnosti Planinke za izbrani datum — event se posodobi ali ustvari. */
 export const adminSetPlaninkaDayDifficulty = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string; difficulty: number }) =>
-    z.object({ date: dateSchema, difficulty: z.number().int().min(1).max(5) }).parse(data))
+    z.object({ date: dateSchema, difficulty: z.number().int().min(1).max(5) }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -1944,7 +2430,8 @@ export const adminSetPlaninkaDayDifficulty = createServerFn({ method: "POST" })
       .select("puzzle_date, planinka_event_id")
       .eq("puzzle_date", data.date)
       .maybeSingle();
-    const eventId = (row as unknown as { planinka_event_id?: string | null } | null)?.planinka_event_id ?? null;
+    const eventId =
+      (row as unknown as { planinka_event_id?: string | null } | null)?.planinka_event_id ?? null;
 
     if (eventId) {
       const { error } = await sb
@@ -1959,18 +2446,28 @@ export const adminSetPlaninkaDayDifficulty = createServerFn({ method: "POST" })
     const peak = peaks[(day * 7) % peaks.length];
     const { data: ins, error: insErr } = await sb
       .from("planinka_events" as "povezave_events")
-      .insert({ peak, name: peak, difficulty: data.difficulty, size: 7, checkpoints: [], solution: [] } as never)
+      .insert({
+        peak,
+        name: peak,
+        difficulty: data.difficulty,
+        size: 7,
+        checkpoints: [],
+        solution: [],
+      } as never)
       .select("id")
       .maybeSingle();
     if (insErr) throw insErr;
     const newId = (ins as { id: string } | null)?.id;
     if (!newId) throw new Error("Planinke ni bilo mogoče ustvariti.");
     if (row) {
-      const { error } = await sb.from("daily_puzzles")
-        .update({ planinka_event_id: newId } as never).eq("puzzle_date", data.date);
+      const { error } = await sb
+        .from("daily_puzzles")
+        .update({ planinka_event_id: newId } as never)
+        .eq("puzzle_date", data.date);
       if (error) throw error;
     } else {
-      const { error } = await sb.from("daily_puzzles")
+      const { error } = await sb
+        .from("daily_puzzles")
         .insert({ puzzle_date: data.date, planinka_event_id: newId } as never);
       if (error) throw error;
     }
@@ -1981,7 +2478,8 @@ export const adminSetPlaninkaDayDifficulty = createServerFn({ method: "POST" })
 /** Sprememba težavnosti enega dneva — plošča se ponovno generira. */
 export const adminUpdateFluxDay = createServerFn({ method: "POST" })
   .inputValidator((data: { date: string; difficulty: number }) =>
-    z.object({ date: dateSchema, difficulty: z.number().int().min(1).max(5) }).parse(data))
+    z.object({ date: dateSchema, difficulty: z.number().int().min(1).max(5) }).parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -1993,7 +2491,8 @@ export const adminUpdateFluxDay = createServerFn({ method: "POST" })
       .select("puzzle_date, flux_board_id")
       .eq("puzzle_date", data.date)
       .maybeSingle();
-    const boardId = (row as unknown as { flux_board_id?: string | null } | null)?.flux_board_id ?? null;
+    const boardId =
+      (row as unknown as { flux_board_id?: string | null } | null)?.flux_board_id ?? null;
 
     if (boardId) {
       const { error } = await sb
@@ -2002,8 +2501,11 @@ export const adminUpdateFluxDay = createServerFn({ method: "POST" })
         .eq("id", boardId);
       if (error) throw error;
       await assignArchiveNumber({
-        game: "flux", puzzleId: boardId, date: data.date,
-        title: `Preklop ${board.size}×${board.size}`, theme: `težavnost ${board.difficulty}`,
+        game: "flux",
+        puzzleId: boardId,
+        date: data.date,
+        title: `Preklop ${board.size}×${board.size}`,
+        theme: `težavnost ${board.difficulty}`,
       });
       return { ok: true, boardId };
     }
@@ -2017,18 +2519,23 @@ export const adminUpdateFluxDay = createServerFn({ method: "POST" })
     const newId = (ins as { id: string } | null)?.id;
     if (!newId) throw new Error("Plošče ni bilo mogoče ustvariti.");
     if (row) {
-      const { error } = await sb.from("daily_puzzles")
+      const { error } = await sb
+        .from("daily_puzzles")
         .update({ flux_board_id: newId } as never)
         .eq("puzzle_date", data.date);
       if (error) throw error;
     } else {
-      const { error } = await sb.from("daily_puzzles")
+      const { error } = await sb
+        .from("daily_puzzles")
         .insert({ puzzle_date: data.date, flux_board_id: newId } as never);
       if (error) throw error;
     }
     await assignArchiveNumber({
-      game: "flux", puzzleId: newId, date: data.date,
-      title: `Preklop ${board.size}×${board.size}`, theme: `težavnost ${board.difficulty}`,
+      game: "flux",
+      puzzleId: newId,
+      date: data.date,
+      title: `Preklop ${board.size}×${board.size}`,
+      theme: `težavnost ${board.difficulty}`,
     });
     return { ok: true, boardId: newId };
   });
@@ -2041,20 +2548,23 @@ export const adminListDailyVisuals = createServerFn({ method: "GET" }).handler(a
 });
 
 export const adminSaveDailyVisual = createServerFn({ method: "POST" })
-  .inputValidator((data: {
-    date: string;
-    dataUrl?: string | null;
-    alt?: string | null;
-    caption?: string | null;
-    occasion?: string | null;
-  }) =>
-    z.object({
-      date: dateSchema,
-      dataUrl: z.string().max(9_000_000).nullable().optional(),
-      alt: z.string().max(300).nullable().optional(),
-      caption: z.string().max(300).nullable().optional(),
-      occasion: z.string().max(120).nullable().optional(),
-    }).parse(data),
+  .inputValidator(
+    (data: {
+      date: string;
+      dataUrl?: string | null;
+      alt?: string | null;
+      caption?: string | null;
+      occasion?: string | null;
+    }) =>
+      z
+        .object({
+          date: dateSchema,
+          dataUrl: z.string().max(9_000_000).nullable().optional(),
+          alt: z.string().max(300).nullable().optional(),
+          caption: z.string().max(300).nullable().optional(),
+          occasion: z.string().max(120).nullable().optional(),
+        })
+        .parse(data),
   )
   .handler(async ({ data }) => {
     await requireAdmin();
@@ -2091,7 +2601,8 @@ export type UserMessageRow = {
 
 export const adminListMessages = createServerFn({ method: "POST" })
   .inputValidator((data: { status?: "open" | "resolved" | "all" }) =>
-    z.object({ status: z.enum(["open", "resolved", "all"]).default("open") }).parse(data ?? {}))
+    z.object({ status: z.enum(["open", "resolved", "all"]).default("open") }).parse(data ?? {}),
+  )
   .handler(async ({ data }): Promise<{ rows: UserMessageRow[]; openCount: number }> => {
     await requireAdmin();
     const sb = await adm();
@@ -2112,11 +2623,14 @@ export const adminListMessages = createServerFn({ method: "POST" })
 
 export const adminUpdateMessage = createServerFn({ method: "POST" })
   .inputValidator((data: { id: string; status?: "open" | "resolved"; adminNote?: string | null }) =>
-    z.object({
-      id: z.string().uuid(),
-      status: z.enum(["open", "resolved"]).optional(),
-      adminNote: z.string().max(4000).nullable().optional(),
-    }).parse(data))
+    z
+      .object({
+        id: z.string().uuid(),
+        status: z.enum(["open", "resolved"]).optional(),
+        adminNote: z.string().max(4000).nullable().optional(),
+      })
+      .parse(data),
+  )
   .handler(async ({ data }) => {
     await requireAdmin();
     const sb = await adm();
@@ -2133,7 +2647,8 @@ export const adminUpdateMessage = createServerFn({ method: "POST" })
 
 export const adminReplyMessage = createServerFn({ method: "POST" })
   .inputValidator((data: { id: string; body: string }) =>
-    z.object({ id: z.string().uuid(), body: z.string().trim().min(2).max(6000) }).parse(data))
+    z.object({ id: z.string().uuid(), body: z.string().trim().min(2).max(6000) }).parse(data),
+  )
   .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
     await requireAdmin();
     const sb = await adm();
@@ -2160,7 +2675,11 @@ export const adminReplyMessage = createServerFn({ method: "POST" })
 
     await sb
       .from("user_messages" as "praise_lines")
-      .update({ reply_body: data.body, replied_at: new Date().toISOString(), status: "resolved" } as never)
+      .update({
+        reply_body: data.body,
+        replied_at: new Date().toISOString(),
+        status: "resolved",
+      } as never)
       .eq("id" as never, data.id as never);
     return { ok: true };
   });
@@ -2223,8 +2742,22 @@ export const adminListPushDevices = createServerFn({ method: "POST" }).handler(a
   const nick = new Map((players ?? []).map((p) => [p.id, p.nickname]));
   const device = (ua: string | null, endpoint: string) => {
     const u = ua ?? "";
-    const os = /iPhone|iPad/.test(u) ? "iPhone" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : "Naprava";
-    const br = /apple\.com/.test(endpoint) ? "Safari" : /mozilla/.test(endpoint) ? "Firefox" : /windows/.test(endpoint) ? "Edge" : "Chrome";
+    const os = /iPhone|iPad/.test(u)
+      ? "iPhone"
+      : /Android/.test(u)
+        ? "Android"
+        : /Mac/.test(u)
+          ? "Mac"
+          : /Windows/.test(u)
+            ? "Windows"
+            : "Naprava";
+    const br = /apple\.com/.test(endpoint)
+      ? "Safari"
+      : /mozilla/.test(endpoint)
+        ? "Firefox"
+        : /windows/.test(endpoint)
+          ? "Edge"
+          : "Chrome";
     return `${os} · ${br}`;
   };
   return (subs ?? []).map((s) => ({
@@ -2258,7 +2791,10 @@ export const adminSendTestPush = createServerFn({ method: "POST" })
     const { getVapidKeys, VAPID_SUBJECT } = await import("@/lib/notify/vapid.server");
     const { TEST_COPY } = await import("@/lib/notify/copy");
     const { getPuzzleDate } = await import("@/lib/time");
-    let q = supabaseAdmin.from("push_subscriptions").select("id, player_id, endpoint, p256dh, auth").eq("enabled", true);
+    let q = supabaseAdmin
+      .from("push_subscriptions")
+      .select("id, player_id, endpoint, p256dh, auth")
+      .eq("enabled", true);
     if (!data.all) q = q.in("id", data.ids ?? []);
     const { data: subs } = await q.limit(500);
     const keys = await getVapidKeys();
@@ -2271,14 +2807,25 @@ export const adminSendTestPush = createServerFn({ method: "POST" })
     for (const s of subs ?? []) {
       const { data: log } = await supabaseAdmin
         .from("notification_log")
-        .insert({ player_id: s.player_id, channel: "push", kind: "test", copy_key: "admin", game_day: day })
+        .insert({
+          player_id: s.player_id,
+          channel: "push",
+          kind: "test",
+          copy_key: "admin",
+          game_day: day,
+        })
         .select("id")
         .single();
-      const r = await sendWebPush(s, { title, body, url: "/", tag: "top5ob5-test", id: log?.id ?? null }, keys, {
-        subject: VAPID_SUBJECT,
-        ttl: 3600,
-        urgency: "high",
-      });
+      const r = await sendWebPush(
+        s,
+        { title, body, url: "/", tag: "top5ob5-test", id: log?.id ?? null },
+        keys,
+        {
+          subject: VAPID_SUBJECT,
+          ttl: 3600,
+          urgency: "high",
+        },
+      );
       if (r.ok) sent++;
       else {
         failed++;
@@ -2286,7 +2833,11 @@ export const adminSendTestPush = createServerFn({ method: "POST" })
           gone++;
           await supabaseAdmin.from("push_subscriptions").update({ enabled: false }).eq("id", s.id);
         }
-        if (log?.id) await supabaseAdmin.from("notification_log").update({ status: r.gone ? "gone" : "failed", error: r.error ?? null }).eq("id", log.id);
+        if (log?.id)
+          await supabaseAdmin
+            .from("notification_log")
+            .update({ status: r.gone ? "gone" : "failed", error: r.error ?? null })
+            .eq("id", log.id);
       }
     }
     return { sent, failed, gone };

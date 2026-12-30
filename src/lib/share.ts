@@ -7,10 +7,7 @@ import { readStreakMirror } from "@/lib/streak-client";
 const SITE = "https://5ob5.si";
 
 /** Sestavi besedilo za deljenje — brez razkritja rešitev. */
-export function buildShareText(
-  date: string,
-  plays: Partial<Record<GameKey, DayPlay>>,
-): string {
+export function buildShareText(date: string, plays: Partial<Record<GameKey, DayPlay>>): string {
   const lines: string[] = [];
   lines.push(`Top5ob5 · ${formatDateGenitive(date)}`);
   lines.push("");
@@ -41,7 +38,8 @@ export function buildShareText(
       : `${solved}/${DAILY_GAME_ORDER.length} rešenih`,
   );
   const streak = readStreakMirror();
-  if (streak && streak.current > 0) lines.push(`Niz: ${streak.current} ${streak.current === 1 ? "dan" : "dni"}`);
+  if (streak && streak.current > 0)
+    lines.push(`Niz: ${streak.current} ${streak.current === 1 ? "dan" : "dni"}`);
   lines.push(SITE);
   return lines.join("\n");
 }

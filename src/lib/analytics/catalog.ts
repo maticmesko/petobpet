@@ -32,20 +32,102 @@ export interface CatalogEntry {
 }
 
 export const GAME_CATALOG: CatalogEntry[] = [
-  { gameKey: "povezave", displayName: "Povezave", isActive: true, isDaily: true, countsTowardDailyGoal: true, dailyOrder: 1, legacyAliases: [], brandColor: "povezave" },
-  { gameKey: "casovnica", displayName: "Časovnica", isActive: true, isDaily: true, countsTowardDailyGoal: true, dailyOrder: 2, legacyAliases: [], brandColor: "casovnica" },
-  { gameKey: "vijuga", displayName: "Vijuga", isActive: true, isDaily: true, countsTowardDailyGoal: true, dailyOrder: 3, legacyAliases: [], brandColor: "vijuga" },
-  { gameKey: "odmev", displayName: "Odmev", isActive: true, isDaily: true, countsTowardDailyGoal: true, dailyOrder: 4, legacyAliases: [], brandColor: "odmev" },
-  { gameKey: "planinka", displayName: "Planinka", isActive: true, isDaily: true, countsTowardDailyGoal: true, dailyOrder: 5, legacyAliases: [], brandColor: "planinka" },
-  { gameKey: "preklop", displayName: "Preklop", isActive: true, isDaily: false, countsTowardDailyGoal: false, dailyOrder: null, legacyAliases: ["flux"], brandColor: "flux" },
-  { gameKey: "mini", displayName: "Mini križanka", isActive: true, isDaily: false, countsTowardDailyGoal: false, dailyOrder: null, legacyAliases: [], brandColor: "mini" },
-  { gameKey: "midi", displayName: "Midi križanka", isActive: true, isDaily: false, countsTowardDailyGoal: false, dailyOrder: null, legacyAliases: [], brandColor: "midi" },
-  { gameKey: "skandi", displayName: "Velika skandinavka", isActive: true, isDaily: false, countsTowardDailyGoal: false, dailyOrder: null, legacyAliases: ["velika-skandinavka"], brandColor: "skandi" },
+  {
+    gameKey: "povezave",
+    displayName: "Povezave",
+    isActive: true,
+    isDaily: true,
+    countsTowardDailyGoal: true,
+    dailyOrder: 1,
+    legacyAliases: [],
+    brandColor: "povezave",
+  },
+  {
+    gameKey: "casovnica",
+    displayName: "Časovnica",
+    isActive: true,
+    isDaily: true,
+    countsTowardDailyGoal: true,
+    dailyOrder: 2,
+    legacyAliases: [],
+    brandColor: "casovnica",
+  },
+  {
+    gameKey: "vijuga",
+    displayName: "Vijuga",
+    isActive: true,
+    isDaily: true,
+    countsTowardDailyGoal: true,
+    dailyOrder: 3,
+    legacyAliases: [],
+    brandColor: "vijuga",
+  },
+  {
+    gameKey: "odmev",
+    displayName: "Odmev",
+    isActive: true,
+    isDaily: true,
+    countsTowardDailyGoal: true,
+    dailyOrder: 4,
+    legacyAliases: [],
+    brandColor: "odmev",
+  },
+  {
+    gameKey: "planinka",
+    displayName: "Planinka",
+    isActive: true,
+    isDaily: true,
+    countsTowardDailyGoal: true,
+    dailyOrder: 5,
+    legacyAliases: [],
+    brandColor: "planinka",
+  },
+  {
+    gameKey: "preklop",
+    displayName: "Preklop",
+    isActive: true,
+    isDaily: false,
+    countsTowardDailyGoal: false,
+    dailyOrder: null,
+    legacyAliases: ["flux"],
+    brandColor: "flux",
+  },
+  {
+    gameKey: "mini",
+    displayName: "Mini križanka",
+    isActive: true,
+    isDaily: false,
+    countsTowardDailyGoal: false,
+    dailyOrder: null,
+    legacyAliases: [],
+    brandColor: "mini",
+  },
+  {
+    gameKey: "midi",
+    displayName: "Midi križanka",
+    isActive: true,
+    isDaily: false,
+    countsTowardDailyGoal: false,
+    dailyOrder: null,
+    legacyAliases: [],
+    brandColor: "midi",
+  },
+  {
+    gameKey: "skandi",
+    displayName: "Velika skandinavka",
+    isActive: true,
+    isDaily: false,
+    countsTowardDailyGoal: false,
+    dailyOrder: null,
+    legacyAliases: ["velika-skandinavka"],
+    brandColor: "skandi",
+  },
 ];
 
 /** Natanko pet dnevnih iger, v fiksnem vrstnem redu. */
-export const DAILY_FIVE: CanonicalGameKey[] = GAME_CATALOG
-  .filter((g) => g.isDaily && g.countsTowardDailyGoal)
+export const DAILY_FIVE: CanonicalGameKey[] = GAME_CATALOG.filter(
+  (g) => g.isDaily && g.countsTowardDailyGoal,
+)
   .sort((a, b) => (a.dailyOrder ?? 99) - (b.dailyOrder ?? 99))
   .map((g) => g.gameKey);
 
@@ -59,7 +141,7 @@ export function canonicalGameKey(key: string | null | undefined): CanonicalGameK
 
 export function catalogEntry(key: string | null | undefined): CatalogEntry | null {
   const canonical = canonicalGameKey(key);
-  return canonical ? GAME_CATALOG.find((g) => g.gameKey === canonical) ?? null : null;
+  return canonical ? (GAME_CATALOG.find((g) => g.gameKey === canonical) ?? null) : null;
 }
 
 /** Ali igra šteje v dnevni cilj (5/5, niz, Družbe, dnevni čas). */

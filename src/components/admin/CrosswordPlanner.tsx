@@ -71,27 +71,36 @@ export function CrosswordPlanner({ variant: fixedVariant }: { variant?: Variant 
       <div>
         <div className="text-sm font-bold">🔠 Križanke — planer</div>
         <p className="text-xs text-muted-foreground">
-          Vsaka križanka dobi zaporedno arhivsko številko, enako kot obvezne igre.
-          Iz zaloge jo dodeliš dnevu, nato jo lahko v celoti urejaš. Isto križanko lahko
-          dodeliš več dnem (npr. skandinavko za cel vikend) — igralcu se rezultat ne resetira.
-          Če za dan ni križanke, se enostavno ne prikaže.
+          Vsaka križanka dobi zaporedno arhivsko številko, enako kot obvezne igre. Iz zaloge jo
+          dodeliš dnevu, nato jo lahko v celoti urejaš. Isto križanko lahko dodeliš več dnem (npr.
+          skandinavko za cel vikend) — igralcu se rezultat ne resetira. Če za dan ni križanke, se
+          enostavno ne prikaže.
         </p>
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
         <label className={`text-xs ${fixedVariant ? "hidden" : ""}`}>
           <div className="mb-1 font-bold uppercase tracking-wide text-muted-foreground">Vrsta</div>
-          <select value={variant} onChange={(e) => setVariant(e.target.value as Variant)}
-            className="rounded border border-border bg-background px-2 py-1.5 text-sm">
+          <select
+            value={variant}
+            onChange={(e) => setVariant(e.target.value as Variant)}
+            className="rounded border border-border bg-background px-2 py-1.5 text-sm"
+          >
             {(Object.keys(VARIANT_LABEL) as Variant[]).map((v) => (
-              <option key={v} value={v}>{VARIANT_LABEL[v]}</option>
+              <option key={v} value={v}>
+                {VARIANT_LABEL[v]}
+              </option>
             ))}
           </select>
         </label>
         <label className="text-xs">
           <div className="mb-1 font-bold uppercase tracking-wide text-muted-foreground">Mesec</div>
-          <input type="month" value={month} onChange={(e) => setMonth(e.target.value || month)}
-            className="rounded border border-border bg-background px-2 py-1.5 text-sm" />
+          <input
+            type="month"
+            value={month}
+            onChange={(e) => setMonth(e.target.value || month)}
+            className="rounded border border-border bg-background px-2 py-1.5 text-sm"
+          />
         </label>
         <div className="text-xs text-muted-foreground">
           Manjka: <strong>{missing}</strong> · v zalogi: <strong>{pool.length}</strong>
@@ -109,23 +118,40 @@ export function CrosswordPlanner({ variant: fixedVariant }: { variant?: Variant 
                     {r.number !== null ? formatNum(r.number) : "—"}
                   </span>
                   <span className="flex-1 min-w-32 truncate text-xs">{r.title}</span>
-                  <span className="text-[10px] text-muted-foreground">{r.size} · {r.status ?? "—"}</span>
-                  <button onClick={() => setEditing(r.id!)}
-                    className="rounded-full border border-border px-3 py-1 text-xs font-bold">Uredi</button>
-                  <button onClick={() => { if (confirm("Odstranim s tega dneva (vrne v zalogo)?")) clearDate.mutate({ variant, date: r.date }); }}
-                    className="rounded-full border border-border px-3 py-1 text-xs font-bold text-red-600">×</button>
+                  <span className="text-[10px] text-muted-foreground">
+                    {r.size} · {r.status ?? "—"}
+                  </span>
+                  <button
+                    onClick={() => setEditing(r.id!)}
+                    className="rounded-full border border-border px-3 py-1 text-xs font-bold"
+                  >
+                    Uredi
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (confirm("Odstranim s tega dneva (vrne v zalogo)?"))
+                        clearDate.mutate({ variant, date: r.date });
+                    }}
+                    className="rounded-full border border-border px-3 py-1 text-xs font-bold text-red-600"
+                  >
+                    ×
+                  </button>
                 </>
               ) : (
                 <select
                   value=""
-                  onChange={(e) => { if (e.target.value) setDate.mutate({ id: e.target.value, date: r.date }); }}
+                  onChange={(e) => {
+                    if (e.target.value) setDate.mutate({ id: e.target.value, date: r.date });
+                  }}
                   className="flex-1 min-w-40 rounded border border-border bg-background px-2 py-1 text-xs"
                 >
                   <option value="">— dodeli iz zaloge —</option>
                   {pool.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.title} ({p.rows}×{p.cols})
-                      {p.scheduledDates?.length ? ` · že: ${p.scheduledDates.join(", ")}` : " · zaloga"}
+                      {p.scheduledDates?.length
+                        ? ` · že: ${p.scheduledDates.join(", ")}`
+                        : " · zaloga"}
                     </option>
                   ))}
                 </select>

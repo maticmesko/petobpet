@@ -33,9 +33,14 @@ export function generateFlux(dateStr: string): { size: number; initial: boolean[
   const board = Array.from({ length: size * size }, () => true);
   const toggle = (r: number, c: number) => {
     const flip = (rr: number, cc: number) => {
-      if (rr >= 0 && rr < size && cc >= 0 && cc < size) board[rr * size + cc] = !board[rr * size + cc];
+      if (rr >= 0 && rr < size && cc >= 0 && cc < size)
+        board[rr * size + cc] = !board[rr * size + cc];
     };
-    flip(r, c); flip(r - 1, c); flip(r + 1, c); flip(r, c - 1); flip(r, c + 1);
+    flip(r, c);
+    flip(r - 1, c);
+    flip(r + 1, c);
+    flip(r, c - 1);
+    flip(r, c + 1);
   };
   const k = 6 + Math.floor(rand() * 6); // 6..11 presses
   for (let i = 0; i < k; i++) {
@@ -53,9 +58,21 @@ export function generateFlux(dateStr: string): { size: number; initial: boolean[
 // zaprtimi polji (skalami) in barierami med polji, ne z večjo mrežo.
 
 const PEAKS = [
-  "Triglav", "Grintovec", "Storžič", "Škrlatica", "Mangart",
-  "Stol", "Rombon", "Krn", "Kamniško sedlo", "Prisojnik",
-  "Kanin", "Ojstrica", "Peca", "Raduha", "Snežnik",
+  "Triglav",
+  "Grintovec",
+  "Storžič",
+  "Škrlatica",
+  "Mangart",
+  "Stol",
+  "Rombon",
+  "Krn",
+  "Kamniško sedlo",
+  "Prisojnik",
+  "Kanin",
+  "Ojstrica",
+  "Peca",
+  "Raduha",
+  "Snežnik",
 ];
 
 export type Wall = [number, number, number, number]; // r1,c1,r2,c2 (sosednji polji)
@@ -73,7 +90,12 @@ export interface PlaninkaBoard {
  * Mreža nikoli ne preseže 7×7; teža pride iz skal in barier. */
 const DIFFICULTY_RANGES: Record<
   number,
-  { N: [number, number]; blocked: [number, number]; walls: [number, number]; checkpoints: [number, number] }
+  {
+    N: [number, number];
+    blocked: [number, number];
+    walls: [number, number];
+    checkpoints: [number, number];
+  }
 > = {
   1: { N: [5, 5], blocked: [0, 1], walls: [0, 2], checkpoints: [3, 4] },
   2: { N: [5, 6], blocked: [1, 2], walls: [2, 4], checkpoints: [4, 5] },
@@ -102,7 +124,8 @@ function findHamiltonian(N: number, blocked: Set<number>, rand: () => number): n
   const SIZE = N * N;
   const NB: number[][] = [];
   for (let i = 0; i < SIZE; i++) {
-    const r = Math.floor(i / N), c = i % N;
+    const r = Math.floor(i / N),
+      c = i % N;
     const out: number[] = [];
     if (r > 0) out.push((r - 1) * N + c);
     if (r < N - 1) out.push((r + 1) * N + c);
@@ -191,7 +214,8 @@ export function generatePlaninka(
       while (cand.size < b && guard++ < 400) {
         const cell = Math.floor(rand() * SIZE);
         if (cand.has(cell)) continue;
-        const r = Math.floor(cell / N), c = cell % N;
+        const r = Math.floor(cell / N),
+          c = cell % N;
         // ne postavljaj skal v vogale (pogosto naredijo mrežo nerešljivo)
         const isCorner = (r === 0 || r === N - 1) && (c === 0 || c === N - 1);
         if (isCorner) continue;
@@ -209,7 +233,10 @@ export function generatePlaninka(
       const oddFree = totalOdd - (b - evenBlocked);
       if (Math.abs(evenFree - oddFree) > 1) continue;
       const found = findHamiltonian(N, cand, rand);
-      if (found) { blockedSet = cand; path = found; }
+      if (found) {
+        blockedSet = cand;
+        path = found;
+      }
     }
   }
 
@@ -219,7 +246,9 @@ export function generatePlaninka(
   }
 
   const solution: [number, number][] = path.map((i) => [Math.floor(i / N), i % N]);
-  const blocked: [number, number][] = [...blockedSet].sort((a, b) => a - b).map((i) => [Math.floor(i / N), i % N]);
+  const blocked: [number, number][] = [...blockedSet]
+    .sort((a, b) => a - b)
+    .map((i) => [Math.floor(i / N), i % N]);
 
   // 2) Postojanke enakomerno po poti
   const rawCheckpoints = opts?.checkpoints ?? pickInRange(range.checkpoints);
@@ -239,8 +268,12 @@ export function generatePlaninka(
   const candidates: Wall[] = [];
   for (let i = 0; i < SIZE; i++) {
     if (blockedSet.has(i)) continue;
-    const r = Math.floor(i / N), c = i % N;
-    for (const [nr, nc] of [[r, c + 1], [r + 1, c]] as Array<[number, number]>) {
+    const r = Math.floor(i / N),
+      c = i % N;
+    for (const [nr, nc] of [
+      [r, c + 1],
+      [r + 1, c],
+    ] as Array<[number, number]>) {
       if (nr >= N || nc >= N) continue;
       const j = nr * N + nc;
       if (blockedSet.has(j)) continue;
@@ -255,7 +288,6 @@ export function generatePlaninka(
   const peak_name = opts?.peak?.trim() || PEAKS[hashSeed("peak:" + dateStr) % PEAKS.length];
   return { size: N, points, solution, blocked, walls, peak_name };
 }
-
 
 /* ─── PREKLOP (FLUX) — načrtovane uganke po težavnosti ─────────────────────── */
 // Težavnost 1..5 določa velikost mreže in število potez, potrebnih za rešitev.
@@ -278,9 +310,14 @@ export function generateFluxBoard(
   const board = Array.from({ length: size * size }, () => true);
   const toggle = (r: number, c: number) => {
     const flip = (rr: number, cc: number) => {
-      if (rr >= 0 && rr < size && cc >= 0 && cc < size) board[rr * size + cc] = !board[rr * size + cc];
+      if (rr >= 0 && rr < size && cc >= 0 && cc < size)
+        board[rr * size + cc] = !board[rr * size + cc];
     };
-    flip(r, c); flip(r - 1, c); flip(r + 1, c); flip(r, c - 1); flip(r, c + 1);
+    flip(r, c);
+    flip(r - 1, c);
+    flip(r + 1, c);
+    flip(r, c - 1);
+    flip(r, c + 1);
   };
   const k = presses[0] + Math.floor(rand() * (presses[1] - presses[0] + 1));
   const used = new Set<number>();

@@ -17,8 +17,14 @@ const KEY = "t5:streakMoment";
 const SEEN = "t5:streakMomentSeen";
 
 const MEDALS: Array<[number, string]> = [
-  [3, "Zagon"], [7, "Teden"], [14, "Dva tedna"], [30, "Mesec"],
-  [50, "Petdeset"], [100, "Stotica"], [200, "Dvesto"], [365, "Leto"],
+  [3, "Zagon"],
+  [7, "Teden"],
+  [14, "Dva tedna"],
+  [30, "Mesec"],
+  [50, "Petdeset"],
+  [100, "Stotica"],
+  [200, "Dvesto"],
+  [365, "Leto"],
 ];
 export const medalFor = (n: number) => MEDALS.find(([d]) => d === n)?.[1] ?? null;
 const nextMedal = (n: number) => MEDALS.find(([d]) => d > n) ?? null;
@@ -72,7 +78,14 @@ function readPending(): StreakMomentData | null {
 export function StreakMoment() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [data, setData] = useState<StreakMomentData | null>(null);
-  const inGame = path.startsWith("/igra") || path.startsWith("/krizanka") || path.startsWith("/kraljice") || path.startsWith("/puscice") || path.startsWith("/igra/") || path.startsWith("/sudoku") || path.startsWith("/admin");
+  const inGame =
+    path.startsWith("/igra") ||
+    path.startsWith("/krizanka") ||
+    path.startsWith("/kraljice") ||
+    path.startsWith("/puscice") ||
+    path.startsWith("/igra/") ||
+    path.startsWith("/sudoku") ||
+    path.startsWith("/admin");
 
   useEffect(() => {
     const load = () => setData(readPending());
@@ -111,7 +124,8 @@ export function StreakMoment() {
 
   if (kind === "first") {
     title = "Prvi plamen gori";
-    body = "Današnje igranje šteje v tvoj niz. Jutri ob 5:00 pridejo nove uganke in plamen bo zrasel.";
+    body =
+      "Današnje igranje šteje v tvoj niz. Jutri ob 5:00 pridejo nove uganke in plamen bo zrasel.";
     cta = "Se vidiva jutri";
   } else if (kind === "day") {
     const nm = nextMedal(current);
@@ -128,7 +142,10 @@ export function StreakMoment() {
     flameValue = "✱";
   } else if (kind === "milestone") {
     eyebrow = "MEJNIK";
-    const [t, b] = MILESTONE_COPY[current] ?? [`${dni(current)} zapored!`, "Nov mejnik v tvoji zbirki."];
+    const [t, b] = MILESTONE_COPY[current] ?? [
+      `${dni(current)} zapored!`,
+      "Nov mejnik v tvoji zbirki.",
+    ];
     title = t;
     body = b;
     const name = medalFor(current);
@@ -150,7 +167,10 @@ export function StreakMoment() {
       aria-modal="true"
       aria-labelledby="streak-moment-title"
       className="fixed inset-0 z-[80] flex flex-col bg-background text-foreground motion-safe:animate-[t5fade_220ms_ease-out]"
-      style={{ paddingTop: "env(safe-area-inset-top, 0px)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      style={{
+        paddingTop: "env(safe-area-inset-top, 0px)",
+        paddingBottom: "env(safe-area-inset-bottom, 0px)",
+      }}
     >
       <div className="mx-auto flex h-full w-full max-w-md flex-col px-6">
         <div className="flex items-center justify-between pt-6">
@@ -162,7 +182,10 @@ export function StreakMoment() {
 
         <div className="flex flex-1 flex-col items-center justify-center text-center">
           <StreakFlame value={flameValue} size={150} />
-          <h2 id="streak-moment-title" className="mt-12 font-serif text-[32px] font-black leading-tight">
+          <h2
+            id="streak-moment-title"
+            className="mt-12 font-serif text-[32px] font-black leading-tight"
+          >
             {title}
           </h2>
           <p className="mt-3 max-w-[320px] text-[16px] leading-snug">{body}</p>
@@ -173,7 +196,9 @@ export function StreakMoment() {
                 {medal.num}
               </span>
               <span>
-                <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{medal.label}</span>
+                <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  {medal.label}
+                </span>
                 <span className="block text-[17px] font-bold">{medal.name}</span>
               </span>
             </div>
@@ -190,7 +215,11 @@ export function StreakMoment() {
             {cta}
           </button>
           {(kind === "milestone" || kind === "back") && (
-            <Link to="/niz" onClick={close} className="block text-center text-[13px] font-bold underline-offset-4 hover:underline">
+            <Link
+              to="/niz"
+              onClick={close}
+              className="block text-center text-[13px] font-bold underline-offset-4 hover:underline"
+            >
               Odpri moj niz ›
             </Link>
           )}

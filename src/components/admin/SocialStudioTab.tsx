@@ -84,13 +84,22 @@ export function SocialStudioTab() {
           continue;
         }
         const res = await adminGetCrossword({ data: { id } });
-        const p = res.puzzle as unknown as { pattern?: string[]; solution?: string[]; title?: string } | null;
-        out[variant] = p?.pattern ? { pattern: p.pattern, solution: p.solution ?? [], title: p.title ?? "" } : null;
+        const p = res.puzzle as unknown as {
+          pattern?: string[];
+          solution?: string[];
+          title?: string;
+        } | null;
+        out[variant] = p?.pattern
+          ? { pattern: p.pattern, solution: p.solution ?? [], title: p.title ?? "" }
+          : null;
       }
       return out;
     },
   });
-  const visuals = useQuery({ queryKey: ["social-visuals"], queryFn: () => adminListDailyVisuals() });
+  const visuals = useQuery({
+    queryKey: ["social-visuals"],
+    queryFn: () => adminListDailyVisuals(),
+  });
   const weekly = useQuery({
     queryKey: ["social-weekly", date],
     queryFn: () => socialWeeklyStats({ data: { date } }),
@@ -99,7 +108,10 @@ export function SocialStudioTab() {
     queryKey: ["social-insights", date],
     queryFn: () => socialDailyInsights({ data: { date } }),
   });
-  const assets = useQuery({ queryKey: ["social-assets"], queryFn: () => socialListAssets({ data: {} }) });
+  const assets = useQuery({
+    queryKey: ["social-assets"],
+    queryFn: () => socialListAssets({ data: {} }),
+  });
 
   const num = puzzleNumber(date);
   const dateLabel = formatDateSlovenian(date);
@@ -262,7 +274,17 @@ export function SocialStudioTab() {
         <label className="text-[12px] font-semibold">
           <span className="admin-eyebrow block pb-1">Izpostavljena igra</span>
           <select value={featureGame} onChange={(e) => setFeatureGame(e.target.value)}>
-            {["povezave", "casovnica", "vijuga", "odmev", "planinka", "preklop", "mini", "midi", "skandi"].map((g) => (
+            {[
+              "povezave",
+              "casovnica",
+              "vijuga",
+              "odmev",
+              "planinka",
+              "preklop",
+              "mini",
+              "midi",
+              "skandi",
+            ].map((g) => (
               <option key={g} value={g}>
                 {GAME_LABEL[g] ?? g}
               </option>
@@ -275,7 +297,9 @@ export function SocialStudioTab() {
               key={v.id}
               onClick={() => setView(v.id)}
               className={`rounded-full px-3 py-1 text-[11px] font-bold ${
-                view === v.id ? "bg-foreground text-background" : "bg-[oklch(0.96_0.004_250)] text-[color:var(--admin-muted)]"
+                view === v.id
+                  ? "bg-foreground text-background"
+                  : "bg-[oklch(0.96_0.004_250)] text-[color:var(--admin-muted)]"
               }`}
             >
               {v.label}
@@ -354,7 +378,9 @@ export function SocialStudioTab() {
                             style={{ background: applyOverride(s, overrides[s.id]).accent }}
                           />
                           <span className="truncate">{s.label}</span>
-                          {overrides[s.id] && <span className="ml-auto text-[10px] font-bold">urejeno</span>}
+                          {overrides[s.id] && (
+                            <span className="ml-auto text-[10px] font-bold">urejeno</span>
+                          )}
                         </button>
                       </li>
                     ))}
@@ -389,7 +415,9 @@ export function SocialStudioTab() {
                         {FORMATS[f].short}
                       </button>
                     ))}
-                    <span className="text-[11px] text-[color:var(--admin-muted)]">{FORMATS[format].label}</span>
+                    <span className="text-[11px] text-[color:var(--admin-muted)]">
+                      {FORMATS[format].label}
+                    </span>
                     <div className="ml-auto flex flex-wrap gap-2">
                       <button
                         className="flex items-center gap-1.5 bg-[color:var(--admin-accent)] px-3 py-1.5 text-[12px] text-white"
@@ -411,12 +439,17 @@ export function SocialStudioTab() {
                         disabled={save.isPending}
                         onClick={() => save.mutate({ spec: selected, formats: [format] })}
                       >
-                        <Save className="h-3.5 w-3.5" /> {save.isPending ? "Shranjujem…" : "V arhiv"}
+                        <Save className="h-3.5 w-3.5" />{" "}
+                        {save.isPending ? "Shranjujem…" : "V arhiv"}
                       </button>
                     </div>
                   </div>
                   <div className="flex justify-center rounded-lg bg-[oklch(0.97_0.004_250)] p-4">
-                    <AssetPreview spec={selected} format={format} width={format === "fb" ? 420 : 300} />
+                    <AssetPreview
+                      spec={selected}
+                      format={format}
+                      width={format === "fb" ? 420 : 300}
+                    />
                   </div>
                 </div>
 
@@ -424,7 +457,10 @@ export function SocialStudioTab() {
                   spec={rawSelected}
                   override={overrides[rawSelected.id]}
                   onChange={(patch) =>
-                    setOverrides((prev) => ({ ...prev, [rawSelected.id]: { ...prev[rawSelected.id], ...patch } }))
+                    setOverrides((prev) => ({
+                      ...prev,
+                      [rawSelected.id]: { ...prev[rawSelected.id], ...patch },
+                    }))
                   }
                   onReset={() =>
                     setOverrides((prev) => {
@@ -511,7 +547,10 @@ export function SocialStudioTab() {
                     <div className="space-y-2 border-t border-[color:var(--admin-line)] pt-3">
                       <div className="admin-eyebrow">AI predlogi</div>
                       {aiVariants.map((v, i) => (
-                        <div key={i} className="rounded-lg border border-[color:var(--admin-line)] p-2.5">
+                        <div
+                          key={i}
+                          className="rounded-lg border border-[color:var(--admin-line)] p-2.5"
+                        >
                           <div className="whitespace-pre-wrap text-[12px]">{v.ig}</div>
                           {v.fb && (
                             <div className="mt-1.5 whitespace-pre-wrap text-[11px] text-[color:var(--admin-muted)]">
@@ -550,7 +589,12 @@ export function SocialStudioTab() {
           {(assets.data?.items ?? []).map((a) => (
             <div key={a.id} className="rounded-lg border border-[color:var(--admin-line)] p-2">
               {a.url ? (
-                <img src={a.url} alt={a.title} className="w-full rounded-md border" loading="lazy" />
+                <img
+                  src={a.url}
+                  alt={a.title}
+                  className="w-full rounded-md border"
+                  loading="lazy"
+                />
               ) : (
                 <div className="grid h-24 place-items-center text-[11px]">brez slike</div>
               )}

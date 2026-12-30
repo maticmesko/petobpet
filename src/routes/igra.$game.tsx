@@ -30,7 +30,6 @@ import { PuzzleNumberProvider } from "@/lib/puzzle-number-context";
 import { GameProgressProvider, pruneOldProgress } from "@/lib/game-progress";
 import { markArchiveDone, markArchiveStarted } from "@/lib/archive-progress";
 
-
 import { GameFlowProvider, type DayPlay } from "@/lib/game-flow";
 import { SolutionViewProvider } from "@/lib/solution-view";
 import { DAILY_GAME_ORDER, isDailyGame, type GameKey as DailyKey } from "@/lib/game-config";
@@ -43,10 +42,7 @@ import { GameTrackingValueProvider } from "@/lib/analytics/game-context";
 
 export const Route = createFileRoute("/igra/$game")({
   validateSearch: (search: Record<string, unknown>): { d?: string } => ({
-    d:
-      typeof search.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search.d)
-        ? search.d
-        : undefined,
+    d: typeof search.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search.d) ? search.d : undefined,
   }),
   head: ({ params }) => {
     const g = getGame(params.game);
@@ -79,7 +75,11 @@ export const Route = createFileRoute("/igra/$game")({
 
 function GatedGamePage() {
   const { game } = Route.useParams();
-  return <AccessGate game={game} date={Route.useSearch().d ?? getPuzzleDate()}><GamePage /></AccessGate>;
+  return (
+    <AccessGate game={game} date={Route.useSearch().d ?? getPuzzleDate()}>
+      <GamePage />
+    </AccessGate>
+  );
 }
 
 function GamePage() {
@@ -110,7 +110,6 @@ function GamePage() {
       .catch(() => {});
   }, [gameKey, date, today, archiveDate]);
 
-
   const availability = useQuery({
     queryKey: ["disabled-games", date],
     queryFn: () => getDisabledGames({ data: { date } }),
@@ -139,11 +138,9 @@ function GamePage() {
   const finishedHereRef = useRef(false);
   const goingToSolution = useRef(false);
 
-
   /* --- analitika: identifikatorji trenutne uganke --- */
   const bundleData = bundle.data as
-    | (Record<string, unknown> & { numbers?: Record<string, number> })
-    | undefined;
+    (Record<string, unknown> & { numbers?: Record<string, number> }) | undefined;
   const puzzleNumber = bundleData?.numbers?.[gameKey] ?? null;
   const puzzleId = (() => {
     const pick = (v: unknown) =>
@@ -284,7 +281,6 @@ function GamePage() {
       usedNoHints: res.usedNoHints,
       practice: res.locked || undefined,
     };
-
   }
 
   const [started, setStarted] = useState(false);
@@ -309,7 +305,6 @@ function GamePage() {
     fbCustom("GameStart", { game: gameKey });
   }, [started, viewing, archiveDate, gameKey]);
 
-
   if (gameDisabled) {
     return <GameShellStatic game={game} state="disabled" />;
   }
@@ -323,10 +318,10 @@ function GamePage() {
     );
   }
 
-
   const existingPlay = bundle.data.plays.find((p) => p.game === gameKey);
   // V arhivu se vedno igra na novo (za vajo), zato stari rezultat ne zaklene uganke.
-  const alreadyDone = !archiveDate && !finishedHereRef.current && !!(existingPlay?.solved || existingPlay?.gave_up);
+  const alreadyDone =
+    !archiveDate && !finishedHereRef.current && !!(existingPlay?.solved || existingPlay?.gave_up);
   alreadyDoneRef.current = alreadyDone;
 
   const lockedResult: ResultInfo | null =
@@ -358,10 +353,6 @@ function GamePage() {
               : undefined,
         }
       : null;
-
-
-
-
 
   const b = bundle.data;
   let inner: React.ReactNode = null;
@@ -424,12 +415,22 @@ function GamePage() {
   // Uvodni podatki iz dejanske objavljene uganke, ne iz statičnega besedila.
   const welcomeFact: string | undefined = (() => {
     switch (gameKey as GameKey) {
-      case "povezave": return b.povezave?.length ? `${b.povezave.reduce((n, g) => n + ((g as { words?: unknown[] }).words?.length ?? 4), 0)} pojmov · ~3 min` : undefined;
-      case "casovnica": return b.casovnica?.length ? `${b.casovnica.length} dogodkov · ~2 min` : undefined;
-      case "vijuga": return b.wend?.grid?.length ? `${b.wend.grid.length} × ${(b.wend.grid[0] as unknown as { length: number })?.length ?? b.wend.grid.length} · ~2 min` : undefined;
-      case "flux": return b.flux ? `${b.flux.size} × ${b.flux.size} · ~3 min` : undefined;
-      case "planinka": return b.zip ? `${b.zip.size} × ${b.zip.size} · ~3 min` : undefined;
-      default: return undefined;
+      case "povezave":
+        return b.povezave?.length
+          ? `${b.povezave.reduce((n, g) => n + ((g as { words?: unknown[] }).words?.length ?? 4), 0)} pojmov · ~3 min`
+          : undefined;
+      case "casovnica":
+        return b.casovnica?.length ? `${b.casovnica.length} dogodkov · ~2 min` : undefined;
+      case "vijuga":
+        return b.wend?.grid?.length
+          ? `${b.wend.grid.length} × ${(b.wend.grid[0] as unknown as { length: number })?.length ?? b.wend.grid.length} · ~2 min`
+          : undefined;
+      case "flux":
+        return b.flux ? `${b.flux.size} × ${b.flux.size} · ~3 min` : undefined;
+      case "planinka":
+        return b.zip ? `${b.zip.size} × ${b.zip.size} · ~3 min` : undefined;
+      default:
+        return undefined;
     }
   })();
   const dayPlays: Partial<Record<DailyKey, DayPlay>> = {};
@@ -446,9 +447,7 @@ function GamePage() {
   const body = (
     <PuzzleNumberProvider numbers={bundle.data.numbers ?? {}} gameKey={gameKey}>
       <GameTrackingValueProvider tracker={tracker}>
-        <GameProgressProvider
-          value={{ gameKey, date, enabled: !viewing && !alreadyDone }}
-        >
+        <GameProgressProvider value={{ gameKey, date, enabled: !viewing && !alreadyDone }}>
           <GameFlowProvider
             value={{
               date,
@@ -464,7 +463,13 @@ function GamePage() {
           >
             {alreadyDone && !viewing && lockedResult && (
               <ResultModal
-                meta={{ key: game.key, name: game.name, color: game.color, daily: isDailyGame(game.key), canViewSolution: true }}
+                meta={{
+                  key: game.key,
+                  name: game.name,
+                  color: game.color,
+                  daily: isDailyGame(game.key),
+                  canViewSolution: true,
+                }}
                 result={lockedResult}
                 quiet
                 onClose={() => {
@@ -476,8 +481,9 @@ function GamePage() {
             <SolutionViewProvider value={viewing || alreadyDone}>
               {started && <div key={viewKey}>{inner}</div>}
             </SolutionViewProvider>
-            {!viewing && !alreadyDone && (
-              started ? null : (
+            {!viewing &&
+              !alreadyDone &&
+              (started ? null : (
                 <GameWelcome
                   game={game}
                   date={date}
@@ -488,8 +494,7 @@ function GamePage() {
                   onPlay={() => setStarted(true)}
                   onRules={() => setWelcomeRulesOpen(true)}
                 />
-              )
-            )}
+              ))}
             {welcomeRulesOpen && (
               <GameRulesSheet
                 game={game}

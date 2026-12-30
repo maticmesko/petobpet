@@ -11,14 +11,15 @@ import { PEAK_CATALOG } from "@/lib/planinka-peaks";
 import { useBoardCell } from "@/lib/use-board-scale";
 import { PeakIcon } from "@/components/icons/PeakIcon";
 import { Button } from "@/components/ui/button";
-import {
-  useGameProgress,
-  useProgressAutosave,
-} from "@/lib/game-progress";
+import { useGameProgress, useProgressAutosave } from "@/lib/game-progress";
 import { markStreakAction } from "@/lib/streak-client";
 import { planinkaHintPath } from "@/lib/planinka-hint";
 
-interface Checkpoint { r: number; c: number; n: number }
+interface Checkpoint {
+  r: number;
+  c: number;
+  n: number;
+}
 type Wall = [number, number, number, number];
 
 /** Planinka — draw a single Hamiltonian path from checkpoint 1 through numbered huts to summit. */
@@ -39,7 +40,13 @@ export function PlaninkaGame({
   peakName: string;
   blocked?: Array<[number, number]>;
   walls?: Wall[];
-  onSubmit: (r: { solved: boolean; mistakes: number; hintsUsed: number; gaveUp: boolean; durationMs: number }) => Promise<ResultInfo>;
+  onSubmit: (r: {
+    solved: boolean;
+    mistakes: number;
+    hintsUsed: number;
+    gaveUp: boolean;
+    durationMs: number;
+  }) => Promise<ResultInfo>;
 }) {
   const N = size;
   const SIZE = N * N;
@@ -49,7 +56,8 @@ export function PlaninkaGame({
   const wallSet = useMemo(() => {
     const s = new Set<string>();
     for (const [r1, c1, r2, c2] of walls) {
-      const a = r1 * N + c1, b = r2 * N + c2;
+      const a = r1 * N + c1,
+        b = r2 * N + c2;
       s.add(a < b ? `${a}-${b}` : `${b}-${a}`);
     }
     return s;
@@ -113,8 +121,12 @@ export function PlaninkaGame({
   const solvedRef = useRef(solved);
   const drawingRef = useRef(false);
   const mistakeCooldown = useRef(0);
-  useEffect(() => { pathRef.current = path; }, [path]);
-  useEffect(() => { solvedRef.current = solved; }, [solved]);
+  useEffect(() => {
+    pathRef.current = path;
+  }, [path]);
+  useEffect(() => {
+    solvedRef.current = solved;
+  }, [solved]);
 
   const adjacent = (a: number, b: number) => {
     const [r1, c1] = [Math.floor(a / N), a % N];
@@ -130,44 +142,56 @@ export function PlaninkaGame({
     return n;
   };
 
-  const tryExtend = useCallback(async (cell: number) => {
-    if (solvedRef.current || showSolution) return;
-    const p = pathRef.current;
-    if (blockedSet.has(cell)) return;
-    if (p.length === 0) {
-      if (checkArr[cell] === 1) setPath([cell]);
-      return;
-    }
-    const last = p[p.length - 1];
-    if (cell === last) return;
-    if (p.length >= 2 && cell === p[p.length - 2]) { setPath(p.slice(0, -1)); return; }
-    if (!adjacent(last, cell)) return;
-    if (p.includes(cell)) return;
-    const chk = checkArr[cell];
-    if (chk !== 0 && chk !== nextCheckpointFor(p)) {
-      const now = Date.now();
-      if (now - mistakeCooldown.current > 500) {
-        mistakeCooldown.current = now;
-        setMistakes((m) => m + 1);
+  const tryExtend = useCallback(
+    async (cell: number) => {
+      if (solvedRef.current || showSolution) return;
+      const p = pathRef.current;
+      if (blockedSet.has(cell)) return;
+      if (p.length === 0) {
+        if (checkArr[cell] === 1) setPath([cell]);
+        return;
       }
-      return;
-    }
-    const np = [...p, cell];
-    setHintNote(null);
-    setPath(np);
-    if (np.length >= 2) markStreakAction("planinka");
-    if (np.length === TOTAL) {
-      if (checkArr[np[np.length - 1]] === maxChk) {
-        setSolved(true);
-        progress.clear();
-        if (!once()) return;
-        const r = await onSubmit({ solved: true, mistakes, hintsUsed, gaveUp: false, durationMs: clock.freeze() });
-        completion.finish(withPeak(r));
-      } else {
-        setMistakes((m) => m + 1);
+      const last = p[p.length - 1];
+      if (cell === last) return;
+      if (p.length >= 2 && cell === p[p.length - 2]) {
+        setPath(p.slice(0, -1));
+        return;
       }
-    }
-  }, [checkArr, showSolution, TOTAL, maxChk, mistakes, hintsUsed, onSubmit, blockedSet, wallSet]);
+      if (!adjacent(last, cell)) return;
+      if (p.includes(cell)) return;
+      const chk = checkArr[cell];
+      if (chk !== 0 && chk !== nextCheckpointFor(p)) {
+        const now = Date.now();
+        if (now - mistakeCooldown.current > 500) {
+          mistakeCooldown.current = now;
+          setMistakes((m) => m + 1);
+        }
+        return;
+      }
+      const np = [...p, cell];
+      setHintNote(null);
+      setPath(np);
+      if (np.length >= 2) markStreakAction("planinka");
+      if (np.length === TOTAL) {
+        if (checkArr[np[np.length - 1]] === maxChk) {
+          setSolved(true);
+          progress.clear();
+          if (!once()) return;
+          const r = await onSubmit({
+            solved: true,
+            mistakes,
+            hintsUsed,
+            gaveUp: false,
+            durationMs: clock.freeze(),
+          });
+          completion.finish(withPeak(r));
+        } else {
+          setMistakes((m) => m + 1);
+        }
+      }
+    },
+    [checkArr, showSolution, TOTAL, maxChk, mistakes, hintsUsed, onSubmit, blockedSet, wallSet],
+  );
 
   // Najbližje polje glede na koordinate na plošči — večja toleranca olajša vlečenje.
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -194,7 +218,9 @@ export function PlaninkaGame({
       const cell = cellFromPoint(e.clientX, e.clientY);
       if (cell !== null) tryExtend(cell);
     }
-    function onUp() { drawingRef.current = false; }
+    function onUp() {
+      drawingRef.current = false;
+    }
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
@@ -208,7 +234,11 @@ export function PlaninkaGame({
   function onBoardDown(e: React.PointerEvent) {
     if (solved || showSolution) return;
     e.preventDefault();
-    try { (e.target as Element).releasePointerCapture?.(e.pointerId); } catch { /* iOS */ }
+    try {
+      (e.target as Element).releasePointerCapture?.(e.pointerId);
+    } catch {
+      /* iOS */
+    }
     drawingRef.current = true;
     const cell = cellFromPoint(e.clientX, e.clientY);
     if (cell !== null) tryExtend(cell);
@@ -241,14 +271,18 @@ export function PlaninkaGame({
     setPenalty((p) => p + 30_000);
     if (next.length >= TOTAL && checkArr[next[next.length - 1]] === maxChk) {
       setSolved(true);
-        progress.clear();
+      progress.clear();
       if (!once()) return;
-      const r = await onSubmit({ solved: true, mistakes, hintsUsed: hintsUsed + 1, gaveUp: false, durationMs: clock.freeze() });
-        completion.finish(withPeak(r));
+      const r = await onSubmit({
+        solved: true,
+        mistakes,
+        hintsUsed: hintsUsed + 1,
+        gaveUp: false,
+        durationMs: clock.freeze(),
+      });
+      completion.finish(withPeak(r));
     }
   }
-
-
 
   function applySolution() {
     setShowSolution(true);
@@ -265,9 +299,15 @@ export function PlaninkaGame({
   async function reveal() {
     if (solved) return;
     applySolution();
-        progress.clear();
+    progress.clear();
     if (!once()) return;
-    const r = await onSubmit({ solved: false, mistakes, hintsUsed, gaveUp: true, durationMs: clock.freeze() });
+    const r = await onSubmit({
+      solved: false,
+      mistakes,
+      hintsUsed,
+      gaveUp: true,
+      durationMs: clock.freeze(),
+    });
     completion.finish(withPeak(r));
   }
 
@@ -284,7 +324,8 @@ export function PlaninkaGame({
   const STEP = CELL + GAP;
   const BOARD = N * CELL + (N - 1) * GAP;
   const center = (cell: number): [number, number] => {
-    const r = Math.floor(cell / N), c = cell % N;
+    const r = Math.floor(cell / N),
+      c = cell % N;
     return [c * STEP + CELL / 2, r * STEP + CELL / 2];
   };
   const polyPts = path.map((c) => center(c).join(",")).join(" ");
@@ -350,7 +391,8 @@ export function PlaninkaGame({
               {/* Bariere — pregrade med sosednjimi polji. */}
               {walls.map(([r1, c1, r2, c2], i) => {
                 const horiz = r1 === r2; // sosednja stolpca → navpična pregrada
-                const rr = Math.min(r1, r2), cc = Math.min(c1, c2);
+                const rr = Math.min(r1, r2),
+                  cc = Math.min(c1, c2);
                 const thick = Math.max(3, GAP);
                 const len = CELL + GAP;
                 const x = horiz ? cc * STEP + CELL + GAP / 2 - thick / 2 : cc * STEP - GAP / 2;
@@ -368,7 +410,8 @@ export function PlaninkaGame({
               })}
             </svg>
             {Array.from({ length: SIZE }, (_, i) => {
-              const r = Math.floor(i / N), c = i % N;
+              const r = Math.floor(i / N),
+                c = i % N;
               const onPath = path.includes(i);
               const isRev = revealedSet.has(i) && !onPath;
               const isBlocked = blockedSet.has(i);
@@ -389,11 +432,15 @@ export function PlaninkaGame({
                     background: isBlocked
                       ? "color-mix(in oklab, var(--foreground) 14%, var(--muted))"
                       : onPath
-                      ? `color-mix(in oklab, ${color} 12%, var(--card))`
-                      : isRev
-                      ? `color-mix(in oklab, ${color} 20%, var(--card))`
-                      : "var(--card)",
-                    borderColor: isBlocked ? "color-mix(in oklab, var(--foreground) 35%, transparent)" : onPath ? color : "var(--border)",
+                        ? `color-mix(in oklab, ${color} 12%, var(--card))`
+                        : isRev
+                          ? `color-mix(in oklab, ${color} 20%, var(--card))`
+                          : "var(--card)",
+                    borderColor: isBlocked
+                      ? "color-mix(in oklab, var(--foreground) 35%, transparent)"
+                      : onPath
+                        ? color
+                        : "var(--border)",
                     borderRadius: "var(--r-cell)",
                     zIndex: 2,
                   }}
@@ -438,7 +485,6 @@ export function PlaninkaGame({
                 </div>
               );
             })}
-
           </div>
         </div>
 
@@ -449,10 +495,12 @@ export function PlaninkaGame({
         <GameActionBar
           hint={
             solved
-              ? showSolution ? "Prikazana je rešitev." : `Vrh ${peakName} osvojen.`
+              ? showSolution
+                ? "Prikazana je rešitev."
+                : `Vrh ${peakName} osvojen.`
               : path.length === 0
-              ? "Začni pri markaciji 1."
-              : hintNote ?? `Naslednja markacija: ${Math.min(nextChk, maxChk)}`
+                ? "Začni pri markaciji 1."
+                : (hintNote ?? `Naslednja markacija: ${Math.min(nextChk, maxChk)}`)
           }
         >
           <div className="grid grid-cols-3 gap-2">

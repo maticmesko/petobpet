@@ -224,7 +224,12 @@ async function writeReview(
     .eq("puzzle_date", date)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  const next = mergeReview(asReview(row?.review_state), scope, key, entry) as unknown as NonNullable<Json>;
+  const next = mergeReview(
+    asReview(row?.review_state),
+    scope,
+    key,
+    entry,
+  ) as unknown as NonNullable<Json>;
   const res = row
     ? await sb.from("top5_editorial_queue").update({ review_state: next }).eq("puzzle_date", date)
     : await sb.from("top5_editorial_queue").insert({ puzzle_date: date, review_state: next });

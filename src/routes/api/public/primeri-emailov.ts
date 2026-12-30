@@ -13,14 +13,20 @@ export const Route = createFileRoute("/api/public/primeri-emailov")({
         const token = request.headers.get("x-cron-token") ?? "";
         if (!token) return new Response("Unauthorized", { status: 401 });
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: ok } = await supabaseAdmin.rpc("cron_token_valid", { p_key: "notify_token", p_token: token });
+        const { data: ok } = await supabaseAdmin.rpc("cron_token_valid", {
+          p_key: "notify_token",
+          p_token: token,
+        });
         if (ok !== true) return new Response("Unauthorized", { status: 401 });
 
         let to = "";
         let keys: string[] | undefined;
         try {
           const body = z
-            .object({ to: z.string().email().max(200), keys: z.array(z.string().max(40)).max(30).optional() })
+            .object({
+              to: z.string().email().max(200),
+              keys: z.array(z.string().max(40)).max(30).optional(),
+            })
             .parse(await request.json());
           to = body.to;
           keys = body.keys;
@@ -36,12 +42,20 @@ export const Route = createFileRoute("/api/public/primeri-emailov")({
         const all = emailSamples(getPuzzleDate());
         // Neobvezno: samo izbrani primeri (npr. ["opomnik-01"]), sicer vsi.
         for (const s of keys?.length ? all.filter((x) => keys.includes(x.key)) : all) {
-          const r = await sendEmail({ to, subject: `[Primer] ${s.subject}`, html: s.html, text: s.text, kind: "primer" });
+          const r = await sendEmail({
+            to,
+            subject: `[Primer] ${s.subject}`,
+            html: s.html,
+            text: s.text,
+            kind: "primer",
+          });
           if (r.ok) sent++;
           else errors.push(`${s.key}: ${r.error ?? "napaka"}`);
           await new Promise((res) => setTimeout(res, 600));
         }
-        return new Response(JSON.stringify({ sent, errors }), { headers: { "content-type": "application/json" } });
+        return new Response(JSON.stringify({ sent, errors }), {
+          headers: { "content-type": "application/json" },
+        });
       },
     },
   },

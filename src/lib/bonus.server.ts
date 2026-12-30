@@ -116,7 +116,9 @@ function detectVariant(raw: Record<string, unknown>): CrosswordVariant | null {
 }
 
 /** Normalize one pasted JSON object into a crossword_puzzles row. */
-export function normalizeCrossword(raw: unknown): { row: Record<string, unknown>; label: string } | { error: string } {
+export function normalizeCrossword(
+  raw: unknown,
+): { row: Record<string, unknown>; label: string } | { error: string } {
   if (!raw || typeof raw !== "object") return { error: "Ni objekt." };
   let r = raw as Record<string, unknown>;
   let date: string | null = null;
@@ -124,7 +126,10 @@ export function normalizeCrossword(raw: unknown): { row: Record<string, unknown>
   if (typeof r.publication_date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.publication_date))
     date = r.publication_date;
   if (r.content && typeof r.content === "object") {
-    r = { ...(r.content as Record<string, unknown>), variant: r.variant ?? r.game ?? (r.content as Record<string, unknown>).variant };
+    r = {
+      ...(r.content as Record<string, unknown>),
+      variant: r.variant ?? r.game ?? (r.content as Record<string, unknown>).variant,
+    };
   }
 
   const variant = detectVariant(r);
@@ -137,9 +142,11 @@ export function normalizeCrossword(raw: unknown): { row: Record<string, unknown>
     return { error: "Manjka pattern, solution ali entries." };
 
   const rows = Number(r.rows ?? pattern.length);
-  const cols = Number(r.cols ?? (pattern[0]?.length ?? 0));
+  const cols = Number(r.cols ?? pattern[0]?.length ?? 0);
   if (pattern.length !== rows || solution.length !== rows)
-    return { error: `Neskladje: rows=${rows}, pattern=${pattern.length}, solution=${solution.length}.` };
+    return {
+      error: `Neskladje: rows=${rows}, pattern=${pattern.length}, solution=${solution.length}.`,
+    };
 
   const entries: CrosswordEntry[] = [];
   for (const e of entriesRaw) {
@@ -159,8 +166,13 @@ export function normalizeCrossword(raw: unknown): { row: Record<string, unknown>
     entries.push(entry);
   }
 
-  const title = String(r.title ?? "").trim() ||
-    (variant === "mini" ? "Mini križanka" : variant === "midi" ? "Midi križanka" : "Vikend skandinavka");
+  const title =
+    String(r.title ?? "").trim() ||
+    (variant === "mini"
+      ? "Mini križanka"
+      : variant === "midi"
+        ? "Midi križanka"
+        : "Vikend skandinavka");
 
   return {
     row: {
@@ -187,14 +199,17 @@ export async function assignCrosswordNumber(args: {
 }) {
   try {
     const sb = await adm();
-    await sb.rpc("assign_puzzle_number" as never, {
-      p_game_type: args.variant,
-      p_puzzle_id: args.id,
-      p_publication_date: args.date,
-      p_title: args.title ?? null,
-      p_theme: args.variant,
-      p_status: "scheduled",
-    } as never);
+    await sb.rpc(
+      "assign_puzzle_number" as never,
+      {
+        p_game_type: args.variant,
+        p_puzzle_id: args.id,
+        p_publication_date: args.date,
+        p_title: args.title ?? null,
+        p_theme: args.variant,
+        p_status: "scheduled",
+      } as never,
+    );
   } catch (e) {
     console.warn("[archive] crossword assign failed", e);
   }
@@ -254,7 +269,10 @@ export async function crosswordMonth(variant: CrosswordVariant, month: string) {
     .select("id, title, rows, cols")
     .in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
   const rows = (data ?? []) as unknown as Array<{
-    id: string; title: string; rows: number; cols: number;
+    id: string;
+    title: string;
+    rows: number;
+    cols: number;
   }>;
   const byId = new Map(rows.map((r) => [r.id, r]));
   const { data: arch } = await sb
@@ -263,14 +281,22 @@ export async function crosswordMonth(variant: CrosswordVariant, month: string) {
     .eq("game_type", variant)
     .in("puzzle_id", ids.concat(["-"]));
   const archById = new Map<string, { number: number; status: string }>();
-  for (const a of ((arch ?? []) as unknown as Array<{ puzzle_id: string; puzzle_number: number; status: string }>)) {
+  for (const a of (arch ?? []) as unknown as Array<{
+    puzzle_id: string;
+    puzzle_number: number;
+    status: string;
+  }>) {
     archById.set(a.puzzle_id, { number: a.puzzle_number, status: a.status });
   }
   const byDate = new Map<string, string>();
   for (const s of schedRows) byDate.set(s.puzzle_date, s.crossword_id);
   const days: Array<{
-    date: string; id: string | null; title: string | null; size: string | null;
-    number: number | null; status: string | null;
+    date: string;
+    id: string | null;
+    title: string | null;
+    size: string | null;
+    number: number | null;
+    status: string | null;
   }> = [];
   for (let d = 1; d <= last; d++) {
     const date = `${month}-${String(d).padStart(2, "0")}`;
@@ -289,14 +315,13 @@ export async function crosswordMonth(variant: CrosswordVariant, month: string) {
   return days;
 }
 
-
 /** Cela križanka za urejanje. */
 export async function getCrossword(id: string) {
   const sb = await adm();
-  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
-  const query = sb
-    .from("crossword_puzzles" as never)
-    .select("*");
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    id,
+  );
+  const query = sb.from("crossword_puzzles" as never).select("*");
   const { data, error } = await (isUuid ? query.eq("id", id) : query.eq("slug", id))
     .limit(1)
     .maybeSingle();
@@ -361,7 +386,10 @@ export async function listCrosswords(variant?: CrosswordVariant) {
     .select("puzzle_date, crossword_id")
     .in("crossword_id", list.map((r) => r.id).concat(["00000000-0000-0000-0000-000000000000"]));
   const datesById = new Map<string, string[]>();
-  for (const s of (sched ?? []) as unknown as Array<{ puzzle_date: string; crossword_id: string }>) {
+  for (const s of (sched ?? []) as unknown as Array<{
+    puzzle_date: string;
+    crossword_id: string;
+  }>) {
     datesById.set(s.crossword_id, [...(datesById.get(s.crossword_id) ?? []), s.puzzle_date]);
   }
   return list.map((r) => ({
@@ -375,12 +403,14 @@ export async function listCrosswords(variant?: CrosswordVariant) {
     publicationDate: r.publication_date,
     scheduledDates: (datesById.get(r.id) ?? []).sort(),
   }));
-
 }
 
 export async function deleteCrossword(id: string) {
   const sb = await adm();
-  const { error } = await sb.from("crossword_puzzles" as never).delete().eq("id", id);
+  const { error } = await sb
+    .from("crossword_puzzles" as never)
+    .delete()
+    .eq("id", id);
   if (error) throw new Error(error.message);
   return { ok: true as const };
 }
@@ -394,15 +424,20 @@ export async function setCrosswordDate(id: string, date: string | null) {
   const sb = await adm();
   const row = await getCrossword(id);
   if (!row) throw new Error("Križanke ni.");
-  if (date && !/^20\d{2}-\d{2}-\d{2}$/.test(date)) throw new Error("Neveljaven datum — uporabi leto 20xx.");
+  if (date && !/^20\d{2}-\d{2}-\d{2}$/.test(date))
+    throw new Error("Neveljaven datum — uporabi leto 20xx.");
   if (date) {
-    const { error } = await sb.from("crossword_schedule" as never).upsert(
-      { puzzle_date: date, variant: row.variant, crossword_id: id } as never,
-      { onConflict: "puzzle_date,variant" },
-    );
+    const { error } = await sb
+      .from("crossword_schedule" as never)
+      .upsert({ puzzle_date: date, variant: row.variant, crossword_id: id } as never, {
+        onConflict: "puzzle_date,variant",
+      });
     if (error) throw new Error(error.message);
   } else {
-    await sb.from("crossword_schedule" as never).delete().eq("crossword_id", id);
+    await sb
+      .from("crossword_schedule" as never)
+      .delete()
+      .eq("crossword_id", id);
   }
   // Prvi načrtovani dan ostane "publication_date" (arhiv, številka).
   const { data: firstRow } = await sb
@@ -468,4 +503,3 @@ export async function crosswordForDate(
     .maybeSingle();
   return data ? toPuzzle(data as unknown as DbCrossword) : null;
 }
-

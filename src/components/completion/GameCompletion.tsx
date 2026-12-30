@@ -42,7 +42,9 @@ export function useCompletion(meta: CompletionMeta): {
   result: ResultInfo | null;
   node: ReactNode;
 } {
-  useEffect(() => { if (meta.key !== "odmev") void prepareGameAssets(); }, [meta.key]);
+  useEffect(() => {
+    if (meta.key !== "odmev") void prepareGameAssets();
+  }, [meta.key]);
   const [result, setResult] = useState<ResultInfo | null>(null);
   const [burst, setBurst] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -50,10 +52,7 @@ export function useCompletion(meta: CompletionMeta): {
   const finish = useCallback((r: ResultInfo) => {
     if (timer.current) clearTimeout(timer.current);
     if (r.solved) setBurst(true);
-    timer.current = setTimeout(
-      () => setResult(r),
-      r.solved ? SOLVE_BURST_MS : UNSOLVED_DELAY_MS,
-    );
+    timer.current = setTimeout(() => setResult(r), r.solved ? SOLVE_BURST_MS : UNSOLVED_DELAY_MS);
   }, []);
 
   const close = useCallback(() => setResult(null), []);

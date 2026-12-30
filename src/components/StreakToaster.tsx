@@ -49,8 +49,18 @@ export function StreakToaster() {
         queueStreakMoment({ kind: "freeze", ...base });
         trackStreakEvent("streak_pause_used", { current: d.current });
       } else if (d.outcome === "restarted" || d.outcome === "repaired") {
-        queueStreakMoment({ kind: base.longest > 1 && d.outcome === "restarted" ? "back" : d.current <= 1 ? "first" : "day", ...base });
-        trackStreakEvent(d.outcome === "restarted" ? "streak_restarted" : "streak_repaired", { current: d.current });
+        queueStreakMoment({
+          kind:
+            base.longest > 1 && d.outcome === "restarted"
+              ? "back"
+              : d.current <= 1
+                ? "first"
+                : "day",
+          ...base,
+        });
+        trackStreakEvent(d.outcome === "restarted" ? "streak_restarted" : "streak_repaired", {
+          current: d.current,
+        });
       } else if (d.outcome === "continued") {
         queueStreakMoment({ kind: d.current <= 1 ? "first" : "day", ...base });
         trackStreakEvent("streak_continued", { current: d.current });
@@ -61,7 +71,12 @@ export function StreakToaster() {
 
       if (d.pauseAwarded) {
         setTimeout(
-          () => push({ line: "Zamrznitev je shranjena.", sub: "Tvoj niz prenese en prost dan.", ms: 2500 }),
+          () =>
+            push({
+              line: "Zamrznitev je shranjena.",
+              sub: "Tvoj niz prenese en prost dan.",
+              ms: 2500,
+            }),
           1900,
         );
         trackStreakEvent("streak_pause_awarded", { current: d.current });
@@ -97,7 +112,8 @@ export function StreakToaster() {
           window.dispatchEvent(
             new CustomEvent("top5:streak", {
               detail: {
-                outcome: new URLSearchParams(window.location.search).get("streakOutcome") ?? "continued",
+                outcome:
+                  new URLSearchParams(window.location.search).get("streakOutcome") ?? "continued",
                 current: n,
                 pauseAwarded: n % 5 === 0,
                 milestone: [5, 10, 25, 50, 100, 365].includes(n) ? n : null,
@@ -128,9 +144,7 @@ export function StreakToaster() {
             key={t.id}
             className="motion-safe:animate-[t5fade_180ms_ease-out] max-w-sm border border-foreground bg-background px-4 py-2.5 text-center shadow-sm"
           >
-            {t.eyebrow && (
-              <div className="font-serif text-sm text-foreground">{t.eyebrow}</div>
-            )}
+            {t.eyebrow && <div className="font-serif text-sm text-foreground">{t.eyebrow}</div>}
             <div className="eyebrow text-foreground">{t.line}</div>
             {t.sub && <div className="mt-0.5 text-[11px] text-muted-foreground">{t.sub}</div>}
           </div>
@@ -140,11 +154,15 @@ export function StreakToaster() {
       <StreakMoment />
 
       {savePrompt && (
-        <div className="fixed inset-x-0 z-[76] mx-auto max-w-sm px-5"
-          style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)" }}>
+        <div
+          className="fixed inset-x-0 z-[76] mx-auto max-w-sm px-5"
+          style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)" }}
+        >
           <div className="border border-foreground bg-background p-4">
             <div className="eyebrow text-foreground">NIZ · 3 DNI</div>
-            <p className="mt-1 font-serif text-sm">Ga želiš varno shraniti tudi za druge naprave?</p>
+            <p className="mt-1 font-serif text-sm">
+              Ga želiš varno shraniti tudi za druge naprave?
+            </p>
             <div className="mt-3 flex items-center gap-4">
               <Link
                 to="/prijava"

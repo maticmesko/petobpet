@@ -6,7 +6,11 @@ const KEY = "shelves";
 
 async function load(): Promise<ShelvesConfig> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin.from("site_config").select("value").eq("key", KEY).maybeSingle();
+  const { data } = await supabaseAdmin
+    .from("site_config")
+    .select("value")
+    .eq("key", KEY)
+    .maybeSingle();
   return mergeShelves(data?.value);
 }
 
@@ -20,7 +24,10 @@ export const adminGetShelves = createServerFn({ method: "GET" }).handler(async (
 });
 
 export const adminSaveShelves = createServerFn({ method: "POST" })
-  .inputValidator((d: { config: ShelvesConfig }) => z.object({ config: z.any() }).parse(d) as { config: ShelvesConfig })
+  .inputValidator(
+    (d: { config: ShelvesConfig }) =>
+      z.object({ config: z.any() }).parse(d) as { config: ShelvesConfig },
+  )
   .handler(async ({ data }) => {
     const { requireAdmin } = await import("./admin-auth.server");
     await requireAdmin();
@@ -28,7 +35,10 @@ export const adminSaveShelves = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("site_config")
-      .upsert({ key: KEY, value: value as never, updated_at: new Date().toISOString() }, { onConflict: "key" });
+      .upsert(
+        { key: KEY, value: value as never, updated_at: new Date().toISOString() },
+        { onConflict: "key" },
+      );
     if (error) throw new Error(error.message);
     return value;
   });

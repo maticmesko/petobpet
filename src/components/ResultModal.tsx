@@ -222,11 +222,16 @@ export function ResultModal({
   const archive = flow.archiveDate ?? null;
   /** Igra, odprta iz adventnega okenca: zaključek vodi nazaj k smrečici. */
   const [adventPlay] = useState(() => readAdventPlay(game.key));
-  useEffect(() => { if (adventPlay && result.solved) markAdventSolved(adventPlay.d); }, [adventPlay, result.solved]);
+  useEffect(() => {
+    if (adventPlay && result.solved) markAdventSolved(adventPlay.d);
+  }, [adventPlay, result.solved]);
   // Rešena adventna igra: po kratkem ogledu rezultata samodejno nazaj k smrečici, kjer zasveti lučka.
   useEffect(() => {
     if (!adventPlay || !result.solved) return;
-    const t = setTimeout(() => { clearAdventPlay(); navigate({ href: `/advent?celebrate=${adventPlay.d}` }); }, 3500);
+    const t = setTimeout(() => {
+      clearAdventPlay();
+      navigate({ href: `/advent?celebrate=${adventPlay.d}` });
+    }, 3500);
     return () => clearTimeout(t);
   }, [adventPlay, result.solved]);
 
@@ -258,7 +263,8 @@ export function ResultModal({
   const scoredMs = Math.max(0, result.totalMs);
   const score = useMemo(
     () =>
-      result.score ?? computeScore({
+      result.score ??
+      computeScore({
         solved: result.solved,
         gaveUp: result.gaveUp,
         durationMs: scoredMs,
@@ -294,19 +300,30 @@ export function ResultModal({
   const recorded = useRef(false);
   useEffect(() => {
     if (quiet || daily || recorded.current) return;
-    const key = game.key === "sudoku" ? (result.metric?.title.startsWith("9") ? "sudoku9" : "sudoku6") : game.key;
+    const key =
+      game.key === "sudoku"
+        ? result.metric?.title.startsWith("9")
+          ? "sudoku9"
+          : "sudoku6"
+        : game.key;
     if (!isResultGame(key) || !/^\d{4}-\d{2}-\d{2}$/.test(flow.date)) return;
     recorded.current = true;
-    void sendExtraResults([{ game: key, date: flow.date, solved: result.solved, durationMs: Math.min(MAX_DURATION_MS, Math.max(0, Math.round(result.totalMs))), hintsUsed: result.hintsUsed, mistakes: result.mistakes, ...(result.progress === undefined ? {} : { progress: result.progress }) }]);
+    void sendExtraResults([
+      {
+        game: key,
+        date: flow.date,
+        solved: result.solved,
+        durationMs: Math.min(MAX_DURATION_MS, Math.max(0, Math.round(result.totalMs))),
+        hintsUsed: result.hintsUsed,
+        mistakes: result.mistakes,
+        ...(result.progress === undefined ? {} : { progress: result.progress }),
+      },
+    ]);
   }, [quiet, daily, game.key, flow.date, result]);
 
   // Anketa je drugi zaslon (slide 2) — pokaže se šele ob "Nadaljuj".
   const surveyDue =
-    !quiet &&
-    daily &&
-    result.solved &&
-    !result.practice &&
-    !!surveyPlan(game.key, flow.date);
+    !quiet && daily && result.solved && !result.practice && !!surveyPlan(game.key, flow.date);
 
   // Zaključna animacija dneva se sproži samo enkrat, ob pravem prehodu na 5/5.
   useEffect(() => {
@@ -329,12 +346,20 @@ export function ResultModal({
   const shareText = daily
     ? buildShareText(flow.date, plays)
     : `Top5ob5 · ${game.name}\n${formatDuration(solveMs)}` +
-      (result.hideHintFacts ? "" : result.hintsUsed === 0 ? " · brez namigov" : ` · namigov: ${result.hintsUsed}`) +
+      (result.hideHintFacts
+        ? ""
+        : result.hintsUsed === 0
+          ? " · brez namigov"
+          : ` · namigov: ${result.hintsUsed}`) +
       (result.shareLine ? `\n${result.shareLine}` : "") +
       (meta.hideScore ? "" : `\n${score} točk`);
 
   function goNext() {
-    if (adventPlay) { clearAdventPlay(); navigate({ href: `/advent?celebrate=${adventPlay.d}${result.solved ? "" : "&miss=1"}` }); return; }
+    if (adventPlay) {
+      clearAdventPlay();
+      navigate({ href: `/advent?celebrate=${adventPlay.d}${result.solved ? "" : "&miss=1"}` });
+      return;
+    }
     if (next)
       navigate({
         to: "/igra/$game",
@@ -355,23 +380,38 @@ export function ResultModal({
   }
 
   const presentation = adaptResult(game.key, result);
-  const nextLabel = adventPlay ? "Nazaj k smrečici →" : next
-    ? `Nadaljuj: ${next.name} →`
-    : archive
-      ? "Nazaj v arhiv →"
-      : allDone
-        ? "Poglej današnji dan →"
-        : "Nazaj domov →";
+  const nextLabel = adventPlay
+    ? "Nazaj k smrečici →"
+    : next
+      ? `Nadaljuj: ${next.name} →`
+      : archive
+        ? "Nazaj v arhiv →"
+        : allDone
+          ? "Poglej današnji dan →"
+          : "Nazaj domov →";
 
   const pct = typeof result.percentileFaster === "number" ? result.percentileFaster : null;
 
   return (
-    <div className={`${game.key !== "odmev" ? "game-presentation" : ""} fixed inset-0 z-50 flex items-stretch justify-center bg-dim md:items-start md:p-6 lg:pt-10 animate-fade-in`}>
+    <div
+      className={`${game.key !== "odmev" ? "game-presentation" : ""} fixed inset-0 z-50 flex items-stretch justify-center bg-dim md:items-start md:p-6 lg:pt-10 animate-fade-in`}
+    >
       <div className="flex h-[100dvh] w-full flex-col overflow-y-auto bg-background md:mt-[66px] md:h-auto md:max-h-[calc(100dvh-8rem)] md:max-w-[520px] md:rounded-[18px] md:border md:border-border lg:mt-0">
         {slide === 1 ? (
           <>
-            <section className="relative flex flex-col items-center px-5 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-center" style={{ backgroundColor: `var(--${game.color}-soft)` }}>
-              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Zapri rezultat" className="absolute right-3 top-[max(.75rem,env(safe-area-inset-top))] rounded-full text-xl">×</Button>
+            <section
+              className="relative flex flex-col items-center px-5 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] text-center"
+              style={{ backgroundColor: `var(--${game.color}-soft)` }}
+            >
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onClose}
+                aria-label="Zapri rezultat"
+                className="absolute right-3 top-[max(.75rem,env(safe-area-inset-top))] rounded-full text-xl"
+              >
+                ×
+              </Button>
               <div className="flex justify-center">
                 {meta.icon ?? (
                   <GameIcon game={game.key as GameKey} size={64} className="text-foreground" />
@@ -387,13 +427,17 @@ export function ResultModal({
             </section>
 
             <section className="flex flex-1 flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[18px] md:px-[30px]">
-              <div className={`grid ${meta.hideScore && meta.hideStreak ? "grid-cols-2" : meta.hideScore || meta.hideStreak ? "grid-cols-3" : "grid-cols-4"} items-start gap-2 py-3`}>
-                {!meta.hideScore && <Stat
-                  label="točke"
-                  target={score}
-                  format={(v) => String(Math.round(v))}
-                  delay={250}
-                />}
+              <div
+                className={`grid ${meta.hideScore && meta.hideStreak ? "grid-cols-2" : meta.hideScore || meta.hideStreak ? "grid-cols-3" : "grid-cols-4"} items-start gap-2 py-3`}
+              >
+                {!meta.hideScore && (
+                  <Stat
+                    label="točke"
+                    target={score}
+                    format={(v) => String(Math.round(v))}
+                    delay={250}
+                  />
+                )}
                 <Stat
                   label={presentation.secondLabel}
                   target={presentation.secondValue ? 0 : solveMs}
@@ -406,10 +450,19 @@ export function ResultModal({
                   format={() => presentation.thirdValue}
                   delay={590}
                 />
-                {!meta.hideStreak && <div className="min-w-0 text-center animate-fade-in" style={{ animationDelay: "720ms", animationFillMode: "both" }}>
-                  <div className="font-serif text-[clamp(1.45rem,6vw,2rem)] font-black leading-none tabular-nums">{streak ?? "—"}</div>
-                  <div className="mt-1.5 text-[10px] font-bold uppercase text-muted-foreground">dni v nizu</div>
-                </div>}
+                {!meta.hideStreak && (
+                  <div
+                    className="min-w-0 text-center animate-fade-in"
+                    style={{ animationDelay: "720ms", animationFillMode: "both" }}
+                  >
+                    <div className="font-serif text-[clamp(1.45rem,6vw,2rem)] font-black leading-none tabular-nums">
+                      {streak ?? "—"}
+                    </div>
+                    <div className="mt-1.5 text-[10px] font-bold uppercase text-muted-foreground">
+                      dni v nizu
+                    </div>
+                  </div>
+                )}
               </div>
 
               {result.solved && !result.practice && pct !== null && (
@@ -427,25 +480,57 @@ export function ResultModal({
                 </div>
               )}
 
-              <Button size="xl" className={`mt-5 w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`} onClick={() => setShareOpen(true)}>Deli rezultat</Button>
+              <Button
+                size="xl"
+                className={`mt-5 w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`}
+                onClick={() => setShareOpen(true)}
+              >
+                Deli rezultat
+              </Button>
 
-              {daily && <div className="mt-5 border-t border-border pt-4">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-                  <span className="text-sm font-bold">Današnjih pet</span>
-                  <span className="text-sm font-bold tabular-nums">{solvedCount}/{DAILY_GAME_ORDER.length}</span>
+              {daily && (
+                <div className="mt-5 border-t border-border pt-4">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                    <span className="text-sm font-bold">Današnjih pet</span>
+                    <span className="text-sm font-bold tabular-nums">
+                      {solvedCount}/{DAILY_GAME_ORDER.length}
+                    </span>
+                  </div>
+                  <BrandBars
+                    variant="progress"
+                    solved={[...solvedKeys] as never}
+                    size="result"
+                    className="mt-2"
+                  />
                 </div>
-                <BrandBars variant="progress" solved={[...solvedKeys] as never} size="result" className="mt-2" />
-              </div>}
+              )}
 
               <div className="mt-4">
                 {next && !adventPlay ? (
                   <div className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] border border-border p-3">
-                    <div className="grid size-12 place-items-center rounded-[10px]" style={{ backgroundColor: `var(--${next.color}-soft)` }}><GameIcon game={next.key} size={34} className="text-foreground" /></div>
-                    <div className="min-w-0"><p className="eyebrow text-muted-foreground">Naslednja</p><p className="truncate text-[17px] font-bold">{next.name}</p></div>
-                    <Button size="sm" onClick={primaryAction}>Igraj</Button>
+                    <div
+                      className="grid size-12 place-items-center rounded-[10px]"
+                      style={{ backgroundColor: `var(--${next.color}-soft)` }}
+                    >
+                      <GameIcon game={next.key} size={34} className="text-foreground" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="eyebrow text-muted-foreground">Naslednja</p>
+                      <p className="truncate text-[17px] font-bold">{next.name}</p>
+                    </div>
+                    <Button size="sm" onClick={primaryAction}>
+                      Igraj
+                    </Button>
                   </div>
                 ) : (
-                  <Button size="lg" variant="outline" className={`w-full ${game.key !== "odmev" ? ACTION_BTN_OUTLINE : ""}`} onClick={primaryAction}>{nextLabel}</Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className={`w-full ${game.key !== "odmev" ? ACTION_BTN_OUTLINE : ""}`}
+                    onClick={primaryAction}
+                  >
+                    {nextLabel}
+                  </Button>
                 )}
               </div>
 
@@ -467,7 +552,17 @@ export function ResultModal({
                 <ReportIssueLink game={game} date={flow.date} />
               </div>
             </section>
-            {shareOpen && <ShareSheet gameName={game.name} number={puzzleNumberForSurvey} score={meta.hideScore ? undefined : score} totalMs={solveMs} color={game.color} text={shareText} onClose={() => setShareOpen(false)} />}
+            {shareOpen && (
+              <ShareSheet
+                gameName={game.name}
+                number={puzzleNumberForSurvey}
+                score={meta.hideScore ? undefined : score}
+                totalMs={solveMs}
+                color={game.color}
+                text={shareText}
+                onClose={() => setShareOpen(false)}
+              />
+            )}
           </>
         ) : (
           <>
@@ -481,7 +576,8 @@ export function ResultModal({
               />
             </div>
             <div className="p-6 pt-0">
-              <Button size="xl"
+              <Button
+                size="xl"
                 onClick={goNext}
                 className={`w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`}
               >
@@ -490,7 +586,6 @@ export function ResultModal({
             </div>
           </>
         )}
-
       </div>
     </div>
   );

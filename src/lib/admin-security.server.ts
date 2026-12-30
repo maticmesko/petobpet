@@ -77,7 +77,11 @@ async function adm() {
 
 /* --------------------------- omejitev poskusov --------------------------- */
 
-export async function lockoutState(): Promise<{ locked: boolean; retryInSec: number; failed: number }> {
+export async function lockoutState(): Promise<{
+  locked: boolean;
+  retryInSec: number;
+  failed: number;
+}> {
   const sb = await adm();
   const since = new Date(Date.now() - LOCKOUT_WINDOW_MS).toISOString();
   const { data } = await sb
@@ -169,11 +173,19 @@ export function totpUri(secretB32: string): string {
 
 /* --------------------------- stanje TOTP v bazi --------------------------- */
 
-type SecurityRow = { totp_secret: string | null; totp_enrolled_at: string | null; last_totp_step: number | null };
+type SecurityRow = {
+  totp_secret: string | null;
+  totp_enrolled_at: string | null;
+  last_totp_step: number | null;
+};
 
 export async function securityRow(): Promise<SecurityRow> {
   const sb = await adm();
-  const { data } = await sb.from("admin_security" as never).select("*").eq("id" as never, true as never).maybeSingle();
+  const { data } = await sb
+    .from("admin_security" as never)
+    .select("*")
+    .eq("id" as never, true as never)
+    .maybeSingle();
   if (data) return data as unknown as SecurityRow;
   await sb.from("admin_security" as never).insert({ id: true } as never);
   return { totp_secret: null, totp_enrolled_at: null, last_totp_step: null };
@@ -183,19 +195,22 @@ export async function saveTotpSecret(secretB32: string) {
   const sb = await adm();
   await sb
     .from("admin_security" as never)
-    .upsert({ id: true, totp_secret: secretB32, totp_enrolled_at: null, updated_at: new Date().toISOString() } as never);
+    .upsert({
+      id: true,
+      totp_secret: secretB32,
+      totp_enrolled_at: null,
+      updated_at: new Date().toISOString(),
+    } as never);
 }
 
 export async function markTotpEnrolled(step: number) {
   const sb = await adm();
-  await sb
-    .from("admin_security" as never)
-    .upsert({
-      id: true,
-      totp_enrolled_at: new Date().toISOString(),
-      last_totp_step: step,
-      updated_at: new Date().toISOString(),
-    } as never);
+  await sb.from("admin_security" as never).upsert({
+    id: true,
+    totp_enrolled_at: new Date().toISOString(),
+    last_totp_step: step,
+    updated_at: new Date().toISOString(),
+  } as never);
 }
 
 /** Prepreči ponovno uporabo iste kode (replay). */
@@ -273,7 +288,6 @@ export async function notifyNewDevice(label: string | null) {
   }
 }
 
-
 /* --------------------------- HMAC žeton (iframe) --------------------------- */
 
 function signPayload(payload: string): string {
@@ -316,10 +330,14 @@ export function verifyPendingTicket(ticket: string | undefined): { enroll: boole
 }
 
 export function createAdminToken(deviceHash: string | undefined): string {
-
   const now = Math.floor(Date.now() / 1000);
   const payload = Buffer.from(
-    JSON.stringify({ role: "admin", iat: now, exp: now + ADMIN_SESSION_MAX_AGE, dev: deviceHash ?? null }),
+    JSON.stringify({
+      role: "admin",
+      iat: now,
+      exp: now + ADMIN_SESSION_MAX_AGE,
+      dev: deviceHash ?? null,
+    }),
     "utf8",
   ).toString("base64url");
   return `${payload}.${signPayload(payload)}`;
@@ -353,7 +371,8 @@ export async function hasAdminAccess(): Promise<boolean> {
   const session = await adminSession();
   const d = session.data;
   if (d.admin && !d.pending) {
-    const fresh = typeof d.issuedAt === "number" && Date.now() - d.issuedAt < ADMIN_SESSION_MAX_AGE * 1000;
+    const fresh =
+      typeof d.issuedAt === "number" && Date.now() - d.issuedAt < ADMIN_SESSION_MAX_AGE * 1000;
     if (fresh && (await isTrustedDevice(d.deviceHash))) return true;
     await session.clear();
   }

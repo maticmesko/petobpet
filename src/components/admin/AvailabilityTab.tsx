@@ -100,19 +100,17 @@ export function AvailabilityTab() {
                     (igra je trajno izklopljena)
                   </span>
                 )}
-                {off && note && (
-                  <span className="text-[11px] text-muted-foreground">· {note}</span>
-                )}
-                <span className={`ml-auto text-xs ${off ? "text-destructive" : "text-muted-foreground"}`}>
+                {off && note && <span className="text-[11px] text-muted-foreground">· {note}</span>}
+                <span
+                  className={`ml-auto text-xs ${off ? "text-destructive" : "text-muted-foreground"}`}
+                >
                   {off ? "Izklopljena" : "Na voljo"}
                 </span>
                 <button
                   disabled={toggleDay.isPending}
                   onClick={() => toggleDay.mutate({ gameKey: k, disabled: !off })}
                   className={`rounded-full px-3 py-1 text-xs font-bold disabled:opacity-40 ${
-                    off
-                      ? "border border-foreground"
-                      : "bg-foreground text-background"
+                    off ? "border border-foreground" : "bg-foreground text-background"
                   }`}
                 >
                   {off ? "Vklopi" : "Izklopi ta dan"}

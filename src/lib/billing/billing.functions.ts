@@ -10,13 +10,31 @@ export const getMySubscription = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<SubscriptionInfo | null> => {
     const { loadPromo, subscriptionOf } = await import("./access.server");
     const s = await subscriptionOf(context.userId, (await loadPromo()).billing.environment);
-    return s && { status: s.status, plan: s.plan, currentPeriodEnd: s.currentPeriodEnd, cancelAtPeriodEnd: s.cancelAtPeriodEnd };
+    return (
+      s && {
+        status: s.status,
+        plan: s.plan,
+        currentPeriodEnd: s.currentPeriodEnd,
+        cancelAtPeriodEnd: s.cancelAtPeriodEnd,
+      }
+    );
   });
 
 /** Odpre Stripe Checkout. Prijava ni potrebna: gost vpiše e-pošto pri plačilu. */
 export const startCheckout = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ offer: z.string().max(24), plan: z.enum(["year", "month"]), back: z.string().max(300).regex(/^\/[^/]/).or(z.literal("/")), embedded: z.boolean().default(false) }).parse(d),
+    z
+      .object({
+        offer: z.string().max(24),
+        plan: z.enum(["year", "month"]),
+        back: z
+          .string()
+          .max(300)
+          .regex(/^\/[^/]/)
+          .or(z.literal("/")),
+        embedded: z.boolean().default(false),
+      })
+      .parse(d),
   )
   .handler(async ({ data }) => {
     const { loadPromo, optionalUserId } = await import("./access.server");
@@ -28,7 +46,8 @@ export const startCheckout = createServerFn({ method: "POST" })
     const { isOfferLive } = await import("@/lib/promo-config");
     const { getPuzzleDate } = await import("@/lib/time");
     // Akcijo strežnik dovoli le, ko je res aktivna.
-    if (offer !== "osnovno" && !isOfferLive(cfg.offers[offer], getPuzzleDate())) throw new Error("Ta ponudba ni več na voljo.");
+    if (offer !== "osnovno" && !isOfferLive(cfg.offers[offer], getPuzzleDate()))
+      throw new Error("Ta ponudba ni več na voljo.");
     const item = checkoutItem(cfg, offer, data.plan);
     if (!item) throw new Error("Nakup trenutno ni na voljo. Poskusi pozneje.");
     const userId = await optionalUserId();
@@ -36,11 +55,17 @@ export const startCheckout = createServerFn({ method: "POST" })
     let email: string | undefined;
     if (userId) {
       const { subscriptionActive } = await import("./access");
-      const { data: subs, error: subErr } = await supabaseAdmin.from("subscriptions").select("status").eq("user_id", userId).eq("environment", cfg.billing.environment);
+      const { data: subs, error: subErr } = await supabaseAdmin
+        .from("subscriptions")
+        .select("status")
+        .eq("user_id", userId)
+        .eq("environment", cfg.billing.environment);
       if (subErr) throw new Error(subErr.message);
-      if ((subs ?? []).some((s) => subscriptionActive(s))) throw new Error("Naročnino že imaš. Upravljaš jo v Moja naročnina.");
+      if ((subs ?? []).some((s) => subscriptionActive(s)))
+        throw new Error("Naročnino že imaš. Upravljaš jo v Moja naročnina.");
       // Brezplačni preizkus in uvodna cena samo za tiste, ki naročnine še niso imeli.
-      if ((offer === "trial" || offer === "uvod") && (subs ?? []).length > 0) throw new Error("Ta ponudba je samo za nove naročnike.");
+      if ((offer === "trial" || offer === "uvod") && (subs ?? []).length > 0)
+        throw new Error("Ta ponudba je samo za nove naročnike.");
       const { data: u } = await supabaseAdmin.auth.admin.getUserById(userId);
       email = u?.user?.email ?? undefined;
     }
@@ -63,7 +88,9 @@ export const startCheckout = createServerFn({ method: "POST" })
 
 /** Po plačilu: poveže nakup z računom; novemu računu vrne enkratni žeton za prijavo. */
 export const finishCheckout = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ sessionId: z.string().regex(/^cs_(live|test)_[A-Za-z0-9]{10,200}$/) }).parse(d))
+  .inputValidator((d: unknown) =>
+    z.object({ sessionId: z.string().regex(/^cs_(live|test)_[A-Za-z0-9]{10,200}$/) }).parse(d),
+  )
   .handler(async ({ data }) => {
     const { loadPromo, optionalUserId } = await import("./access.server");
     const env = (await loadPromo()).billing.environment;
@@ -89,6 +116,12 @@ export const getFirstPlayDate = createServerFn({ method: "POST" })
   .inputValidator((d: { playerId: string }) => z.object({ playerId: z.string().uuid() }).parse(d))
   .handler(async ({ data }): Promise<{ date: string | null }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row } = await supabaseAdmin.from("plays").select("puzzle_date").eq("player_id", data.playerId).order("puzzle_date", { ascending: true }).limit(1).maybeSingle();
+    const { data: row } = await supabaseAdmin
+      .from("plays")
+      .select("puzzle_date")
+      .eq("player_id", data.playerId)
+      .order("puzzle_date", { ascending: true })
+      .limit(1)
+      .maybeSingle();
     return { date: row?.puzzle_date ?? null };
   });

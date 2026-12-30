@@ -108,7 +108,10 @@ function Page() {
           Naročnina se po izteku obdobja samodejno podaljša za enako obdobje. Prekličeš jo kadarkoli
           v nastavitvah računa, dostop pa imaš do konca plačanega obdobja.
         </p>
-        <p>Plačaš varno s kartico prek Stripa. Končni znesek vidiš, preden potrdiš plačilo. Ponudnik ni zavezanec za DDV.</p>
+        <p>
+          Plačaš varno s kartico prek Stripa. Končni znesek vidiš, preden potrdiš plačilo. Ponudnik
+          ni zavezanec za DDV.
+        </p>
         <p>V {REFUND_DAYS} dneh po nakupu ti brez razloga vrnemo celoten znesek.</p>
         {some && <p>Nekatere dodatne igre izhajajo samo na določene dni v tednu.</p>}
       </div>

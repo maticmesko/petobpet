@@ -53,7 +53,6 @@ export function useNewEditionStamp(): NewEditionStamp {
       raf = requestAnimationFrame(wait);
       return () => cancelAnimationFrame(raf);
     }
-
   }, []);
 
   return state;

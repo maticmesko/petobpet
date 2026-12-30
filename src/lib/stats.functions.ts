@@ -44,7 +44,9 @@ function bucket(score: number): number {
 export { bucket as scoreBucket };
 
 export const getPlayerStats = createServerFn({ method: "POST" })
-  .inputValidator((data: { playerId: string }) => z.object({ playerId: z.string().uuid() }).parse(data))
+  .inputValidator((data: { playerId: string }) =>
+    z.object({ playerId: z.string().uuid() }).parse(data),
+  )
   .handler(async ({ data }): Promise<PlayerStats> => {
     const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
     const today = getPuzzleDate();
@@ -52,9 +54,11 @@ export const getPlayerStats = createServerFn({ method: "POST" })
     const [{ data: rows }, { data: streak }] = await Promise.all([
       sb
         .from("plays")
-        .select("puzzle_date, game, solved, gave_up, duration_ms, penalty_ms, mistakes, hints_used, completed_at")
+        .select(
+          "puzzle_date, game, solved, gave_up, duration_ms, penalty_ms, mistakes, hints_used, completed_at",
+        )
         .eq("player_id", data.playerId)
-        .in("game", STATS_GAMES as unknown as ("povezave")[])
+        .in("game", STATS_GAMES as unknown as "povezave"[])
         .not("completed_at", "is", null)
         .order("puzzle_date", { ascending: true })
         .limit(5000),
@@ -99,7 +103,7 @@ export const getPlayerStats = createServerFn({ method: "POST" })
         .from("plays")
         .select("puzzle_date, game, duration_ms, penalty_ms")
         .in("puzzle_date", dates)
-        .in("game", STATS_GAMES as unknown as ("povezave")[])
+        .in("game", STATS_GAMES as unknown as "povezave"[])
         .eq("solved", true)
         .eq("gave_up", false)
         .neq("player_id", data.playerId)
@@ -117,7 +121,8 @@ export const getPlayerStats = createServerFn({ method: "POST" })
         if (!others?.length) continue;
         pcts.push(others.filter((t) => t > p.totalMs).length / others.length);
       }
-      if (pcts.length) fasterPct = Math.round((pcts.reduce((a, b) => a + b, 0) / pcts.length) * 100);
+      if (pcts.length)
+        fasterPct = Math.round((pcts.reduce((a, b) => a + b, 0) / pcts.length) * 100);
     }
 
     const s = streak as unknown as { current_streak?: number; longest_streak?: number } | null;

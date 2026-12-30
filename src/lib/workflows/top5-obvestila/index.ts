@@ -8,7 +8,8 @@ import { runScheduledNotifications } from "@/lib/notify/run.server";
 export const top5Obvestila = createWorkflow({
   id: "top5-obvestila",
   version: "v1",
-  description: "Sends the reminders that are due right now (push notifications and reminder emails).",
+  description:
+    "Sends the reminders that are due right now (push notifications and reminder emails).",
 }).handler(async (ctx) => {
   const result = await ctx.step(
     "run-notifications",

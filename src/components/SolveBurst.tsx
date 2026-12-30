@@ -41,7 +41,16 @@ export function SolveBurst({
             backgroundColor: color,
           }}
         >
-          <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="var(--primary-foreground)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            viewBox="0 0 24 24"
+            width="44"
+            height="44"
+            fill="none"
+            stroke="var(--primary-foreground)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M4 13l5 5L20 6" />
           </svg>
         </span>

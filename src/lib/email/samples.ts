@@ -26,7 +26,13 @@ export function emailSamples(day: string, assetBase: string = SITE): EmailSample
   const unsub = `${SITE}/opomniki`;
   const reminders = reminderSamples(day).map((s, i) => {
     const r = reminderEmail({ ...s, unsubscribeUrl: unsub, assetBase });
-    return { key: `opomnik-${String(i + 1).padStart(2, "0")}`, label: `Opomnik: ${s.label}`, subject: r.subject, html: r.html, text: r.text };
+    return {
+      key: `opomnik-${String(i + 1).padStart(2, "0")}`,
+      label: `Opomnik: ${s.label}`,
+      subject: r.subject,
+      html: r.html,
+      text: r.text,
+    };
   });
   const when = "torek, 29. decembra 2026 ob 21.14";
   const other = [
@@ -110,6 +116,7 @@ export function emailSamples(day: string, assetBase: string = SITE): EmailSample
     },
   ];
   // Predogled: slike z lokalnega strežnika.
-  const fixAssets = (html: string) => (assetBase === SITE ? html : html.replaceAll(`${SITE}/email/`, `${assetBase}/email/`));
+  const fixAssets = (html: string) =>
+    assetBase === SITE ? html : html.replaceAll(`${SITE}/email/`, `${assetBase}/email/`);
   return [...reminders, ...other].map((x) => ({ ...x, html: fixAssets(x.html) }));
 }

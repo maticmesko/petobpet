@@ -54,7 +54,6 @@ export function GameCard({
       className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70 transition-opacity"
       style={{ backgroundColor: `var(--${game.color}-soft)` }}
     >
-
       <span
         aria-hidden
         className="h-[52px] self-center rounded-[2px]"
@@ -63,10 +62,19 @@ export function GameCard({
       <span className="relative shrink-0">
         <GameIcon game={game.key} size={44} framed={false} className="text-foreground shrink-0" />
         {xmas && (
-          <span aria-hidden className="xm-bauble pointer-events-none absolute -top-[14px] right-[2px] flex flex-col items-center">
+          <span
+            aria-hidden
+            className="xm-bauble pointer-events-none absolute -top-[14px] right-[2px] flex flex-col items-center"
+          >
             <span className="h-[9px] w-px bg-muted-foreground" />
             <span className="h-[3px] w-[5px] rounded-[1px] bg-muted-foreground" />
-            <span className="size-[11px] rounded-full" style={{ backgroundColor: `var(--${game.color})`, boxShadow: "inset -2px -2px 0 rgba(0,0,0,.2)" }} />
+            <span
+              className="size-[11px] rounded-full"
+              style={{
+                backgroundColor: `var(--${game.color})`,
+                boxShadow: "inset -2px -2px 0 rgba(0,0,0,.2)",
+              }}
+            />
           </span>
         )}
       </span>
@@ -74,7 +82,11 @@ export function GameCard({
       <div className="min-w-0">
         <h3 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-serif text-[20px] font-black leading-[1.05]">
           <span className="truncate">{game.name}</span>
-          {next && <span className="shrink-0 rounded-[6px] bg-foreground px-2 py-1 font-sans text-[10px] font-bold uppercase leading-none text-primary-foreground tracking-[0.12em]">Naslednja</span>}
+          {next && (
+            <span className="shrink-0 rounded-[6px] bg-foreground px-2 py-1 font-sans text-[10px] font-bold uppercase leading-none text-primary-foreground tracking-[0.12em]">
+              Naslednja
+            </span>
+          )}
         </h3>
         <p
           className={`mt-1 text-[13px] text-muted-foreground leading-[1.28] md:text-sm ${
@@ -85,7 +97,15 @@ export function GameCard({
         </p>
       </div>
       <span className="shrink-0 self-center text-sm font-bold tabular-nums text-foreground">
-        {state.kind === "done" ? `${state.score}` : state.kind === "revealed" ? "0" : <span aria-hidden className="text-[30px] font-bold leading-none text-muted-foreground">›</span>}
+        {state.kind === "done" ? (
+          `${state.score}`
+        ) : state.kind === "revealed" ? (
+          "0"
+        ) : (
+          <span aria-hidden className="text-[30px] font-bold leading-none text-muted-foreground">
+            ›
+          </span>
+        )}
       </span>
     </Link>
   );

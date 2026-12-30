@@ -40,7 +40,10 @@ export function InteractiveGameExplainer({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") { e.preventDefault(); onClose(); }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => {
@@ -60,7 +63,9 @@ export function InteractiveGameExplainer({
   let demo: React.ReactNode = null;
   switch (game.key) {
     case "povezave":
-      demo = <PovezaveDemo color={color} soft={soft} onSolved={(label) => handleSolved(`${label} ✓`)} />;
+      demo = (
+        <PovezaveDemo color={color} soft={soft} onSolved={(label) => handleSolved(`${label} ✓`)} />
+      );
       break;
     case "casovnica":
       demo = <CasovnicaDemo color={color} onSolved={() => handleSolved()} />;
@@ -93,11 +98,13 @@ export function InteractiveGameExplainer({
       }}
     >
       {/* Tutorial trak — jasno loči vajo od prave igre */}
-      <div
-        className="border-b-2 border-dashed border-foreground bg-background px-5 md:px-8 py-2 eyebrow flex items-baseline justify-between gap-3"
-      >
+      <div className="border-b-2 border-dashed border-foreground bg-background px-5 md:px-8 py-2 eyebrow flex items-baseline justify-between gap-3">
         <span style={{ color }}>Tutorial · ni prava igra</span>
-        <button onClick={onClose} aria-label="Zapri navodila" className="text-muted-foreground hover:text-foreground">
+        <button
+          onClick={onClose}
+          aria-label="Zapri navodila"
+          className="text-muted-foreground hover:text-foreground"
+        >
           Zapri ✕
         </button>
       </div>
@@ -105,38 +112,41 @@ export function InteractiveGameExplainer({
       <div className="flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-md sm:max-w-2xl md:max-w-2xl px-5 md:px-8 pt-5 pb-6">
           <div className="border-2 border-dashed border-foreground bg-background p-5 md:p-6">
-          <header className="border-b border-foreground pb-4">
-            <div className="flex items-center gap-3">
-              <GameIcon game={game.key} size={36} className="text-foreground shrink-0" />
-              <h2 className="font-serif text-3xl md:text-4xl font-black tracking-tight leading-[0.95]">
-                Kako igrati {game.name}?
-              </h2>
-            </div>
-            <p className="mt-3 text-sm leading-snug text-muted-foreground">{copy.intro}</p>
-          </header>
+            <header className="border-b border-foreground pb-4">
+              <div className="flex items-center gap-3">
+                <GameIcon game={game.key} size={36} className="text-foreground shrink-0" />
+                <h2 className="font-serif text-3xl md:text-4xl font-black tracking-tight leading-[0.95]">
+                  Kako igrati {game.name}?
+                </h2>
+              </div>
+              <p className="mt-3 text-sm leading-snug text-muted-foreground">{copy.intro}</p>
+            </header>
 
-          <div className="mt-6">{demo}</div>
+            <div className="mt-6">{demo}</div>
 
-          {solved && (
-            <div className="mt-6 space-y-1 animate-fade-in border-t border-border pt-4">
-              {successMsg && <div className="eyebrow" style={{ color }}>{successMsg}</div>}
-              <p className="text-sm leading-snug">{copy.successExplain}</p>
-            </div>
-          )}
+            {solved && (
+              <div className="mt-6 space-y-1 animate-fade-in border-t border-border pt-4">
+                {successMsg && (
+                  <div className="eyebrow" style={{ color }}>
+                    {successMsg}
+                  </div>
+                )}
+                <p className="text-sm leading-snug">{copy.successExplain}</p>
+              </div>
+            )}
 
-          <ol className="mt-6 divide-y divide-border border-t border-b border-border">
-            {copy.rules.slice(0, 2).map((rule, i) => (
-              <li key={i} className="flex items-baseline gap-4 py-3">
-                <span className="eyebrow tabular-nums text-muted-foreground w-5 shrink-0">
-                  {i + 1}
-                </span>
-                <span className="text-sm leading-snug">{rule}</span>
-              </li>
-            ))}
-          </ol>
+            <ol className="mt-6 divide-y divide-border border-t border-b border-border">
+              {copy.rules.slice(0, 2).map((rule, i) => (
+                <li key={i} className="flex items-baseline gap-4 py-3">
+                  <span className="eyebrow tabular-nums text-muted-foreground w-5 shrink-0">
+                    {i + 1}
+                  </span>
+                  <span className="text-sm leading-snug">{rule}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
-
       </div>
 
       <div
@@ -154,7 +164,6 @@ export function InteractiveGameExplainer({
       </div>
     </div>
   );
-
 
   if (typeof document === "undefined") return null;
   return createPortal(node, document.body);

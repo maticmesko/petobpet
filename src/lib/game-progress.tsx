@@ -134,7 +134,6 @@ export function useProgressAutosave<T extends object>(
   }, [json === null, write]);
 }
 
-
 /* ------------------------------------------------------------------ */
 /* Premešanje, ki je unikatno za vsakega igralca, a stabilno v času.   */
 /* ------------------------------------------------------------------ */

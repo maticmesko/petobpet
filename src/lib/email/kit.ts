@@ -65,7 +65,12 @@ export function noLink(text: string): string {
  * Logotip kot slika (točna pisava povsod). `crn` za svetle podlage, `bel` za barvne.
  * `bars` doda pet črt pod napisom.
  */
-export function logo(assetBase: string, variant: "crn" | "bel", width: number, opts: { bars?: boolean; align?: "center" | "left" } = {}): string {
+export function logo(
+  assetBase: string,
+  variant: "crn" | "bel",
+  width: number,
+  opts: { bars?: boolean; align?: "center" | "left" } = {},
+): string {
   const bars = opts.bars ?? true;
   const file = `${bars ? "logo" : "napis"}-${variant}.png`;
   const h = Math.round(width * (bars ? 249 / 720 : 195 / 603));
@@ -84,7 +89,11 @@ export function rule(color: string = C.border, h = 1): string {
 }
 
 /** Oznaka kot celica tabele z ozadjem. */
-export function pill(text: string, bg: string, opts: { size?: number; center?: boolean; color?: string } = {}): string {
+export function pill(
+  text: string,
+  bg: string,
+  opts: { size?: number; center?: boolean; color?: string } = {},
+): string {
   const size = opts.size ?? 9;
   return `<table role="presentation" ${opts.center ? 'align="center" ' : ""}cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;${opts.center ? "margin:0 auto;" : ""}"><tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:6px;padding:${size > 9 ? "5px 9px" : "4px 7px"};font-family:${SANS};font-size:${size}px;line-height:${size + 1}px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:${opts.color ?? "#FFFFFF"};white-space:nowrap;">${esc(text)}</td></tr></table>`;
 }
@@ -93,19 +102,29 @@ export function spacer(h: number): string {
   return `<div style="height:${h}px;line-height:${h}px;font-size:0;">&nbsp;</div>`;
 }
 
-export function eyebrow(text: string, color: string = C.muted, align: "center" | "left" = "center"): string {
+export function eyebrow(
+  text: string,
+  color: string = C.muted,
+  align: "center" | "left" = "center",
+): string {
   return `<div style="font-family:${SANS};font-size:11px;line-height:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${color};text-align:${align};">${esc(text)}</div>`;
 }
 
 /** Kartica (privzeto bela z robom). */
-export function card(inner: string, opts: { pad?: string; bg?: string; border?: string; radius?: number } = {}): string {
+export function card(
+  inner: string,
+  opts: { pad?: string; bg?: string; border?: string; radius?: number } = {},
+): string {
   const bg = opts.bg ?? C.card;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
   <tr><td bgcolor="${bg}" style="background-color:${bg};border:1px solid ${opts.border ?? C.border};border-radius:${opts.radius ?? 14}px;padding:${opts.pad ?? "20px 20px"};">${inner}</td></tr></table>`;
 }
 
 /** Vrstice »oznaka — vrednost«. */
-export function rows(items: Array<[string, string]>, opts: { label?: string; value?: string; gap?: number } = {}): string {
+export function rows(
+  items: Array<[string, string]>,
+  opts: { label?: string; value?: string; gap?: number } = {},
+): string {
   const gap = opts.gap ?? 10;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${items
     .map(
@@ -116,7 +135,10 @@ export function rows(items: Array<[string, string]>, opts: { label?: string; val
 }
 
 /** Odstavki iz navadnega besedila (prazna vrstica = nov odstavek). */
-export function paragraphs(text: string, opts: { align?: "left" | "center"; color?: string; serif?: boolean; size?: number } = {}): string {
+export function paragraphs(
+  text: string,
+  opts: { align?: "left" | "center"; color?: string; serif?: boolean; size?: number } = {},
+): string {
   const size = opts.size ?? 16;
   return text
     .split(/\n{2,}/)
@@ -148,17 +170,39 @@ export function button(label: string, href: string, o: BtnOptions = {}): string 
 }
 
 /** Vrstica znotraj kartice. `px` = notranji rob levo/desno (na telefonu 20). */
-export function row(html: string, o: { pad?: string; align?: "center" | "left"; bg?: string; px?: boolean } = {}): string {
+export function row(
+  html: string,
+  o: { pad?: string; align?: "center" | "left"; bg?: string; px?: boolean } = {},
+): string {
   const align = o.align ?? "center";
   return `<tr><td ${o.px === false ? "" : 'class="t5-px" '}align="${align}" ${o.bg ? `bgcolor="${o.bg}" ` : ""}style="padding:${o.pad ?? "0 36px"};text-align:${align};${o.bg ? `background-color:${o.bg};` : ""}">${html}</td></tr>`;
 }
 
-export function h1(text: string, o: { size?: number; color?: string; align?: "center" | "left"; italic?: boolean; weight?: number; mobile?: boolean } = {}): string {
+export function h1(
+  text: string,
+  o: {
+    size?: number;
+    color?: string;
+    align?: "center" | "left";
+    italic?: boolean;
+    weight?: number;
+    mobile?: boolean;
+  } = {},
+): string {
   const size = o.size ?? 36;
   return `<h1 class="${o.mobile === false ? "" : "t5-h1"}" style="margin:0;font-family:${SERIF};font-size:${size}px;line-height:${Math.round(size * 1.1)}px;font-weight:${o.weight ?? 900};${o.italic ? "font-style:italic;" : ""}letter-spacing:-.02em;color:${o.color ?? C.ink};text-align:${o.align ?? "center"};">${esc(text)}</h1>`;
 }
 
-export function lead(text: string, o: { color?: string; align?: "center" | "left"; size?: number; serif?: boolean; italic?: boolean } = {}): string {
+export function lead(
+  text: string,
+  o: {
+    color?: string;
+    align?: "center" | "left";
+    size?: number;
+    serif?: boolean;
+    italic?: boolean;
+  } = {},
+): string {
   const size = o.size ?? 17;
   return `<p style="margin:0;font-family:${o.serif ? SERIF : SANS};${o.italic ? "font-style:italic;" : ""}font-size:${size}px;line-height:${Math.round(size * 1.53)}px;color:${o.color ?? C.body};text-align:${o.align ?? "center"};">${esc(text)}</p>`;
 }
@@ -180,7 +224,10 @@ export function frame(o: FrameOptions): string {
   const cardBg = o.cardBg ?? C.paper;
   const width = o.width ?? 560;
   const links = (o.footer?.links ?? [])
-    .map((l) => `<a href="${esc(l.href)}" style="color:${C.muted};text-decoration:underline;">${esc(l.label)}</a>`)
+    .map(
+      (l) =>
+        `<a href="${esc(l.href)}" style="color:${C.muted};text-decoration:underline;">${esc(l.label)}</a>`,
+    )
     .join(" &nbsp;·&nbsp; ");
   return `<!doctype html>
 <html lang="sl" xmlns="http://www.w3.org/1999/xhtml">

@@ -120,7 +120,9 @@ export async function weeklyStats(to: string): Promise<WeeklyStats> {
     fiveOfFive,
     perGame,
     hardest: sorted[0] ? { game: sorted[0].game, solveRate: sorted[0].solveRate } : null,
-    easiest: sorted.at(-1) ? { game: sorted.at(-1)!.game, solveRate: sorted.at(-1)!.solveRate } : null,
+    easiest: sorted.at(-1)
+      ? { game: sorted.at(-1)!.game, solveRate: sorted.at(-1)!.solveRate }
+      : null,
     peakHour,
   };
 }
@@ -175,7 +177,9 @@ export async function saveAsset(args: {
   const bytes = Buffer.from(m[1] ?? "", "base64");
   if (bytes.byteLength > 12 * 1024 * 1024) throw new Error("Slika je prevelika (max 12 MB).");
   const path = `${args.date}/${args.kind}-${args.format}-${Date.now()}.png`;
-  const up = await sb.storage.from(BUCKET).upload(path, bytes, { contentType: "image/png", upsert: true });
+  const up = await sb.storage
+    .from(BUCKET)
+    .upload(path, bytes, { contentType: "image/png", upsert: true });
   if (up.error) throw up.error;
 
   const { error } = await sb.from("social_assets" as never).insert({
@@ -194,7 +198,10 @@ export async function saveAsset(args: {
 
 export async function setAssetStatus(id: string, status: string) {
   const sb = await adm();
-  const { error } = await sb.from("social_assets" as never).update({ status } as never).eq("id", id);
+  const { error } = await sb
+    .from("social_assets" as never)
+    .update({ status } as never)
+    .eq("id", id);
   if (error) throw error;
   return { ok: true as const };
 }
@@ -208,7 +215,10 @@ export async function deleteAsset(id: string) {
     .maybeSingle();
   const path = (row as unknown as { image_path?: string } | null)?.image_path;
   if (path) await sb.storage.from(BUCKET).remove([path]);
-  const { error } = await sb.from("social_assets" as never).delete().eq("id", id);
+  const { error } = await sb
+    .from("social_assets" as never)
+    .delete()
+    .eq("id", id);
   if (error) throw error;
   return { ok: true as const };
 }
@@ -230,7 +240,11 @@ export async function aiCaptions(args: { brief: string; tone: string; variants: 
 
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "Lovable-API-Key": key, "X-Lovable-AIG-SDK": "fetch" },
+    headers: {
+      "Content-Type": "application/json",
+      "Lovable-API-Key": key,
+      "X-Lovable-AIG-SDK": "fetch",
+    },
     body: JSON.stringify({
       model: "google/gemini-2.5-flash",
       messages: [{ role: "user", content: prompt }],
@@ -382,7 +396,9 @@ export async function dailyInsights(date: string): Promise<DailyInsights> {
 
   const measured = perGame.filter((g) => g.enough);
   const byRate = [...measured].sort((a, b) => a.solveRate - b.solveRate);
-  const byTime = [...measured].filter((g) => g.medianMs > 0).sort((a, b) => b.medianMs - a.medianMs);
+  const byTime = [...measured]
+    .filter((g) => g.medianMs > 0)
+    .sort((a, b) => b.medianMs - a.medianMs);
 
   const insights: Insight[] = [];
   const push = (i: Insight) => insights.push(i);

@@ -18,9 +18,10 @@ export function getOrCreatePlayer(): PlayerRecord {
   } catch {
     // ignore
   }
-  const id = (globalThis.crypto && "randomUUID" in globalThis.crypto)
-    ? globalThis.crypto.randomUUID()
-    : Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const id =
+    globalThis.crypto && "randomUUID" in globalThis.crypto
+      ? globalThis.crypto.randomUUID()
+      : Math.random().toString(36).slice(2) + Date.now().toString(36);
   const rec: PlayerRecord = { id };
   try {
     window.localStorage.setItem(KEY, JSON.stringify(rec));
@@ -50,7 +51,8 @@ export function getSettings(): Settings {
   if (typeof window === "undefined") return { hideTimer: false, reducedMotion: false };
   try {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
-    if (raw) return { hideTimer: false, reducedMotion: false, ...(JSON.parse(raw) as Partial<Settings>) };
+    if (raw)
+      return { hideTimer: false, reducedMotion: false, ...(JSON.parse(raw) as Partial<Settings>) };
   } catch {
     // ignore
   }
@@ -58,5 +60,9 @@ export function getSettings(): Settings {
 }
 
 export function saveSettings(s: Settings) {
-  try { window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* ignore */ }
+  try {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  } catch {
+    /* ignore */
+  }
 }

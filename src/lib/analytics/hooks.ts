@@ -35,10 +35,7 @@ export function usePageviewTracking() {
 }
 
 /** Prikaz kartice igre: vsaj 50 % vidno vsaj 1 sekundo. */
-export function useCardImpression(
-  gameKey: string,
-  meta: { position: number; isDaily: boolean },
-) {
+export function useCardImpression(gameKey: string, meta: { position: number; isDaily: boolean }) {
   const ref = useRef<HTMLElement | null>(null);
   const reported = useRef(false);
 
@@ -84,7 +81,12 @@ export function useScrollDepthTracking(enabled = true) {
     const reached = new Set<number>();
     const onScroll = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const depth = scrollable <= 0 ? 100 : Math.round(((window.scrollY + window.innerHeight) / document.documentElement.scrollHeight) * 100);
+      const depth =
+        scrollable <= 0
+          ? 100
+          : Math.round(
+              ((window.scrollY + window.innerHeight) / document.documentElement.scrollHeight) * 100,
+            );
       markScrollDepth(Math.min(100, depth));
       for (const step of [25, 50, 75, 100]) {
         if (depth >= step && !reached.has(step)) {
@@ -207,7 +209,11 @@ export function useGameTracking(args: GameTrackingArgs) {
       progressUnits.current += 1;
       track(
         "puzzle_progress",
-        { progress_units: progressUnits.current, active_ms: Math.round(activeMs.current), ...properties },
+        {
+          progress_units: progressUnits.current,
+          active_ms: Math.round(activeMs.current),
+          ...properties,
+        },
         ctx.current,
       );
     },
@@ -217,7 +223,11 @@ export function useGameTracking(args: GameTrackingArgs) {
   const trackMistake = useCallback(
     (properties: Record<string, unknown> = {}) => {
       bump();
-      track("puzzle_mistake", { active_ms: Math.round(activeMs.current), ...properties }, ctx.current);
+      track(
+        "puzzle_mistake",
+        { active_ms: Math.round(activeMs.current), ...properties },
+        ctx.current,
+      );
     },
     [bump],
   );
@@ -237,43 +247,37 @@ export function useGameTracking(args: GameTrackingArgs) {
     [bump],
   );
 
-  const trackComplete = useCallback(
-    (properties: Record<string, unknown> = {}) => {
-      noteGameCompletion();
-      track(
-        "puzzle_completed",
-        {
-          active_ms: Math.round(activeMs.current),
-          wall_ms: startedAtWall.current ? Date.now() - startedAtWall.current : null,
-          progress_units: progressUnits.current,
-          ...properties,
-        },
-        ctx.current,
-      );
-    },
-    [],
-  );
+  const trackComplete = useCallback((properties: Record<string, unknown> = {}) => {
+    noteGameCompletion();
+    track(
+      "puzzle_completed",
+      {
+        active_ms: Math.round(activeMs.current),
+        wall_ms: startedAtWall.current ? Date.now() - startedAtWall.current : null,
+        progress_units: progressUnits.current,
+        ...properties,
+      },
+      ctx.current,
+    );
+  }, []);
 
-  const trackExit = useCallback(
-    (stage: string, properties: Record<string, unknown> = {}) => {
-      if (!started.current || exited.current) return;
-      exited.current = true;
-      const activeSeconds = activeMs.current / 1000;
-      track(
-        "puzzle_exited",
-        {
-          exit_stage: stage,
-          early_exit: activeSeconds < 30 || progressUnits.current === 0,
-          active_ms: Math.round(activeMs.current),
-          wall_ms: startedAtWall.current ? Date.now() - startedAtWall.current : null,
-          progress_units: progressUnits.current,
-          ...properties,
-        },
-        ctx.current,
-      );
-    },
-    [],
-  );
+  const trackExit = useCallback((stage: string, properties: Record<string, unknown> = {}) => {
+    if (!started.current || exited.current) return;
+    exited.current = true;
+    const activeSeconds = activeMs.current / 1000;
+    track(
+      "puzzle_exited",
+      {
+        exit_stage: stage,
+        early_exit: activeSeconds < 30 || progressUnits.current === 0,
+        active_ms: Math.round(activeMs.current),
+        wall_ms: startedAtWall.current ? Date.now() - startedAtWall.current : null,
+        progress_units: progressUnits.current,
+        ...properties,
+      },
+      ctx.current,
+    );
+  }, []);
 
   // Aktivni čas seje in izstop ob odhodu s strani igre.
   useEffect(() => {

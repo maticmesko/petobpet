@@ -21,23 +21,20 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
   const gh = g.rows * CS + (g.rows - 1) * GAP;
 
   /** Umeri pogled na dani pravokotnik v mrežnih koordinatah (px pri s=1). */
-  const focus = useCallback(
-    (x: number, y: number, w: number, h: number, maxScale: number) => {
-      const el = stageRef.current;
-      if (!el) return;
-      const pad = 12;
-      const s = Math.max(
-        0.3,
-        Math.min((el.clientWidth - pad * 2) / w, (el.clientHeight - pad * 2) / h, maxScale),
-      );
-      setView({
-        s,
-        tx: (el.clientWidth - w * s) / 2 - x * s,
-        ty: (el.clientHeight - h * s) / 2 - y * s,
-      });
-    },
-    [],
-  );
+  const focus = useCallback((x: number, y: number, w: number, h: number, maxScale: number) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const pad = 12;
+    const s = Math.max(
+      0.3,
+      Math.min((el.clientWidth - pad * 2) / w, (el.clientHeight - pad * 2) / h, maxScale),
+    );
+    setView({
+      s,
+      tx: (el.clientWidth - w * s) / 2 - x * s,
+      ty: (el.clientHeight - h * s) / 2 - y * s,
+    });
+  }, []);
 
   const fitAll = useCallback(() => focus(0, 0, gw, gh, 1.5 * bs), [focus, gw, gh, bs]);
 
@@ -66,7 +63,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
     const w = (ce - c0 + 1) * (CS + GAP);
     const h = (re - r0 + 1) * (CS + GAP);
     focus(x, y, w, h, 1.9);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [curKey, g, focus, fitAll]);
 
   // Po rešitvi nazaj na celotno križanko.
@@ -128,7 +125,6 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
         >
           ⤢
         </button>
-
       </div>
 
       <div
@@ -182,7 +178,9 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
                           aria-label={e.clue}
                           title={e.clue}
                           className="block text-[13px] leading-none"
-                          style={{ color: isCur ? `var(--${color})` : "var(--color-muted-foreground)" }}
+                          style={{
+                            color: isCur ? `var(--${color})` : "var(--color-muted-foreground)",
+                          }}
                         >
                           {dir === "H" ? "▶" : "▼"}
                         </button>

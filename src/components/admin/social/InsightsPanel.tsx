@@ -56,8 +56,8 @@ export function InsightsPanel({
           <div className="mb-3 flex items-start gap-2 rounded-lg border border-[color:var(--admin-line)] p-2.5 text-[12px]">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
-              Danes ni dovolj signala za podatkovno objavo. <strong>Brez priporočene objave</strong> — objavi raje
-              napovednik ali misel dneva.
+              Danes ni dovolj signala za podatkovno objavo. <strong>Brez priporočene objave</strong>{" "}
+              — objavi raje napovednik ali misel dneva.
             </span>
           </div>
         )}
@@ -66,10 +66,16 @@ export function InsightsPanel({
             const A = ACTION[r.action]!;
             const name = GAME_LABEL[r.gameKey] ?? r.gameKey;
             return (
-              <li key={`${r.action}-${r.gameKey}-${i}`} className="flex items-start gap-2 text-[12px]">
+              <li
+                key={`${r.action}-${r.gameKey}-${i}`}
+                className="flex items-start gap-2 text-[12px]"
+              >
                 <span
                   className="mt-0.5 rounded-sm px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide text-white"
-                  style={{ background: r.action === "skip" ? "#8A8A8A" : (GAME_COLOR[r.gameKey] ?? "#141414") }}
+                  style={{
+                    background:
+                      r.action === "skip" ? "#8A8A8A" : (GAME_COLOR[r.gameKey] ?? "#141414"),
+                  }}
                 >
                   {A.label}
                 </span>
@@ -88,7 +94,9 @@ export function InsightsPanel({
             );
           })}
           {data.recommendations.length === 0 && (
-            <li className="text-[12px] text-[color:var(--admin-muted)]">Ni priporočil za ta dan.</li>
+            <li className="text-[12px] text-[color:var(--admin-muted)]">
+              Ni priporočil za ta dan.
+            </li>
           )}
         </ul>
       </div>
@@ -113,7 +121,9 @@ export function InsightsPanel({
       <div className="admin-card p-4">
         <div className="admin-eyebrow mb-2">Zanimive anomalije</div>
         {data.insights.length === 0 && (
-          <div className="text-[12px] text-[color:var(--admin-muted)]">Danes ni izstopajočih odstopanj.</div>
+          <div className="text-[12px] text-[color:var(--admin-muted)]">
+            Danes ni izstopajočih odstopanj.
+          </div>
         )}
         <ul className="space-y-2">
           {data.insights.map((i) => (
@@ -152,7 +162,9 @@ export function InsightsPanel({
                     <td className="py-1 text-right">{g.attempts}</td>
                     <td className="py-1 text-right">{g.enough ? pct(g.solveRate) : "—"}</td>
                     <td className="py-1 text-right">
-                      {g.enough && g.deltaPp !== 0 ? `${g.deltaPp > 0 ? "+" : ""}${g.deltaPp} o. t.` : "—"}
+                      {g.enough && g.deltaPp !== 0
+                        ? `${g.deltaPp > 0 ? "+" : ""}${g.deltaPp} o. t.`
+                        : "—"}
                     </td>
                   </tr>
                 ))}
@@ -160,7 +172,8 @@ export function InsightsPanel({
           </table>
         </div>
         <div className="mt-2 text-[11px] text-[color:var(--admin-muted)]">
-          Prikazani so le podatki z vsaj 25 poskusi. Danes: {data.players} igralcev · {data.fiveOfFive}× 5/5.
+          Prikazani so le podatki z vsaj 25 poskusi. Danes: {data.players} igralcev ·{" "}
+          {data.fiveOfFive}× 5/5.
         </div>
       </div>
     </div>

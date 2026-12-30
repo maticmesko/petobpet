@@ -51,15 +51,19 @@ export function PlaninkaEditor({
       <div className="w-full max-w-md rounded-2xl bg-card p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold">Planinka event</h3>
-          <button onClick={onCancel} className="text-xs text-muted-foreground">Zapri</button>
+          <button onClick={onCancel} className="text-xs text-muted-foreground">
+            Zapri
+          </button>
         </div>
         <p className="text-xs text-muted-foreground">
-          Mreža, skale in bariere se vsak dan avtomatsko generirajo iz datuma (največ 7×7). Tu urediš
-          samo ime vrha in težavnost. Za popolnoma ročno mrežo uporabi bulk uvoz JSON.
+          Mreža, skale in bariere se vsak dan avtomatsko generirajo iz datuma (največ 7×7). Tu
+          urediš samo ime vrha in težavnost. Za popolnoma ročno mrežo uporabi bulk uvoz JSON.
         </p>
 
         <div>
-          <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-1">Ime vrha</div>
+          <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-1">
+            Ime vrha
+          </div>
           <input
             list="planinka-peak-suggestions"
             value={peak}
@@ -99,16 +103,22 @@ export function PlaninkaEditor({
           </div>
           <p className="mt-1 text-[10px] text-muted-foreground">
             Mreža je vedno največ 7×7 (mobilna berljivost). Težavnost dvigujeta število skal
-            (zaprtih polj) in barier med polji: 1 = 5×5, brez skal · 3 = 6×6, 2–4 skale in 3–6 barier ·
-            5 = 7×7, 4–7 skal in 8–13 barier. Točne vrednosti se dnevno spreminjajo.
+            (zaprtih polj) in barier med polji: 1 = 5×5, brez skal · 3 = 6×6, 2–4 skale in 3–6
+            barier · 5 = 7×7, 4–7 skal in 8–13 barier. Točne vrednosti se dnevno spreminjajo.
           </p>
         </div>
 
         <div className="flex justify-end gap-2">
-          <button onClick={onCancel} className="rounded-full border border-border px-4 py-2 text-sm">
+          <button
+            onClick={onCancel}
+            className="rounded-full border border-border px-4 py-2 text-sm"
+          >
             Prekliči
           </button>
-          <button onClick={save} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
+          <button
+            onClick={save}
+            className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+          >
             Shrani
           </button>
         </div>

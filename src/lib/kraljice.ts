@@ -82,9 +82,16 @@ function growRegions(size: number, queens: number[], rand: () => number): number
     const frontier: Array<[number, number]> = [];
     for (let i = 0; i < regions.length; i++) {
       if (regions[i] !== -1) continue;
-      const r = Math.floor(i / size), c = i % size;
-      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const rr = r + dr, cc = c + dc;
+      const r = Math.floor(i / size),
+        c = i % size;
+      for (const [dr, dc] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const rr = r + dr,
+          cc = c + dc;
         if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
         const g = regions[rr * size + cc];
         if (g !== -1) frontier.push([i, g]);
@@ -124,8 +131,16 @@ export function conflicts(p: KraljicePuzzle, marks: number[]): Set<number> {
   for (const a of q)
     for (const b of q) {
       if (a >= b) continue;
-      const ra = Math.floor(a / n), ca = a % n, rb = Math.floor(b / n), cb = b % n;
-      if (ra === rb || ca === cb || p.regions[a] === p.regions[b] || (Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1)) {
+      const ra = Math.floor(a / n),
+        ca = a % n,
+        rb = Math.floor(b / n),
+        cb = b % n;
+      if (
+        ra === rb ||
+        ca === cb ||
+        p.regions[a] === p.regions[b] ||
+        (Math.abs(ra - rb) <= 1 && Math.abs(ca - cb) <= 1)
+      ) {
         bad.add(a);
         bad.add(b);
       }

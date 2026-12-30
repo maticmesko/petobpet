@@ -19,7 +19,12 @@ interface Session {
   subscription?: StripeEvent["data"]["object"] | string | null;
 }
 
-export type LinkResult = { userId: string; email: string | null; created: boolean; tokenHash: string | null };
+export type LinkResult = {
+  userId: string;
+  email: string | null;
+  created: boolean;
+  tokenHash: string | null;
+};
 
 async function userByEmail(email: string): Promise<User | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -34,9 +39,19 @@ async function userByEmail(email: string): Promise<User | null> {
 }
 
 /** Poveže zaključen Stripe nakup z računom (ga po potrebi ustvari) in zapiše naročnino. */
-export async function linkCheckoutSession(sessionId: string, env: BillingEnv, opts: { login: boolean }): Promise<LinkResult> {
-  const s = await stripe<Session>(env, "GET", `/checkout/sessions/${encodeURIComponent(sessionId)}`, { "expand[]": "subscription" });
-  if (s.metadata?.app !== "top5ob5" || s.mode !== "subscription" || s.status !== "complete") throw new Error("Plačilo še ni potrjeno.");
+export async function linkCheckoutSession(
+  sessionId: string,
+  env: BillingEnv,
+  opts: { login: boolean },
+): Promise<LinkResult> {
+  const s = await stripe<Session>(
+    env,
+    "GET",
+    `/checkout/sessions/${encodeURIComponent(sessionId)}`,
+    { "expand[]": "subscription" },
+  );
+  if (s.metadata?.app !== "top5ob5" || s.mode !== "subscription" || s.status !== "complete")
+    throw new Error("Plačilo še ni potrjeno.");
   const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
 
   let userId = s.metadata?.user_id ?? null;
@@ -47,7 +62,11 @@ export async function linkCheckoutSession(sessionId: string, env: BillingEnv, op
     if (!email) throw new Error("Pri plačilu ni e-pošte.");
     user = await userByEmail(email);
     if (!user) {
-      const { data, error } = await sb.auth.admin.createUser({ email, email_confirm: true, app_metadata: { checkout_session: s.id } });
+      const { data, error } = await sb.auth.admin.createUser({
+        email,
+        email_confirm: true,
+        app_metadata: { checkout_session: s.id },
+      });
       if (error || !data.user) {
         // Hkratni klic (webhook in brskalnik): račun je medtem nastal.
         user = await userByEmail(email);
@@ -56,20 +75,28 @@ export async function linkCheckoutSession(sessionId: string, env: BillingEnv, op
     }
     userId = user.id;
     created = user.app_metadata?.checkout_session === s.id;
-    const { data: contact } = await sb.from("email_contacts").select("user_id").eq("user_id", userId).maybeSingle();
+    const { data: contact } = await sb
+      .from("email_contacts")
+      .select("user_id")
+      .eq("user_id", userId)
+      .maybeSingle();
     if (!contact) await sb.from("email_contacts").insert({ user_id: userId, email });
   }
 
   const sub = typeof s.subscription === "object" && s.subscription ? s.subscription : null;
   if (sub) {
     if (sub.metadata?.user_id !== userId) {
-      await stripe(env, "POST", `/subscriptions/${encodeURIComponent(sub.id)}`, { "metadata[user_id]": userId });
+      await stripe(env, "POST", `/subscriptions/${encodeURIComponent(sub.id)}`, {
+        "metadata[user_id]": userId,
+      });
     }
     const event: StripeEvent = {
       id: `link_${s.id}`,
       type: "customer.subscription.updated",
       created: Math.floor(Date.now() / 1000),
-      data: { object: { ...sub, metadata: { ...(sub.metadata ?? {}), user_id: userId, app: "top5ob5" } } },
+      data: {
+        object: { ...sub, metadata: { ...(sub.metadata ?? {}), user_id: userId, app: "top5ob5" } },
+      },
     };
     await applySubscriptionEvent(event, env);
   }
@@ -80,7 +107,9 @@ export async function linkCheckoutSession(sessionId: string, env: BillingEnv, op
     const { data: link, error } = await sb.auth.admin.generateLink({ type: "magiclink", email });
     if (!error && link?.properties?.hashed_token) {
       tokenHash = link.properties.hashed_token;
-      await sb.auth.admin.updateUserById(user.id, { app_metadata: { ...user.app_metadata, checkout_login_used: true } });
+      await sb.auth.admin.updateUserById(user.id, {
+        app_metadata: { ...user.app_metadata, checkout_login_used: true },
+      });
     }
   }
   return { userId, email, created, tokenHash };
