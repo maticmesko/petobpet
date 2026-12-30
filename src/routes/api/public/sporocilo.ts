@@ -103,7 +103,7 @@ export const Route = createFileRoute("/api/public/sporocilo")({
           if (input.editionDate) details.push(["Izdaja", input.editionDate]);
           if (input.puzzleNumber) details.push(["Uganka", `#${input.puzzleNumber}`]);
           if (input.pagePath) details.push(["Stran", input.pagePath]);
-          details.push(["Odgovor na", input.replyEmail ?? "ni podan"]);
+          details.push(["E-naslov za odgovor", input.replyEmail ?? "ni podan"]);
           details.push(["ID", String((row as { id?: string } | null)?.id ?? "")]);
           const tpl = internalEmail({
             subject: `${label}${input.gameKey ? ` — ${input.gameKey}` : ""}`,

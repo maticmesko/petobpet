@@ -23,8 +23,8 @@ export const RELEASE_DATES: Partial<Record<ExtraKey, string>> = {
  * do njenega petka ostane skrito; besedila sledijo objavam na Instagramu.
  */
 export const RELEASE_TEASERS: Partial<Record<ExtraKey, string>> = {
-  nit: "Pet besed misli na isto, nobena ne pove na kaj.",
-  stopnice: "Ena črka naenkrat. Od vrha do dna.",
+  nit: "Pet besed misli na isto, a nobena ne pove, na kaj.",
+  stopnice: "Črka za črko, od vrha do dna.",
   lestvica: "Mesto med prvimi petimi. Šesti, ne kličite.",
   cvetober: "Sedem pridnih črk. Delo v satju.",
   sestavljanka: "Lep razgled. V kosih. Brez škatle.",

@@ -79,7 +79,7 @@ function dailyEmail(o: ReminderEmailInput, assetBase: string): Built {
   const [fColor, fSoft] = GAME_COLOR[featured];
   const isGameCopy = o.copy.url === `/igra/${featured}`;
   const subject = isGameCopy || o.copy.title === "Top5ob5" ? o.copy.body : o.copy.title;
-  const title = isGameCopy || o.copy.title === "Top5ob5" ? "Današnja izdaja je zunaj" : o.copy.title;
+  const title = isGameCopy || o.copy.title === "Top5ob5" ? "Današnja izdaja je izšla" : o.copy.title;
   const story = isGameCopy ? o.copy.body : `${o.copy.body} ${fg.shortHow}`;
   const dateline = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
     <td style="padding:8px 0;font-family:${SANS};font-size:10px;line-height:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.ink};text-align:left;">Št. ${puzzleNumber(o.day)}</td>
@@ -104,7 +104,7 @@ function dailyEmail(o: ReminderEmailInput, assetBase: string): Built {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
           <td width="52" style="width:52px;vertical-align:top;padding-right:14px;"><img src="${assetBase}/email/igre/${featured}.png" width="52" height="52" alt="" style="display:block;width:52px;height:52px;border:0;"></td>
           <td style="vertical-align:top;">
-            ${pill("Glavna zgodba", fColor)}
+            ${pill("Izpostavljeno", fColor)}
             <div style="padding-top:8px;font-family:${SERIF};font-size:26px;line-height:28px;font-weight:900;color:${C.ink};">${esc(fg.name)}</div>
             <div style="padding-top:6px;font-family:${SERIF};font-style:italic;font-size:17px;line-height:24px;color:${C.body};">${esc(story)}</div>
           </td>
@@ -187,7 +187,7 @@ function releaseEmail(o: ReminderEmailInput, news: Extract<NewsInfo, { type: "re
       { pad: "22px 32px 0", align: "left" },
     ),
     chips ? row(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chips}</tr></table>`, { pad: "18px 32px 0", align: "left" }) : "",
-    row(button(`Preizkusi: ${news.gameName}`, withUtm(news.route), { bg: color, full: true }), { pad: "26px 32px 34px" }),
+    row(button(`Preizkusi ${news.gameName}`, withUtm(news.route), { bg: color, full: true }), { pad: "26px 32px 34px" }),
   ].join("");
   return { subject: o.copy.title, preheader: news.teaser || leadText, title: o.copy.title, lead: leadText, inner, cardBg: soft, cardBorder: soft };
 }
@@ -230,7 +230,7 @@ function skandiEmail(o: ReminderEmailInput, assetBase: string): Built {
     }),
     row(`${h1(o.copy.title, { size: 36, color: "#FFFFFF" })}${spacer(12)}${lead(o.copy.body, { color: "#D6D6D6" })}`, { pad: "26px 36px 0" }),
     row(skandiGrid(), { pad: "28px 20px 0" }),
-    row(`<div style="font-family:${SERIF};font-style:italic;font-size:15px;line-height:20px;color:#BDBDBD;">Velika vikend skandinavka · ${noLink(dateLong(o.day))}</div>`, { pad: "14px 36px 0" }),
+    row(`<div style="font-family:${SERIF};font-style:italic;font-size:15px;line-height:20px;color:#BDBDBD;">Velika vikend skandinavka · ${noLink(dateLong(o.day).replace(/^./, (c) => c.toLowerCase()))}</div>`, { pad: "14px 36px 0" }),
     row(button("Reši skandinavko", withUtm(o.copy.url), { bg: violet }), { pad: "26px 36px 36px" }),
   ].join("");
   return { subject: o.copy.title, preheader: o.copy.body, title: o.copy.title, lead: o.copy.body, inner, cardBg: C.ink, cardBorder: C.ink };
@@ -292,7 +292,7 @@ function dailyTexts(o: ReminderEmailInput) {
   // Zadeva »Top5ob5« od pošiljatelja Top5ob5 ne pove ničesar — vzemi stavek.
   const subject = isGameCopy || o.copy.title === "Top5ob5" ? o.copy.body : o.copy.title;
   // Pod velikim logotipom naslov »Top5ob5« ne pove ničesar.
-  const title = isGameCopy || o.copy.title === "Top5ob5" ? "Današnja izdaja je zunaj" : o.copy.title;
+  const title = isGameCopy || o.copy.title === "Top5ob5" ? "Današnja izdaja je izšla" : o.copy.title;
   /** Uvod pod naslovom: vedno besedilo opomnika. */
   const intro = o.copy.body;
   /** Besedilo ob izpostavljeni igri. */
@@ -317,7 +317,7 @@ function dailyGameOfDay(o: ReminderEmailInput, assetBase: string): Built {
     row(pill("Igra dneva", color, { size: 10, center: true }), { pad: "16px 36px 0" }),
     row(`<div style="font-family:${SERIF};font-size:48px;line-height:50px;font-weight:900;letter-spacing:-.03em;color:${C.ink};">${esc(g.name)}</div>`, { pad: "12px 36px 0" }),
     row(`<div style="font-family:${SERIF};font-style:italic;font-size:20px;line-height:28px;color:${C.body};">${esc(t.story)}</div>`, { pad: "12px 40px 0" }),
-    row(button(`Igraj: ${g.name}`, withUtm(g.route), { bg: color }), { pad: "24px 36px 0" }),
+    row(button(`Igraj ${g.name}`, withUtm(g.route), { bg: color }), { pad: "24px 36px 0" }),
     row(card(`${eyebrow("Še v današnji izdaji", C.muted, "left")}${spacer(6)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${others}</table>`, { pad: "18px 20px 8px", border: C.card }), {
       pad: "28px 28px 32px",
     }),
@@ -356,7 +356,7 @@ function dailyContents(o: ReminderEmailInput, assetBase: string): Built {
     const [color] = GAME_COLOR[k];
     return `<tr>
       <td width="52" style="width:52px;padding:16px 0;${i ? `border-top:1px solid ${C.border};` : ""}vertical-align:top;font-family:${SERIF};font-size:30px;line-height:30px;font-weight:900;color:${color};text-align:left;">0${i + 1}</td>
-      <td style="padding:16px 0;${i ? `border-top:1px solid ${C.border};` : ""}vertical-align:top;text-align:left;"><a href="${esc(withUtm(g.route))}" style="text-decoration:none;color:${C.ink};"><div style="font-family:${SERIF};font-size:21px;line-height:26px;font-weight:900;">${esc(g.name)}${k === t.key && t.isGameCopy ? ` <span style="font-family:${SANS};font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:${color};">&nbsp;Danes posebej</span>` : ""}</div><div style="padding-top:3px;font-family:${SANS};font-size:13px;line-height:18px;color:${C.muted};">${esc(g.shortHow)}</div></a></td>
+      <td style="padding:16px 0;${i ? `border-top:1px solid ${C.border};` : ""}vertical-align:top;text-align:left;"><a href="${esc(withUtm(g.route))}" style="text-decoration:none;color:${C.ink};"><div style="font-family:${SERIF};font-size:21px;line-height:26px;font-weight:900;">${esc(g.name)}${k === t.key && t.isGameCopy ? ` <span style="font-family:${SANS};font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:${color};">&nbsp;Za začetek</span>` : ""}</div><div style="padding-top:3px;font-family:${SANS};font-size:13px;line-height:18px;color:${C.muted};">${esc(g.shortHow)}</div></a></td>
       <td width="24" align="right" style="width:24px;padding:16px 0;${i ? `border-top:1px solid ${C.border};` : ""}vertical-align:top;font-family:${SANS};font-size:24px;line-height:26px;color:${C.faint};">&rsaquo;</td>
     </tr>`;
   }).join("");
@@ -381,7 +381,7 @@ function dailyMosaic(o: ReminderEmailInput, assetBase: string): Built {
     const [color] = GAME_COLOR[k];
     return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td bgcolor="${color}" height="${wide ? 120 : 132}" style="height:${wide ? 120 : 132}px;background-color:${color};border-radius:14px;padding:16px;vertical-align:bottom;text-align:left;">
       <a href="${esc(withUtm(g.route))}" style="display:block;text-decoration:none;color:#FFFFFF;">
-        ${k === t.key ? `<div style="padding-bottom:8px;">${pill("Danes posebej", "#FFFFFF", { color })}</div>` : ""}
+        ${k === t.key ? `<div style="padding-bottom:8px;">${pill("Za začetek", "#FFFFFF", { color })}</div>` : ""}
         <div style="font-family:${SERIF};font-size:${wide ? 30 : 22}px;line-height:${wide ? 32 : 26}px;font-weight:900;color:#FFFFFF;">${esc(g.name)}</div>
         <div style="padding-top:4px;font-family:${SANS};font-size:12px;line-height:16px;color:#FFFFFF;">${esc(g.shortHow)}</div>
       </a>
@@ -450,7 +450,7 @@ function streakCalendar(o: ReminderEmailInput, assetBase: string): Built {
     ),
     row(`${h1(o.copy.title, { size: 30, align: "left" })}${spacer(8)}${lead(o.copy.body, { align: "left", size: 16 })}`, { pad: "18px 32px 0", align: "left" }),
     row(card(`<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>${head}</tr>${weeks.join("")}</table>`, { pad: "18px 8px 14px" }), { pad: "22px 32px 0" }),
-    row(`<div style="font-family:${SANS};font-size:13px;line-height:18px;color:${C.muted};">Črtkano okence je danes. Čas je do 5.00 zjutraj.</div>`, { pad: "12px 32px 0" }),
+    row(`<div style="font-family:${SANS};font-size:13px;line-height:18px;color:${C.muted};">Črtkano okence je današnji dan. Čas je do 5.00 zjutraj.</div>`, { pad: "12px 32px 0" }),
     row(button("Ena igra za niz", withUtm(o.copy.url), { bg: C.flame, full: true }), { pad: "22px 32px 34px" }),
   ].join("");
   return { subject: o.copy.title, preheader: o.copy.body, title: o.copy.title, lead: o.copy.body, inner, cardBg: C.paper };
@@ -488,7 +488,7 @@ function streakChronicle(o: ReminderEmailInput, assetBase: string): Built {
     row(logo(assetBase, "crn", 220, { bars: false }), { pad: "32px 36px 12px" }),
     row(`${rule(C.ink, 3)}${spacer(2)}${rule(C.ink, 1)}<div style="padding:8px 0;font-family:${SANS};font-size:10px;line-height:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:${C.ink};text-align:center;">Kronika niza · ${noLink(dateLong(o.day))}</div>${rule(C.ink, 1)}`),
     row(
-      `<div style="font-family:${SANS};font-size:11px;line-height:14px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:${C.flame};">Dan ${o.streak + 1} na vidiku</div>${spacer(8)}${h1(o.copy.title, { size: 38, align: "left" })}${spacer(10)}<div style="font-family:${SERIF};font-style:italic;font-size:19px;line-height:27px;color:${C.body};">${esc(o.copy.body)}</div>`,
+      `<div style="font-family:${SANS};font-size:11px;line-height:14px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:${C.flame};">${o.streak + 1}. dan na vidiku</div>${spacer(8)}${h1(o.copy.title, { size: 38, align: "left" })}${spacer(10)}<div style="font-family:${SERIF};font-style:italic;font-size:19px;line-height:27px;color:${C.body};">${esc(o.copy.body)}</div>`,
       { pad: "26px 36px 0", align: "left" },
     ),
     row(`${eyebrow("Zadnji dnevi", C.ink, "left")}${spacer(6)}${rule(C.ink, 1)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${list}</table>${rule(C.ink, 1)}`, {
@@ -602,7 +602,7 @@ export function reminderEmail(o: ReminderEmailInput): RenderedEmail {
     cta = "Ena igra za niz";
   } else if (o.kind === "news" && o.news?.type === "release") {
     b = releaseEmail(o, o.news, assetBase);
-    cta = `Preizkusi: ${o.news.gameName}`;
+    cta = `Preizkusi ${o.news.gameName}`;
   } else if (o.kind === "news") {
     b = skandiEmail(o, assetBase);
     cta = "Reši skandinavko";

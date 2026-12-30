@@ -44,7 +44,7 @@ export function escapeHtml(s: string): string {
 
 /** Kje so slike (za lokalni predogled se zamenja v samples.ts). */
 const A = SITE;
-const AUTO_FOOTER = { line: "Sporočilo je poslano samodejno. Vprašanja: info@5ob5.si" };
+const AUTO_FOOTER = { line: "To sporočilo je bilo poslano samodejno. Za vprašanja piši na info@5ob5.si." };
 
 function todayLong(): string {
   const day = getPuzzleDate();
@@ -69,13 +69,13 @@ export function loginCodeEmail(code: string): Rendered {
   const inner = [
     row(logo(A, "crn", 150), { pad: "34px 36px 0" }),
     row(`${eyebrow("Prijava")}${spacer(10)}${h1("Tvoja prijavna koda")}`, { pad: "30px 36px 0" }),
-    row(lead("Vpiši kodo v aplikaciji in nadaljuj, kjer si ostal."), { pad: "12px 36px 0" }),
+    row(lead("Vpiši jo v okno za prijavo in nadaljuj, kjer si ostal."), { pad: "12px 36px 0" }),
     row(codeBoxes(code), { pad: "28px 16px 0" }),
     row(
       `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>${LOGO_BARS.map((c, i) => `<td style="padding:0 ${i < 4 ? 5 : 0}px 0 0;">${bar(c, 22, 4, 2)}</td>`).join("")}</tr></table>`,
       { pad: "18px 36px 0" },
     ),
-    row(`<div style="font-family:${SANS};font-size:13px;line-height:20px;color:${C.muted};">Koda velja 60 minut.<br>Če prijave nisi zahteval, nihče ni vstopil v tvoj račun.</div>`, { pad: "16px 36px 38px" }),
+    row(`<div style="font-family:${SANS};font-size:13px;line-height:20px;color:${C.muted};">Koda velja 60 minut.<br>Če prijave nisi zahteval, sporočilo izbriši. Brez te kode nihče ne more v tvoj račun.</div>`, { pad: "16px 36px 38px" }),
   ].join("");
   return {
     subject,
@@ -95,7 +95,7 @@ export function signupConfirmEmail(code: string): Rendered {
     row(`<div style="font-family:${SERIF};font-style:italic;font-size:22px;line-height:28px;color:#E7DBFF;">v Top5ob5. Pet ugank vsak dan ob 5.00.</div>`, { pad: "10px 36px 0" }),
     row(
       card(
-        `${eyebrow("Potrditvena koda", C.muted)}${spacer(14)}${codeBoxes(code, { border: v, color: v })}${spacer(14)}<div style="font-family:${SANS};font-size:13px;line-height:18px;color:${C.muted};text-align:center;">Vpiši jo v aplikaciji. Velja 60 minut.</div>`,
+        `${eyebrow("Potrditvena koda", C.muted)}${spacer(14)}${codeBoxes(code, { border: v, color: v })}${spacer(14)}<div style="font-family:${SANS};font-size:13px;line-height:18px;color:${C.muted};text-align:center;">Vpiši jo v okno za registracijo. Velja 60 minut.</div>`,
         { pad: "22px 10px 20px", border: "#FFFFFF", radius: 16 },
       ),
       { pad: "30px 28px 0" },
@@ -128,7 +128,7 @@ export function emailChangeCodeEmail(code: string, newEmail: string): Rendered {
       { pad: "30px 36px 0", align: "left" },
     ),
     row(`${rule(C.ink, 3)}${spacer(2)}${rule(C.ink, 1)}`, { pad: "14px 36px 0" }),
-    row(`${h1("Nov naslov za tvoj račun", { size: 34, align: "left" })}${spacer(10)}${lead("Za zamenjavo e-naslova vpiši spodnjo kodo v aplikaciji.", { align: "left" })}`, {
+    row(`${h1("Nov naslov za tvoj račun", { size: 34, align: "left" })}${spacer(10)}${lead("Za zamenjavo e-naslova vpiši spodnjo kodo v nastavitvah računa.", { align: "left" })}`, {
       pad: "24px 36px 0",
       align: "left",
     }),
@@ -140,7 +140,7 @@ export function emailChangeCodeEmail(code: string, newEmail: string): Rendered {
       { pad: "22px 36px 0", align: "left" },
     ),
     row(card(`${eyebrow("Koda", C.faint)}${spacer(12)}${codeBoxes(code)}`, { pad: "20px 10px", border: C.ink, bg: C.card }), { pad: "24px 36px 0" }),
-    row(`<div style="font-family:${SANS};font-size:13px;line-height:20px;color:${C.muted};">Koda velja 60 minut. Dokler je ne vpišeš, ostane stari naslov.</div>`, { pad: "14px 36px 36px" }),
+    row(`<div style="font-family:${SANS};font-size:13px;line-height:20px;color:${C.muted};">Koda velja 60 minut. Dokler je ne vpišeš, velja stari naslov.</div>`, { pad: "14px 36px 36px" }),
   ].join("");
   return {
     subject,
@@ -196,7 +196,7 @@ export function withdrawalReceiptEmail(opts: { name: string; email: string; orde
   const inner = [
     row(logo(A, "crn", 120), { pad: "30px 28px 0" }),
     row(`<div style="font-family:${SANS};font-size:12px;line-height:16px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:${C.ink};">Potrdilo</div>`, { pad: "22px 28px 0" }),
-    row(`<div style="font-family:${SERIF};font-size:26px;line-height:30px;font-weight:900;color:${C.ink};">Odstop je prejet</div>`, { pad: "8px 28px 0" }),
+    row(`<div style="font-family:${SERIF};font-size:26px;line-height:30px;font-weight:900;color:${C.ink};">Odstop smo prejeli</div>`, { pad: "8px 28px 0" }),
     row(dashed, { pad: "20px 28px 0" }),
     row(`<div style="font-family:${SERIF};font-style:italic;font-size:16px;line-height:24px;color:${C.body};">»Odstopam od pogodbe o naročnini Top5ob5.«</div>`, { pad: "18px 28px 0" }),
     row(dashed, { pad: "18px 28px 0" }),
@@ -214,7 +214,7 @@ export function withdrawalReceiptEmail(opts: { name: string; email: string; orde
   return {
     subject,
     html: frame({ subject, preheader: "Prejeli smo tvojo izjavo o odstopu.", inner, cardBg: C.card, width: 400, footer: AUTO_FOOTER }),
-    text: `Odstop je prejet.\nIzjava: Odstopam od pogodbe o naročnini Top5ob5.\n${items.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nČe si odstop poslal v 14 dneh po nakupu, ti celoten znesek vrnemo najpozneje v 14 dneh od prejema.`,
+    text: `Odstop smo prejeli.\nIzjava: Odstopam od pogodbe o naročnini Top5ob5.\n${items.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nČe si odstop poslal v 14 dneh po nakupu, ti celoten znesek vrnemo najpozneje v 14 dneh od prejema.`,
   };
 }
 
