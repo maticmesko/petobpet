@@ -1,9 +1,8 @@
 /**
- * Skupni gradniki vseh e-mailov Top5ob5 (CGP): papir, črnilo, serifni naslovi.
- * Postavitev: glava s logotipom (slika, da je pisava povsod točna), naslov na sredini,
- * kartica s podatki, velik gumb, kratka noga. Samo tabele, vrstični slogi in barvne
- * celice (bgcolor), da je videti enako v Gmailu, Apple Mailu, Outlooku in drugih.
- * Brez strežniških odvisnosti (predogled in testi).
+ * Gradniki e-mailov Top5ob5. Vsak tip e-maila ima svoj dizajn (barvna kartica,
+ * časopisna naslovnica, velika tipografija), skupni pa so logotip, pisave in noga.
+ * Samo tabele, vrstični slogi in barvne celice (bgcolor), da je videti enako v
+ * Gmailu, Apple Mailu, Outlooku in drugih. Brez strežniških odvisnosti.
  */
 
 export const SITE = "https://5ob5.si";
@@ -19,9 +18,12 @@ export const C = {
   hair: "#E6E4DF",
   card: "#FFFFFF",
   flame: "#E8601C",
+  flameSoft: "#F6A77D",
   green: "#15803D",
   orange: "#EA6B1F",
   red: "#C0262D",
+  redSoft: "#F8E0DC",
+  violet: "#7C3AED",
 };
 
 /** Barve iger (iz src/styles.css): [glavna, mehka]. */
@@ -56,7 +58,19 @@ export function esc(s: string): string {
 
 /** Prepreči, da bi telefon datume, ure in številke spremenil v povezave. */
 export function noLink(text: string): string {
-  return esc(text).replace(/(\d)(?=\d)/g, "$1&#8203;");
+  return esc(text).replace(/(\d)(?=\d)/g, "$1&zwnj;");
+}
+
+/**
+ * Logotip kot slika (točna pisava povsod). `crn` za svetle podlage, `bel` za barvne.
+ * `bars` doda pet črt pod napisom.
+ */
+export function logo(assetBase: string, variant: "crn" | "bel", width: number, opts: { bars?: boolean; align?: "center" | "left" } = {}): string {
+  const bars = opts.bars ?? true;
+  const file = `${bars ? "logo" : "napis"}-${variant}.png`;
+  const h = Math.round(width * (bars ? 249 / 720 : 195 / 603));
+  const center = (opts.align ?? "center") === "center";
+  return `<a href="${SITE}/" style="text-decoration:none;display:inline-block;"><img src="${assetBase}/email/${file}" width="${width}" height="${h}" alt="Top5ob5" style="display:block;${center ? "margin:0 auto;" : ""}width:${width}px;height:auto;border:0;outline:none;"></a>`;
 }
 
 /** Barvna ploskev kot celica tabele (bgcolor) — ostane vidna v vseh odjemalcih. */
@@ -64,99 +78,107 @@ export function bar(color: string, w: number, h: number, radius = 0): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td width="${w}" height="${h}" bgcolor="${color}" style="width:${w}px;height:${h}px;background-color:${color};border-radius:${radius}px;font-size:0;line-height:${h}px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table>`;
 }
 
-/** Oznaka (npr. »ZA ZAČETEK«, »NOVA IGRA«) kot celica tabele z ozadjem. */
-export function pill(text: string, bg: string, opts: { size?: number; center?: boolean } = {}): string {
-  const size = opts.size ?? 9;
-  return `<table role="presentation" ${opts.center ? 'align="center" ' : ""}cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;${opts.center ? "margin:0 auto;" : ""}"><tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:6px;padding:${size > 9 ? "5px 9px" : "4px 7px"};font-family:${SANS};font-size:${size}px;line-height:${size + 1}px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#FFFFFF;white-space:nowrap;">${esc(text)}</td></tr></table>`;
-}
-
-/** Tanka črta čez vso širino. */
+/** Tanka (ali debela) črta čez vso širino. */
 export function rule(color: string = C.border, h = 1): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="${h}" bgcolor="${color}" style="height:${h}px;background-color:${color};font-size:0;line-height:${h}px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table>`;
+}
+
+/** Oznaka kot celica tabele z ozadjem. */
+export function pill(text: string, bg: string, opts: { size?: number; center?: boolean; color?: string } = {}): string {
+  const size = opts.size ?? 9;
+  return `<table role="presentation" ${opts.center ? 'align="center" ' : ""}cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;${opts.center ? "margin:0 auto;" : ""}"><tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:6px;padding:${size > 9 ? "5px 9px" : "4px 7px"};font-family:${SANS};font-size:${size}px;line-height:${size + 1}px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:${opts.color ?? "#FFFFFF"};white-space:nowrap;">${esc(text)}</td></tr></table>`;
 }
 
 export function spacer(h: number): string {
   return `<div style="height:${h}px;line-height:${h}px;font-size:0;">&nbsp;</div>`;
 }
 
-export function eyebrow(text: string, color: string = C.muted): string {
-  return `<div style="font-family:${SANS};font-size:11px;line-height:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${color};">${esc(text)}</div>`;
+export function eyebrow(text: string, color: string = C.muted, align: "center" | "left" = "center"): string {
+  return `<div style="font-family:${SANS};font-size:11px;line-height:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${color};text-align:${align};">${esc(text)}</div>`;
 }
 
-/** Bela kartica s podatki (kot kartice na strani). */
-export function card(inner: string, opts: { pad?: string; bg?: string; border?: string } = {}): string {
+/** Kartica (privzeto bela z robom). */
+export function card(inner: string, opts: { pad?: string; bg?: string; border?: string; radius?: number } = {}): string {
   const bg = opts.bg ?? C.card;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
-  <tr><td bgcolor="${bg}" style="background-color:${bg};border:1px solid ${opts.border ?? C.border};border-radius:14px;padding:${opts.pad ?? "20px 20px"};">${inner}</td></tr></table>`;
+  <tr><td bgcolor="${bg}" style="background-color:${bg};border:1px solid ${opts.border ?? C.border};border-radius:${opts.radius ?? 14}px;padding:${opts.pad ?? "20px 20px"};">${inner}</td></tr></table>`;
 }
 
-/** Vrstice »oznaka — vrednost« v kartici. */
-export function rows(items: Array<[string, string]>): string {
+/** Vrstice »oznaka — vrednost«. */
+export function rows(items: Array<[string, string]>, opts: { label?: string; value?: string; gap?: number } = {}): string {
+  const gap = opts.gap ?? 10;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${items
     .map(
       ([k, v], i) =>
-        `<tr><td style="padding:${i ? 10 : 0}px 12px 0 0;font-family:${SANS};font-size:13px;line-height:18px;color:${C.faint};white-space:nowrap;vertical-align:top;">${esc(k)}</td><td align="right" style="padding:${i ? 10 : 0}px 0 0;font-family:${SANS};font-size:14px;line-height:18px;font-weight:600;color:${C.ink};">${noLink(v)}</td></tr>`,
+        `<tr><td style="padding:${i ? gap : 0}px 12px 0 0;font-family:${SANS};font-size:13px;line-height:18px;color:${opts.label ?? C.faint};white-space:nowrap;vertical-align:top;text-align:left;">${esc(k)}</td><td align="right" style="padding:${i ? gap : 0}px 0 0;font-family:${SANS};font-size:14px;line-height:18px;font-weight:600;color:${opts.value ?? C.ink};text-align:right;">${noLink(v)}</td></tr>`,
     )
     .join("")}</table>`;
 }
 
-/** Velika koda za prijavo ali potrditev. */
-export function codeCard(code: string, note: string): string {
-  const bars = LOGO_BARS.map((c, i) => `<td style="padding:0 ${i < 4 ? 5 : 0}px 0 0;">${bar(c, 22, 4, 2)}</td>`).join("");
-  return card(
-    `<div style="text-align:center;font-family:${SANS};font-size:38px;line-height:44px;font-weight:800;letter-spacing:.22em;color:${C.ink};padding-left:.22em;">${esc(code)}</div>
-    <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:14px auto 0;"><tr>${bars}</tr></table>
-    <div style="padding-top:12px;text-align:center;font-family:${SANS};font-size:13px;line-height:18px;color:${C.muted};">${noLink(note)}</div>`,
-    { pad: "26px 16px 20px", border: C.ink },
-  );
-}
-
 /** Odstavki iz navadnega besedila (prazna vrstica = nov odstavek). */
-export function paragraphs(text: string, opts: { align?: "left" | "center"; color?: string } = {}): string {
+export function paragraphs(text: string, opts: { align?: "left" | "center"; color?: string; serif?: boolean; size?: number } = {}): string {
+  const size = opts.size ?? 16;
   return text
     .split(/\n{2,}/)
     .map(
       (p) =>
-        `<p style="margin:0 0 14px;font-family:${SANS};font-size:16px;line-height:25px;color:${opts.color ?? C.body};text-align:${opts.align ?? "left"};">${esc(p).replace(/\n/g, "<br>")}</p>`,
+        `<p style="margin:0 0 14px;font-family:${opts.serif ? SERIF : SANS};font-size:${size}px;line-height:${Math.round(size * 1.56)}px;color:${opts.color ?? C.body};text-align:${opts.align ?? "left"};">${esc(p).replace(/\n/g, "<br>")}</p>`,
     )
     .join("");
 }
 
-export function button(label: string, href: string): string {
-  return `<table role="presentation" class="t5-btn" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;border-collapse:separate;">
-  <tr><td align="center" bgcolor="${C.ink}" style="border-radius:12px;background-color:${C.ink};">
-    <a href="${esc(href)}" style="display:block;padding:17px 40px;font-family:${SANS};font-size:16px;line-height:20px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:12px;">${esc(label)}</a>
+export interface BtnOptions {
+  bg?: string;
+  color?: string;
+  /** Obroba namesto polnila. */
+  outline?: string;
+  full?: boolean;
+  align?: "center" | "left";
+}
+
+export function button(label: string, href: string, o: BtnOptions = {}): string {
+  const bg = o.outline ? "transparent" : (o.bg ?? C.ink);
+  const color = o.color ?? (o.outline ? o.outline : "#FFFFFF");
+  const border = o.outline ? `border:1.5px solid ${o.outline};` : "";
+  const align = o.align ?? "center";
+  return `<table role="presentation" class="t5-btn" ${o.full ? 'width="100%" ' : ""}align="${align}" cellpadding="0" cellspacing="0" border="0" style="${align === "center" ? "margin:0 auto;" : ""}border-collapse:separate;">
+  <tr><td align="center" ${o.outline ? "" : `bgcolor="${bg}" `}style="border-radius:12px;${o.outline ? "" : `background-color:${bg};`}${border}">
+    <a href="${esc(href)}" style="display:block;padding:17px 36px;font-family:${SANS};font-size:16px;line-height:20px;font-weight:700;color:${color};text-decoration:none;border-radius:12px;">${esc(label)}</a>
   </td></tr></table>`;
 }
 
-/** Glava: barvni trak, logotip Top5ob5 in pet črt (slika v točni pisavi), nato datum. */
-function masthead(assetBase: string, date?: string): string {
-  return `<a href="${SITE}/" style="text-decoration:none;display:block;"><img src="${assetBase}/email/glava.png" width="560" alt="Top5ob5" style="display:block;width:100%;max-width:560px;height:auto;border:0;outline:none;"></a>
-  ${date ? `<div style="padding:0 36px;font-family:${SERIF};font-style:italic;font-size:15px;line-height:20px;color:${C.muted};text-align:center;">${noLink(date)}</div>` : ""}`;
+/** Vrstica znotraj kartice. `px` = notranji rob levo/desno (na telefonu 20). */
+export function row(html: string, o: { pad?: string; align?: "center" | "left"; bg?: string; px?: boolean } = {}): string {
+  const align = o.align ?? "center";
+  return `<tr><td ${o.px === false ? "" : 'class="t5-px" '}align="${align}" ${o.bg ? `bgcolor="${o.bg}" ` : ""}style="padding:${o.pad ?? "0 36px"};text-align:${align};${o.bg ? `background-color:${o.bg};` : ""}">${html}</td></tr>`;
 }
 
-export interface ShellOptions {
+export function h1(text: string, o: { size?: number; color?: string; align?: "center" | "left"; italic?: boolean; weight?: number; mobile?: boolean } = {}): string {
+  const size = o.size ?? 36;
+  return `<h1 class="${o.mobile === false ? "" : "t5-h1"}" style="margin:0;font-family:${SERIF};font-size:${size}px;line-height:${Math.round(size * 1.1)}px;font-weight:${o.weight ?? 900};${o.italic ? "font-style:italic;" : ""}letter-spacing:-.02em;color:${o.color ?? C.ink};text-align:${o.align ?? "center"};">${esc(text)}</h1>`;
+}
+
+export function lead(text: string, o: { color?: string; align?: "center" | "left"; size?: number; serif?: boolean; italic?: boolean } = {}): string {
+  const size = o.size ?? 17;
+  return `<p style="margin:0;font-family:${o.serif ? SERIF : SANS};${o.italic ? "font-style:italic;" : ""}font-size:${size}px;line-height:${Math.round(size * 1.53)}px;color:${o.color ?? C.body};text-align:${o.align ?? "center"};">${esc(text)}</p>`;
+}
+
+export interface FrameOptions {
   subject: string;
-  /** Besedilo, ki ga nabiralnik pokaže ob zadevi. */
   preheader: string;
-  /** Datumska vrstica pod logotipom (npr. »Sreda, 6. januarja 2027 · št. 169«). */
-  date?: string;
-  eyebrow?: string;
-  title: string;
-  /** Uvodni stavek pod naslovom (na sredini). */
-  lead?: string;
-  /** Glavni del: kartice, seznami. */
-  content?: string;
-  cta?: { label: string; href: string };
-  /** Drobna opomba pod gumbom ali vsebino (že varen HTML). */
-  note?: string;
+  /** Vrstice kartice (row(...)). */
+  inner: string;
+  cardBg?: string;
+  cardBorder?: string;
+  /** Ožja kartica (npr. potrdilo). */
+  width?: number;
   footer?: { line?: string; links?: Array<{ label: string; href: string }> };
-  /** Kje so slike (privzeto https://5ob5.si); za lokalni predogled. */
-  assetBase?: string;
 }
 
-export function shell(o: ShellOptions): string {
-  const assetBase = o.assetBase ?? SITE;
+/** Okvir e-maila: kartica z dizajnom tipa + skupna noga pod njo. */
+export function frame(o: FrameOptions): string {
+  const cardBg = o.cardBg ?? C.paper;
+  const width = o.width ?? 560;
   const links = (o.footer?.links ?? [])
     .map((l) => `<a href="${esc(l.href)}" style="color:${C.muted};text-decoration:underline;">${esc(l.label)}</a>`)
     .join(" &nbsp;·&nbsp; ");
@@ -170,17 +192,18 @@ export function shell(o: ShellOptions): string {
 <meta name="x-apple-disable-message-reformatting">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
 <title>${esc(o.subject)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,900;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;0,8..60,900;1,8..60,400;1,8..60,700&display=swap" rel="stylesheet">
 <style>
   :root { color-scheme: light only; supported-color-schemes: light; }
   body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
-  a { color:${C.ink}; }
   a[x-apple-data-detectors], u + #body a, #MessageViewBody a { color:inherit !important; text-decoration:none !important; font-size:inherit !important; font-family:inherit !important; font-weight:inherit !important; line-height:inherit !important; }
-  @media (max-width: 520px) {
+  @media (max-width: 600px) {
     .t5-card { width:100% !important; border-radius:0 !important; border-left:0 !important; border-right:0 !important; }
     .t5-outer { padding:0 !important; }
     .t5-px { padding-left:20px !important; padding-right:20px !important; }
     .t5-h1 { font-size:30px !important; line-height:34px !important; }
+    .t5-big { font-size:120px !important; line-height:120px !important; }
+    .t5-col { display:block !important; width:100% !important; }
     .t5-btn { width:100% !important; }
   }
 </style>
@@ -188,24 +211,15 @@ export function shell(o: ShellOptions): string {
 <body id="body" style="margin:0;padding:0;background-color:${C.bg};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;color:${C.bg};font-size:1px;line-height:1px;">${esc(o.preheader)}&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.bg}" style="background-color:${C.bg};">
-  <tr><td class="t5-outer" align="center" style="padding:24px 10px 36px;">
-    <table role="presentation" class="t5-card" width="560" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.paper}" style="width:560px;max-width:560px;background-color:${C.paper};border:1px solid ${C.hair};border-radius:18px;overflow:hidden;">
-      <tr><td align="center" bgcolor="${C.paper}" style="padding:0;text-align:center;background-color:${C.paper};">${masthead(assetBase, o.date)}</td></tr>
-      <tr><td class="t5-px" align="center" style="padding:${o.date ? 26 : 10}px 36px 0;text-align:center;">
-        ${o.eyebrow ? eyebrow(o.eyebrow) : ""}
-        <h1 class="t5-h1" style="margin:${o.eyebrow ? 10 : 0}px 0 0;font-family:${SERIF};font-size:36px;line-height:40px;font-weight:900;letter-spacing:-.02em;color:${C.ink};">${esc(o.title)}</h1>
-        ${o.lead ? `<p style="margin:14px auto 0;max-width:440px;font-family:${SANS};font-size:17px;line-height:26px;color:${C.body};">${esc(o.lead)}</p>` : ""}
-      </td></tr>
-      ${o.content ? `<tr><td class="t5-px" style="padding:26px 36px 0;">${o.content}</td></tr>` : ""}
-      ${o.cta ? `<tr><td class="t5-px" align="center" style="padding:28px 36px 0;">${button(o.cta.label, o.cta.href)}</td></tr>` : ""}
-      ${o.note ? `<tr><td class="t5-px" align="center" style="padding:18px 36px 0;font-family:${SANS};font-size:13px;line-height:20px;color:${C.muted};text-align:center;">${o.note}</td></tr>` : ""}
-      <tr><td class="t5-px" style="padding:32px 36px 0;">${rule()}</td></tr>
-      <tr><td class="t5-px" align="center" style="padding:16px 36px 30px;font-family:${SANS};font-size:12px;line-height:20px;color:${C.faint};text-align:center;">
-        ${o.footer?.line ? `${esc(o.footer.line)}<br>` : ""}
-        ${links ? `${links}<br>` : ""}
-        <a href="${SITE}" style="color:${C.faint};text-decoration:none;"><b style="color:${C.muted};">Top5ob5</b> · 5ob5.si</a>
-      </td></tr>
+  <tr><td class="t5-outer" align="center" style="padding:24px 10px 0;">
+    <table role="presentation" class="t5-card" width="${width}" cellpadding="0" cellspacing="0" border="0" bgcolor="${cardBg}" style="width:${width}px;max-width:${width}px;background-color:${cardBg};border:1px solid ${o.cardBorder ?? C.hair};border-radius:18px;overflow:hidden;">
+      ${o.inner}
     </table>
+  </td></tr>
+  <tr><td align="center" style="padding:20px 24px 36px;font-family:${SANS};font-size:12px;line-height:20px;color:${C.faint};text-align:center;">
+    ${o.footer?.line ? `${esc(o.footer.line)}<br>` : ""}
+    ${links ? `${links}<br>` : ""}
+    <a href="${SITE}" style="color:${C.faint};text-decoration:none;"><b style="color:${C.muted};">Top5ob5</b> · 5ob5.si</a>
   </td></tr>
 </table>
 </body>

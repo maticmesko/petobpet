@@ -1,13 +1,36 @@
 /**
- * E-poštni opomniki v skupni postavitvi Top5ob5 (src/lib/email/kit.ts):
- * glava z logotipom, naslov na sredini, kartica (igre, niz, nova igra, skandinavka),
- * velik gumb. Vse barvne ploskve so celice tabel, da jih noben odjemalec ne izbriše.
- * Brez strežniških odvisnosti (za predogled in teste).
+ * E-poštni opomniki — vsak tip svoj dizajn:
+ *  - dnevni: časopisna naslovnica (glavna zgodba + stolpci iger)
+ *  - niz: cela kartica v ognjeni barvi z ogromno številko
+ *  - nova igra: velika tipografija v barvi igre
+ *  - vikend skandinavka: črna vikend izdaja z mrežo
+ *  - po premoru: velika številka »toliko ugank od zadnjič«
+ *  - zadnji: tiho pismo uredništva
+ * Skupni so logotip, pisave in noga (src/lib/email/kit.ts).
  */
 import { DAILY_GAME_KEYS, GAMES, type GameKey } from "@/lib/game-config";
 import { EXTRA_GAMES, isExtraKey } from "@/lib/extra/games";
 import { formatDateSlovenian, puzzleNumber } from "@/lib/time";
-import { C, GAME_COLOR, SANS, SERIF, SITE, bar, card, esc, eyebrow, pill, shell, spacer } from "@/lib/email/kit";
+import {
+  C,
+  GAME_COLOR,
+  SANS,
+  SERIF,
+  SITE,
+  bar,
+  button,
+  esc,
+  eyebrow,
+  frame,
+  h1,
+  lead,
+  logo,
+  noLink,
+  pill,
+  row,
+  rule,
+  spacer,
+} from "@/lib/email/kit";
 import { dniWord, type NotifyCopy } from "./copy";
 import type { NewsInfo, NotifyKind } from "./schedule";
 
@@ -18,81 +41,160 @@ function withUtm(url: string): string {
   return `${abs}${abs.includes("?") ? "&" : "?"}utm_source=opomnik&utm_medium=email`;
 }
 
-export function editionLine(day: string): string {
+function dateLong(day: string): string {
   const d = formatDateSlovenian(day);
-  return `${d.charAt(0).toUpperCase()}${d.slice(1)} ${day.slice(0, 4)} · št. ${puzzleNumber(day)}`;
+  return `${d.charAt(0).toUpperCase()}${d.slice(1)} ${day.slice(0, 4)}`;
 }
 
-function gameRow(key: GameKey, assetBase: string, badge?: string): string {
-  const g = GAMES.find((x) => x.key === key);
-  if (!g) return "";
-  const [color, soft] = GAME_COLOR[key] ?? [C.ink, C.bg];
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;margin:0 0 10px;">
-  <tr><td bgcolor="${soft}" style="background-color:${soft};border-radius:14px;padding:0;">
-    <a href="${esc(withUtm(g.route))}" style="display:block;text-decoration:none;color:${C.ink};">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-      <tr>
-        <td width="3" style="width:3px;padding:16px 0 16px 14px;">${bar(color, 3, 52, 2)}</td>
-        <td width="44" style="width:44px;padding:16px 0 16px 14px;">
-          <img src="${assetBase}/email/igre/${key}.png" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0;">
-        </td>
-        <td style="padding:16px 8px 16px 14px;text-align:left;">
-          ${badge ? `<div style="padding-bottom:6px;">${pill(badge, C.ink)}</div>` : ""}
-          <div style="font-family:${SERIF};font-size:20px;line-height:22px;font-weight:900;color:${C.ink};">${esc(g.name)}</div>
-          <div style="padding-top:4px;font-family:${SANS};font-size:13px;line-height:17px;color:${C.muted};">${esc(g.shortHow)}</div>
-        </td>
-        <td width="30" align="right" style="width:30px;padding:16px 16px 16px 0;font-family:${SANS};font-size:28px;line-height:28px;font-weight:700;color:${C.muted};">&rsaquo;</td>
-      </tr>
-    </table>
-    </a>
-  </td></tr></table>`;
+export function editionLine(day: string): string {
+  return `${dateLong(day)} · št. ${puzzleNumber(day)}`;
 }
+
+function game(key: GameKey) {
+  return GAMES.find((x) => x.key === key);
+}
+
+// ───────────────────────── 1. Dnevni: časopisna naslovnica ─────────────────────────
+
+function newsCell(key: GameKey, assetBase: string): string {
+  const g = game(key);
+  if (!g) return "";
+  const [color] = GAME_COLOR[key];
+  return `<a href="${esc(withUtm(g.route))}" style="display:block;text-decoration:none;color:${C.ink};">
+    ${bar(color, 36, 4, 2)}
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;"><tr>
+      <td width="28" style="width:28px;padding-right:9px;vertical-align:top;"><img src="${assetBase}/email/igre/${key}.png" width="28" height="28" alt="" style="display:block;width:28px;height:28px;border:0;"></td>
+      <td style="vertical-align:top;font-family:${SERIF};font-size:19px;line-height:24px;font-weight:900;color:${C.ink};">${esc(g.name)}</td>
+    </tr></table>
+    <div style="padding-top:6px;font-family:${SANS};font-size:13px;line-height:18px;color:${C.muted};">${esc(g.shortHow)}</div>
+    <div style="padding-top:8px;font-family:${SANS};font-size:12px;line-height:16px;font-weight:700;color:${color};">Igraj &rsaquo;</div>
+  </a>`;
+}
+
+function dailyEmail(o: ReminderEmailInput, assetBase: string): Built {
+  const featured = DAILY_GAME_KEYS.find((k) => o.copy.url === `/igra/${k}`) ?? DAILY_GAME_KEYS[0];
+  const rest = DAILY_GAME_KEYS.filter((k) => k !== featured);
+  const fg = game(featured)!;
+  const [fColor, fSoft] = GAME_COLOR[featured];
+  const isGameCopy = o.copy.url === `/igra/${featured}`;
+  const subject = isGameCopy ? o.copy.body : o.copy.title;
+  const title = isGameCopy ? "Današnja izdaja je zunaj" : o.copy.title;
+  const story = isGameCopy ? o.copy.body : fg.shortHow;
+  const dateline = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td style="padding:8px 0;font-family:${SANS};font-size:10px;line-height:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.ink};text-align:left;">Št. ${puzzleNumber(o.day)}</td>
+    <td style="padding:8px 0;font-family:${SANS};font-size:10px;line-height:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.ink};text-align:center;">${noLink(dateLong(o.day))}</td>
+    <td style="padding:8px 0;font-family:${SANS};font-size:10px;line-height:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${C.ink};text-align:right;">5 ugank</td>
+  </tr></table>`;
+  const grid = [0, 2]
+    .map(
+      (i) => `<tr>
+      <td width="50%" style="width:50%;padding:0 10px 22px 0;vertical-align:top;text-align:left;">${newsCell(rest[i], assetBase)}</td>
+      <td width="50%" style="width:50%;padding:0 0 22px 10px;vertical-align:top;text-align:left;">${rest[i + 1] ? newsCell(rest[i + 1], assetBase) : ""}</td>
+    </tr>`,
+    )
+    .join("");
+  const inner = [
+    row(logo(assetBase, "crn", 270, { bars: false }), { pad: "32px 36px 14px" }),
+    row(`${rule(C.ink, 3)}${spacer(2)}${rule(C.ink, 1)}${dateline}${rule(C.ink, 1)}`),
+    row(`${eyebrow("Današnja izdaja", C.muted, "left")}${spacer(8)}${h1(title, { size: 38, align: "left" })}`, { pad: "26px 36px 0", align: "left" }),
+    row(
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td bgcolor="${fSoft}" style="background-color:${fSoft};border-radius:14px;padding:20px;text-align:left;">
+        <a href="${esc(withUtm(fg.route))}" style="display:block;text-decoration:none;color:${C.ink};">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td width="52" style="width:52px;vertical-align:top;padding-right:14px;"><img src="${assetBase}/email/igre/${featured}.png" width="52" height="52" alt="" style="display:block;width:52px;height:52px;border:0;"></td>
+          <td style="vertical-align:top;">
+            ${pill("Glavna zgodba", fColor)}
+            <div style="padding-top:8px;font-family:${SERIF};font-size:26px;line-height:28px;font-weight:900;color:${C.ink};">${esc(fg.name)}</div>
+            <div style="padding-top:6px;font-family:${SERIF};font-style:italic;font-size:17px;line-height:24px;color:${C.body};">${esc(story)}</div>
+          </td>
+        </tr></table></a>
+      </td></tr></table>`,
+      { pad: "20px 36px 0", align: "left" },
+    ),
+    row(`${eyebrow("Tudi v tej izdaji", C.ink, "left")}${spacer(8)}${rule(C.ink, 1)}${spacer(16)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${grid}</table>`, {
+      pad: "26px 36px 0",
+      align: "left",
+    }),
+    row(button("Odpri današnjo izdajo", withUtm(o.copy.url), { full: true }), { pad: "6px 36px 34px" }),
+  ].join("");
+  return { subject, preheader: isGameCopy ? title : o.copy.body, title, lead: story, inner, cardBg: C.paper };
+}
+
+// ───────────────────────── 2. Niz: ognjena kartica ─────────────────────────
 
 const DOW = ["N", "P", "T", "S", "Č", "P", "S"];
 
 function dayCircle(n: number, kind: "played" | "today" | "empty"): string {
-  const bg = kind === "played" ? C.flame : kind === "today" ? C.card : C.bg;
-  const border = kind === "played" ? C.flame : kind === "today" ? C.ink : C.bg;
-  const color = kind === "played" ? "#FFFFFF" : kind === "today" ? C.ink : C.faint;
-  return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;margin:0 auto;"><tr><td width="32" height="32" align="center" bgcolor="${bg}" style="width:32px;height:32px;background-color:${bg};border:2px ${kind === "today" ? "dashed" : "solid"} ${border};border-radius:18px;font-family:${SANS};font-size:13px;line-height:32px;font-weight:700;color:${color};text-align:center;">${n}</td></tr></table>`;
+  const bg = kind === "played" ? "#FFFFFF" : kind === "today" ? C.flame : "#EF8A55";
+  const border = kind === "played" ? "#FFFFFF" : kind === "today" ? "#FFFFFF" : "#EF8A55";
+  const color = kind === "played" ? C.flame : "#FFFFFF";
+  return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;margin:0 auto;"><tr><td width="32" height="32" align="center" bgcolor="${bg}" style="width:32px;height:32px;background-color:${bg};border:2px ${kind === "today" ? "dashed" : "solid"} ${border};border-radius:18px;font-family:${SANS};font-size:13px;line-height:32px;font-weight:800;color:${color};text-align:center;">${n}</td></tr></table>`;
 }
 
-function streakCard(day: string, streak: number): string {
+function streakEmail(o: ReminderEmailInput, assetBase: string): Built {
   const cells: string[] = [];
   for (let i = 6; i >= 0; i--) {
-    const d = new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) - i * 86400000);
-    const kind = i === 0 ? "today" : i <= streak ? "played" : "empty";
+    const d = new Date(Date.UTC(+o.day.slice(0, 4), +o.day.slice(5, 7) - 1, +o.day.slice(8, 10)) - i * 86400000);
+    const kind = i === 0 ? "today" : i <= o.streak ? "played" : "empty";
     cells.push(`<td align="center" style="padding:0 3px;">
-      <div style="padding-bottom:6px;font-family:${SANS};font-size:10px;line-height:12px;font-weight:700;letter-spacing:.08em;color:${i === 0 ? C.ink : C.faint};">${DOW[d.getUTCDay()]}</div>
+      <div style="padding-bottom:6px;font-family:${SANS};font-size:10px;line-height:12px;font-weight:700;letter-spacing:.08em;color:#FFFFFF;">${DOW[d.getUTCDay()]}</div>
       ${dayCircle(d.getUTCDate(), kind)}
     </td>`);
   }
-  return card(
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="font-family:${SANS};font-size:15px;line-height:20px;font-weight:700;color:${C.muted};text-align:left;">Trenutni niz</td>
-      <td align="right" style="font-family:${SERIF};font-size:34px;line-height:36px;font-weight:900;color:${C.flame};white-space:nowrap;">${streak} <span style="font-family:${SANS};font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${C.ink};">${esc(dniWord(streak))}</span></td>
-    </tr></table>
-    <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:18px auto 0;"><tr>${cells.join("")}</tr></table>
-    <div style="padding-top:14px;text-align:center;font-family:${SANS};font-size:13px;line-height:18px;color:${C.muted};">Danes je na vrsti ${streak + 1}. dan. Čas je do 5.00 zjutraj.</div>`,
-  );
+  const inner = [
+    row(logo(assetBase, "bel", 150), { pad: "32px 36px 0" }),
+    row(eyebrow("Tvoj niz", "#FFE3D3"), { pad: "30px 36px 0" }),
+    row(`<div class="t5-big" style="font-family:${SERIF};font-size:150px;line-height:150px;font-weight:900;letter-spacing:-.05em;color:#FFFFFF;">${o.streak}</div>`, { pad: "4px 36px 0" }),
+    row(`<div style="font-family:${SANS};font-size:13px;line-height:16px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#FFFFFF;">${esc(dniWord(o.streak))} zapored</div>`, { pad: "4px 36px 0" }),
+    row(`${h1(o.copy.title, { size: 30, color: "#FFFFFF" })}${spacer(10)}${lead(o.copy.body, { color: "#FFF1E8" })}`, { pad: "28px 36px 0" }),
+    row(`<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>${cells.join("")}</tr></table>`, { pad: "26px 20px 0" }),
+    row(`<div style="font-family:${SANS};font-size:13px;line-height:18px;color:#FFE3D3;">Danes je na vrsti ${o.streak + 1}. dan. Čas je do 5.00 zjutraj.</div>`, { pad: "14px 36px 0" }),
+    row(button("Ena igra za niz", withUtm(o.copy.url), { bg: "#FFFFFF", color: C.flame }), { pad: "26px 36px 36px" }),
+  ].join("");
+  return { subject: o.copy.title, preheader: o.copy.body, title: o.copy.title, lead: o.copy.body, inner, cardBg: C.flame, cardBorder: C.flame };
 }
 
-function releaseCard(news: Extract<NewsInfo, { type: "release" }>): string {
+// ───────────────────────── 3. Nova igra: velika tipografija ─────────────────────────
+
+function releaseEmail(o: ReminderEmailInput, news: Extract<NewsInfo, { type: "release" }>, assetBase: string): Built {
   const [color, soft] = GAME_COLOR[news.gameKey] ?? [C.ink, C.bg];
   const meta = isExtraKey(news.gameKey) ? EXTRA_GAMES[news.gameKey].meta : "";
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;">
-  <tr><td bgcolor="${color}" height="5" style="height:5px;background-color:${color};border-radius:16px 16px 0 0;font-size:0;line-height:5px;">&nbsp;</td></tr>
-  <tr><td bgcolor="${soft}" align="center" style="background-color:${soft};border-radius:0 0 16px 16px;padding:24px 22px 24px;text-align:center;">
-    ${pill("Nova igra", color, { size: 10, center: true })}
-    <div style="padding-top:14px;font-family:${SERIF};font-size:40px;line-height:42px;font-weight:900;letter-spacing:-.02em;color:${C.ink};">${esc(news.gameName)}</div>
-    ${news.teaser ? `<div style="padding-top:10px;font-family:${SERIF};font-style:italic;font-size:18px;line-height:26px;color:${C.body};">${esc(news.teaser)}</div>` : ""}
-    ${meta ? `<div style="padding-top:14px;font-family:${SANS};font-size:13px;line-height:17px;font-weight:600;color:${C.muted};">${esc(meta)}</div>` : ""}
-  </td></tr></table>`;
+  const name = news.gameName.toUpperCase();
+  const size = name.length <= 7 ? 72 : name.length <= 9 ? 58 : 44;
+  const chips = meta
+    .split("·")
+    .map((m) => m.trim())
+    .filter(Boolean)
+    .map((m) => `<td style="padding:0 6px 6px 0;">${pill(m, C.card, { size: 11, color: C.ink })}</td>`)
+    .join("");
+  const leadText = "Do danes je čakala pod ključavnico na naslovnici. Zdaj je odklenjena.";
+  const inner = [
+    row(
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td style="text-align:left;">${logo(assetBase, "crn", 120, { align: "left" })}</td>
+        <td align="right" style="text-align:right;vertical-align:middle;">${pill("Nova igra", color, { size: 10 })}</td>
+      </tr></table>`,
+      { pad: "28px 32px 0", align: "left" },
+    ),
+    row(`<div style="font-family:${SERIF};font-size:${size}px;line-height:${Math.round(size * 0.98)}px;font-weight:900;letter-spacing:-.035em;color:${C.ink};word-break:break-word;">${esc(name)}</div>`, {
+      pad: "40px 32px 0",
+      align: "left",
+    }),
+    row(bar(color, 84, 8, 4), { pad: "18px 32px 0", align: "left" }),
+    row(
+      `${news.teaser ? `<div style="font-family:${SERIF};font-style:italic;font-size:24px;line-height:32px;color:${C.ink};">${esc(news.teaser)}</div>${spacer(12)}` : ""}${lead(leadText, { align: "left", size: 16 })}`,
+      { pad: "22px 32px 0", align: "left" },
+    ),
+    chips ? row(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${chips}</tr></table>`, { pad: "18px 32px 0", align: "left" }) : "",
+    row(button(`Preizkusi: ${news.gameName}`, withUtm(news.route), { bg: color, full: true }), { pad: "26px 32px 34px" }),
+  ].join("");
+  return { subject: o.copy.title, preheader: news.teaser || leadText, title: o.copy.title, lead: leadText, inner, cardBg: soft, cardBorder: soft };
 }
 
-/** Okrasna mreža skandinavke: VIKEND vodoravno, ZIMA in SNEG navpično. */
-function skandiCard(): string {
-  const [color, soft] = GAME_COLOR.skandi;
+// ───────────────────────── 4. Vikend skandinavka: črna vikend izdaja ─────────────────────────
+
+function skandiGrid(): string {
+  const violet = GAME_COLOR.skandi[0];
   const letters: Record<string, string> = {
     "2,1": "V", "2,2": "I", "2,3": "K", "2,4": "E", "2,5": "N", "2,6": "D",
     "1,2": "Z", "3,2": "M", "4,2": "A",
@@ -107,32 +209,85 @@ function skandiCard(): string {
       const k = `${r},${c}`;
       const inWord = r === 2 && c >= 1;
       const isClue = k in arrows || blanks.has(k);
-      const bg = isClue ? C.bg : inWord ? soft : C.card;
+      const bg = isClue ? "#3A3A3A" : inWord ? violet : C.card;
       const txt = isClue
-        ? `<span style="font-family:${SANS};font-size:12px;color:${C.faint};">${arrows[k] ?? "&nbsp;"}</span>`
-        : `<span style="font-family:${SERIF};font-size:18px;font-weight:900;color:${inWord ? color : C.ink};">${letters[k] ?? "&nbsp;"}</span>`;
-      html += `<td align="center" width="36" height="36" bgcolor="${bg}" style="width:36px;height:36px;background-color:${bg};border:1px solid ${C.ink};line-height:36px;">${txt}</td>`;
+        ? `<span style="font-family:${SANS};font-size:12px;color:#BDBDBD;">${arrows[k] ?? "&nbsp;"}</span>`
+        : `<span style="font-family:${SERIF};font-size:19px;font-weight:900;color:${inWord ? "#FFFFFF" : C.ink};">${letters[k] ?? "&nbsp;"}</span>`;
+      html += `<td align="center" width="38" height="38" bgcolor="${bg}" style="width:38px;height:38px;background-color:${bg};border:2px solid ${C.ink};line-height:38px;">${txt}</td>`;
     }
     html += "</tr>";
   }
-  return card(
-    `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 auto;">${html}</table>
-    <div style="padding-top:14px;text-align:center;font-family:${SANS};font-size:13px;line-height:18px;color:${C.muted};">Velika vikend skandinavka · sobota in nedelja</div>`,
-    { pad: "22px 12px 18px" },
-  );
+  return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 auto;">${html}</table>`;
 }
 
-function todayCard(): string {
-  const items = DAILY_GAME_KEYS.map((k) => {
-    const g = GAMES.find((x) => x.key === k);
-    return `<td style="padding:0 7px 8px;white-space:nowrap;font-family:${SANS};font-size:14px;line-height:18px;font-weight:600;color:${C.ink};"><span style="color:${GAME_COLOR[k][0]};font-size:13px;">&#9679;</span>&nbsp;${esc(g?.name ?? k)}</td>`;
-  });
-  return card(
-    `<div style="text-align:center;">${eyebrow("Danes v izdaji")}</div>
-    <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:12px auto 0;"><tr>${items.slice(0, 3).join("")}</tr></table>
-    <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>${items.slice(3).join("")}</tr></table>`,
-    { pad: "18px 12px 10px" },
-  );
+function skandiEmail(o: ReminderEmailInput, assetBase: string): Built {
+  const violet = GAME_COLOR.skandi[0];
+  const inner = [
+    row(logo(assetBase, "bel", 150), { pad: "32px 36px 0" }),
+    row(`${rule("#3A3A3A", 1)}<div style="padding:10px 0;font-family:${SANS};font-size:10px;line-height:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#C9B3F5;text-align:center;">Vikend izdaja · sobota in nedelja</div>${rule("#3A3A3A", 1)}`, {
+      pad: "22px 36px 0",
+    }),
+    row(`${h1(o.copy.title, { size: 36, color: "#FFFFFF" })}${spacer(12)}${lead(o.copy.body, { color: "#D6D6D6" })}`, { pad: "26px 36px 0" }),
+    row(skandiGrid(), { pad: "28px 20px 0" }),
+    row(`<div style="font-family:${SERIF};font-style:italic;font-size:15px;line-height:20px;color:#BDBDBD;">Velika vikend skandinavka · ${noLink(dateLong(o.day))}</div>`, { pad: "14px 36px 0" }),
+    row(button("Reši skandinavko", withUtm(o.copy.url), { bg: violet }), { pad: "26px 36px 36px" }),
+  ].join("");
+  return { subject: o.copy.title, preheader: o.copy.body, title: o.copy.title, lead: o.copy.body, inner, cardBg: C.ink, cardBorder: C.ink };
+}
+
+// ───────────────────────── 5. Po premoru: velika številka ─────────────────────────
+
+function winbackEmail(o: ReminderEmailInput, assetBase: string): Built {
+  const count = Math.max(1, o.daysAway) * 5;
+  const names = DAILY_GAME_KEYS.map((k) => `<span style="white-space:nowrap;"><span style="color:${GAME_COLOR[k][0]};">&#9679;</span>&nbsp;${esc(game(k)?.name ?? k)}</span>`).join(" &nbsp; ");
+  const inner = [
+    row(logo(assetBase, "crn", 110, { align: "left" }), { pad: "30px 36px 0", align: "left" }),
+    row(
+      `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td class="t5-big" style="font-family:${SERIF};font-size:140px;line-height:130px;font-weight:900;letter-spacing:-.05em;color:${C.ink};vertical-align:bottom;padding-right:14px;">${count}</td>
+        <td style="vertical-align:bottom;padding-bottom:14px;font-family:${SANS};font-size:15px;line-height:20px;font-weight:700;color:${C.ink};">novih ugank<br><span style="font-weight:400;color:${C.muted};">od zadnjič</span></td>
+      </tr></table>`,
+      { pad: "34px 36px 0", align: "left" },
+    ),
+    row(rule(C.ink, 2), { pad: "18px 36px 0" }),
+    row(`${eyebrow("Sveža izdaja", C.muted, "left")}${spacer(8)}${h1(o.copy.title, { size: 34, align: "left" })}${spacer(10)}${lead(o.copy.body, { align: "left" })}`, {
+      pad: "22px 36px 0",
+      align: "left",
+    }),
+    row(`<div style="font-family:${SANS};font-size:14px;line-height:24px;font-weight:600;color:${C.ink};">${names}</div>`, { pad: "20px 36px 0", align: "left" }),
+    row(button("Odpri današnjo izdajo", withUtm(o.copy.url), { full: true }), { pad: "26px 36px 34px" }),
+  ].join("");
+  return { subject: o.copy.title, preheader: o.copy.body, title: o.copy.title, lead: o.copy.body, inner, cardBg: C.card };
+}
+
+// ───────────────────────── 6. Zadnji opomnik: tiho pismo ─────────────────────────
+
+function lastEmail(o: ReminderEmailInput, assetBase: string): Built {
+  const inner = [
+    row(logo(assetBase, "crn", 96, { bars: false }), { pad: "44px 44px 0" }),
+    row(bar(C.ink, 28, 1), { pad: "26px 44px 0" }),
+    row(h1(o.copy.title, { size: 34, italic: true, weight: 400 }), { pad: "28px 44px 0" }),
+    row(
+      `<p style="margin:0 0 16px;font-family:${SERIF};font-size:19px;line-height:30px;color:${C.body};">${esc(o.copy.body)}</p>
+       <p style="margin:0 0 16px;font-family:${SERIF};font-size:19px;line-height:30px;color:${C.body};">Hvala za vse rešene uganke doslej.</p>
+       <p style="margin:0;font-family:${SERIF};font-style:italic;font-size:17px;line-height:26px;color:${C.muted};text-align:right;">— Uredništvo Top5ob5</p>`,
+      { pad: "26px 44px 0", align: "left" },
+    ),
+    row(button("Odpri današnjo izdajo", withUtm(o.copy.url), { outline: C.ink }), { pad: "34px 44px 46px" }),
+  ].join("");
+  return { subject: o.copy.title, preheader: o.copy.body, title: o.copy.title, lead: o.copy.body, inner, cardBg: C.paper };
+}
+
+// ───────────────────────── skupno ─────────────────────────
+
+interface Built {
+  subject: string;
+  preheader: string;
+  title: string;
+  lead: string;
+  inner: string;
+  cardBg: string;
+  cardBorder?: string;
 }
 
 export interface ReminderEmailInput {
@@ -156,51 +311,30 @@ export interface RenderedEmail {
 
 export function reminderEmail(o: ReminderEmailInput): RenderedEmail {
   const assetBase = o.assetBase ?? SITE;
-  const ctaHref = withUtm(o.copy.url);
-  let subject = o.copy.title;
-  let title = o.copy.title;
-  let lead = o.copy.body;
-  let label = "Današnja izdaja";
-  let content = "";
+  let b: Built;
   let cta = "Odpri današnjo izdajo";
-
   if (o.kind === "streak") {
-    label = "Tvoj niz";
-    content = streakCard(o.day, o.streak);
+    b = streakEmail(o, assetBase);
     cta = "Ena igra za niz";
   } else if (o.kind === "news" && o.news?.type === "release") {
-    label = "Novo v Top5ob5";
-    content = releaseCard(o.news);
-    lead = "Do danes je čakala pod ključavnico na naslovnici. Zdaj je odklenjena.";
+    b = releaseEmail(o, o.news, assetBase);
     cta = `Preizkusi: ${o.news.gameName}`;
   } else if (o.kind === "news") {
-    label = "Vikend skandinavka";
-    content = skandiCard();
+    b = skandiEmail(o, assetBase);
     cta = "Reši skandinavko";
   } else if (o.kind === "winback") {
-    label = o.daysAway >= 21 ? "Zadnji opomnik" : "Sveža izdaja";
-    content = todayCard();
+    b = o.daysAway >= 21 ? lastEmail(o, assetBase) : winbackEmail(o, assetBase);
   } else {
-    const featured = DAILY_GAME_KEYS.find((k) => o.copy.url === `/igra/${k}`);
-    if (featured) {
-      // V nabiralniku je stavek boljša zadeva kot samo ime igre.
-      subject = o.copy.body;
-      title = "Današnja izdaja je zunaj";
-    }
-    content = `${spacer(2)}${DAILY_GAME_KEYS.map((k) => gameRow(k, assetBase, k === featured ? "Za začetek" : undefined)).join("")}`;
+    b = dailyEmail(o, assetBase);
   }
-
-  const preheader = subject === lead ? title : lead;
   const settings = `${SITE}/opomniki`;
-  const html = shell({
-    subject,
-    preheader,
-    date: editionLine(o.day),
-    eyebrow: label,
-    title,
-    lead,
-    content,
-    cta: { label: cta, href: ctaHref },
+  const ctaHref = withUtm(o.kind === "news" && o.news?.type === "release" ? o.news.route : o.copy.url);
+  const html = frame({
+    subject: b.subject,
+    preheader: b.preheader,
+    inner: b.inner,
+    cardBg: b.cardBg,
+    cardBorder: b.cardBorder,
     footer: {
       line: "Največ en opomnik na dan, nikoli po igri.",
       links: [
@@ -208,8 +342,15 @@ export function reminderEmail(o: ReminderEmailInput): RenderedEmail {
         { label: "Odjava od opomnikov", href: o.unsubscribeUrl },
       ],
     },
-    assetBase,
   });
-  const text = `${title}\n\n${lead}\n\n${cta}: ${ctaHref}\n\n—\nTop5ob5 · 5ob5.si\nUredi opomnike: ${settings}\nOdjava: ${o.unsubscribeUrl}`;
-  return { subject, preheader, html, text };
+  const text = `${b.title}\n\n${b.lead}\n\n${cta}: ${ctaHref}\n\n—\nTop5ob5 · 5ob5.si\nUredi opomnike: ${settings}\nOdjava: ${o.unsubscribeUrl}`;
+  return { subject: b.subject, preheader: b.preheader, html, text };
+}
+
+/** Za teste in admin: kateri dizajn dobi opomnik. */
+export function reminderDesign(kind: NotifyKind, news: NewsInfo | null, daysAway: number): string {
+  if (kind === "streak") return "ognjena-kartica";
+  if (kind === "news") return news?.type === "release" ? "velika-tipografija" : "vikend-izdaja";
+  if (kind === "winback") return daysAway >= 21 ? "pismo" : "velika-stevilka";
+  return "casopisna-naslovnica";
 }
