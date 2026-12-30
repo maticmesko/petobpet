@@ -122,7 +122,7 @@ export function OfferSheet({ access, context, onClose, onSuccess }: { access: Ac
   }
 
   return (
-    <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={view.title}>
+    <div className="fixed inset-0 z-[80] text-left text-foreground" role="dialog" aria-modal="true" aria-label={view.title}>
       <button type="button" tabIndex={-1} aria-hidden className="absolute inset-0 h-full w-full cursor-default" style={{ background: "var(--dim)" }} onClick={close} />
       <div className={`absolute inset-x-0 bottom-0 mx-auto flex max-h-[94%] w-full max-w-[600px] flex-col gap-4 overflow-y-auto rounded-t-[20px] border-t border-border bg-background text-left px-5 pb-7 pt-3 md:bottom-1/2 md:max-w-[520px] md:translate-y-1/2 md:rounded-[20px] `}>
         {view.festive && phase === "choose" && <NewYearHeader />}
