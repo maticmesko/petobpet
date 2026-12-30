@@ -51,6 +51,24 @@ export function useAccess(): Access {
   const subscribed = subscriptionActive(sub.data);
   const ready = mounted && promo.isSuccess && (!enabled || session === null || (!!userId && sub.isFetched && !sub.isError));
   const { refetch } = sub;
+  // Vrnitev s Stripove strani za plačilo (?narocnina=hvala): počakaj na potrditev in osveži dostop.
+  useEffect(() => {
+    if (!userId || typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("narocnina") !== "hvala") return;
+    url.searchParams.delete("narocnina");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    let stop = false;
+    void (async () => {
+      for (let i = 0; i < 15 && !stop; i++) {
+        if (subscriptionActive((await refetch()).data)) return;
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    })();
+    return () => {
+      stop = true;
+    };
+  }, [userId, refetch]);
   return {
     cfg, enabled, ready, subscribed, subscription: sub.data ?? null, session: session ?? null,
     // Dokler stanje naročnine ni znano, ničesar ne zaklepamo.

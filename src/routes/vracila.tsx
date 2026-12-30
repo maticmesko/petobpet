@@ -41,10 +41,6 @@ function Page() {
           <a href={`mailto:${OPERATOR.email}`} className={A}>
             {OPERATOR.email}
           </a>
-          . Vračilo lahko zahtevaš tudi neposredno pri prodajalcu na{" "}
-          <a href="https://paddle.net" target="_blank" rel="noreferrer" className={A}>
-            paddle.net
-          </a>
           .
         </p>
         <p>

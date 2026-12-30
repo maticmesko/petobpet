@@ -38,19 +38,12 @@ export function OfferSheet({ access, context, onClose }: { access: Access; conte
   const selected = view.plans.find((p) => p.key === plan) ?? view.plans[0];
   const here = () => window.location.pathname + window.location.search;
 
-  async function waitForAccess() {
-    setNotice("Plačilo je uspelo. Odklepam …");
-    for (let i = 0; i < 15; i++) {
-      if (await access.refresh()) { onClose(); return; }
-      await new Promise((r) => setTimeout(r, 2000));
-    }
-    setNotice("Plačilo je uspelo, potrditev pa še čakamo. Osveži stran čez nekaj minut.");
-  }
   async function buy() {
     if (!access.session) { navigate({ to: "/prijava", search: { next: here() } }); return; }
     setBusy(true); setNotice(null);
     try {
-      await openCheckout({ cfg: access.cfg, offer: active.key, plan: selected.key, userId: access.session.user.id, email: access.session.user.email, dark: document.documentElement.classList.contains("dark"), onDone: () => void waitForAccess() });
+      await openCheckout({ cfg: access.cfg, offer: active.key, plan: selected.key });
+      return; // brskalnik gre na Stripovo stran za plačilo
     } catch (e) { setNotice(e instanceof Error ? e.message : "Nakupa ni bilo mogoče začeti."); }
     setBusy(false);
   }
