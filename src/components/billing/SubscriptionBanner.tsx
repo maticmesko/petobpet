@@ -47,7 +47,7 @@ export function SubscriptionBanner({ solvedToday = 0 }: { solvedToday?: number }
         >
           <span
             aria-hidden
-            className="pointer-events-none absolute -right-2 -top-4 font-serif text-[96px] font-black leading-none tracking-[-0.05em] opacity-25"
+            className="pointer-events-none absolute -bottom-3 -right-1 font-serif text-[80px] font-black leading-none tracking-[-0.05em] opacity-20"
             style={{ color: "#f5c542" }}
           >
             2027

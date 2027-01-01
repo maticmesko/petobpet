@@ -541,14 +541,14 @@ export function VijugaGame({
                     width: CELL,
                     height: CELL,
                     fontSize: Math.min(30, CELL * 0.55),
-                    background: col ? col.bg : inDrag ? "var(--foreground)" : "var(--card)",
+                    background: col ? col.bg : inDrag ? "var(--foreground)" : "var(--tile)",
                     borderColor: col
                       ? col.line
                       : inDrag
                         ? "var(--foreground)"
                         : isRev
                           ? "var(--vijuga)"
-                          : "var(--border)",
+                          : "var(--tile)",
                     color: col
                       ? "#1a1a1a"
                       : inDrag

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { ShellHint, ACTION_BTN, ACTION_BTN_OUTLINE } from "@/components/HintButton";
 import type { GameMeta } from "@/lib/game-config";
 import { useCompletion } from "@/components/completion/GameCompletion";
@@ -280,8 +281,9 @@ export function CasovnicaGame({
         puzzleTitle={puzzleTitle ?? undefined}
         freeScroll={solved || solutionView}
       >
-        <div className="text-[13px] font-extrabold uppercase tracking-normal text-muted-foreground">
-          ▲ Najstarejše
+        <div className="flex items-center gap-1 text-[13px] font-extrabold uppercase tracking-normal text-muted-foreground">
+          <ChevronUp aria-hidden className="size-4" strokeWidth={2.5} />
+          Najstarejše
         </div>
         <div className={`mt-1.5 space-y-1 select-none ${solved ? "" : "touch-none"}`}>
           {order.map((itemIdx, pos) => {
@@ -345,9 +347,9 @@ export function CasovnicaGame({
                     disabled={solved || isLocked || pos === 0}
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={() => nudge(pos, -1)}
-                    className="h-[22px] w-10 rounded-none p-0 text-[11px] shadow-none disabled:opacity-25"
+                    className="h-[22px] w-10 rounded-none p-0 shadow-none disabled:opacity-25"
                   >
-                    ▲
+                    <ChevronUp className="size-4" strokeWidth={2.5} />
                   </Button>
                   <Button
                     variant="ghost"
@@ -357,17 +359,18 @@ export function CasovnicaGame({
                     disabled={solved || isLocked || pos === order.length - 1}
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={() => nudge(pos, 1)}
-                    className="h-[22px] w-10 rounded-none p-0 text-[11px] shadow-none disabled:opacity-25"
+                    className="h-[22px] w-10 rounded-none p-0 shadow-none disabled:opacity-25"
                   >
-                    ▼
+                    <ChevronDown className="size-4" strokeWidth={2.5} />
                   </Button>
                 </div>
               </div>
             );
           })}
         </div>
-        <div className="mt-1.5 text-[13px] font-extrabold uppercase tracking-normal text-muted-foreground">
-          ▼ Najnovejše
+        <div className="mt-1.5 flex items-center gap-1 text-[13px] font-extrabold uppercase tracking-normal text-muted-foreground">
+          <ChevronDown aria-hidden className="size-4" strokeWidth={2.5} />
+          Najnovejše
         </div>
 
         <GameActionBar

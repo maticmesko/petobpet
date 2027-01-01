@@ -7,6 +7,7 @@ import { getOrCreatePlayer } from "@/lib/player";
 import { getPuzzleDate } from "@/lib/time";
 import { StreakFlame } from "@/components/StreakFlame";
 import { EditorialFooter } from "@/components/EditorialFooter";
+import { PageHeader, PageNav } from "@/components/layout/PageShell";
 
 export const Route = createFileRoute("/niz")({
   head: () => ({
@@ -155,24 +156,25 @@ function StreakPage() {
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto flex max-w-[420px] flex-col gap-[30px] px-[22px] pb-12 pt-[22px] md:max-w-[560px]">
-        <div className="flex justify-between text-[11px] font-bold uppercase tracking-[0.12em]">
-          <Link to="/">← Domov</Link>
-          <span className="flex gap-4">
-            <Link to="/opomniki" className="text-muted-foreground">
-              Opomniki
-            </Link>
-            <Link to="/statistika" className="text-muted-foreground">
-              Statistika ›
-            </Link>
-          </span>
+      <div className="mx-auto flex w-full max-w-[720px] flex-col gap-[30px] px-6 pb-12 pt-6 md:px-10">
+        <div>
+          <PageNav
+            right={
+              <span className="flex gap-4">
+                <Link to="/opomniki" className="hover:text-foreground">
+                  Opomniki
+                </Link>
+                <Link to="/statistika" className="hover:text-foreground">
+                  Statistika ›
+                </Link>
+              </span>
+            }
+          />
+          <PageHeader eyebrow="Igranje" title="Moj niz" />
         </div>
 
         <div className="flex flex-col items-center text-center">
-          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            Moj niz
-          </div>
-          <StreakFlame value={current} size={130} className="mt-3.5" />
+          <StreakFlame value={current} size={130} />
           <div className="mt-1.5 text-[13px] font-bold uppercase tracking-[0.12em]">
             {current === 1 ? "dan" : "dni"} zapored
           </div>

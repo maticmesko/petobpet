@@ -899,6 +899,25 @@ body[data-fiveam-active] main > *:not([data-fiveam]) {
 }
 
 /* Gumb Namig: polnjenje po uporabi in nežen utrip, ko je spet na voljo. */
+/* Ikone iger: vedno papir in črnilo, tudi v temnem načinu (kot ikone aplikacij). */
+.t5-icon {
+  --card: #ffffff;
+  --foreground: #1a1a1a;
+  --mini: #c04a18;
+  --midi: #1a4878;
+  --skandi: #7430d6;
+  --sudoku: #6f7f2e;
+  color: #1a1a1a;
+}
+
+/* Vodoravni trakovi brez vidnega drsnika. */
+.t5-hscroll {
+  scrollbar-width: none;
+}
+.t5-hscroll::-webkit-scrollbar {
+  display: none;
+}
+
 /* Namig: barvni val z barvo igre (--game-accent), svetel rob, na koncu poskok in sij. */
 @keyframes t5hintwave {
   from {

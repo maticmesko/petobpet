@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
@@ -23,27 +22,10 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { HalloweenLayer } from "@/components/HalloweenLayer";
 import { ChristmasLayer } from "@/components/ChristmasLayer";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { NotFoundPage } from "@/components/NotFoundPage";
 
 function NotFoundComponent() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold">404</h1>
-        <h2 className="mt-4 text-xl font-bold">Stran ne obstaja</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Ta uganka je še na poti — ali pa je bila premaknjena.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
-          >
-            Nazaj domov
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+  return <NotFoundPage />;
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
@@ -54,23 +36,28 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-bold">Nekaj je šlo narobe</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Poskusi znova ali se vrni domov.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+    <div className="min-h-screen bg-background px-5 pt-6 md:px-8">
+      <div className="mx-auto max-w-md sm:max-w-xl">
+        <header className="mt-6 border-t border-b border-foreground py-6">
+          <div className="eyebrow text-muted-foreground">Napaka</div>
+          <h1 className="mt-1 font-serif text-4xl font-black leading-[0.95] tracking-tight">
+            Nekaj je šlo narobe.
+          </h1>
+          <p className="mt-3 text-sm text-muted-foreground">Poskusi znova ali se vrni domov.</p>
+        </header>
+        <div className="mt-8 flex flex-wrap gap-3">
           <button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
+            className="h-12 rounded-[var(--r-btn)] bg-foreground px-6 text-[15px] font-bold text-background"
           >
             Poskusi znova
           </button>
           <a
             href="/"
-            className="rounded-full border border-border bg-background px-5 py-2.5 text-sm font-bold hover:bg-accent"
+            className="inline-flex h-12 items-center rounded-[var(--r-btn)] border-[1.5px] border-foreground px-6 text-[15px] font-bold"
           >
             Domov
           </a>

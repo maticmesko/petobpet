@@ -1,15 +1,7 @@
 import mozaikAsset from "@/assets/icons/mozaik.png.asset.json";
+import { FramedArt } from "@/components/icons/GameIcon";
 
-/** Enotna ikona iz prototipa za naslovnico, uvod, pravila in glavo igre. */
+/** Ikona Mozaika v skupnem okvirju. */
 export function MozaikIcon({ size = 44, className = "" }: { size?: number; className?: string }) {
-  return (
-    <img
-      src={mozaikAsset.url}
-      alt=""
-      aria-hidden
-      width={size}
-      height={size}
-      className={`block shrink-0 object-contain dark:[filter:invert(1)_hue-rotate(180deg)] ${className}`}
-    />
-  );
+  return <FramedArt src={mozaikAsset.url} size={size} className={className} />;
 }

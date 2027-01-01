@@ -54,5 +54,6 @@ function getServerSnapshot() {
 export function useGameViewport(): GameViewport {
   const ctx = useContext(GameViewportContext);
   const store = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  return ctx.height > 0 || ctx.width > 0 ? ctx : store;
+  // GameFrame poda nogo brez meritev; tudi takrat velja kontekst, ne stara globalna shramba.
+  return ctx.footer || ctx.height > 0 || ctx.width > 0 ? ctx : store;
 }

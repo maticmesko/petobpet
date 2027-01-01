@@ -4,9 +4,9 @@ export function SudokuIcon({ size = 44, className = "" }: { size?: number; class
     <svg
       width={size}
       height={size}
-      viewBox="0 0 44 44"
+      viewBox="1.75 1.75 40.5 40.5"
       aria-hidden
-      className={`block shrink-0 ${className}`}
+      className={`t5-icon block shrink-0 ${className}`}
     >
       <rect
         x="3"

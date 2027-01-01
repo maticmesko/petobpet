@@ -23,7 +23,7 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
   return (
     <div className={`flex flex-1 items-center justify-center px-5 ${short ? "py-2" : "py-4"}`}>
       <div
-        className="grid border-[1.5px] border-foreground bg-border gap-[1px]"
+        className="grid gap-[1px] overflow-hidden rounded-[8px] border-[1.5px] border-foreground bg-border"
         style={{
           gridTemplateColumns: `repeat(${g.cols}, minmax(0, 1fr))`,
           width: `calc(${g.cols} * ${cellSize} + ${lines + (g.cols - 1)}px)`,
@@ -44,7 +44,7 @@ export function NumberedGrid({ state, color }: { state: CrosswordState; color: s
                 onClick={() => state.pickCell(r, c)}
                 aria-label={`Polje ${r + 1}, ${c + 1}`}
                 className={`relative flex aspect-square items-center justify-center font-sans font-extrabold uppercase leading-none focus-visible:outline-none ${
-                  block ? "bg-foreground/85" : wrong ? "text-destructive" : ""
+                  block ? "bg-foreground" : wrong ? "text-destructive" : ""
                 }`}
                 style={
                   block

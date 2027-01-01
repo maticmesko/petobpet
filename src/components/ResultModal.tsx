@@ -394,7 +394,7 @@ export function ResultModal({
 
   return (
     <div
-      className={`${game.key !== "odmev" ? "game-presentation" : ""} fixed inset-0 z-50 flex items-stretch justify-center bg-dim md:items-start md:p-6 lg:pt-10 animate-fade-in`}
+      className={`game-presentation fixed inset-0 z-50 flex items-stretch justify-center bg-dim md:items-start md:p-6 lg:pt-10 animate-fade-in`}
     >
       <div className="flex h-[100dvh] w-full flex-col overflow-y-auto bg-background md:mt-[66px] md:h-auto md:max-h-[calc(100dvh-8rem)] md:max-w-[520px] md:rounded-[18px] md:border md:border-border lg:mt-0">
         {slide === 1 ? (
@@ -482,7 +482,7 @@ export function ResultModal({
 
               <Button
                 size="xl"
-                className={`mt-5 w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`}
+                className={`mt-5 w-full ${ACTION_BTN}`}
                 onClick={() => setShareOpen(true)}
               >
                 Deli rezultat
@@ -526,7 +526,7 @@ export function ResultModal({
                   <Button
                     size="lg"
                     variant="outline"
-                    className={`w-full ${game.key !== "odmev" ? ACTION_BTN_OUTLINE : ""}`}
+                    className={`w-full ${ACTION_BTN_OUTLINE}`}
                     onClick={primaryAction}
                   >
                     {nextLabel}
@@ -576,11 +576,7 @@ export function ResultModal({
               />
             </div>
             <div className="p-6 pt-0">
-              <Button
-                size="xl"
-                onClick={goNext}
-                className={`w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`}
-              >
+              <Button size="xl" onClick={goNext} className={`w-full ${ACTION_BTN}`}>
                 {nextLabel}
               </Button>
             </div>

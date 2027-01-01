@@ -9,6 +9,7 @@ import { ResultModal, type ResultInfo } from "@/components/ResultModal";
 import { AccessGate } from "@/components/billing/AccessGate";
 import { useCompletion } from "@/components/completion/GameCompletion";
 import { ExtraIcon } from "@/components/extra/ExtraIcon";
+import { GameLoading } from "@/components/GameLoading";
 import { Button } from "@/components/ui/button";
 import { EXTRA_GAMES, isEditorial, type ExtraKey } from "@/lib/extra/games";
 import { getExtraPuzzle } from "@/lib/extra/puzzles.functions";
@@ -112,13 +113,12 @@ function Loaded<P, S>({ date, ...props }: Props<P, S> & { date: string }) {
   );
   if (!generate && remote.isLoading)
     return (
-      <main
-        className="grid min-h-[100dvh] place-items-center text-sm"
-        style={{ backgroundColor: `var(--${key}-soft)` }}
-        role="status"
-      >
-        Nalagam …
-      </main>
+      <GameLoading
+        name={game.name}
+        shortHow={game.shortHow ?? game.meta}
+        color={game.color}
+        icon={<ExtraIcon game={key} size={96} />}
+      />
     );
   if (!puzzle) {
     return (

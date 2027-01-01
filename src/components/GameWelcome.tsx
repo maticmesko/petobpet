@@ -72,19 +72,10 @@ export function GameWelcome({
         </h1>
         <p className="mt-[18px] max-w-[290px] font-serif text-xl leading-[1.3]">{game.shortHow}</p>
         <div className="mt-7 grid w-full max-w-[260px] gap-2.5">
-          <Button
-            size="xl"
-            className={game.key !== "odmev" ? ACTION_BTN : undefined}
-            onClick={onPlay}
-          >
+          <Button size="xl" className={ACTION_BTN} onClick={onPlay}>
             Igraj
           </Button>
-          <Button
-            size="xl"
-            variant="outline"
-            className={game.key !== "odmev" ? ACTION_BTN_OUTLINE : undefined}
-            onClick={onRules}
-          >
+          <Button size="xl" variant="outline" className={ACTION_BTN_OUTLINE} onClick={onRules}>
             Pravila
           </Button>
         </div>
@@ -92,7 +83,7 @@ export function GameWelcome({
 
       <footer className="mx-auto w-full max-w-[560px] text-center text-[13px]">
         <p className="font-bold">
-          {dateLabel} · Št. {editionNo}
+          {dateLabel} · št. {editionNo}
         </p>
         {showEditor && <p className="mt-1">Avtor: {editorName}</p>}
         {fact && (

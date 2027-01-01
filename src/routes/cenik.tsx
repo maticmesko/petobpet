@@ -162,7 +162,11 @@ function Plan({
     >
       <h2 className="eyebrow">{title}</h2>
       <p className="mt-2 font-serif text-[26px] font-black leading-none tabular-nums">{price}</p>
-      <p className="mt-1.5 min-h-5 text-[14px] text-muted-foreground">{note ?? ""}</p>
+      {note ? (
+        <p className="mt-1.5 min-h-5 text-[14px] text-muted-foreground">{note}</p>
+      ) : (
+        <p aria-hidden className="mt-1.5 hidden min-h-5 sm:block" />
+      )}
       <ul className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
         {items.map((t) => (
           <li

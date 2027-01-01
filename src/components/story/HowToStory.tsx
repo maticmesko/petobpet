@@ -187,8 +187,6 @@ export function HowToStory({
       className="st-root fixed inset-0 z-[60] flex flex-col overflow-hidden bg-background"
       style={{
         height: "100dvh",
-        backgroundImage:
-          "repeating-linear-gradient(45deg, color-mix(in oklch, var(--foreground) 3%, transparent) 0 8px, transparent 8px 16px)",
         paddingTop: "env(safe-area-inset-top)",
         paddingBottom: "env(safe-area-inset-bottom)",
       }}
@@ -360,7 +358,9 @@ function IntroSlide({ id }: { id: SlideId }) {
           ))}
         </div>
         <div className="mt-8 border-t-2 border-b border-foreground py-5">
-          <Title>Kaj je Top5ob5?</Title>
+          <Title>
+            Kaj je Top5<span className="font-normal italic">ob</span>5?
+          </Title>
         </div>
         <Sub>Dnevna izdaja slovenskih miselnih ugank. Ena za vse, vsak dan.</Sub>
       </div>

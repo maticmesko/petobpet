@@ -120,11 +120,7 @@ export function GameRulesSheet({
             </li>
           ))}
         </ol>
-        <Button
-          size="xl"
-          className={`w-full ${game.key !== "odmev" ? ACTION_BTN : ""}`}
-          onClick={onConfirm}
-        >
+        <Button size="xl" className={`w-full ${ACTION_BTN}`} onClick={onConfirm}>
           {startLabel}
         </Button>
       </div>

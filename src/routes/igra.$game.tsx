@@ -1,3 +1,4 @@
+import { NotFoundPage } from "@/components/NotFoundPage";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -70,7 +71,13 @@ export const Route = createFileRoute("/igra/$game")({
     };
   },
   component: GatedGamePage,
-  notFoundComponent: () => <div className="p-8 text-center">Igra ne obstaja.</div>,
+  notFoundComponent: () => (
+    <NotFoundPage
+      eyebrow="Napaka 404"
+      title="Te igre ni."
+      text="Morda je naslov napačen. Vse igre so na naslovnici."
+    />
+  ),
 });
 
 function GatedGamePage() {

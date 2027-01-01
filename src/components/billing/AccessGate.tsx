@@ -9,6 +9,10 @@ import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
 import { EXTRA_GAMES, isExtraKey } from "@/lib/extra/games";
 import { getPuzzleDate } from "@/lib/time";
 import { readAdventPlay } from "@/lib/advent";
+import { GameLoading } from "@/components/GameLoading";
+import { ExtraIcon } from "@/components/extra/ExtraIcon";
+import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import { GameIcon } from "@/components/icons/GameIcon";
 
 const nameOf = (k: string) =>
   isExtraKey(k)
@@ -41,13 +45,19 @@ export function AccessGate({
   const alwaysFree = isDailyGame(game) && date >= getPuzzleDate();
   if (!advent && !alwaysFree && !access.ready && !waited) {
     const tint = isCrosswordVariant(game) ? CROSSWORDS[game].color : game;
-    return (
-      <main
-        aria-busy="true"
-        className="min-h-[100dvh]"
-        style={{ backgroundColor: `var(--${tint}-soft)` }}
-      />
-    );
+    const shortHow = isExtraKey(game)
+      ? (EXTRA_GAMES[game].shortHow ?? EXTRA_GAMES[game].meta)
+      : isCrosswordVariant(game)
+        ? CROSSWORDS[game].shortHow
+        : (getGame(game)?.shortHow ?? "");
+    const icon = isExtraKey(game) ? (
+      <ExtraIcon game={game} size={96} />
+    ) : isCrosswordVariant(game) ? (
+      <CrosswordIcon variant={game} size={96} />
+    ) : getGame(game) ? (
+      <GameIcon game={getGame(game)!.key} size={96} />
+    ) : null;
+    return <GameLoading name={nameOf(game)} shortHow={shortHow} color={tint} icon={icon} />;
   }
   if (advent || !access.locked({ kind: "game", key: game, date })) return <>{children}</>;
   const past = date < getPuzzleDate();

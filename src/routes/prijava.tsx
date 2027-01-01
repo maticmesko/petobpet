@@ -137,7 +137,6 @@ function PrijavaPage() {
     <PageShell width="narrow">
       <PageNav />
       <PageHeader
-        center
         eyebrow={nakup ? "Naročnina · korak 1 od 2" : "Prijava"}
         title={nakup ? "Najprej se prijavi" : "Tekmuj s svojimi"}
         subtitle={
@@ -156,13 +155,13 @@ function PrijavaPage() {
       />
 
       {/* Method switch */}
-      <div className="mt-6 flex gap-1 rounded-full bg-muted p-1 text-xs md:text-sm font-bold">
+      <div className="mt-6 flex gap-1.5 text-[13px] font-bold">
         <button
           onClick={() => {
             setMethod("email");
             setErr(null);
           }}
-          className={`flex-1 rounded-full px-3 py-2 md:py-2.5 ${method === "email" ? "bg-card shadow" : "text-muted-foreground"}`}
+          className={`h-10 flex-1 rounded-[var(--r-btn)] border-[1.5px] border-foreground px-3 ${method === "email" ? "bg-foreground text-background" : "bg-transparent text-foreground"}`}
         >
           E-pošta
         </button>
@@ -171,7 +170,7 @@ function PrijavaPage() {
             setMethod("google");
             setErr(null);
           }}
-          className={`flex-1 rounded-full px-3 py-2 md:py-2.5 ${method === "google" ? "bg-card shadow" : "text-muted-foreground"}`}
+          className={`h-10 flex-1 rounded-[var(--r-btn)] border-[1.5px] border-foreground px-3 ${method === "google" ? "bg-foreground text-background" : "bg-transparent text-foreground"}`}
         >
           Google
         </button>
@@ -182,7 +181,7 @@ function PrijavaPage() {
           <button
             onClick={signInGoogle}
             disabled={busy}
-            className="w-full h-14 md:h-16 rounded-[var(--r-btn)] border border-border bg-card text-base md:text-lg font-bold active:bg-muted transition-colors disabled:opacity-50 flex items-center justify-center gap-3"
+            className="w-full h-12 rounded-[var(--r-btn)] border-[1.5px] border-foreground bg-transparent text-base font-bold active:bg-muted transition-colors disabled:opacity-40 flex items-center justify-center gap-3"
           >
             <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden>
               <path
@@ -218,13 +217,13 @@ function PrijavaPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="ime@primer.si"
-                  className="mt-1 w-full rounded-[var(--r-cell)] border border-border bg-background px-4 py-4 md:py-5 text-base md:text-lg"
+                  className="mt-1 w-full rounded-[var(--r-cell)] border border-border bg-background px-4 py-3 text-base"
                 />
               </label>
               <button
                 onClick={sendCode}
                 disabled={busy || !email.trim()}
-                className="w-full h-14 md:h-16 rounded-[var(--r-btn)] bg-foreground text-background text-base md:text-lg font-bold disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
+                className="w-full h-12 rounded-[var(--r-btn)] bg-foreground text-background text-base font-bold disabled:opacity-40"
               >
                 {busy ? "Pošiljam…" : "Pošlji enkratno kodo"}
               </button>
@@ -253,7 +252,7 @@ function PrijavaPage() {
               <button
                 onClick={verifyCode}
                 disabled={busy || code.length < 6}
-                className="w-full h-14 md:h-16 rounded-[var(--r-btn)] bg-foreground text-background text-base md:text-lg font-bold disabled:opacity-50 disabled:bg-muted disabled:text-foreground/60"
+                className="w-full h-12 rounded-[var(--r-btn)] bg-foreground text-background text-base font-bold disabled:opacity-40"
               >
                 {busy ? "Preverjam…" : "Potrdi kodo"}
               </button>

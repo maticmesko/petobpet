@@ -1,5 +1,5 @@
 import type { CrosswordVariant } from "@/lib/crossword/types";
-import { ICON_FRAME } from "@/components/icons/GameIcon";
+import { IconFrame } from "@/components/icons/GameIcon";
 
 interface Props {
   variant: CrosswordVariant;
@@ -16,8 +16,6 @@ const CELL_STROKE = 1;
  * v notranjosti je samo mreža z enotno debelino črt.
  */
 export function CrosswordIcon({ variant, size = 44, className }: Props) {
-  const border = ICON_FRAME.border(size);
-  const pad = ICON_FRAME.padding(size);
   const n = variant === "midi" ? 5 : 3;
   const box = 30;
   const cell = box / n;
@@ -90,18 +88,7 @@ export function CrosswordIcon({ variant, size = 44, className }: Props) {
   }
 
   return (
-    <span
-      aria-hidden
-      className={`block shrink-0 bg-card ${className ?? ""}`}
-      style={{
-        width: size,
-        height: size,
-        border: `${border}px solid currentColor`,
-        borderRadius: ICON_FRAME.radius(size),
-        padding: pad,
-        boxSizing: "border-box",
-      }}
-    >
+    <IconFrame size={size} className={className}>
       <svg
         width="100%"
         height="100%"
@@ -112,6 +99,6 @@ export function CrosswordIcon({ variant, size = 44, className }: Props) {
       >
         {cells}
       </svg>
-    </span>
+    </IconFrame>
   );
 }

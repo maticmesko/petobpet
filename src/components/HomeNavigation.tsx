@@ -8,20 +8,27 @@ export function HomeNavigation({
   streak,
   onHowTo,
   active = "today",
+  hideBrand = false,
 }: {
   streak?: React.ReactNode;
   onHowTo?: () => void;
   active?: "today" | "archive" | "stats";
+  /** Na naslovnici je logotip že v glavi izdaje, zato ga v vrstici ne ponavljamo. */
+  hideBrand?: boolean;
 }) {
   return (
     <>
       <nav className="hidden h-16 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-10 xl:grid">
-        <Link to="/" className="flex min-w-0 items-center gap-3">
-          <span className="font-serif text-2xl font-black leading-none">
-            Top5<span className="font-normal italic">ob</span>5
-          </span>
-          <BrandBars variant="progress" size="nav" />
-        </Link>
+        {hideBrand ? (
+          <span aria-hidden />
+        ) : (
+          <Link to="/" className="flex min-w-0 items-center gap-3">
+            <span className="font-serif text-2xl font-black leading-none">
+              Top5<span className="font-normal italic">ob</span>5
+            </span>
+            <BrandBars variant="progress" size="nav" />
+          </Link>
+        )}
         <div className="flex h-full items-center gap-8 text-[15px]">
           <Link
             to="/"
@@ -54,7 +61,10 @@ export function HomeNavigation({
           )}
           {streak}
           <ThemeToggle />
-          <Link to="/druzbe" className="rounded-[6px] border border-foreground px-3.5 py-2">
+          <Link
+            to="/druzbe"
+            className="rounded-[var(--r-btn)] border border-foreground px-3.5 py-2"
+          >
             Družbe
           </Link>
         </div>

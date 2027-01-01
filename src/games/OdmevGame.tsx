@@ -400,8 +400,7 @@ export function OdmevGame({
           </div>
           <button
             onClick={() => play(done ? 30 : currentSec)}
-            className="mt-3 mx-auto flex items-center justify-center gap-2 h-14 md:h-16 px-6 rounded-[var(--r-btn)] text-[15px] md:text-base font-bold text-white"
-            style={{ backgroundColor: color }}
+            className="mt-3 mx-auto flex h-12 items-center justify-center gap-2 rounded-[var(--r-btn)] bg-foreground px-6 text-[15px] font-bold text-background"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
               <path d="M8 5v14l11-7z" />
@@ -420,7 +419,7 @@ export function OdmevGame({
               </p>
               <button
                 onClick={longerSnippet}
-                className="mt-2 w-full h-12 md:h-14 rounded-[var(--r-btn)] border-2 border-foreground bg-transparent text-[15px] md:text-base font-bold text-foreground flex items-center justify-center gap-2"
+                className="mt-2 w-full h-12 rounded-[var(--r-btn)] border-[1.5px] border-foreground bg-transparent text-[15px] font-bold text-foreground flex items-center justify-center gap-2"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                   <path d="M13 5v14l9-7z" />
