@@ -14,6 +14,7 @@ import { gameColor, gameName } from "@/lib/stats/games";
 import type { Play } from "@/lib/stats/profile";
 import { getOrCreatePlayer } from "@/lib/player";
 import { formatDayMonthGenitive, formatDuration } from "@/lib/time";
+import { PageHeader } from "@/components/layout/PageShell";
 import { HomeNavigation } from "@/components/HomeNavigation";
 import { EditorialFooter } from "@/components/EditorialFooter";
 
@@ -147,19 +148,18 @@ function StatsPage() {
   return (
     <main className="min-h-screen bg-background pb-24 xl:pb-0">
       <HomeNavigation active="stats" />
-      <div className="mx-auto w-full max-w-[720px] px-5 pt-8 md:px-10 md:pt-10 xl:pt-14">
-        <header className="border-y border-foreground border-t-2 pb-3.5 pt-[18px] text-center">
-          <h1 className="font-serif text-[32px] font-black leading-none tracking-[-0.02em]">
-            Statistika
-          </h1>
-          <p className="eyebrow mt-2 text-muted-foreground">
-            {firstDate
-              ? `OD ${sinceLabel(firstDate).toUpperCase()} · ${plays.length} ${gamesWord(plays.length)}`
+      <div className="mx-auto w-full max-w-[720px] px-6 pt-6 md:px-10 md:pt-10 xl:pt-14">
+        <PageHeader
+          className="mt-0"
+          eyebrow={
+            firstDate
+              ? `Od ${sinceLabel(firstDate)} · ${plays.length} ${gamesWord(plays.length)}`
               : !loaded
                 ? "\u00a0"
-                : "ŠE BREZ ODIGRANIH UGANK"}
-          </p>
-        </header>
+                : "Še brez odigranih ugank"
+          }
+          title="Statistika"
+        />
 
         <div className="grid grid-cols-2">
           <Big value={s ? String(s.currentStreak) : "—"} label="dni v nizu" />

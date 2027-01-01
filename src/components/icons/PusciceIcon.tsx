@@ -1,15 +1,7 @@
 import pusciceAsset from "@/assets/icons/puscice.svg.asset.json";
+import { PreframedArt } from "@/components/icons/GameIcon";
 
-/** One original prototype asset for the homepage, welcome, rules and header. */
+/** Ikona Puščic, poravnana z okvirjem ostalih ikon. */
 export function PusciceIcon({ size = 44, className = "" }: { size?: number; className?: string }) {
-  return (
-    <img
-      src={pusciceAsset.url}
-      alt=""
-      aria-hidden
-      width={size}
-      height={size}
-      className={`block shrink-0 object-contain dark:[filter:invert(1)_hue-rotate(180deg)] ${className}`}
-    />
-  );
+  return <PreframedArt src={pusciceAsset.url} size={size} className={className} />;
 }

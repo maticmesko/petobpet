@@ -43,11 +43,14 @@ export function CrosswordShell({
   state,
   children,
   onHelp,
+  title,
 }: {
   meta: CrosswordMeta;
   state: CrosswordState;
   children: ReactNode;
   onHelp: () => void;
+  /** Naslov današnje križanke, kot pri ostalih igrah. */
+  title?: string;
 }) {
   const { archiveDate } = useGameFlow();
   const color = `var(--${meta.color})`;
@@ -208,13 +211,21 @@ export function CrosswordShell({
           onRules={onHelp}
           archiveDate={archiveDate}
         />
-        <div className="mx-auto w-full max-w-[600px] px-4 lg:max-w-[560px]">
-          <div className="mt-1 h-[2px] w-full bg-border">
+        <div className="mx-auto w-full max-w-[600px] px-4 pt-2.5 lg:max-w-[560px]">
+          <div
+            className="h-[3px] w-full overflow-hidden rounded-full bg-border"
+            role="progressbar"
+            aria-label="Izpolnjenost mreže"
+            aria-valuenow={pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
             <div
-              className="h-full transition-[width] duration-300"
+              className="h-full rounded-full transition-[width] duration-300"
               style={{ width: `${pct}%`, backgroundColor: color }}
             />
           </div>
+          {title?.trim() && !collapsed && <p className="game-puzzle-title">{title}</p>}
         </div>
       </div>
 
@@ -278,11 +289,7 @@ export function CrosswordShell({
                   clue && clue.clue.length > 60 ? "text-[14px]" : "text-[16px]"
                 }`}
               >
-                {clue
-                  ? clue.clue
-                  : hwKeyboard
-                    ? "Kliknite v mrežo in tipkajte"
-                    : "Dotaknite se mreže"}
+                {clue ? clue.clue : hwKeyboard ? "Klikni v mrežo in tipkaj" : "Dotakni se mreže"}
               </div>
             </div>
             <Button

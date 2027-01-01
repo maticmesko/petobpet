@@ -285,7 +285,7 @@ function SudokuPage() {
     <div
       role="group"
       aria-label="Velikost mreže"
-      className="mx-auto flex w-fit gap-1.5 rounded-full border-[1.5px] border-foreground p-1"
+      className="mx-auto flex w-fit gap-1.5 rounded-[var(--r-btn)] border-[1.5px] border-foreground p-1"
     >
       {([6, 9] as SudokuSize[]).map((s) => (
         <Button
@@ -294,7 +294,7 @@ function SudokuPage() {
           key={s}
           onClick={() => switchSize(s)}
           aria-pressed={size === s}
-          className={`rounded-full px-4 py-1.5 text-[13px] font-bold tabular-nums ${size === s ? "bg-foreground text-background" : "text-foreground"}`}
+          className={`rounded-[6px] px-4 py-1.5 text-[13px] font-bold tabular-nums ${size === s ? "bg-foreground text-background" : "text-foreground"}`}
         >
           {s}×{s}
         </Button>

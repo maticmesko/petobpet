@@ -448,7 +448,7 @@ export function PlaninkaGame({
                   {isBlocked && (
                     <PeakIcon
                       size={Math.round(CELL * 0.56)}
-                      className="pointer-events-none text-foreground/60"
+                      className="pointer-events-none text-muted-foreground"
                     />
                   )}
                 </div>

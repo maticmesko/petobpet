@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { Badge } from "@/components/brand/Badge";
 import { KraljiceIcon } from "@/components/icons/KraljiceIcon";
 import { PusciceIcon } from "@/components/icons/PusciceIcon";
 import { SudokuIcon } from "@/components/icons/SudokuIcon";
@@ -56,7 +57,9 @@ export function WhatsNew() {
   useEffect(() => {
     try {
       if (Date.now() < UNTIL && !localStorage.getItem(KEY)) setOpen(true);
-    } catch {}
+    } catch {
+      /* ni obvezno */
+    }
   }, []);
   useEffect(() => {
     if (!open) return;
@@ -69,7 +72,9 @@ export function WhatsNew() {
   const close = () => {
     try {
       localStorage.setItem(KEY, "1");
-    } catch {}
+    } catch {
+      /* ni obvezno */
+    }
     setOpen(false);
   };
   if (!open) return null;
@@ -107,12 +112,7 @@ export function WhatsNew() {
           <PusciceIcon size={44} />
           <KraljiceIcon size={44} />
           <SudokuIcon size={44} />
-          <span
-            className="ml-auto rounded-full px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.12em]"
-            style={{ backgroundColor: "var(--novo)", color: "var(--novo-foreground)" }}
-          >
-            Novo
-          </span>
+          <Badge className="ml-auto">Novo</Badge>
         </div>
 
         <ol className="mt-4">
@@ -141,7 +141,7 @@ export function WhatsNew() {
 
         <button
           onClick={close}
-          className="mt-8 w-full rounded-full bg-foreground py-4 text-[16px] font-bold text-background"
+          className="mt-8 h-12 w-full rounded-[var(--r-btn)] bg-foreground text-[16px] font-bold text-background"
         >
           Razišči in začni igrati ›
         </button>

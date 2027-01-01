@@ -60,17 +60,20 @@ export function PageHeader({
   title,
   subtitle,
   center = false,
+  className = "mt-6",
   children,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
   subtitle?: ReactNode;
   center?: boolean;
+  /** Zgornji odmik; strani brez povratne vrstice ga ne potrebujejo. */
+  className?: string;
   children?: ReactNode;
 }) {
   return (
     <header
-      className={`mt-6 border-t border-b border-foreground py-6 ${center ? "text-center" : ""}`}
+      className={`border-t border-b border-foreground py-6 ${center ? "text-center" : ""} ${className}`}
     >
       {eyebrow && <div className="eyebrow text-muted-foreground">{eyebrow}</div>}
       {children}

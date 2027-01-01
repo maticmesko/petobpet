@@ -64,7 +64,7 @@ const GAME = {
 const RULES = [
   "V vsaki vrstici, stolpcu in barvnem polju mora biti natanko ena kraljica. Kraljice se ne smejo dotikati, niti diagonalno.",
   "Tapni polje enkrat za ×, dvakrat za kraljico in tretjič, da ga izprazniš. Kršitve se obarvajo rdeče.",
-  "Auto-X označi polja, ki jih postavljena kraljica izključi. Ko jo odstraniš, se samodejne oznake umaknejo. Poteze lahko razveljaviš ali počistiš.",
+  "Samodejni križci označijo polja, ki jih postavljena kraljica izključi. Ko jo odstraniš, se samodejne oznake umaknejo. Poteze lahko razveljaviš ali počistiš.",
 ];
 interface Saved {
   m: number[];
@@ -335,7 +335,7 @@ function KraljicePage() {
                 className="mx-auto mt-3 flex items-center gap-2.5 text-[13px] font-bold"
                 htmlFor="kraljice-auto-x"
               >
-                Auto-X
+                Samodejni križci
                 <Switch
                   id="kraljice-auto-x"
                   checked={autoX}

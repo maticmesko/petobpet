@@ -135,7 +135,7 @@ export function SkandiGrid({ state, color }: { state: CrosswordState; color: str
         }}
       >
         <div
-          className="grid border border-foreground bg-border"
+          className="grid overflow-hidden rounded-[8px] border border-foreground bg-border"
           style={{
             gridTemplateColumns: `repeat(${g.cols}, ${CS}px)`,
             gap: `${GAP}px`,

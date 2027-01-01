@@ -16,6 +16,13 @@ import { loadResult } from "@/lib/crossword/engine";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import {
+  GAME_ROW_CLASS,
+  GameRowBody,
+  GameRowEnd,
+  GameRowSubline,
+  rowGridClass,
+} from "@/components/GameRow";
 import { SubscriptionBanner } from "@/components/billing/SubscriptionBanner";
 import { ExtraGameCard } from "@/components/extra/ExtraGameCard";
 import { UpcomingGameCard } from "@/components/extra/UpcomingGameCard";
@@ -359,7 +366,11 @@ function HomePage() {
           }}
         />
       )}
-      <HomeNavigation onHowTo={() => setStory(true)} streak={<StreakLabel playerId={playerId} />} />
+      <HomeNavigation
+        onHowTo={() => setStory(true)}
+        streak={<StreakLabel playerId={playerId} />}
+        hideBrand
+      />
       <div className="mx-auto max-w-md px-6 pt-5 md:max-w-[808px] md:px-10 xl:max-w-[1180px] xl:px-0 xl:pt-0">
         {/* Top utility bar */}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 eyebrow xl:hidden">
@@ -451,11 +462,13 @@ function HomePage() {
             <AdSlot variant="rectangle" className="mt-12" />
           </aside>
         </div>
-        <AdSlot variant="banner" className="mt-12" />
+        <AdSlot variant="banner" className="mt-12 xl:hidden" />
 
         {/* Poskusi tudi — občasne uganke */}
         {<SectionHeader className="mt-12" title="Več iger" aside="Ne štejejo v niz" />}
-        <section className="mt-2.5 grid gap-2.5 xl:grid-cols-3">
+        <section
+          className={`mt-2.5 ${rowGridClass(visibleBonus.length + visibleCrosswords.length + visibleExtras.length)}`}
+        >
           {visibleBonus.map((game, i) => (
             <GameCard
               key={game.key}
@@ -472,39 +485,16 @@ function HomePage() {
                 key={v}
                 to="/igra/krizanka/$variant"
                 params={{ variant: v }}
-                className="group grid grid-cols-[3px_44px_minmax(0,1fr)_auto] items-center gap-x-3.5 rounded-[14px] py-4 pl-3.5 pr-4 active:opacity-70"
+                className={GAME_ROW_CLASS}
                 style={{ backgroundColor: `var(--${cw.color}-soft)` }}
               >
-                <span
-                  aria-hidden
-                  className="h-[52px] self-center rounded-[2px]"
-                  style={{ backgroundColor: `var(--${cw.color})` }}
+                <GameRowBody
+                  color={cw.color}
+                  icon={<CrosswordIcon variant={v} size={44} />}
+                  title={cw.name}
+                  subline={<GameRowSubline>{cw.shortHow}</GameRowSubline>}
+                  right={<GameRowEnd score={crosswordScores[v] ?? null} />}
                 />
-                <CrosswordIcon variant={v} size={40} className="shrink-0 text-foreground" />
-                <div className="min-w-0">
-                  <h3 className="truncate font-serif text-[20px] font-black leading-[1.05]">
-                    {cw.name}
-                  </h3>
-                  <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">
-                    {cw.shortHow}
-                  </p>
-                </div>
-
-                {crosswordScores[v] !== undefined ? (
-                  <span
-                    className="shrink-0 self-center text-sm font-bold tabular-nums"
-                    aria-label={`Rešeno, ${crosswordScores[v]} točk`}
-                  >
-                    {crosswordScores[v]}
-                  </span>
-                ) : (
-                  <span
-                    aria-hidden
-                    className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground"
-                  >
-                    ›
-                  </span>
-                )}
               </Link>
             );
           })}
@@ -518,11 +508,12 @@ function HomePage() {
           ))}
         </section>
         {upcoming.length > 0 && (
-          <section className="mt-6" aria-labelledby="prihaja-kmalu">
-            <h2 id="prihaja-kmalu" className="eyebrow text-muted-foreground">
-              Prihaja kmalu · vsak petek ob 5.00
-            </h2>
-            <div className="mt-2.5 grid gap-2.5 xl:grid-cols-3">
+          <section className="mt-12" aria-labelledby="prihaja-kmalu">
+            <SectionHeader
+              title={<span id="prihaja-kmalu">Prihaja kmalu</span>}
+              aside="Vsak petek ob 5.00"
+            />
+            <div className={`mt-2.5 ${rowGridClass(upcoming.length)}`}>
               {upcoming.map((u) => (
                 <UpcomingGameCard key={u.key} game={u.key} date={u.date} teaser={u.teaser} />
               ))}
@@ -530,8 +521,8 @@ function HomePage() {
           </section>
         )}
         <SubscriptionBanner solvedToday={solvedDaily} />
-        <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
         <HomeShelves today={date} playerId={playerId} />
+        <AdSlot variant="rectangle" className="mt-12 xl:hidden" />
         {archiveEnabled && <HomeArchiveSections today={date} playerId={playerId} />}
       </div>
       {celebration && (

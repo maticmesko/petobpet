@@ -16,21 +16,10 @@ import {
   puzzleTitle,
   type ShelfItem,
 } from "@/lib/shelves";
-import povezaveArt from "@/assets/icons/povezave-art.png";
-import casovnicaArt from "@/assets/icons/casovnica-art.png";
-import vijugaArt from "@/assets/icons/vijuga-art.png";
-import odmevArt from "@/assets/icons/odmev-art.png";
-import planinkaArt from "@/assets/icons/planinka-art.png";
-import preklopArt from "@/assets/icons/preklop-art.png";
-
-const ART: Record<string, string> = {
-  povezave: povezaveArt,
-  casovnica: casovnicaArt,
-  vijuga: vijugaArt,
-  odmev: odmevArt,
-  planinka: planinkaArt,
-  flux: preklopArt,
-};
+import { GameIcon, GAME_ART } from "@/components/icons/GameIcon";
+import { SectionHeader } from "@/components/SectionHeader";
+import { TILE_CLASS, TILE_ROW_CLASS, TileBody, tileDate } from "@/components/ArchiveTile";
+import type { GameKey } from "@/lib/game-config";
 const NAMES: Record<string, string> = {
   povezave: "Povezave",
   casovnica: "Časovnica",
@@ -49,13 +38,12 @@ const GEN = {
   planinka: "Planinke",
   odmev: "Odmeva",
 } as Record<string, string>;
-const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 
 function shift(date: string, days: number): string {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d) + days * 86_400_000).toISOString().slice(0, 10);
 }
-const sd = (d: string) => `${Number(d.slice(8))}. ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
+const sd = tileDate;
 const range = (a: string, b: string) => `${sd(a)} – ${sd(b)}`;
 const ugank = (n: number) =>
   n === 1 ? "uganka" : n === 2 ? "uganki" : n <= 4 ? "uganke" : "ugank";
@@ -248,17 +236,19 @@ export function HomeShelves({ today, playerId }: { today: string; playerId?: str
     <div>
       {shelves.map((s) => (
         <section key={s.title} className="mt-[52px]" aria-label={s.title}>
-          <div className="flex items-baseline justify-between gap-4 border-b border-foreground pb-2.5">
-            <h2 className="font-serif text-[22px] font-black leading-none">{s.title}</h2>
-            <Link
-              to="/arhiv"
-              search={{ d: to }}
-              className="shrink-0 text-[11px] font-bold uppercase tracking-[.12em] text-foreground"
-            >
-              Vse ›
-            </Link>
-          </div>
-          <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 md:scroll-px-10 xl:scroll-px-0 gap-3 overflow-x-auto px-6 pt-4 [scrollbar-width:none] md:-mx-10 md:px-10 xl:mx-0 xl:px-0 [&::-webkit-scrollbar]:hidden">
+          <SectionHeader
+            title={s.title}
+            aside={
+              <Link
+                to="/arhiv"
+                search={{ d: to }}
+                className="eyebrow whitespace-nowrap text-foreground"
+              >
+                Vse ›
+              </Link>
+            }
+          />
+          <div className={TILE_ROW_CLASS}>
             {s.cards.map((c) => (
               <ShelfCard
                 key={c.key + c.next + c.title}
@@ -278,58 +268,31 @@ function ShelfCard({ c, locked }: { c: Card; locked: boolean }) {
   const color = cw ? CROSSWORDS[cw].color : c.key;
   const complete = c.done >= c.total;
   const art = cw ? (
-    <CrosswordIcon variant={cw} size={56} className="text-foreground" />
+    <CrosswordIcon variant={cw} size={56} />
   ) : isExtraKey(c.key) ? (
-    <ExtraIcon game={c.key} size={64} />
-  ) : (
-    <img
-      src={ART[c.key]}
-      alt=""
-      width={64}
-      height={64}
-      className="t5-game-art size-16 object-contain"
+    <ExtraIcon game={c.key} size={56} />
+  ) : c.key in GAME_ART ? (
+    <GameIcon game={c.key as GameKey} size={56} />
+  ) : null;
+  const body = (
+    <TileBody
+      color={color}
+      label={c.label ?? NAMES[c.key] ?? SHELF_GAME_NAMES[c.key as keyof typeof SHELF_GAME_NAMES]}
+      icon={art}
+      kicker={c.kicker}
+      title={c.title}
+      locked={locked && !complete}
+      complete={complete}
+      note={
+        c.single
+          ? undefined
+          : c.done > 0
+            ? `${c.done}/${c.total}${complete ? " · rešeno" : ""}`
+            : `${c.total} ${ugank(c.total)}`
+      }
     />
   );
-  const body = (
-    <>
-      <div className="flex items-center gap-1.5">
-        <span className="size-2 rounded-[2px]" style={{ background: `var(--${color})` }} />
-        <span className="text-[12px] font-bold">
-          {c.label ?? NAMES[c.key] ?? SHELF_GAME_NAMES[c.key as keyof typeof SHELF_GAME_NAMES]}
-        </span>
-      </div>
-      {locked && !complete && (
-        <span
-          aria-label="Za naročnike"
-          className="absolute top-2.5 right-2.5 grid size-[24px] place-items-center rounded-full bg-background/85 text-[12px]"
-        >
-          🔒
-        </span>
-      )}
-      {complete && (
-        <span
-          aria-label="Rešeno"
-          className="absolute top-2.5 right-2.5 grid size-[22px] place-items-center rounded-full bg-foreground text-[12px] font-bold text-background"
-        >
-          ✓
-        </span>
-      )}
-      <div className="grid flex-1 place-items-center">{art}</div>
-      <p className="text-[11px] font-bold uppercase tracking-[.12em] text-muted-foreground">
-        {c.kicker}
-      </p>
-      <h3 className="mt-0.5 font-serif text-[17px] font-bold leading-[1.15]">{c.title}</h3>
-      {!c.single && (
-        <p className="mt-1.5 text-[11px] tabular-nums text-muted-foreground">
-          {c.done > 0
-            ? `${c.done}/${c.total}${complete ? " · rešeno" : ""}`
-            : `${c.total} ${ugank(c.total)}`}
-        </p>
-      )}
-    </>
-  );
-  const cls =
-    "relative flex h-[206px] w-[156px] shrink-0 snap-start flex-col rounded-[14px] p-3 active:opacity-80";
+  const cls = TILE_CLASS;
   const style = { background: `var(--${color}-soft)` };
   const g = c.nextGame ?? c.key;
   if (isCrosswordVariant(g))

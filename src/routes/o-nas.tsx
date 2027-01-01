@@ -19,7 +19,14 @@ function Page() {
   return (
     <PageShell>
       <PageNav />
-      <PageHeader eyebrow="Uredništvo" title="O Top5ob5" />
+      <PageHeader
+        eyebrow="Uredništvo"
+        title={
+          <>
+            O Top5<span className="font-normal italic">ob</span>5
+          </>
+        }
+      />
       <Prose>
         <p>
           Top5ob5 je dnevna izdaja petih miselnih ugank v slovenščini. Nova različica izide vsak dan

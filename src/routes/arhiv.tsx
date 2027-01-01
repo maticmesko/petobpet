@@ -20,6 +20,9 @@ import { DEFAULT_PROMO, withReleases } from "@/lib/promo-config";
 import { getPromoConfig } from "@/lib/promo.functions";
 import { OfferSheet } from "@/components/billing/OfferSheet";
 import { useAccess } from "@/lib/billing/use-access";
+import { PageHeader } from "@/components/layout/PageShell";
+import { LockGlyph } from "@/components/brand/LockGlyph";
+import { GAME_ROW_CLASS, GameRowBody, GameRowEnd, GameRowSubline } from "@/components/GameRow";
 import { autoTitle, GENERATED_GAMES, solvedLocally, type ShelfGame } from "@/lib/shelves";
 
 const WEEKDAYS = ["P", "T", "S", "Č", "P", "S", "N"];
@@ -73,10 +76,12 @@ function monthGridStart(date: string): string {
   return shift(first, -((weekday + 6) % 7));
 }
 
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 function gameLabel(key: FilterKey): string {
   if (key === "all") return "Vse";
   if (isCrosswordVariant(key))
-    return CROSSWORDS[key].name.replace(" križanka", "").replace("Vikend ", "");
+    return cap(CROSSWORDS[key].name.replace(" križanka", "").replace("Vikend ", ""));
   if (isExtraKey(key)) return EXTRA_GAMES[key].name;
   return getGame(key)?.name ?? key;
 }
@@ -221,11 +226,13 @@ function ArchivePage() {
     return (
       <main className="min-h-screen bg-background pb-24">
         <HomeNavigation active="archive" />
-        <div className="mx-auto max-w-[760px] px-6 pt-10 text-center md:px-10 xl:pt-16">
-          <h1 className="font-serif text-[32px] font-black">Arhiv je zaprt</h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Pretekle izdaje trenutno niso na voljo.
-          </p>
+        <div className="mx-auto w-full max-w-[720px] px-6 pt-6 md:px-10 md:pt-10 xl:pt-14">
+          <PageHeader
+            className="mt-0"
+            eyebrow="Pretekle izdaje"
+            title="Arhiv je zaprt"
+            subtitle="Pretekle izdaje trenutno niso na voljo."
+          />
           <Link to="/" className="mt-8 inline-block border-b border-foreground text-sm font-bold">
             Na današnje uganke
           </Link>
@@ -237,11 +244,11 @@ function ArchivePage() {
   return (
     <main className="min-h-screen bg-background pb-24 xl:pb-0">
       <HomeNavigation active="archive" />
-      <div className="mx-auto w-full max-w-[720px] px-6 pt-8 md:px-10 md:pt-10 xl:pt-14">
-        <h1 className="text-center font-serif text-[32px] font-black leading-none">Arhiv</h1>
+      <div className="mx-auto w-full max-w-[720px] px-6 pt-6 md:px-10 md:pt-10 xl:pt-14">
+        <PageHeader className="mt-0" eyebrow="Pretekle izdaje" title="Arhiv" />
 
         <div
-          className="-mx-6 mt-7 overflow-x-auto px-6 pb-1 md:-mx-10 md:px-10"
+          className="t5-hscroll -mx-6 mt-6 overflow-x-auto px-6 pb-1 md:-mx-10 md:px-10"
           aria-label="Filter iger"
         >
           <div className="flex w-max gap-1.5">
@@ -349,13 +356,14 @@ function ArchivePage() {
         </section>
 
         <section className="mt-5 border-t border-border pt-5">
-          <h2 className="font-serif text-xl font-bold capitalize">
-            {formatDateGenitive(selected)}
-          </h2>
+          <h2 className="font-serif text-xl font-bold">{cap(formatDateGenitive(selected))}</h2>
           {selected < today &&
             billing.locked({ kind: "game", key: "povezave", date: selected }) && (
-              <div className="mt-4 rounded-[var(--r-card)] border-[1.5px] border-foreground bg-card p-4">
-                <strong className="block text-[15px]">🔒 Pretekle uganke so za naročnike.</strong>
+              <div className="mt-4 rounded-[var(--r-card)] border border-foreground bg-card p-4">
+                <strong className="flex items-center gap-2 text-[15px]">
+                  <LockGlyph label={null} />
+                  Pretekle uganke so za naročnike.
+                </strong>
                 <span className="mt-1 block text-[13px] text-muted-foreground">
                   Današnjih pet je vedno brezplačnih. Z naročnino odpreš celoten arhiv.
                 </span>
@@ -423,7 +431,7 @@ function ArchiveGroup({
         <h3>{title}</h3>
         <span>{games.length}</span>
       </div>
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {games.map((game) => (
           <ArchiveRow
             key={game.key}
@@ -452,31 +460,33 @@ function ArchiveRow({
   revealed: boolean;
   title?: string;
 }) {
+  const billing = useAccess();
+  const locked = billing.locked({ kind: "game", key: gameKey, date });
+  const end = done ? (
+    <span className="text-sm font-bold" aria-label="Rešeno">
+      ✓
+    </span>
+  ) : revealed ? (
+    <span className="text-[12px] font-bold text-muted-foreground">Razkrito</span>
+  ) : (
+    <GameRowEnd locked={locked} />
+  );
   if (isExtraKey(gameKey)) {
     const g = EXTRA_GAMES[gameKey];
     return (
       <Link
         to={`/igra/${gameKey}` as "/igra/sudoku"}
         search={{ d: date } as never}
-        className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--r-card)] border border-border bg-card py-2 pl-2 pr-2.5 transition-colors hover:border-foreground"
+        className={GAME_ROW_CLASS}
+        style={{ backgroundColor: `var(--${g.color}-soft)` }}
       >
-        <span
-          className="grid size-11 place-items-center rounded-[var(--r-cell)]"
-          style={{ backgroundColor: `var(--${g.color}-soft)` }}
-        >
-          <ExtraIcon game={gameKey} size={30} />
-        </span>
-        <span className="min-w-0">
-          <strong className="block truncate text-[15px] leading-tight">{g.name}</strong>
-          <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
-            {title || g.meta}
-          </span>
-        </span>
-        <span
-          className={`rounded-[var(--r-btn)] border-[1.5px] border-foreground px-3 py-2 text-[13px] font-bold ${done ? "bg-background text-foreground" : "bg-foreground text-background"}`}
-        >
-          {done ? "✓ Rešeno" : "Igraj"}
-        </span>
+        <GameRowBody
+          color={g.color}
+          icon={<ExtraIcon game={gameKey} size={44} />}
+          title={g.name}
+          subline={<GameRowSubline>{title || g.meta}</GameRowSubline>}
+          right={end}
+        />
       </Link>
     );
   }
@@ -485,49 +495,42 @@ function ArchiveRow({
   const meta = crossword ? CROSSWORDS[gameKey] : null;
   if (!crossword && !game) return null;
   const name = crossword ? meta?.name : game?.name;
-  const color = crossword ? meta?.color : game?.color;
+  const color = (crossword ? meta?.color : game?.color) ?? "foreground";
   const heading = title?.trim() || (crossword ? meta?.shortHow : game?.shortHow) || "";
   const content = (
-    <>
-      <span
-        className="grid size-11 place-items-center rounded-[var(--r-cell)]"
-        style={{ backgroundColor: `var(--${color}-soft)` }}
-      >
-        {crossword ? (
-          <CrosswordIcon variant={gameKey} size={30} className="text-foreground" />
+    <GameRowBody
+      color={color}
+      icon={
+        crossword ? (
+          <CrosswordIcon variant={gameKey} size={44} />
         ) : (
-          <GameIcon
-            game={gameKey as GameKey}
-            size={30}
-            framed={false}
-            className="text-foreground"
-          />
-        )}
-      </span>
-      <span className="min-w-0">
-        <strong className="block truncate text-[15px] leading-tight">{name}</strong>
-        <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{heading}</span>
-      </span>
-      <span
-        className={`rounded-[var(--r-btn)] border-[1.5px] border-foreground px-3 py-2 text-[13px] font-bold ${done || revealed ? "bg-background text-foreground" : "bg-foreground text-background"}`}
-      >
-        {done ? "✓ Rešeno" : revealed ? "Razkrito" : "Igraj"}
-      </span>
-    </>
+          <GameIcon game={gameKey as GameKey} size={44} />
+        )
+      }
+      title={name}
+      subline={<GameRowSubline>{heading}</GameRowSubline>}
+      right={end}
+    />
   );
-  const className =
-    "grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 rounded-[var(--r-card)] border border-border bg-card py-2 pl-2 pr-2.5 transition-colors hover:border-foreground";
+  const style = { backgroundColor: `var(--${color}-soft)` };
   return crossword ? (
     <Link
       to="/igra/krizanka/$variant"
       params={{ variant: gameKey }}
       search={{ d: date }}
-      className={className}
+      className={GAME_ROW_CLASS}
+      style={style}
     >
       {content}
     </Link>
   ) : (
-    <Link to="/igra/$game" params={{ game: gameKey }} search={{ d: date }} className={className}>
+    <Link
+      to="/igra/$game"
+      params={{ game: gameKey }}
+      search={{ d: date }}
+      className={GAME_ROW_CLASS}
+      style={style}
+    >
       {content}
     </Link>
   );

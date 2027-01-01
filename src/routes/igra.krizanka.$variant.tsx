@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { getPuzzleDate } from "@/lib/time";
@@ -10,10 +10,9 @@ import { CrosswordShell } from "@/components/crossword/CrosswordShell";
 import { NumberedGrid } from "@/components/crossword/NumberedGrid";
 import { SkandiGrid } from "@/components/crossword/SkandiGrid";
 import { useCompletion } from "@/components/completion/GameCompletion";
-import { PageNav, PageShell } from "@/components/layout/PageShell";
 import { CrosswordExplainer } from "@/components/crossword/CrosswordExplainer";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
-import { CrosswordSkeleton } from "@/components/GameSkeleton";
+import { GameLoading } from "@/components/GameLoading";
 import { GameWelcome } from "@/components/GameWelcome";
 import { GameRulesSheet } from "@/components/GameRulesSheet";
 import { ResultModal } from "@/components/ResultModal";
@@ -92,38 +91,17 @@ function CrosswordPage() {
     if (archiveDate) markArchiveStarted(archiveDate, variant);
   }, [archiveDate, variant]);
 
-  if (q.isLoading) {
+  if (q.isLoading || q.data?.hidden || !q.data?.puzzle) {
+    const loading = q.isLoading;
     return (
-      <PageShell width="wide">
-        <PageNav right={<span>Nalagam…</span>} />
-        <header className="mt-5 border-t border-b border-foreground py-4">
-          <div
-            className="flex items-center gap-2 eyebrow"
-            style={{ color: `var(--${meta.color})` }}
-          >
-            <CrosswordIcon variant={variant} size={20} />
-            <h1 className="m-0 p-0 text-[length:inherit] font-[inherit] leading-[inherit] tracking-[inherit]">
-              {meta.name}
-            </h1>
-          </div>
-          <p className="mt-2 font-serif text-lg leading-snug">{meta.shortHow}</p>
-        </header>
-        <div className="mt-6 pb-10">
-          <CrosswordSkeleton cols={meta.cols} rows={meta.rows} />
-        </div>
-      </PageShell>
-    );
-  }
-
-  if (q.data?.hidden || !q.data?.puzzle) {
-    return (
-      <main className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <h1 className="font-serif text-3xl font-black">Danes ni na voljo</h1>
-        <p className="text-muted-foreground">Ta križanka danes ni objavljena.</p>
-        <Link to="/" className="border-2 border-foreground px-5 py-2 eyebrow">
-          Nazaj domov →
-        </Link>
-      </main>
+      <GameLoading
+        name={meta.name}
+        shortHow={meta.shortHow}
+        color={meta.color}
+        icon={<CrosswordIcon variant={variant} size={96} />}
+        state={loading ? "loading" : "message"}
+        message="Ta križanka danes ni objavljena."
+      />
     );
   }
 
@@ -258,7 +236,7 @@ function CrosswordGame({
     <GameFlowProvider
       value={{ date, plays: {}, archiveDate, viewSolution: () => setViewingSolution(true) }}
     >
-      <CrosswordShell meta={meta} state={state} onHelp={() => setHelp(true)}>
+      <CrosswordShell meta={meta} state={state} onHelp={() => setHelp(true)} title={puzzle.title}>
         {variant === "skandi" ? (
           <SkandiGrid state={state} color={meta.color} />
         ) : (

@@ -86,7 +86,7 @@ export function FeedbackForm({
             ? "Kaj je narobe? Opiši, kaj se je zgodilo."
             : "Predlog, napaka ali ideja …")
         }
-        className="w-full border-2 border-foreground bg-background p-3 text-[15px] leading-snug outline-none"
+        className="w-full rounded-[var(--r-input)] border border-border bg-background p-3 text-[15px] leading-snug outline-none focus:border-foreground"
       />
       <input
         type="email"
@@ -94,13 +94,13 @@ export function FeedbackForm({
         onChange={(e) => setEmail(e.target.value)}
         maxLength={200}
         placeholder="Tvoj e-naslov (neobvezno — če želiš odgovor)"
-        className="w-full border border-border bg-background p-3 text-[15px] outline-none"
+        className="w-full rounded-[var(--r-input)] border border-border bg-background p-3 text-[15px] outline-none focus:border-foreground"
       />
       <div className="flex items-center justify-between gap-3">
         <button
           type="submit"
           disabled={state === "sending" || message.trim().length < 3}
-          className="border-2 border-foreground bg-foreground px-4 py-2 eyebrow text-background disabled:opacity-40"
+          className="h-11 rounded-[var(--r-btn)] bg-foreground px-5 text-[15px] font-bold text-background disabled:opacity-40"
         >
           {state === "sending" ? "Pošiljam …" : "Pošlji uredništvu"}
         </button>

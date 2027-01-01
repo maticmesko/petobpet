@@ -13,9 +13,8 @@ import { CROSSWORDS, isCrosswordVariant } from "@/lib/crossword/config";
 import { GameIcon } from "@/components/icons/GameIcon";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
 import { SectionHeader } from "@/components/SectionHeader";
+import { TILE_CLASS, TILE_ROW_CLASS, TileBody, tileDate } from "@/components/ArchiveTile";
 import { useAccess } from "@/lib/billing/use-access";
-
-const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 
 function shift(date: string, days: number): string {
   const [y, m, d] = date.split("-").map(Number);
@@ -23,9 +22,7 @@ function shift(date: string, days: number): string {
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
 }
 
-function shortDate(date: string): string {
-  return `${Number(date.slice(8))}. ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
-}
+const shortDate = tileDate;
 
 /** Enostaven seeded shuffle, da so predlogi stabilni čez dan, a se vsak dan zamenjajo. */
 function seededShuffle<T>(items: T[], seed: string): T[] {
@@ -163,7 +160,7 @@ export function HomeArchiveSections({ today, playerId }: { today: string; player
         }
       />
 
-      <div className="-mx-6 flex snap-x gap-3 overflow-x-auto px-6 pt-4 pb-1 md:-mx-10 md:px-10 xl:mx-0 xl:px-0">
+      <div className={TILE_ROW_CLASS}>
         {items.map((item, i) => (
           <ContinueCard
             key={`${item.date}:${item.gameKey}`}
@@ -186,33 +183,28 @@ function ContinueCard({ item, index, locked }: { item: CardItem; index: number; 
   const color = crosswordVariant ? CROSSWORDS[crosswordVariant].color : game?.color;
 
   const content = (
-    <>
-      <div
-        className="grid h-16 shrink-0 place-items-center"
-        style={{ background: `var(--${color}-soft)` }}
-      >
-        {crosswordVariant ? (
-          <CrosswordIcon variant={crosswordVariant} size={36} className="text-foreground" />
+    <TileBody
+      color={color ?? "foreground"}
+      label={name}
+      icon={
+        crosswordVariant ? (
+          <CrosswordIcon variant={crosswordVariant} size={56} />
         ) : (
-          <GameIcon game={item.gameKey as GameKey} size={36} className="text-foreground" />
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col px-3 py-2.5">
-        <p className="text-[10px] text-muted-foreground">{shortDate(item.date)}</p>
-        <h3 className="mt-1 line-clamp-2 font-serif text-[14px] font-black leading-tight">
-          {heading}
-        </h3>
-        <p className="mt-auto pt-2 text-[10px] text-muted-foreground">
-          {locked ? "🔒 Za naročnike ›" : item.started ? "Nadaljuj ›" : "Igraj ›"}
-        </p>
-      </div>
-    </>
+          <GameIcon game={item.gameKey as GameKey} size={56} />
+        )
+      }
+      kicker={shortDate(item.date)}
+      title={heading}
+      locked={locked}
+      note={locked ? "Za naročnike ›" : item.started ? "Nadaljuj ›" : "Igraj ›"}
+    />
   );
 
-  const className =
-    "t5-continue-card flex min-h-[140px] w-[150px] shrink-0 snap-start flex-col overflow-hidden rounded-[var(--r-card)] border border-border bg-card";
-  const style = { animationDelay: `${Math.min(index, 10) * 45}ms` } as const;
+  const className = `t5-continue-card ${TILE_CLASS}`;
+  const style = {
+    animationDelay: `${Math.min(index, 10) * 45}ms`,
+    background: `var(--${color}-soft)`,
+  } as const;
 
   return crosswordVariant ? (
     <Link
