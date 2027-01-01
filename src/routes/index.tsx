@@ -171,14 +171,22 @@ function HomePage() {
     (v) => isVisible(v) && !!crosswordIds[v],
   );
   // Ista uganka za več dni (npr. skandinavka za cel vikend) ostane rešena.
-  const [solvedCrosswords, setSolvedCrosswords] = useState<Record<string, boolean>>({});
+  // Točke rešene križanke (kot pri dodatnih igrah): razkrita rešitev = 0.
+  const [crosswordScores, setCrosswordScores] = useState<Record<string, number>>({});
   useEffect(() => {
-    const next: Record<string, boolean> = {};
+    const next: Record<string, number> = {};
     for (const v of ["mini", "midi", "skandi"] as const) {
       const id = crosswordIds[v];
-      if (id) next[v] = !!loadResult(id);
+      const r = id ? loadResult(id) : null;
+      if (r)
+        next[v] = computeScore({
+          solved: !r.gaveUp,
+          gaveUp: r.gaveUp,
+          durationMs: r.totalMs,
+          hintsUsed: r.hintsUsed,
+        });
     }
-    setSolvedCrosswords(next);
+    setCrosswordScores(next);
   }, [crosswordIds.mini, crosswordIds.midi, crosswordIds.skandi]);
   // Dodatne igre: uredniške se pokažejo samo ob dnevih s potrjeno uganko.
   const access = useAccess();
@@ -478,16 +486,25 @@ function HomePage() {
                     {cw.name}
                   </h3>
                   <p className="mt-1 truncate text-[13px] leading-[1.28] text-muted-foreground md:text-sm">
-                    {solvedCrosswords[v] ? "Rešeno — poglej rešitev" : cw.shortHow}
+                    {cw.shortHow}
                   </p>
                 </div>
 
-                <span
-                  aria-hidden
-                  className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground"
-                >
-                  ›
-                </span>
+                {crosswordScores[v] !== undefined ? (
+                  <span
+                    className="shrink-0 self-center text-sm font-bold tabular-nums"
+                    aria-label={`Rešeno, ${crosswordScores[v]} točk`}
+                  >
+                    {crosswordScores[v]}
+                  </span>
+                ) : (
+                  <span
+                    aria-hidden
+                    className="self-center shrink-0 text-[30px] font-bold leading-none text-muted-foreground"
+                  >
+                    ›
+                  </span>
+                )}
               </Link>
             );
           })}
