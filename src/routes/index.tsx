@@ -20,6 +20,7 @@ import { SubscriptionBanner } from "@/components/billing/SubscriptionBanner";
 import { ExtraGameCard } from "@/components/extra/ExtraGameCard";
 import { UpcomingGameCard } from "@/components/extra/UpcomingGameCard";
 import { useAccess } from "@/lib/billing/use-access";
+import { LaunchBanner } from "@/components/LaunchBanner";
 import { EXTRA_KEYS, isEditorial, upcomingGames } from "@/lib/extra/games";
 import { getExtraDays } from "@/lib/extra/puzzles.functions";
 import { HomeShelves } from "@/components/HomeShelves";
@@ -406,6 +407,7 @@ function HomePage() {
         </header>
 
         <AdventCard />
+        <LaunchBanner today={date} locked={access.locked({ kind: "game", key: "nit", date })} />
         <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-14">
           <div>
             <SectionHeader
