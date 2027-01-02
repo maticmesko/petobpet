@@ -1,35 +1,27 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { momentsBusy, onMoments } from "@/lib/moments";
 import { trackStreakEvent } from "@/lib/streak-client";
 import { StreakMoment, queueStreakMoment, medalFor } from "@/components/StreakMoment";
 
-interface Toast {
-  id: number;
-  eyebrow?: string;
-  line: string;
-  sub?: string;
-  ms: number;
-}
-
-function dniLabel(n: number) {
-  return n === 1 ? "1 DAN" : `${n} DNI`;
-}
-
-let seq = 0;
-
 /**
- * Diskretna povratna informacija o dnevnem NIZU — fixed toasti, mejniki in
- * enkratni predlog za shranjevanje niza (anonimni uporabnik).
+ * Sprejme dogodke NIZA in jih postavi v vrsto nagrad (StreakMoment), ki se
+ * pokažejo po 5/5 ali ob vrnitvi na naslovnico. Enkratni predlog za
+ * shranjevanje niza pride šele, ko so nagrade odigrane.
  */
 export function StreakToaster() {
-  const [toasts, setToasts] = useState<Toast[]>([]);
   const [savePrompt, setSavePrompt] = useState(false);
-
-  function push(t: Omit<Toast, "id">) {
-    const id = ++seq;
-    setToasts((list) => [...list, { ...t, id }]);
-    setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), t.ms);
-  }
+  const path = useRouterState({ select: (st) => st.location.pathname });
+  const [calm, setCalm] = useState(false);
+  useEffect(() => {
+    const check = () => setCalm(!momentsBusy());
+    check();
+    return onMoments(check);
+  }, [path]);
+  const showSave = savePrompt && calm && !path.startsWith("/igra") && !path.startsWith("/admin");
+  useEffect(() => {
+    if (showSave) trackStreakEvent("streak_save_prompt_shown", { current: 3 });
+  }, [showSave]);
 
   useEffect(() => {
     async function onStreak(e: Event) {
@@ -41,7 +33,12 @@ export function StreakToaster() {
         pauseAwarded: boolean;
         milestone: number | null;
       };
-      const base = { current: d.current, longest: d.longest ?? d.current, pauses: d.pauses ?? 0 };
+      const base = {
+        current: d.current,
+        longest: d.longest ?? d.current,
+        pauses: d.pauses ?? 0,
+        freezeAwarded: !!d.pauseAwarded,
+      };
       if (medalFor(d.current) && (d.outcome === "continued" || d.outcome === "repaired")) {
         queueStreakMoment({ kind: "milestone", ...base });
         trackStreakEvent("streak_milestone_reached", { current: d.current });
@@ -67,20 +64,9 @@ export function StreakToaster() {
       } else if (d.current === 1) {
         queueStreakMoment({ kind: "first", ...base });
       }
-      push({ line: `NIZ · ${dniLabel(d.current)}`, ms: 1800 });
-
-      if (d.pauseAwarded) {
-        setTimeout(
-          () =>
-            push({
-              line: "Zamrznitev je shranjena.",
-              sub: "Tvoj niz prenese en prost dan.",
-              ms: 2500,
-            }),
-          1900,
-        );
-        trackStreakEvent("streak_pause_awarded", { current: d.current });
-      }
+      // Niz in zamrznitev se ne prikažeta med igro: pridejo kot nagrade po 5/5
+      // ali ob vrnitvi na naslovnico.
+      if (d.pauseAwarded) trackStreakEvent("streak_pause_awarded", { current: d.current });
 
       // Anonimni uporabnik z nizom 3 — enkratna diskretna ponudba shranjevanja.
       if (d.current === 3) {
@@ -90,10 +76,7 @@ export function StreakToaster() {
           const { data } = await supabase.auth.getSession();
           if (data.session) return;
           window.localStorage.setItem("t5:streakSavePrompt", "1");
-          setTimeout(() => {
-            setSavePrompt(true);
-            trackStreakEvent("streak_save_prompt_shown", { current: d.current });
-          }, 3200);
+          setSavePrompt(true);
         } catch {
           /* ignore */
         }
@@ -134,26 +117,9 @@ export function StreakToaster() {
 
   return (
     <>
-      <div
-        className="pointer-events-none fixed inset-x-0 z-[70] flex flex-col items-center gap-2 px-5"
-        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)" }}
-        aria-live="polite"
-      >
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className="motion-safe:animate-[t5fade_180ms_ease-out] max-w-sm border border-foreground bg-background px-4 py-2.5 text-center shadow-sm"
-          >
-            {t.eyebrow && <div className="font-serif text-sm text-foreground">{t.eyebrow}</div>}
-            <div className="eyebrow text-foreground">{t.line}</div>
-            {t.sub && <div className="mt-0.5 text-[11px] text-muted-foreground">{t.sub}</div>}
-          </div>
-        ))}
-      </div>
-
       <StreakMoment />
 
-      {savePrompt && (
+      {showSave && (
         <div
           className="fixed inset-x-0 z-[76] mx-auto max-w-sm px-5"
           style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 20px)" }}

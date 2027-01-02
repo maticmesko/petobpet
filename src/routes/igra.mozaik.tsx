@@ -255,7 +255,6 @@ function MozaikPage() {
       );
       if (result.end === "cleared") {
         next.end = Date.now();
-        [523, 659, 784, 1046.5].forEach((f, k) => tone(f, 0.5, 0.1, k * 0.1));
         completion.finish(toResult(next));
       }
     }

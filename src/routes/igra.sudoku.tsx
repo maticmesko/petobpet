@@ -209,7 +209,6 @@ function SudokuPage() {
       next.end = end;
       setSt(next);
       setSel(null);
-      [523, 659, 784, 1047].forEach((f, k) => tone(f, 0.35, 0.12, k * 0.12));
       setTimeout(
         () =>
           completion.finish({

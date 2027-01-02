@@ -16,6 +16,7 @@ import { loadResult } from "@/lib/crossword/engine";
 import { buildShareText, shareResult as doShare } from "@/lib/share";
 import { GameCard } from "@/components/GameCard";
 import { CrosswordIcon } from "@/components/icons/CrosswordIcon";
+import { notifyMoments } from "@/lib/moments";
 import {
   GAME_ROW_CLASS,
   GameRowBody,
@@ -535,6 +536,8 @@ function HomePage() {
           onClose={() => {
             setCelebration(null);
             setBarsHidden(false);
+            // Za 5/5 pridejo na vrsto nagrade (niz, medalja …).
+            requestAnimationFrame(notifyMoments);
           }}
         />
       )}

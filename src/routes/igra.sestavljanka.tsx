@@ -125,7 +125,6 @@ function JigsawBoard({
       ending.current = true;
       later(() => {
         setWhole(true);
-        [523, 659, 784, 1046.5].forEach((f, i) => tone(f, 0.5, 0.09, i * 0.085, "sine"));
         buzz([30, 40, 120]);
       }, 520);
       later(() => latest.current.finish({ ...s, pos: centered(p), ghost: null }), 1700);

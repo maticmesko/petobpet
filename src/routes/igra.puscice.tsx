@@ -283,8 +283,6 @@ function PuscicePage() {
       const fin = Date.now();
       window.setTimeout(() => {
         setEnd(fin);
-        [523, 659, 784, 1046.5].forEach((f, i) => tone(f, 0.5, 0.1, i * 0.1));
-        navigator.vibrate?.([30, 40, 120]);
         completion.finish({
           solved: true,
           gaveUp: false,
