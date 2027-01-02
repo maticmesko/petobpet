@@ -3,6 +3,7 @@
  * Vsi retention pozivi v aplikaciji tečejo skozi to eno pot.
  */
 import { useEffect, useMemo, useState } from "react";
+import { momentsBusy } from "@/lib/moments";
 import { useQuery } from "@tanstack/react-query";
 import { isRetentionAction, type RetentionAction, type RetentionContext } from "./actions";
 import { markCompleted, markDismissed, markShown, pickNextAction } from "./manager";
@@ -121,8 +122,8 @@ export function useRetentionPrompt(): RetentionPromptApi {
     const attempt = () => {
       if (
         document.querySelector("[data-splash]") ||
-        document.querySelector("[data-celebration]") ||
-        document.querySelector("[data-daily-visual]")
+        document.querySelector("[data-daily-visual]") ||
+        momentsBusy()
       ) {
         raf = requestAnimationFrame(attempt);
         return;

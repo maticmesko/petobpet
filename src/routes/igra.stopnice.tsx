@@ -80,7 +80,6 @@ function StopniceBoard({
 
   function apply(next: StopniceState, hint = false) {
     if (next.won) {
-      [523, 659, 784, 1046.5].forEach((f, i) => tone(f, 0.4, 0.09, i * 0.09));
       finish(next, { hint });
     } else set(next, { hint });
   }

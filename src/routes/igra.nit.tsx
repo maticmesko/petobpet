@@ -57,9 +57,7 @@ function NitBoard({ puzzle: p, st, done, set, finish }: ExtraApi<NitPuzzle, NitS
     if (!r) return;
     setText("");
     if (r.kind === "won") {
-      tone(740, 0.18, 0.11, 0, "sine");
-      tone(988, 0.22, 0.09, 0.08, "sine");
-      buzz([30, 40, 120]);
+      // Zvok in vibracijo zmage predvaja skupni zaključek.
       setMsg(null);
       finish(r.state);
       return;

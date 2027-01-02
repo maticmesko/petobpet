@@ -21,58 +21,6 @@ import { sendExtraResults } from "@/lib/extra/send-results";
 import { readStreakMirror } from "@/lib/streak-client";
 import { readAdventPlay, markAdventSolved, clearAdventPlay } from "@/lib/advent";
 
-function playSuccessSound() {
-  try {
-    const AC =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    const now = ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((f, i) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = "triangle";
-      o.frequency.value = f;
-      const t = now + i * 0.09;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.22, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-      o.connect(g).connect(ctx.destination);
-      o.start(t);
-      o.stop(t + 0.55);
-    });
-    setTimeout(() => ctx.close().catch(() => {}), 1400);
-  } catch {
-    /* ignore */
-  }
-}
-
-function playFailSound() {
-  try {
-    const AC =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    const now = ctx.currentTime;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(392, now);
-    o.frequency.exponentialRampToValueAtTime(196, now + 0.4);
-    g.gain.setValueAtTime(0.18, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
-    o.connect(g).connect(ctx.destination);
-    o.start(now);
-    o.stop(now + 0.55);
-    setTimeout(() => ctx.close().catch(() => {}), 800);
-  } catch {
-    /* ignore */
-  }
-}
-
 export interface ResultInfo {
   solved: boolean;
   gaveUp: boolean;
@@ -273,29 +221,6 @@ export function ResultModal({
     [result, scoredMs],
   );
 
-  useEffect(() => {
-    if (quiet) return;
-    if (result.solved) {
-      playSuccessSound();
-      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-        try {
-          navigator.vibrate([30, 40, 30, 40, 80]);
-        } catch {
-          /* ignore */
-        }
-      }
-    } else {
-      playFailSound();
-      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-        try {
-          navigator.vibrate(120);
-        } catch {
-          /* ignore */
-        }
-      }
-    }
-  }, [result.solved, quiet]);
-
   // Rezultat dodatne igre shranimo za statistiko, samo ob pravem zaključku.
   const recorded = useRef(false);
   useEffect(() => {
@@ -383,12 +308,12 @@ export function ResultModal({
   const nextLabel = adventPlay
     ? "Nazaj k smrečici →"
     : next
-      ? `Nadaljuj: ${next.name} →`
+      ? `Naslednja: ${next.name} →`
       : archive
         ? "Nazaj v arhiv →"
         : allDone
           ? "Poglej današnji dan →"
-          : "Nazaj domov →";
+          : "Na današnje uganke →";
 
   const pct = typeof result.percentileFaster === "number" ? result.percentileFaster : null;
 
@@ -455,10 +380,10 @@ export function ResultModal({
                     className="min-w-0 text-center animate-fade-in"
                     style={{ animationDelay: "720ms", animationFillMode: "both" }}
                   >
-                    <div className="font-serif text-[clamp(1.45rem,6vw,2rem)] font-black leading-none tabular-nums">
+                    <div className="font-serif text-[clamp(1.6rem,7vw,2.4rem)] font-black leading-none tabular-nums">
                       {streak ?? "—"}
                     </div>
-                    <div className="mt-1.5 text-[10px] font-bold uppercase text-muted-foreground">
+                    <div className="mt-1.5 eyebrow text-[10px] text-muted-foreground">
                       dni v nizu
                     </div>
                   </div>
@@ -480,13 +405,20 @@ export function ResultModal({
                 </div>
               )}
 
-              <Button
-                size="xl"
-                className={`mt-5 w-full ${ACTION_BTN}`}
-                onClick={() => setShareOpen(true)}
-              >
-                Deli rezultat
-              </Button>
+              {/* Najprej naprej, deljenje je drugi korak. */}
+              <div className="mt-5 grid gap-2.5">
+                <Button size="xl" className={`w-full ${ACTION_BTN}`} onClick={primaryAction}>
+                  {nextLabel}
+                </Button>
+                <Button
+                  size="xl"
+                  variant="outline"
+                  className={`w-full ${ACTION_BTN_OUTLINE}`}
+                  onClick={() => setShareOpen(true)}
+                >
+                  Deli rezultat
+                </Button>
+              </div>
 
               {daily && (
                 <div className="mt-5 border-t border-border pt-4">
@@ -505,35 +437,6 @@ export function ResultModal({
                 </div>
               )}
 
-              <div className="mt-4">
-                {next && !adventPlay ? (
-                  <div className="grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 rounded-[14px] border border-border p-3">
-                    <div
-                      className="grid size-12 place-items-center rounded-[10px]"
-                      style={{ backgroundColor: `var(--${next.color}-soft)` }}
-                    >
-                      <GameIcon game={next.key} size={34} className="text-foreground" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="eyebrow text-muted-foreground">Naslednja</p>
-                      <p className="truncate text-[17px] font-bold">{next.name}</p>
-                    </div>
-                    <Button size="sm" onClick={primaryAction}>
-                      Igraj
-                    </Button>
-                  </div>
-                ) : (
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className={`w-full ${ACTION_BTN_OUTLINE}`}
-                    onClick={primaryAction}
-                  >
-                    {nextLabel}
-                  </Button>
-                )}
-              </div>
-
               <div className="mt-4 flex items-baseline justify-between gap-3">
                 {daily || meta.canViewSolution ? (
                   <Button
@@ -542,7 +445,7 @@ export function ResultModal({
                       flow.viewSolution();
                       onClose();
                     }}
-                    className="h-auto p-0 text-xs text-muted-foreground"
+                    className="h-auto p-0 text-xs font-normal text-muted-foreground no-underline hover:text-foreground hover:no-underline"
                   >
                     Poglej rešitev
                   </Button>
@@ -618,7 +521,7 @@ function ReportIssueLink({ game, date }: { game: { key?: string; name: string };
   return (
     <button
       onClick={() => setOpen(true)}
-      className="eyebrow text-muted-foreground hover:text-foreground"
+      className="text-xs text-muted-foreground hover:text-foreground"
     >
       Prijavi napako
     </button>

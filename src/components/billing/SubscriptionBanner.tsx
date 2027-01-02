@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { momentsBusy, onMoments } from "@/lib/moments";
 import { OfferSheet } from "@/components/billing/OfferSheet";
 import { isNewYear } from "@/lib/billing/offers";
 import { useAccess } from "@/lib/billing/use-access";
@@ -21,17 +22,32 @@ export function SubscriptionBanner({ solvedToday = 0 }: { solvedToday?: number }
   const sezona = access.cfg.offers.sezona;
   const newYear = isOfferLive(sezona, today) && isNewYear(sezona);
 
+  const [calm, setCalm] = useState(false);
   useEffect(() => {
-    if (!show || free || solvedToday < 1) return;
+    const check = () => setCalm(!momentsBusy());
+    check();
+    return onMoments(check);
+  }, []);
+
+  useEffect(() => {
+    // Ponudba počaka, da se odvrtijo 5/5 in nagrade.
+    if (!show || free || solvedToday < 1 || !calm) return;
     try {
       if (localStorage.getItem(SHOWN) === today) return;
-      localStorage.setItem(SHOWN, today);
     } catch {
       return;
     }
-    const t = setTimeout(() => setOpen(true), 900);
+    const t = setTimeout(() => {
+      if (momentsBusy()) return;
+      try {
+        localStorage.setItem(SHOWN, today);
+      } catch {
+        /* ignore */
+      }
+      setOpen(true);
+    }, 900);
     return () => clearTimeout(t);
-  }, [show, free, solvedToday, today]);
+  }, [show, free, solvedToday, today, calm]);
 
   if (!show) return null;
 
